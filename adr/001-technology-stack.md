@@ -1,8 +1,8 @@
 # ADR 001：技术栈选型对比框架
 
-> 状态：**Proposed（提议，待团队评审）** · 日期：2026-11-11 · 决策者：团队（待定）
-> 本文**不是已定方案**。按 `context.md` 第 8 节与 `agent-rules.md` 第 4 节，技术栈在团队确认前不得写成已落地事实，也不得据此生成脚手架或引入依赖。
-> 目的：把课程进度表「主要框架/技术平台」一列从"未定"推进到"有候选"，并为 `docs/spike/` 探针提供验证目标。最终选型确认后状态改为 Accepted，再同步更新 `context.md` 与进度表。
+> 状态：**Accepted（已接受）** · 日期：2026-11-11 · 决策确认：2026-12-02 · 决策者：团队
+> 本文已定案为**方案 B（Vue 3 + Spring Boot + MySQL + DeepSeek）**，状态由 Proposed 转为 Accepted。按 `context.md` 第 8 节，现可据此生成脚手架、依赖清单与测试。遗留探针项见第 6.2 节，尚未完成的不得表述为已验证。
+> 历史目的：把课程进度表「主要框架/技术平台」一列从"未定"推进到"有候选"，并为 `docs/spike/` 探针提供验证目标。选型确认后状态已改为 Accepted，`context.md` 第 8、12 节已同步更新。
 
 ## 1. 背景与约束
 
@@ -116,9 +116,15 @@ FitNourish MVP1 共 9 个模块、三种角色、两类 AI 草稿。已确认的
 ## 6.1 团队评审结论（2026-11-11）
 
 - 倾向**方案 B**（Vue 3 + Spring Boot + MySQL + DeepSeek），以此方向执行第 5 节探针。
-- 状态仍为 **Proposed**：探针验证关键风险（AI 契约、服务端权限、历史版本不覆盖）后，状态改为 Accepted，并更新 `context.md` 第 8、12 节与课程进度表。
 - 若探针证明 B 不可行，回到本 ADR 重选 A 或 C，不得直接改 `context.md`。
-- 探针执行模板已起草：`docs/spike/spike-01-ai-contract.md`、`spike-02-permission.md`、`spike-03-versioning.md`（均针对方案 B，状态待执行）。
+- 探针执行模板已起草：`docs/spike/spike-01-ai-contract.md`、`spike-02-permission.md`、`spike-03-versioning.md`（均针对方案 B）。
+
+## 6.2 最终决策（2026-12-02）
+
+- **决策：采纳方案 B**，状态 Proposed → **Accepted**。团队确认以此技术栈进入第 10 周开发。
+- 技术栈明细：Vue 3 + Vite + TypeScript + Pinia + Element Plus（前端）；Java 21 + Spring Boot 3.x + Spring Security + MyBatis-Plus（后端）；MySQL 8（数据库）；DeepSeek OpenAI 兼容口（AI）；Spring Security + JWT（认证）。
+- **遗留未验证项（不得表述为已完成）**：`S01` AI 契约、`S03` 历史版本不覆盖探针尚未执行；`S02` 权限探针本机 14 项请求符合预期，但不等同于业务验收。这些属于实现阶段风险，不影响本次选型定案，但需在对应模块开发中验证。
+- 本决策使 `context.md` 第 8、12 节，`agent-rules.md` 第 2、4 节得以解除"技术栈未定"与"本周不写业务代码"的限制，进入第 10 周执行口径。
 
 ## 7. 不在本 ADR 范围
 

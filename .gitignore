@@ -16,4 +16,8 @@
 Thumbs.db
 Desktop.ini
 
-# Dependency and build output rules will be added after the stack is chosen.
+# Build output (Maven, chosen stack ADR-001)
+target/
+
+# Local agent workspace data
+.workbuddy/
