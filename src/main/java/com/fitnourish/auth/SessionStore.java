@@ -24,12 +24,6 @@ public class SessionStore {
 
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
 
-    public SessionStore() {
-        // 演示夹具：S3 测试以占位 token 表示 T-001 的学员会话，预置以便 AC-01-01 断言可执行。
-        // 真实项目不应硬编码会话，此处仅用于第 10 周演示级验收。
-        sessions.put("<student-session-T-001>", new Session("T-001", "学员"));
-    }
-
     public String create(String username, String role) {
         String token = UUID.randomUUID().toString();
         sessions.put(token, new Session(username, role));

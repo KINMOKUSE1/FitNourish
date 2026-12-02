@@ -16,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * T01 验收测试 — AC-01-01 / AC-01-02。
  * 断言逐条来自 spec/module-01-account-and-permission.md 第 5 节。
- * 本测试类在 S3 生成，S5 实现代码后才应转绿；当前阶段红灯为预期结果。
+ * 会话 token 一律取自 login 响应，不使用预置夹具（见 S8 评审 B1 整改）。
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -49,8 +49,18 @@ class AuthAcceptanceTest {
     @Test
     @DisplayName("AC-01-01 / 断言2-3: 学员只见学员入口")
     void ac0101_studentSeesOnlyStudentEntries() throws Exception {
+        // S8 整改：改用 login 返回的真实会话 token，不再依赖实现中的预置夹具。
+        // 断言口径不变（含学员、不含教练/管理员），仅加强会话来源的真实性。
+        String token = mockMvc.perform(post("/api/auth/login")
+                        .contentType("application/json")
+                        .content("{\"username\":\"T-001\",\"password\":\"correct-password\"}"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getHeader("Authorization");
+
+        assertThat(token).as("登录必须签发会话 token").isNotBlank();
+
         String entries = mockMvc.perform(get("/api/menu")
-                        .header("Authorization", "Bearer <student-session-T-001>"))
+                        .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
