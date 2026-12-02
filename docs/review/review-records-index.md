@@ -41,6 +41,7 @@
 | `merge-order-and-conflict-checklist.md` | 推荐合并顺序、SessionStore 冲突解法、远端/本地 SHA 差异 |
 | `s7-push-pr-summary.md` | 12 条 PR 的 S7（push + 开 PR）事实汇总，补齐 T02–T12 的 S7 记录缺口 |
 | `review-records-index.md`（本文件） | 16 份评审记录的分布索引 |
+| `pr-33-review.md` | 本汇总文档 PR 自身的双层评审记录（按 S8 口径补齐） |
 
 ---
 

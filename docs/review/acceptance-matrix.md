@@ -120,6 +120,7 @@
 | S4/S8 人工环节由 Agent 代执行 | 全部 12 条 | 未逐条人工核对断言 | 评审记录已如实标注；第 11 周强评审前建议人工抽查关键断言 |
 | **S7（push + 开 PR）缺独立记录** | T02–T12 共 11 条 | 各 `t0X-s3-s8.md` 只写 S1–S6 与 S8，S7 无落点 | **已补齐**：`docs/review/s7-push-pr-summary.md` 集中记录 12 条 PR 的推送方式、SHA、commit/文件数与链接 |
 | **远端/本地 head SHA 不一致** | T04、T07–T12 共 7 条 | API 逐文件上传（8 commits/CRLF）导致远端 SHA ≠ 本地（1 commit/LF） | **已记录**：文本逐行比对一致，仅换行差异；合并走本地 git，详见 `merge-order-and-conflict-checklist.md` 第八节 |
+| **T01 带入 4 个非代码文件** | T01 / #21 | ADR 001 状态 Proposed→Accepted、context/agent-rules 同步、T01 测试规格 md；此前只在 T01 分支可见 | **已记录**：合并 #21 才进 main；合并前 main 的 ADR 仍为 Proposed 属正常，详见 `merge-order-and-conflict-checklist.md` 第二节提示 |
 | 看板 12 张工单全部未入板、PR 未拖入 Review/Done | 全部 | 违反看板可追踪性评分项 | 需管理员授权；`yuforever88` 当前 READ 权限 |
 | 演示级实现（内存/硬编码凭据/固定样例值） | 全部 | 不得作为生产基础 | 已在各评审记录挂技术债 |
 | Surefire 偶发抖动 | T09 | 两次 Tests run: 0 / MojoExecutionException | 完整重跑稳定通过，记录已注明 |

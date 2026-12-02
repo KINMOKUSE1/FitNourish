@@ -43,6 +43,19 @@
 
 > 如果坚持按 Issue 号顺序（T03→T04→T05→T06→T07…）也可行，冲突数量不变，只是 T05 排在第 5 位。
 
+### ⚠ T01 打底会带入 4 个非代码文件（评审者须提前知悉）
+
+第二节表格里 T01 只写了"骨架三件套 + `.gitignore` + SessionStore + auth 模块"，但 T01 分支相对 `main` 还改了以下 **4 个非代码文件**。合并 PR #21 时它们会一并进入 `main`，属于决策级变更，不是普通实现细节：
+
+| 文件 | 改动 | 影响 |
+| --- | --- | --- |
+| `adr/001-technology-stack.md` | 状态 **Proposed → Accepted**，定案方案 B（Vue 3 + Spring Boot + MySQL + DeepSeek），新增第 6.2 节遗留探针 | 这是**开工门禁 S2 的解除动作**；当前 `main` 上 ADR 仍是 Proposed，合并 #21 后才变 Accepted |
+| `context.md` | 第 8/12 节同步方案 B，变更记录加 2026-12-02 条目 | 与 ADR 状态保持一致 |
+| `agent-rules.md` | 第 2/7 节改为"第 10 周起可写业务代码" | 执行口径从"第 9 周不写代码"切换 |
+| `tests/T01-auth-acceptance-tests.md` | S3 测试规格（4 用例映射 AC-01-01/02） | `tests/` 目录唯一一份测试规格文档（T02–T12 直接写 JUnit 类，未另写规格 md） |
+
+**评审提示**：这 4 个文件此前只在 T01 分支可见，评审者若只看 `main` 会看到 ADR 仍为 Proposed，与文档汇总里"方案 B 已定案"的口径不一致。该不一致在合并 #21 后自然消解；在合并前请勿据 `main` 的 ADR 状态判断 S2 门禁未过。
+
 ---
 
 ## 三、冲突处理细则：`SessionStore.java`
