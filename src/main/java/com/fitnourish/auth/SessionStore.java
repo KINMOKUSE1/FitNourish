@@ -24,6 +24,8 @@ public class SessionStore {
 
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
 
+    // S8 整改：移除了预置的学员会话夹具。会话只能由 login 签发，
+    // 测试必须用真实 token 访问，避免"登录失效时测试仍然通过"。
     public String create(String username, String role) {
         String token = UUID.randomUUID().toString();
         sessions.put(token, new Session(username, role));
