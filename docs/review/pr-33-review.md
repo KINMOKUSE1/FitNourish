@@ -31,7 +31,7 @@
 | --- | --- | --- | --- |
 | **B1** | 阻塞 | 合并清单第二节只写 T01 带入"骨架三件套 + .gitignore + SessionStore + auth"，遗漏 4 个非代码文件（ADR 001 Proposed→Accepted、context、agent-rules、T01 测试规格）。评审者若只看 main 会看到 ADR 仍 Proposed，与文档"方案 B 已定案"口径矛盾 | **已整改**：合并清单第二节新增"⚠ T01 打底会带入 4 个非代码文件"专节，逐文件列改动与影响；验收对照表横向共性问题同步交叉引用 |
 | M1 | 主要 | 本 PR 自身缺评审记录（13 条 PR 中唯一没有） | **已整改**：新建本记录 `pr-33-review.md`，并加入 `review-records-index.md` 第二节 |
-| m1 | 次要 | PR 显示 4 commits 而非 1（API 逐文件上传痕迹） | 接受；与 T04/T07–T12 同类，内容与本地提交一致，已核验 |
+| m1 | 次要 | PR 显示 4 commits 而非 1（API 逐文件上传痕迹） | 接受；与 T04/T07–T12 同类，内容与本地提交一致，已核验。**23:10 补充**：文档分支 API 上传后 head 已与本地 `484a3f62c` 对齐，PR 现为 2 commits（对应本地两次提交），无需 force push |
 
 ### 整改验证
 

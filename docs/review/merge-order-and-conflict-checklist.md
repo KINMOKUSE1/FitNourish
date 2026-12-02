@@ -16,7 +16,7 @@
 | 骨架三件套 12 分支完全相同 | `pom.xml` / `FitNourishApplication.java` / `SecurityConfig.java` 的 blob hash 全分支一致 | **不冲突**，合并后保留一份即可 |
 | `SessionStore` 有 5 个版本 | 无 `usernameOf`：`a42e857`（T01/T02/T05）；带旧注释 `usernameOf`：T03=`f610e9f`、T04=`279b810`、T06=`318669`；带通用注释 `usernameOf`：`c92c2c5e`（T07/T08/T09/T10/T11/T12 六条完全相同） | **只有 T03/T04/T06 相互冲突**；T07–T12 六条之间不冲突 |
 | `.gitignore` 只有 T01 改过 | 加了 `target/` 和 `.workbuddy/` 忽略；其余分支未动 | **不冲突**，随第一条合并带入即可 |
-| 7 条 PR 的远端 head SHA 与本地分支不同 | T04 / T07–T12 用 API 逐文件上传，远端 8 commits（CRLF），本地 1 commit（LF） | **不影响冲突判定**（文本一致），但影响合并入口选择，见第八节 |
+| ~~7 条 PR 的远端 head SHA 与本地分支不同~~ | ~~T04 / T07–T12 用 API 逐文件上传，远端 8 commits（CRLF），本地 1 commit（LF）~~ | **已消解（2026-12-02 23:10）**：force push 后 13 条 PR head SHA 全部与本地一致，见第八节历史记录 |
 
 **结论**：唯一需要人工处理的冲突是 `SessionStore.java` 的 `usernameOf()`，集中在 **T03/T04/T06** 三条老分支。T07–T12 用的是通用注释版本，彼此一致，不产生冲突。
 
@@ -140,7 +140,7 @@ grep -c 'public String usernameOf' src/main/java/com/fitnourish/auth/SessionStor
 ## 六、收尾待办
 
 1. **看板欠账**：12 张工单（#9–#20）一张都没入看板；`yuforever88` 对项目看板是 READ 权限，写入 FORBIDDEN。需管理员授权或代操作。
-2. **PR #24 的 8 个 commits**：因 git 协议 502 改用 API 逐文件上传所致；T07–T12 同样通过 API 推送，内容为 8 文件/单 PR。逐条 PR 的推送方式、远端/本地 SHA、commit 数见 `s7-push-pr-summary.md`。
+2. ~~**PR #24 的 8 个 commits**~~：~~因 git 协议 502 改用 API 逐文件上传所致；T07–T12 同样通过 API 推送~~。**已消解（23:10 force push）**：这 7 条 PR 的 commits 现为 1，与本地整合提交一致；推送前的远端/本地 SHA、commit 数作为历史记录见 `s7-push-pr-summary.md` 与第八节。
 3. **演示级技术债**：内存存储、硬编码凭据、`permitAll()`、预置样例数据、固定时间值——全部不得作为生产基础，见各 PR 评审记录。
 4. **Java 版本偏差**：ADR 方案 B 写 Java 21，本机只有 Java 17，`pom.xml` 用 17 并已标注。
 5. **Surefire 偶发抖动**：T09 出现过两次 `Tests run: 0` / MojoExecutionException，完整重跑稳定通过；合并后测试需以完整重跑结果为准。
@@ -166,9 +166,11 @@ git -C "$D" commit -m "merge: 解决 SessionStore usernameOf 冲突"
 
 ---
 
-## 八、远端与本地分支的 SHA 差异（2026-12-02 查漏补缺补记）
+## 八、远端与本地分支的 SHA 差异（历史记录，2026-12-02 已消解）
 
-### 事实
+> **状态更新（2026-12-02 23:10）**：用户授权 force push 后，7 条差异分支已全部用 `--force-with-lease` 同步本地历史，**13 条 PR 的 head SHA 现均与本地分支一致，全部 open**。本章保留为历史记录；下表的"差异"是推送前的事实，不再是当前状态。第八节开头的硬事实表与收尾待办中的差异行同样按历史理解。
+
+### 推送前的事实（已消解）
 
 实测 GitHub REST API 的 12 条 PR head SHA 与本地同名分支 SHA，7 条不一致：
 
@@ -197,5 +199,13 @@ git -C "$D" commit -m "merge: 解决 SessionStore usernameOf 冲突"
 1. **冲突判定不受影响**：本清单第一/三节基于本地 blob 比对，换行差异不改变语义；`SessionStore.usernameOf()` 的 add/add 冲突仍只发生在 T03/T04/T06。
 2. **合并入口建议走本地 git**：第七节的命令模板在本地分支上 merge，得到 LF 版本文件；若在 GitHub 网页端点 Merge，得到的是 CRLF 版本。两者功能等价，但混用会让后续 diff 噪音变大。
 3. **合并前检查**：无论从哪端合并，都执行第三节的 `grep -c 'public String usernameOf'` 确认只保留一份方法。
+
+### 已执行的同步（2026-12-02 23:10）
+
+- 用户明确授权"把本地 git 历史同步到远端，force push 那 8 条"。
+- 先备份 8 条远端分支 SHA；实测发现文档分支 `docs/week10-review-summary` 已因 API 逐文件上传与本地一致（同为 `484a3f62c`），实际需推 7 条业务分支。
+- git 通道恢复，用 `git push --force-with-lease=<ref>:<备份 SHA>` 逐条推送（先 T04 试点验证 PR 仍 open，再推其余 6 条），全部成功。
+- 推送后全量验证 13 条 PR：**head SHA 与本地分支 100% 一致，state 全部 open**；7 条分支 PR commits 从 8 变 1，files 保持 8；文档分支 PR #33 为 2 commits / 5 files。
+- 回滚信息：推送前 SHA 备份在 `C:\Users\85737\AppData\Local\Temp\pre-force-push-sha.json`（临时目录，非仓库文件）。
 
 > 完整逐条数据见 `docs/review/s7-push-pr-summary.md` 第一节。

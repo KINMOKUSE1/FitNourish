@@ -4,6 +4,7 @@
 - 补齐原因：T02–T12 的 11 份 `t0X-s3-s8.md` 只写了 S1–S6 与 S8，**S7（push + 开 PR）没有落到任何评审记录里**；T01 有独立的 `t01-s7-push-pr.md`。本表把 12 条 PR 的 S7 事实集中记录，避免过程分评分项缺证据。
 - 数据来源：GitHub REST API（`GET /repos/KINMOKUSE1/FitNourish/pulls/{n}`，逐条实查 2026-12-02）+ 本地 `git rev-parse` + `git ls-tree`。
 - 口径：只记录已发生的执行事实，不含人工裁决；看板与 reviewer 状态如实标注为未执行。
+- **状态更新（2026-12-02 23:10）**：下表"远端 head SHA / SHA 一致"列是 **force push 之前**的快照。用户授权后已用 `--force-with-lease` 把 7 条差异分支的本地历史推到远端，13 条 PR 的 head SHA 现全部与本地一致、全部 open；这 7 条 PR 的 commits 从 8 变为 1。推送前的 SHA 保留为历史记录，不再代表当前远端状态。
 
 ---
 
