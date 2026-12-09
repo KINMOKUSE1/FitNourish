@@ -1,5 +1,18 @@
 # FitNourish
 
+## MVP1 本地演示与测试
+
+当前分支提供 Spring Boot + H2 文件数据库与中文静态页面。运行需要 Java 17，首次构建需要网络下载 Maven 和依赖。
+
+- Windows 双击 start-demo.cmd，访问 http://127.0.0.1:8081 。保持后端终端运行。
+- 演示账号 t001（学员）、c001（教练）、a001（管理员），密码均为 demo1234。
+- 后端自动化测试执行 backend-test.cmd，详细覆盖和结果见 [测试说明](docs/test/mvp1-tests.md)。
+- 数据位于项目 data/，管理员页面可重置虚构演示数据。
+- AI 当前使用明确标记的模拟输出，教练转人工审阅后可发布。指导关系暂采用管理员建立、教练结束的演示规则，待团队确认。
+- [交叉验收记录](docs/week11/mvp1-acceptance.md)及三份复盘整改文档位于 docs/week11/。
+
+下文保留早期文档与课程阶段记录，其“待实现”“无启动入口”等阶段说明以本节和实际源码为准。
+
 **AI-Assisted Fitness and Nutrition Coaching System**
 
 软件工程课程项目：帮助教练借助 AI 制定训练与饮食方案，并通过学员执行记录和反馈持续调整指导。

@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.fitnourish.demo.DemoWalkthroughTest
+-------------------------------------------------------------------------------
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.455 s -- in com.fitnourish.demo.DemoWalkthroughTest

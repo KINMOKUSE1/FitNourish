@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>FitNourish · AI 辅助健身与营养指导</title>
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <div id="boot" class="boot-screen" aria-live="polite">
+    <div class="boot-mark">FN</div>
+    <p>正在连接 FitNourish 服务…</p>
+  </div>
+
+  <section id="login-view" class="login-view" hidden>
+    <div class="login-brand">
+      <div class="brand-lockup">
+        <span class="brand-mark">FN</span>
+        <span class="brand-name">FitNourish</span>
+      </div>
+      <div class="login-copy">
+        <p class="eyebrow">AI-ASSISTED COACHING</p>
+        <h1>把训练计划、<br />饮食建议与每一次反馈<br /><em>连成一条闭环。</em></h1>
+        <p class="login-sub">教练确认发布，学员执行记录，数据决定下一周期。AI 只生成草稿，正式内容始终由教练把关。</p>
+      </div>
+      <ul class="login-points">
+        <li><span>01</span>三角色权限，入口随登录角色变化</li>
+        <li><span>02</span>草稿与已发布分离，历史版本不被覆盖</li>
+        <li><span>03</span>AI 模拟结果显式标识，不可直接发布</li>
+      </ul>
+      <p class="login-foot">课程项目 · MVP1 · 演示数据均为虚构</p>
+    </div>
+
+    <div class="login-panel">
+      <form id="login-form" class="login-card" novalidate>
+        <p class="eyebrow">WELCOME BACK</p>
+        <h2>登录 FitNourish</h2>
+        <p class="muted">使用管理员创建的账号登录。系统会按服务端返回的角色展示入口。</p>
+        <div id="login-notice" class="notice" hidden></div>
+        <label class="field">
+          <span>账号</span>
+          <input id="login-username" name="username" autocomplete="username" placeholder="请输入账号" required />
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required />
+        </label>
+        <button id="login-submit" class="btn btn-primary btn-block" type="submit">登录</button>
+        <div class="demo-accounts">
+          <p class="demo-title">演示账号 <span>密码统一为 demo1234</span></p>
+          <div class="demo-buttons">
+            <button type="button" data-demo-user="t001">学员 T-001</button>
+            <button type="button" data-demo-user="c001">教练 C-001</button>
+            <button type="button" data-demo-user="a001">管理员 A-001</button>
+          </div>
+        </div>
+        <p class="login-hint">账号来自后端虚构种子数据；点击上方演示账号可填入用户名，登录仍由后端校验。</p>
+      </form>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-mark small">FN</span>
+        <div>
+          <strong>FitNourish</strong>
+          <small>MVP1 工作台</small>
+        </div>
+      </div>
+      <nav id="side-nav" class="side-nav" aria-label="主导航"></nav>
+      <div class="sidebar-foot">
+        <p class="sidebar-note">所有业务数据均从后端读取。草稿仅供教练处理，学员只能看到已发布内容。</p>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <button id="menu-toggle" class="icon-btn menu-toggle" type="button" aria-label="打开导航">☰</button>
+        <div class="topbar-title">
+          <span id="page-kicker" class="page-kicker">工作台</span>
+          <h2 id="page-title">概览</h2>
+        </div>
+        <div class="topbar-actions">
+          <span id="ai-mode-badge" class="pill pill-ai" hidden>AI 模拟模式</span>
+          <div class="user-chip">
+            <span id="user-avatar" class="avatar">?</span>
+            <div>
+              <strong id="user-name">未登录</strong>
+              <small id="user-role">—</small>
+            </div>
+          </div>
+          <button id="logout-btn" class="btn btn-ghost" type="button">退出</button>
+        </div>
+      </header>
+      <main id="main-view" class="content" tabindex="-1">
+        <div class="loading-card"><span class="spinner"></span>正在加载…</div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
