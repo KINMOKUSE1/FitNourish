@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.fitnourish.admin.AdminBasicsTest
+-------------------------------------------------------------------------------
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.35 s -- in com.fitnourish.admin.AdminBasicsTest

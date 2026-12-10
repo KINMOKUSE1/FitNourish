@@ -17,3 +17,12 @@ Thumbs.db
 Desktop.ini
 
 # Dependency and build output rules will be added after the stack is chosen.
+
+# Java build, local database and development tools
+target/
+data/
+*.mv.db
+*.trace.db
+node_modules/
+.idea/
+.vscode/
