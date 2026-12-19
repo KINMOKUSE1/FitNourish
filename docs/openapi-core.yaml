@@ -1,0 +1,1265 @@
+openapi: 3.1.0
+info:
+  title: FitNourish 核心接口评审稿
+  version: 0.1.0-draft
+  description: 核心链路的设计样本，未部署。其余资源见 api.md。所有有副作用的请求均校验来源和 CSRF 请求头。
+servers:
+- url: /api/v1
+security:
+- session: []
+paths:
+  /accounts:
+    post:
+      operationId: register
+      summary: 创建固定角色账号
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/WriteIntent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Signup'
+      responses:
+        '201':
+          description: 创建固定角色账号
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Identity'
+        '400':
+          $ref: '#/components/responses/E400'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /sessions:
+    post:
+      operationId: login
+      summary: 登录并返回当前身份
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/WriteIntent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+      responses:
+        '200':
+          description: 登录并返回当前身份
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Identity'
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: 设置 fn_session。remember 决定持久性。
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /sessions/current:
+    delete:
+      operationId: logout
+      summary: 撤销当前会话，过期时同样成功
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/WriteIntent'
+      responses:
+        '204':
+          description: 成功，无正文
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: 清除 fn_session。
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /me:
+    get:
+      operationId: getIdentity
+      summary: 获取当前身份
+      responses:
+        '200':
+          description: 获取当前身份
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Identity'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /me/password:
+    put:
+      operationId: changePassword
+      summary: 改密并撤销现有会话
+      parameters:
+      - $ref: '#/components/parameters/WriteIntent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+      responses:
+        '204':
+          description: 成功，无正文
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: 清除 fn_session。
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /invitations:
+    post:
+      operationId: createInvite
+      summary: 教练生成单次邀请，码仅在创建时返回
+      parameters:
+      - $ref: '#/components/parameters/WriteIntent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InviteCreate'
+      responses:
+        '201':
+          description: 教练生成单次邀请，码仅在创建时返回
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Invite'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /invitations/{invitationId}:
+    delete:
+      operationId: revokeInvite
+      summary: 撤销未使用的邀请
+      parameters:
+      - name: invitationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WriteIntent'
+      responses:
+        '204':
+          description: 成功，无正文
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /invitations/preview:
+    post:
+      operationId: previewInvite
+      summary: 学员确认前查看介绍、共享范围及当前关系
+      parameters:
+      - $ref: '#/components/parameters/WriteIntent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InviteCode'
+      responses:
+        '200':
+          description: 学员确认前查看介绍、共享范围及当前关系
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvitePreview'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /invitations/accept:
+    post:
+      operationId: acceptInvite
+      summary: 原子接受邀请，首次绑定时原关系传 null
+      parameters:
+      - $ref: '#/components/parameters/WriteIntent'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InviteAccept'
+      responses:
+        '201':
+          description: 原子接受邀请，首次绑定时原关系传 null
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relationship'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /relationships/{relationshipId}/end:
+    post:
+      operationId: endRelationship
+      summary: 任一方确认结束本段关系
+      parameters:
+      - name: relationshipId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WriteIntent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmEnd'
+      responses:
+        '204':
+          description: 成功，无正文
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /drafts/{draftId}/preview:
+    post:
+      operationId: previewDelivery
+      summary: 预览替换，有冲突时 previewId 为 null
+      parameters:
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WriteIntent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewInput'
+      responses:
+        '200':
+          description: 预览替换，有冲突时 previewId 为 null
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preview'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /drafts/{draftId}/deliver:
+    post:
+      operationId: deliverPlan
+      summary: 复查预览依据并交付新版本
+      parameters:
+      - name: draftId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WriteIntent'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Deliver'
+      responses:
+        '201':
+          description: 复查预览依据并交付新版本
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlanVersion'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /workouts:
+    post:
+      operationId: startWorkout
+      summary: 开始训练，slotId 为空表示自主记录
+      parameters:
+      - $ref: '#/components/parameters/WriteIntent'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StartWorkout'
+      responses:
+        '201':
+          description: 开始训练，slotId 为空表示自主记录
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /workouts/{workoutId}/exercises/{exerciseOrder}/sets/{setNo}:
+    put:
+      operationId: saveSet
+      summary: 保存指定组，序号从 1 开始，返回更新后的训练摘要
+      parameters:
+      - name: workoutId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: exerciseOrder
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - name: setNo
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      - $ref: '#/components/parameters/WriteIntent'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetInput'
+      responses:
+        '200':
+          description: 保存指定组，序号从 1 开始，返回更新后的训练摘要
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workout'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /meals/{mealId}:
+    put:
+      operationId: saveMeal
+      summary: 按客户端生成的标识保存整餐，首次修订号为 0
+      parameters:
+      - name: mealId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WriteIntent'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MealInput'
+      responses:
+        '200':
+          description: 按客户端生成的标识保存整餐，首次修订号为 0
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meal'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /photos/{photoId}/grants/{relationshipId}:
+    put:
+      operationId: sharePhoto
+      summary: 学员为当前关系授权单张照片
+      parameters:
+      - name: photoId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: relationshipId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WriteIntent'
+      responses:
+        '200':
+          description: 学员为当前关系授权单张照片
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoGrant'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+    delete:
+      operationId: unsharePhoto
+      summary: 撤回该照片的历史共享权限
+      parameters:
+      - name: photoId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: relationshipId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WriteIntent'
+      responses:
+        '204':
+          description: 成功，无正文
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+  /conversations/{conversationId}/messages:
+    post:
+      operationId: sendMessage
+      summary: 按发送者和客户端消息标识去重
+      parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/WriteIntent'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageInput'
+      responses:
+        '201':
+          description: 按发送者和客户端消息标识去重
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: fn_session
+  parameters:
+    WriteIntent:
+      name: X-FitNourish-Request
+      in: header
+      required: true
+      schema:
+        type: string
+        const: web
+      description: 同源写请求自定义头，服务端同时检查可信来源，禁止跨域凭据通配。
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: 同一意图的重试沿用原键。改变内容后使用新键。
+  schemas:
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
+        fields:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+              minLength: 1
+    Signup:
+      type: object
+      additionalProperties: false
+      required:
+      - email
+      - password
+      - role
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+        role:
+          type: string
+          enum:
+          - coach
+          - student
+    Login:
+      type: object
+      additionalProperties: false
+      required:
+      - email
+      - password
+      - remember
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+        remember:
+          type: boolean
+    Identity:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - role
+      - email
+      - mustChangePassword
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum:
+          - student
+          - coach
+          - admin
+        email:
+          type: string
+          format: email
+        mustChangePassword:
+          type: boolean
+    PasswordChange:
+      type: object
+      additionalProperties: false
+      required:
+      - currentPassword
+      - newPassword
+      properties:
+        currentPassword:
+          type: string
+          minLength: 1
+          writeOnly: true
+        newPassword:
+          type: string
+          minLength: 1
+          writeOnly: true
+    InviteCreate:
+      type: object
+      additionalProperties: false
+      required:
+      - expiresAt
+      properties:
+        expiresAt:
+          type: string
+          format: date-time
+    Invite:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - code
+      - expiresAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          minLength: 1
+        expiresAt:
+          type: string
+          format: date-time
+    InviteCode:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      properties:
+        code:
+          type: string
+          minLength: 1
+    InvitePreview:
+      type: object
+      additionalProperties: false
+      required:
+      - coachId
+      - displayName
+      - introduction
+      - sharingNotice
+      - currentRelationshipId
+      properties:
+        coachId:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+          minLength: 1
+        introduction:
+          type: string
+        sharingNotice:
+          type: string
+          minLength: 1
+        currentRelationshipId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    InviteAccept:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - expectedRelationshipId
+      properties:
+        code:
+          type: string
+          minLength: 1
+        expectedRelationshipId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+    Relationship:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - coachId
+      - studentId
+      - startedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        coachId:
+          type: string
+          format: uuid
+        studentId:
+          type: string
+          format: uuid
+        startedAt:
+          type: string
+          format: date-time
+    ConfirmEnd:
+      type: object
+      additionalProperties: false
+      required:
+      - confirm
+      properties:
+        confirm:
+          type: boolean
+          const: true
+    PreviewInput:
+      type: object
+      additionalProperties: false
+      required:
+      - effectiveFrom
+      - draftRevision
+      properties:
+        effectiveFrom:
+          type: string
+          format: date
+        draftRevision:
+          type: integer
+          minimum: 1
+    PlanChange:
+      type: object
+      additionalProperties: false
+      required:
+      - date
+      - action
+      - description
+      properties:
+        date:
+          type: string
+          format: date
+        action:
+          type: string
+          enum:
+          - replace
+          - remove
+          - add
+        description:
+          type: string
+          minLength: 1
+    Preview:
+      type: object
+      additionalProperties: false
+      required:
+      - previewId
+      - kind
+      - studentId
+      - effectiveFrom
+      - changes
+      - conflicts
+      properties:
+        previewId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - training
+          - nutrition
+        studentId:
+          type: string
+          format: uuid
+        effectiveFrom:
+          type: string
+          format: date
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlanChange'
+        conflicts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Error'
+          description: 有冲突时禁止交付。
+    Deliver:
+      type: object
+      additionalProperties: false
+      required:
+      - previewId
+      - draftRevision
+      properties:
+        previewId:
+          type: string
+          format: uuid
+        draftRevision:
+          type: integer
+          minimum: 1
+    PlanVersion:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - studentId
+      - kind
+      - start
+      - end
+      - publishedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        studentId:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+          - training
+          - nutrition
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
+        publishedAt:
+          type: string
+          format: date-time
+    StartWorkout:
+      type: object
+      additionalProperties: false
+      required:
+      - slotId
+      - performedOn
+      properties:
+        slotId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        performedOn:
+          type: string
+          format: date
+    Workout:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - slotId
+      - revision
+      - performedOn
+      - status
+      - completedSets
+      - volumeKg
+      properties:
+        id:
+          type: string
+          format: uuid
+        slotId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        performedOn:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - in_progress
+          - completed
+          - partial
+          - skipped
+        completedSets:
+          type: integer
+          minimum: 0
+        volumeKg:
+          type: number
+          minimum: 0
+    SetInput:
+      oneOf:
+      - type: object
+        additionalProperties: false
+        required:
+        - exerciseVersionId
+        - revision
+        - mode
+        - kg
+        - reps
+        properties:
+          exerciseVersionId:
+            type: string
+            format: uuid
+          revision:
+            type: integer
+            minimum: 1
+          mode:
+            const: weighted
+          kg:
+            type: number
+            exclusiveMinimum: 0
+          reps:
+            type: integer
+            minimum: 1
+      - type: object
+        additionalProperties: false
+        required:
+        - exerciseVersionId
+        - revision
+        - mode
+        - reps
+        properties:
+          exerciseVersionId:
+            type: string
+            format: uuid
+          revision:
+            type: integer
+            minimum: 1
+          mode:
+            const: bodyweight
+          reps:
+            type: integer
+            minimum: 1
+      - type: object
+        additionalProperties: false
+        required:
+        - exerciseVersionId
+        - revision
+        - mode
+        - seconds
+        properties:
+          exerciseVersionId:
+            type: string
+            format: uuid
+          revision:
+            type: integer
+            minimum: 1
+          mode:
+            const: timed
+          seconds:
+            type: integer
+            minimum: 1
+    FoodItem:
+      type: object
+      additionalProperties: false
+      required:
+      - foodVersionId
+      - grams
+      properties:
+        foodVersionId:
+          type: string
+          format: uuid
+        grams:
+          type: number
+          exclusiveMinimum: 0
+    MealInput:
+      oneOf:
+      - type: object
+        additionalProperties: false
+        required:
+        - revision
+        - mealSlotId
+        - name
+        - eatenOn
+        - status
+        - items
+        properties:
+          revision:
+            type: integer
+            minimum: 0
+          mealSlotId:
+            type:
+            - string
+            - 'null'
+            format: uuid
+          name:
+            type: string
+            minLength: 1
+          eatenOn:
+            type: string
+            format: date
+          status:
+            const: recorded
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/FoodItem'
+            minItems: 1
+      - type: object
+        additionalProperties: false
+        required:
+        - revision
+        - mealSlotId
+        - name
+        - eatenOn
+        - status
+        - items
+        properties:
+          revision:
+            type: integer
+            minimum: 0
+          mealSlotId:
+            type: string
+            format: uuid
+          name:
+            type: string
+            minLength: 1
+          eatenOn:
+            type: string
+            format: date
+          status:
+            const: skipped
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/FoodItem'
+            maxItems: 0
+    NutritionTotals:
+      type: object
+      additionalProperties: false
+      required:
+      - kcal
+      - proteinG
+      - fatG
+      - carbsG
+      properties:
+        kcal:
+          type: number
+          minimum: 0
+        proteinG:
+          type: number
+          minimum: 0
+        fatG:
+          type: number
+          minimum: 0
+        carbsG:
+          type: number
+          minimum: 0
+    Meal:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - revision
+      - mealSlotId
+      - name
+      - eatenOn
+      - status
+      - items
+      - totals
+      properties:
+        id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 1
+        mealSlotId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+        eatenOn:
+          type: string
+          format: date
+        status:
+          type: string
+          enum:
+          - recorded
+          - skipped
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FoodItem'
+        totals:
+          $ref: '#/components/schemas/NutritionTotals'
+    PhotoGrant:
+      type: object
+      additionalProperties: false
+      required:
+      - relationshipId
+      - photoId
+      - grantedAt
+      properties:
+        relationshipId:
+          type: string
+          format: uuid
+        photoId:
+          type: string
+          format: uuid
+        grantedAt:
+          type: string
+          format: date-time
+    MessageInput:
+      type: object
+      additionalProperties: false
+      required:
+      - clientMessageId
+      - body
+      properties:
+        clientMessageId:
+          type: string
+          format: uuid
+        body:
+          type: string
+          pattern: \S
+          minLength: 1
+    Message:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - clientMessageId
+      - seq
+      - senderId
+      - body
+      - sentAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        clientMessageId:
+          type: string
+          format: uuid
+        seq:
+          type: integer
+          minimum: 1
+        senderId:
+          type: string
+          format: uuid
+        body:
+          type: string
+          minLength: 1
+        sentAt:
+          type: string
+          format: date-time
+  responses:
+    E400:
+      description: 请求无法解析
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E401:
+      description: 凭据错误或登录状态失效
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E403:
+      description: 角色不允许、临时凭据受限或来源检查失败
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E404:
+      description: 资源不存在或不可见
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E409:
+      description: 当前状态冲突、修订过期或幂等键被用于不同内容
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E422:
+      description: 输入或业务条件不满足
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

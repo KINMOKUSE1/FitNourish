@@ -10,8 +10,11 @@ FitNourish 采用单一领域上下文。
 
 - [GLOSSARY.md](../../GLOSSARY.md)
 - [docs/product.md](../product.md)
-- [共享架构、数据约束与 API 约定](../architecture.md)
-- [交互设计记录](../interaction.md)
+- [已确认的技术选型](../tech-stack.md)
+- [共享架构](../architecture.md)
+- [数据库设计与关键约束](../database.md)
+- [HTTP 接口清单](../api.md)及[核心 OpenAPI 评审稿](../openapi-core.yaml)
+- [临时交互原型记录](../interaction.md)
 - [需求规格与开发任务](https://github.com/KINMOKUSE1/FitNourish/issues/47)
 - `docs/adr/` 下与当前任务相关的决策记录
 - 已存在的相关架构、数据模型和 API 契约

@@ -59,7 +59,7 @@ AI 根据学员档案分别起草训练计划和营养计划。教练可以用�
 
 ## 需求决策
 
-正式需求和验收标准见 [GitHub 需求规格](https://github.com/KINMOKUSE1/FitNourish/issues/47)，开发任务见其子 Issue。实施前参考[交互设计记录](interaction.md)与[共享架构](architecture.md)。
+正式需求和验收标准见 [GitHub 需求规格](https://github.com/KINMOKUSE1/FitNourish/issues/47)，开发任务见其子 Issue。工程依据从[已确认技术选型](tech-stack.md)进入，再评审[共享架构](architecture.md)、[数据模型](database.md)和[接口契约](api.md)。临时[交互原型](interaction.md)仅用于讨论，正式编码前由用户集中完成 UI/UX 设计并确认。
 
 [需求决策地图](https://github.com/KINMOKUSE1/FitNourish/issues/36)已完成十项需求决策。各项业务规则以对应子 Issue 的结论为准。前四轮由用户逐项确认，后续按用户授权采用推荐方案。[完整演示与验收场景](https://github.com/KINMOKUSE1/FitNourish/issues/46)列出了开发完成后要验证的结果。
 

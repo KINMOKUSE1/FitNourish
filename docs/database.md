@@ -1,0 +1,144 @@
+# PostgreSQL 数据库设计
+
+**评审稿 · 2026-12-20**　对应[系统架构](architecture.md)与[接口清单](api.md)。这是逻辑模型及关键约束示例，尚未生成 SQLAlchemy 模型或 Alembic 迁移。
+
+## 建模约定
+
+- 主要对象使用 UUID。事件时间点用 timestamptz，按 UTC 交换。训练日、餐次日期和计划起止日用 date，按北京时间划日。业务范围含首尾日，数据库以左闭右开的 daterange 存储。例如 1 月 1–31 日存为 [1 月 1 日, 2 月 1 日)。
+- 表格省略通用主键 id 与创建时间。可编辑资源包含递增 revision，写入需匹配所见修订。计数为整数，重量、摄入量和营养值使用 numeric 定点，单位写在字段名中。先汇总再舍入。不得用零代替未知。
+- 关联列默认有外键。涉及多表归属的引用用复合外键核对学员，父表提供对应唯一键。删除或停用公共资源不级联清除实绩。角色和资源访问由应用检查，数据库约束用于兜住跨请求的一致性。
+- 可编辑草稿允许不完整，训练与营养分别用带版本标识的结构化 JSONB 保存。交付时校验并拆成可查询的安排。正文快照只读，进度统计从实际记录推导。
+
+## 主要关系
+
+```mermaid
+erDiagram
+    ACCOUNT ||--o{ SESSION : owns
+    ACCOUNT ||--o{ INVITATION : issues
+    INVITATION ||--o| COACHING_RELATIONSHIP : establishes
+    ACCOUNT ||--o{ COACHING_RELATIONSHIP : student
+    ACCOUNT ||--o{ COACHING_RELATIONSHIP : coach
+    COACHING_RELATIONSHIP ||--o{ PLAN_DRAFT : scopes
+    PLAN_DRAFT ||--o| PLAN_VERSION : publishes
+    PLAN_VERSION ||--o| PLAN_WINDOW : applies
+    PLAN_VERSION ||--o{ WORKOUT_SLOT : schedules
+    PLAN_VERSION ||--o{ NUTRITION_DAY : targets
+    NUTRITION_DAY ||--|{ MEAL_SLOT : includes
+    WORKOUT_SLOT o|--o| WORKOUT_LOG : fulfills
+    WORKOUT_LOG ||--o{ SET_LOG : contains
+    MEAL_SLOT o|--o| MEAL_LOG : fulfills
+    MEAL_LOG ||--o{ INTAKE_ITEM : contains
+    FOOD_VERSION ||--o{ INTAKE_ITEM : values
+    EXERCISE_VERSION ||--o{ SET_LOG : measures
+    ACCOUNT ||--o{ MEASUREMENT : records
+    ACCOUNT ||--o{ PROGRESS_PHOTO : owns
+    PROGRESS_PHOTO ||--o{ PHOTO_GRANT : shares
+    COACHING_RELATIONSHIP ||--o{ PHOTO_GRANT : receives
+    COACHING_RELATIONSHIP ||--o{ MESSAGE : scopes
+```
+
+图中列出主干关系，具体表名和从属关系以下表为准。
+
+## 账号、指导关系和档案
+
+| 表 | 关键字段 | 规则与查询 |
+| --- | --- | --- |
+| accounts | email_key、role、password_hash、disabled_at、must_change_password | 规范邮箱唯一。角色固定。改密、重置或禁用撤销已有会话 |
+| sessions | account_id、token_digest、expires_at、revoked_at、remember | 摘要唯一。按账号查找有效会话，过期和撤销独立判断 |
+| invitations | coach_id、code_digest、expires_at、revoked_at、consumed_at | 码摘要唯一，消费前检查教练可用、未过期、未撤销且未被使用 |
+| coaching_relationships | invitation_id、student_id、coach_id、started_at、ended_at、ended_by | invitation_id 唯一。每个学员最多一条未结束关系。教练与学员不可为同一账号 |
+| coach_profiles | coach_id、display_name、avatar_id、bio、specialties、experience_years、credentials、contact | 每位教练一份。受邀者仅见公开介绍，自述资质不能显示为平台认证 |
+| student_profiles | student_id、display_name、avatar_id、birth_date、sex、height_cm、activity_level、training、diet、limitations | 每位学员一份。后三组按[档案字段表](https://github.com/KINMOKUSE1/FitNourish/issues/38)分组校验。缺项允许保存，单独检查两类计划资格 |
+| coach_notes | relationship_id、author_id、body | 作者须为该段关系的教练。读取只允许作者，不能随学员转移 |
+| measurements | student_id、metric、value、measured_at | 指标包含体重 kg、体脂率 %、各位置围度 cm。按学员、指标、测量时间降序取最新，时间相同以修订规则纠错，补录不覆盖较新值 |
+| goals | student_id、primary_goal、baseline_kg、target_kg、starts_on、deadline、other_goals、ended_at | 新阶段冻结基线，保留旧阶段。体重目标可空，起点等于目标时单独表示保持 |
+| private_files | owner_id、storage_key、media_type、size_bytes、thumbnail_key、deleted_at | 底层位置唯一，不对外返回。头像与进度照片按各自用途鉴权 |
+| progress_photos | student_id、file_id、captured_on、angle、origin_relationship_id | 标明所属学员、拍摄日、角度及可空的上传时关系。上传前已有的照片不因补录自动共享 |
+| photo_grants | photo_id、relationship_id、granted_at、revoked_at | 核对同一学员。按照片与关系限定有效授权。撤销和关系结束任一成立即失效 |
+
+## 公共资源与计划
+
+| 表 | 关键字段 | 约束 |
+| --- | --- | --- |
+| exercises、foods | name_key、current_version_id、disabled_at，foods 另有 food_state | 动作按名称，食物按名称和食物状态去重。当前指针只能引用本条目的版本 |
+| exercise_versions | exercise_id、version_no、name、body_part、equipment、measure_kind、instructions | 条目和版本号唯一。计量为负重次数、徒手次数、计时 |
+| food_versions | food_id、version_no、name、category、food_state、source、kcal_100g、protein_g_100g、fat_g_100g、carbs_g_100g | 条目和版本号唯一，营养值非负，区分生、熟、即食。同名不同状态由 foods.food_state 区分 |
+| workout_templates | coach_id、name、content | 私人模板按值复制到草稿，不共享可变内容 |
+| plan_drafts | relationship_id、kind、author_id、revision、content、source_version_id、discarded_at | 训练和营养分开。来源版本可空。交付一次后再次调整须复制 |
+| delivery_previews | draft_id、draft_revision、actor_id、effective_from、basis、expires_at | 预览期间不持锁，保存关系及变更依据。过期或依据改变后重新预览。原请求重试按交付回执处理 |
+| plan_versions | draft_id、student_id、relationship_id、kind、published_at、original_start、original_end、profile_snapshot、content_snapshot | draft_id 唯一，版本只读，保留当时资料和内容。学员必须与关系匹配 |
+| plan_windows | version_id、student_id、kind、effective_days | 版本最多一个现行或截断后的非空区间，复合外键继承版本学员和类别。完全撤回时移除区间，保留版本和事件 |
+| plan_events | version_id、actor_id、action、previous_days、new_days、occurred_at | 记录交付、替换、撤回及因解绑停止，不用可变状态覆盖历史 |
+| workout_slots | version_id、student_id、day、ordinal、title | 每个版本按日和序号唯一，支持同日多次训练 |
+| prescribed_sets | slot_id、exercise_version_id、exercise_order、set_no、target_kg、target_reps、target_seconds、rest_seconds | 每个安排内按动作顺序和组号唯一。校验目标与动作类型相符 |
+| nutrition_days | version_id、student_id、day、kcal、protein_g、fat_g、carbs_g | 同一版本同日唯一，目标非负。零目标不计算比率 |
+| meal_slots、meal_items | nutrition_day_id、ordinal、name / meal_slot_id、food_version_id、grams | 前者定义餐次，后者定义各食物和计划克数。餐次序号按日唯一，克数为正 |
+
+## 实绩、沟通和模型请求
+
+| 表 | 关键字段 | 约束 |
+| --- | --- | --- |
+| workout_logs | student_id、relationship_id、slot_id、performed_on、status、started_at、ended_at | 关系与安排可空，自主记录不抵计划。非空 slot_id 唯一，按实际训练日统计。漏练从历史安排和缺失记录推导 |
+| set_logs | workout_log_id、exercise_version_id、exercise_order、set_no、kg、reps、seconds | 记录内按动作序号与组号唯一。负重记总外加 kg 和次数，徒手只记次数，计时只记秒数 |
+| meal_logs | student_id、relationship_id、meal_slot_id、eaten_on、name、status | 计划外加餐无安排。非空 meal_slot_id 唯一。未记录无实绩，明确未进食不得有食物行 |
+| intake_items | meal_log_id、food_version_id、grams | 克数大于零，从引用版本按每百克换算。纠错用同一条目，不重复累加 |
+| nutrition_confirmations | student_id、day、confirmed_at | 同一学员同一天唯一。仅所有应记餐次已处理时可确认，编辑后重新检查 |
+| feedback_threads | relationship_id、workout_log_id、meal_log_id | 两类记录恰选一种并核对原关系，每条记录最多一个反馈串。删除有反馈的误录后在实绩行标记 removed_at，清空明细并排除统计，保留占位。再次录入同一安排时复用原实绩行且不改变反馈归属 |
+| conversations | relationship_id、feedback_thread_id | 每段关系一个私聊，反馈串单独成会话。分别以条件唯一索引和唯一外键约束 |
+| messages、read_positions | conversation_id、sender_id、client_message_id、seq、body / conversation_id、reader_id、last_seq | 每会话序号唯一且单调。发送者和客户端消息标识共同去重。阅读位置按会话和读者分开，只前进 |
+| notifications | recipient_id、event_type、relationship_id、created_at、read_at | 同一事务写入关系通知，仅接收者可读。通知不嵌入私人数据 |
+| ai_runs | relationship_id、requester_id、operation、mode、source_revision、status、result、created_at | 标记真实或样例，记录最小生成依据。读取再次鉴权。不得记入原始凭据、私人备注或聊天内容 |
+| request_receipts | actor_id、operation、key、request_fingerprint、result_id | 按调用者、操作、幂等键唯一。只保存引用，重试时重新鉴权，不能绕过撤权 |
+
+## 关键约束与事务
+
+以下片段用于评审约束语义，依赖已有表和迁移角色具备安装 btree_gist 的权限。参与排斥约束的列应非空。
+
+```sql
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+CREATE UNIQUE INDEX one_active_coach_per_student
+    ON coaching_relationships (student_id) WHERE ended_at IS NULL;
+
+ALTER TABLE plan_versions
+    ADD CONSTRAINT version_owner_kind UNIQUE (id, student_id, kind);
+
+ALTER TABLE plan_windows
+    ADD CONSTRAINT window_version_owner FOREIGN KEY (version_id, student_id, kind)
+        REFERENCES plan_versions (id, student_id, kind),
+    ADD CONSTRAINT window_once UNIQUE (version_id),
+    ADD CONSTRAINT window_finite CHECK (
+        NOT isempty(effective_days) AND NOT lower_inf(effective_days)
+        AND NOT upper_inf(effective_days)
+    ),
+    ADD CONSTRAINT plans_cannot_overlap EXCLUDE USING gist
+        (student_id WITH =, kind WITH =, effective_days WITH &&);
+
+CREATE UNIQUE INDEX one_workout_per_slot
+    ON workout_logs (slot_id) WHERE slot_id IS NOT NULL;
+
+CREATE UNIQUE INDEX one_meal_per_slot
+    ON meal_logs (meal_slot_id) WHERE meal_slot_id IS NOT NULL;
+```
+
+**写入顺序。** 同一学员的交付、开始执行、确认邀请和解绑先锁该学员的稳定账号行。再依次锁邀请或关系、草稿、适用区间、涉及的资源与实绩。同类多行按主键顺序取得，事务中重读当前资格。锁只覆盖数据库操作，不跨越教练思考、文件处理和模型请求。读流程不因预览长期持锁。
+
+**交付。** 先检查身份与已提交的幂等结果，重新检查预览依据。截断被替换区间或移除空区间，再写入新版本、区间、日程、变更事件和回执。同类另一未来版本仍有冲突时整笔回滚。新版本较短也不复活旧安排。适用区间用来筛选未来与统计应执行任务，已执行详情按原引用查询。
+
+**换教练。** 对有效邀请做条件更新，要求仅命中一行。校验当前关系与调用者所见一致后，先结束旧关系，再建立新关系。当天之前的安排保留，今天未开始的安排从待办移除，已开始的部分按实际记录保留。旧照片授权由关系结束立即失效。数据库写入与通知同成同败。
+
+**横跨当天的特殊情况。** 结束关系时把旧区间截到今天之前。今天已开始的训练或饮食仍按原版本读取实绩和目标。新教练当天不得覆盖已有执行的同一类别。统计过去日期按有效安排与因解绑从区间截出的已开始安排取并集，以安排标识去重。取消的未开始任务不算漏练。
+
+## 数据库验收
+
+| 场景 | 预期结果 |
+| --- | --- |
+| 相邻两段训练区间、同期营养 | 允许。相同学员同类重叠一天则拒绝，不同学员允许 |
+| 两连接消费同一邀请 | 仅一笔成功，失败者原关系不变。邀请失效和已有教练变动分别可重现 |
+| 教练交付与学员开始操作竞争 | 恰有一个先提交，另一端按新状态拒绝过时操作，不能丢失实绩 |
+| 交付写到中途失败 | 原区间恢复，无残留版本、事件或成功回执 |
+| 同动作重复出现与自主训练 | 按动作位置和组序号去重，可空安排允许多条自主记录 |
+| 历史食物更新、补录体重 | 昨日总量不变，较早补录不替换最新体重，旧计划快照不变 |
+| 解绑后重连、照片撤权与误录删除 | 原会话只读，旧授权不复活，新教练无旧计划信息，删除实绩不再计入统计 |
+
+建议在独立 PostgreSQL 空库应用迁移，使用两个连接与可控事务顺序验证。SQL 语法检查不能代替这些测试。参考 PostgreSQL 的[范围排斥约束](https://www.postgresql.org/docs/current/rangetypes.html#RANGETYPES-CONSTRAINT)、[部分唯一索引](https://www.postgresql.org/docs/current/indexes-partial.html)和[行锁顺序](https://www.postgresql.org/docs/current/explicit-locking.html)。

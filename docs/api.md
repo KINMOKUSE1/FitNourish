@@ -1,0 +1,109 @@
+# HTTP 接口设计
+
+**评审稿 · 2026-12-20**　面向 React、FastAPI 和接口测试。所有路径相对同源 `/api/v1`。目前没有服务在提供这些接口。
+
+- [OpenAPI 核心契约](openapi-core.yaml)覆盖 18 个操作，给出字段、类型、鉴权、请求头、响应与错误。表中以 **★** 标明。没有星号的操作仅确定资源、行为和责任，详细载荷留在相应任务实施前评审。
+- 前端按 [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0.html) 的 operationId 和公开字段消费接口。正式实现后以 FastAPI 导出物为唯一机器契约，逐项对照本草案再退役，避免两处独立维护。领域规则见[系统架构](architecture.md)和[数据库约束](database.md)。
+- 状态标识和 URL 不约束页面导航。下表中的编号为 [GitHub 开发任务](https://github.com/KINMOKUSE1/FitNourish/issues/47)与验收标准的对应关系。
+
+## 共同约定
+
+| 主题 | 评审建议 |
+| --- | --- |
+| 身份 | 浏览器同源发送不透明 fn_session Cookie。HttpOnly、SameSite=Lax，HTTPS 使用 Secure。remember 只决定持久性，服务端仍检查过期、撤销与账号状态。临时凭据只能查看当前身份、改密和退出 |
+| 写请求 | 同源策略，校验可信 Origin，要求自定义头 X-FitNourish-Request 取值 web，默认不开放凭据跨域。该头不是身份凭证。敏感输入包括密码、Cookie、邀请原文和模型资料，均不得写入日志 |
+| 数据 | JSON 使用 camelCase。UUID 以字符串表示，时间点用带时区的 ISO 8601，纯日期用 YYYY-MM-DD。数值带明确单位，不把 null、零和未记录合并 |
+| 幂等 | 接受邀请、交付、开始训练、保存组和整餐带 Idempotency-Key。相同身份、操作、键及相同内容返回同一资源，不重复执行。换目标或载荷需换键。并发请求先确定唯一写入者，重放时仍需当前访问资格 |
+| 修订 | 对已保存资源传入当前 revision。相同请求重试先识别原结果，再检查修订冲突。过期返回 409，由页面重新载入并保留待提交输入。首次整餐保存用 0。服务端成功后返回新修订号 |
+| 翻页 | 列表接受 limit 与不透明 cursor，响应含 items 和可空 nextCursor。消息按会话序号 afterSeq 增量获取，重叠结果按消息标识去重。时间相同的记录以稳定标识排序 |
+| 隐私 | 私人响应及照片使用 Cache-Control: no-store。管理员使用独立响应类型，不能从通用学员响应直接序列化整份档案。对照片、原记录、计划和 AI 输出每次核对对象归属 |
+| 演进 | 字段含义、单位和枚举变更先审查调用方。向后兼容的新增响应字段允许客户端忽略，无法兼容的协议通过新版本并行迁移。无正文的 204 不解析为 JSON |
+
+### 错误处理
+
+| HTTP | 示例 code | 客户端动作 |
+| --- | --- | --- |
+| 400 | MALFORMED_REQUEST | 修正请求格式 |
+| 401 | SESSION_EXPIRED | 清空当前身份缓存并回到登录，避免自动重复敏感写操作 |
+| 403 | PASSWORD_CHANGE_REQUIRED、ROLE_FORBIDDEN | 进入改密页或提示角色不允许 |
+| 404 | RESOURCE_NOT_FOUND | 对不存在或无权查看的私人资源给出相同提示 |
+| 409 | RELATIONSHIP_CHANGED、PREVIEW_STALE、REVISION_CONFLICT、KEY_REUSED | 刷新当前范围，要求用户重新确认。不能静默改写对方的数据 |
+| 422 | PROFILE_INCOMPLETE、INVALID_SET | 显示字段错误，保留其余输入 |
+| 503 / 504 | MODEL_UNAVAILABLE、MODEL_TIMEOUT | 保留草稿并提供重试或手工路径。预制样例需显式选择 |
+
+错误体统一为 code、message 和可选的 fields 字段错误列表。前端按 code 分支，不匹配提示文案。参考 [OWASP 会话管理](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)和[跨站请求防护](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)。
+
+## 资源与任务
+
+### 账号与关系
+
+| 任务 | 方法及路径 | 输入与结果 |
+| --- | --- | --- |
+| [注册登录](https://github.com/KINMOKUSE1/FitNourish/issues/48) · AC-1 | ★ POST /accounts、★ POST /sessions、★ GET /me、★ DELETE /sessions/current、★ PUT /me/password | 注册只收教练或学员。登录返回身份并设置 Cookie，改密撤销会话。重复退出成功 |
+| [账号维护](https://github.com/KINMOKUSE1/FitNourish/issues/49) · AC-2 | GET /admin/accounts、PATCH /admin/accounts/{id}/status、POST /admin/accounts/{id}/password-reset、GET /admin/relationships | 管理员查询账号与关系状态。禁用或重置令旧会话失效，临时凭据仅在生成时返回 |
+| [邀请与关系](https://github.com/KINMOKUSE1/FitNourish/issues/50) · AC-1、3、4 | ★ POST /invitations、★ DELETE /invitations/{invitationId}、★ POST /invitations/preview、★ POST /invitations/accept、★ POST /relationships/{relationshipId}/end | 预览和确认分别调用。受邀学员登录后查看教练介绍，确认原关系标识，接受结果返回新关系。关系结束须确认 |
+| 指导列表 | GET /relationships、GET /notifications、PUT /notifications/{id}/read | 返回当前身份可见的关系摘要与通知，不返回教练私人备注 |
+| [档案引导](https://github.com/KINMOKUSE1/FitNourish/issues/51) · AC-5 | GET、PATCH /me/profile，GET /students/{id}/profile，GET、PUT /relationships/{id}/private-note | 本人维护对应角色资料。返回两类缺项与完成度。教练对学员只读，建议通过消息发送，备注只回给作者。教练介绍编辑随邀请入口提供 |
+| [测量与目标](https://github.com/KINMOKUSE1/FitNourish/issues/52) · AC-6 | GET、POST /students/{id}/measurements，PATCH /measurements/{id}，GET、POST /students/{id}/goals | 本人写，现任教练读授权视图。补录按测量时间排序，目标保留初始基线 |
+
+### 从公共库到交付
+
+| 任务 | 方法及路径 | 输入与结果 |
+| --- | --- | --- |
+| [动作](https://github.com/KINMOKUSE1/FitNourish/issues/53)与[食物](https://github.com/KINMOKUSE1/FitNourish/issues/54) · AC-7、8 | GET、POST /exercises 与 /foods，PATCH /exercises/{id} 与 /foods/{id} | 登录用户搜索筛选，管理员新增、修订、停用。读取包含稳定 id 与具体 versionId，旧实绩使用原版本 |
+| [训练编排](https://github.com/KINMOKUSE1/FitNourish/issues/55) · AC-5、7、9 | GET、POST /workout-templates，GET、PUT、DELETE /workout-templates/{id} | 教练私有模板。复制为独立草稿，保留动作顺序和每组目标，拒绝新用停用项 |
+| 训练与[营养编排](https://github.com/KINMOKUSE1/FitNourish/issues/56) · AC-5、10 | GET、POST /students/{id}/drafts，GET、PUT、DELETE /drafts/{id} | 以 kind 区分。训练含每日安排和组，营养含每日目标和计划餐次。允许缺项保存，草稿不向学员公开 |
+| [版本交付](https://github.com/KINMOKUSE1/FitNourish/issues/59) · AC-4、6、11 | ★ POST /drafts/{draftId}/preview、★ POST /drafts/{draftId}/deliver，POST /plan-versions/{id}/withdraw | 从首次交付即使用预览与确认。变更时返回截断和删除的日期。撤回须重验版本，不能自动恢复老任务 |
+| 学员查询 | GET /students/{id}/calendar、GET /students/{id}/plan-versions、GET /plan-versions/{id} | 日历按 from、to 和 kind 查询。返回安排、执行摘要和标识。学员可查交付历史，新教练不继承原计划访问权 |
+
+### 记录与沟通
+
+| 任务 | 方法及路径 | 输入与结果 |
+| --- | --- | --- |
+| [训练执行](https://github.com/KINMOKUSE1/FitNourish/issues/57) · AC-7、12、13 | ★ POST /workouts、★ PUT /workouts/{workoutId}/exercises/{exerciseOrder}/sets/{setNo}，GET /workouts/{id}，PATCH /workouts/{id}/status | 自主训练的 slotId 传 null。开始或续练后按动作位置和组序号保存，带修订号。完整、部分、跳过由实际有效组校验，漏练为查询结果 |
+| [按餐记录](https://github.com/KINMOKUSE1/FitNourish/issues/58) · AC-8、14、15 | ★ PUT /meals/{mealId}，GET、DELETE /meals/{mealId}，GET /students/{id}/nutrition-days/{date}，PUT /me/nutrition-days/{date}/confirmation | 客户端固定 mealId，整餐覆盖。无安排时 mealSlotId 为空，未进食仅限计划餐次且清空明细。返回按版本计算的摄入值，更新当日完整度 |
+| [沟通](https://github.com/KINMOKUSE1/FitNourish/issues/60) · AC-4、16 | GET、POST /conversations，GET /conversations/{conversationId}/messages，★ POST /conversations/{conversationId}/messages，PUT /conversations/{id}/read | 用关系和可选记录定位或建立会话。服务端核对原关系。发送时使用 clientMessageId，同一标识不同内容冲突。按会话推进已读序号 |
+| [进度分析](https://github.com/KINMOKUSE1/FitNourish/issues/61) · AC-13、15 | GET /students/{id}/progress、GET /students/{id}/workouts、GET /students/{id}/meals | 进度查询接受 7 或 30 日窗口。返回分子、分母、缺项和今日状态。历史仅返回获准的实绩字段，可筛选动作 |
+| [照片](https://github.com/KINMOKUSE1/FitNourish/issues/62) · AC-17、20 | GET、POST /students/{id}/photos，GET /photos/{id}/content，DELETE /photos/{id}，★ PUT、★ DELETE /photos/{photoId}/grants/{relationshipId} | 上传日期、角度和文件，读取按 variant 选择 original 或 thumbnail。每张授权和撤回独立处理，重新绑定不得复用旧权限 |
+
+### 模型和集成
+
+| 任务 | 方法及路径 | 输入与结果 |
+| --- | --- | --- |
+| [起草与修改](https://github.com/KINMOKUSE1/FitNourish/issues/63) · AC-5、18、19、22 | POST /students/{id}/ai-previews、POST /students/{id}/ai-runs、GET /ai-runs/{id} | 预览字段、时间范围和模式后请求生成。返回 mode、依据、候选内容、警告和原修订号。超时不改变草稿 |
+| [阶段复盘](https://github.com/KINMOKUSE1/FitNourish/issues/64) · AC-19、22 | POST /ai-runs/{id}/apply | 仅在教练确认、关系与修订未变时接受差异或生成新草稿。不得执行交付。阶段总结附样本数、日期与缺项 |
+| [集成验收](https://github.com/KINMOKUSE1/FitNourish/issues/65) · AC-20 至 AC-23 | 复用所有公开操作 | 用不同账号直接请求相同对象，检查不可见对象、撤权后缓存、真实模型与样例、重复提交和北京时间跨日。无绕过权限的演示专用接口 |
+
+## 契约走查示例
+
+下例均使用虚构标识。省略 Cookie 和通用写请求头。示例体可直接对照核心契约校验。
+
+**换教练。** 先预览邀请，确认时回传看到的关系标识。若原关系已变化，返回 409，重新展示影响范围。首次建立关系时传 null，不允许省略该字段。
+
+```json
+{"code":"DEMO-SECOND-COACH","expectedRelationshipId":"00000000-0000-4000-8000-000000000001"}
+```
+
+**交付。** 有冲突的预览返回空 previewId。无冲突时标识绑定教练、学员、日期、草稿修订、关系和影响依据。服务端可短期存放预览结果，确认时仍需重新计算，不信任客户端传来的内容。
+
+```json
+{"previewId":"00000000-0000-4000-8000-000000000002","draftRevision":3}
+```
+
+**逐组保存。** 动作位置与组号都从 1 开始。手动重试保留同一幂等键。记录 40 kg × 10 后再录入以下一组，返回容量 760 kg。若表单已经落后，返回 409。
+
+```json
+{"exerciseVersionId":"00000000-0000-4000-8000-000000000003","revision":2,"mode":"weighted","kg":45,"reps":8}
+```
+
+**按餐纠错。** 原计划 200 g，实际记录 150 g。示例食物每百克 120 kcal，返回 180 kcal。改成 100 g 时保持 mealId，使用返回的新修订号并换幂等键，得到 120 kcal。
+
+```json
+{"revision":0,"mealSlotId":"00000000-0000-4000-8000-000000000004","name":"午餐","eatenOn":"2026-12-20","status":"recorded","items":[{"foodVersionId":"00000000-0000-4000-8000-000000000005","grams":150}]}
+```
+
+## 待评审
+
+1. 逐组保存暂定使用整次训练的修订号。两个设备编辑不同组也会提示冲突，优先避免无声覆盖。若需要并行编辑，再细化为组级修订。
+2. 整餐采用一次替换，减少部分保存造成的总量不一致。需要评审多端修改后的差异呈现。
+3. 照片、档案、模型及管理操作仍需在各任务开始前细化类型、大小和分页上限。预览标识有效期、会话期限和轮询间隔尚未定值。
