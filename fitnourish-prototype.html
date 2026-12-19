@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- Temporary prototype. Which layout makes plan replacement, resuming sets and correcting meals easiest? ?variant=A|B|C&view=coach|student -->
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FitNourish · 交互原型</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f1;color:#183731;font:14px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+:root{--line:#dfe6df;--green:#07664f;--ink:#133d32;--muted:#5b706a;--lime:#d7f681}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:1px solid var(--line);border-radius:10px;background:white;font-weight:600;padding:10px 16px}
+button:hover{border-color:#088363;filter:brightness(.97)}button:disabled{opacity:.5;cursor:default}
+select,input{background:#fff;border:1px solid #ccd8d2;border-radius:9px;padding:10px}input{width:100%;min-width:0;font-weight:600;font-size:16px;text-align:center}
+:focus-visible{outline:3px solid #de910c;outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1px;line-height:1.25}h2{font-size:20px}h3{font-size:16px}
+small,.muted{font-size:13px;color:var(--muted)}strong{font-size:18px}
+header,.row,.bar,.brand,.switch,.seg{display:flex;align-items:center;gap:12px}.bar,header{justify-content:space-between}.row{flex-wrap:wrap}
+header{padding:16px max(4%,calc((100% - 1220px)/2));background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-size:22px;letter-spacing:-.9px;font-weight:750;gap:8px}.brand svg{width:34px;height:34px}
+.seg{background:#eef2ed;border-radius:12px;padding:4px;gap:3px}.seg button{background:none;border:0;padding:6px 15px;color:#597269;white-space:nowrap}.seg .active{color:var(--green);background:#fff;box-shadow:0 1px 4px #16382418}
+main{max-width:1260px;margin:auto;padding:30px 20px 112px}.stack{display:grid;gap:18px;align-content:start;min-width:0}.card{padding:22px;background:white;border:1px solid var(--line);border-radius:18px;min-width:0}
+.hero{background:var(--ink);border:0;color:white;position:relative;overflow:hidden;padding:26px}.hero small,.hero .muted{color:#c4dbd1}.hero b{color:var(--lime)}
+.hero svg{width:138px;flex-shrink:0}
+.eyebrow{font-size:12px;letter-spacing:1px;font-weight:600;color:var(--green)}
+.primary{background:var(--green);color:#fff;border:0}.hero button{color:var(--ink);background:var(--lime);border:0}
+.avatar{background:#d8eadb;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font-size:19px;font-weight:bold;color:#165640}
+.layout{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.day{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px 7px;background:#f7f9f7;border:1px solid transparent;border-radius:12px;min-height:180px;text-align:center}
+.day.today{border-color:#209174;background:#f1fbf6}.day b{font-size:20px}
+.tag,.badge{font-size:12px;padding:5px 6px;border-radius:7px;font-weight:600;background:#e2f3e9;color:#0b684d}.orange{background:#ffefd8;color:#8d5213}.gray{background:#eef0ef;color:#61736d}
+.accent{background:var(--lime);color:var(--ink)}.delta{background:#f4f7f4;padding:14px;border-radius:12px}
+hr{border:0;border-top:1px solid var(--line);width:100%;margin:0}
+.lines>.bar{border-top:1px solid var(--line);padding:13px 0}.lines>.bar:last-child{padding-bottom:0}
+.switch{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:6;background:#172d2b;color:white;padding:6px 8px;border-radius:28px;box-shadow:0 8px 24px #1235;white-space:nowrap}
+.switch button{border:0;padding:4px 10px;border-radius:50%;background:#314946;color:white;font-size:17px}
+.phone{max-width:480px;margin:auto}.phone .card{padding:18px}.phone .stack,.phone.stack{gap:14px}
+.kilo{font-size:32px;font-weight:700;letter-spacing:-1px;line-height:1.1}
+.set{display:grid;grid-template-columns:1fr 1.25fr 1.25fr 1fr;align-items:center;text-align:center;gap:8px}
+.set button{padding:10px 2px}.meal{display:grid;grid-template-columns:1fr 85px auto;align-items:center;gap:9px}
+progress{width:100%;height:8px;border:none;border-radius:9px;overflow:hidden;background:#375f52;accent-color:var(--lime)}
+progress::-webkit-progress-bar{background:#375f52}progress::-webkit-progress-value{background:var(--lime)}
+.summary{background:#e3eee7;padding:14px 17px;border-radius:14px}
+.cols,.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rail{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:start}.rail nav{background:var(--ink);padding:18px;border-radius:16px;color:white}
+nav button{text-align:left;color:white;background:transparent;border:0}nav button.primary{color:#183731;background:var(--lime)}
+.notice{font-size:13px;background:#fff2d9;color:#815014;border-radius:10px;padding:12px}
+.status{min-height:24px;color:var(--green);font-size:13px;word-break:break-word}.mobilelabel{font-size:12px}
+@media(max-width:980px){.layout,.rail{grid-template-columns:1fr}.rail nav{display:flex;flex-wrap:wrap}.week{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}.day{min-height:130px}}
+@media(max-width:640px){header{padding:12px}.brand{font-size:18px}.brand svg{width:27px;height:27px}.desktop{display:none}main{padding:20px 12px 100px}.seg button{padding:6px 9px;font-size:13px}.card,.hero{padding:15px}.cols{grid-template-columns:1fr}.compare{gap:8px}.compare .card{padding:11px}h1{font-size:24px}h2{font-size:18px}.bar{flex-wrap:wrap;gap:8px}.switch{bottom:10px}.avatar{width:42px;height:42px}.phone .card{padding:15px}.hero svg{width:100px}.row{gap:8px}.set,.meal{gap:6px}button{padding:10px 11px}}
+@media(max-width:640px){
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+main{width:100%;overflow:auto;flex:1;align-content:start;padding-bottom:15px;grid-auto-rows:max-content}
+#switch{flex:none;height:68px;background:#f5f6f1;border-top:1px solid var(--line)}
+header{flex:none}
+}
+</style></head><body>
+<header><div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#08644e"/><path fill="#d7f681" d="M7 18Q7 7 28 7Q28 20 16 21L23 12 12 22V29H7Z"/><path fill="white" d="M16 24h11l-4 5h-7z"/></svg>FitNourish</div>
+<div class="row"><small class="desktop">交互原型 · 虚构数据</small><div class="seg" id="views"></div></div></header>
+<main id="app"></main><div id="switch"></div>
+<script>
+const el=id=>document.getElementById(id), url=new URL(location.href)
+let variant=['A','B','C'].includes(url.searchParams.get('variant'))?url.searchParams.get('variant'):'A'
+let view=url.searchParams.get('view')==='student'||(!url.searchParams.has('view')&&innerWidth<=640)?'student':'coach'
+const names={A:'一周总览',B:'并排对比',C:'逐日清单'}, mobileNames={A:'今日任务',B:'专注录入',C:'记录时间线'}
+const days=['周一','周二','周三','周四','周五','周六','周日']
+const plan=['上肢力量','','下肢力量','','全身训练','','']
+let revised=false,from=3,tab=0,log=[[40,10],[45,8],null],draft=[[40,10],[45,8],['','']],grams=150,inputGrams='150',note='',finished=false
+function schedule(i,after){return after&&i>=Math.max(from,3)?(i===4?'核心稳定':i===5?'全身训练':''):plan[i]}
+function act(label,op,cls=''){return '<button type="button" data-act="'+op+'" class="'+cls+'">'+label+'</button>'}
+function nav(labels,active,prefix){return labels.map((t,i)=>act(t,prefix+i,i===active?'active':'')).join('')}
+function panel(title,inside){return '<section class="card stack"><h2>'+title+'</h2>'+inside+'</section>'}
+function intro(){return '<div class="bar"><div class="row"><div class="avatar">明</div><div><small>学员 / 小明 · 阶段 02</small><h1>训练计划</h1></div></div><span class="badge '+(revised?'':'orange')+'">'+(revised?'已交付 · V3':'待确认 · V2 → V3')+'</span></div>'}
+function impact(){
+ const changed=days.map((_,i)=>i).filter(i=>schedule(i,true)!==plan[i])
+ return '<div class="bar"><h2>'+(revised?'交付结果':'调整预览')+'</h2><span class="badge">'+changed.length+' 天变更</span></div>'+
+ (revised?'<p>从 '+days[from]+' 生效，已保留当前训练进度。</p>':'<label class="stack">新版本生效日<select id="from">'+[2,3,4,5].map(i=>'<option value="'+i+'" '+(i===from?'selected':'')+'>'+days[i]+' · 12 月 '+(14+i)+' 日</option>').join('')+'</select></label>')+
+ (from===2?'<div class="notice">今天的训练已开始，最早可从周四生效。</div>':'')+
+ '<div class="lines">'+changed.map(i=>'<div class="bar"><b>'+days[i]+'</b><span>'+(plan[i]||'休息')+' → <b>'+(schedule(i,true)||'休息')+'</b></span></div>').join('')+'</div>'+
+ '<div class="delta">已完成和进行中训练保留原版本。<br>本周的饮食安排保持不变。</div>'+
+ (revised?act('重置演示','resetPlan'):'<button data-act="deliver" class="primary" '+(from===2?'disabled':'')+'>确认交付给小明</button>')
+}
+function week(){return '<div class="week">'+days.map((d,i)=>'<div class="day '+(i===2?'today':'')+'"><small>'+d+'</small><b>'+(14+i)+'</b>'+(i===2?'<span class="tag">进行中</span>':i===0?'<span class="tag gray">已完成</span>':'')+'<span class="tag '+(schedule(i,true)!==plan[i]?'orange':!schedule(i,true)?'gray':'')+'">'+(schedule(i,true)||'休息')+'</span><small>营养 · 3 餐</small></div>').join('')+'</div>'}
+function listing(after){return '<div class="lines">'+days.map((d,i)=>'<div class="bar"><small>'+d+'</small><b class="'+(after&&schedule(i,true)!==plan[i]?'badge orange':'')+'">'+(schedule(i,after)||'休息')+'</b></div>').join('')+'</div>'}
+function coachA(){return '<div class="layout"><div class="stack">'+panel('12 月 14 日 – 20 日',week()+'<small>绿色为训练日，橙色为本次调整。今日为周三。</small>')+panel('本周执行情况','<div class="bar"><span>周一 · 上肢力量</span><b>已完成</b></div><hr><div class="bar"><span>周三 · 下肢力量</span><b>'+count()+'/3 组 · '+volume()+' kg</b></div>')+'</div><div class="card stack">'+impact()+'</div></div>'}
+function coachB(){return '<div class="layout"><div class="compare">'+panel('V2 · 原安排',listing(false))+panel('V3 · 调整后',listing(true))+'</div><div class="card stack">'+impact()+'</div></div>'}
+function coachC(){return '<div class="rail"><nav class="stack"><b>小明 · 本周</b>'+['全部安排','只看变化'].map((t,i)=>act(t,'tab'+i,tab===i?'primary':'')).join('')+'</nav><div class="stack">'+panel('每日安排','<div class="lines">'+days.map((d,i)=>tab&&plan[i]===schedule(i,true)?'':'<div class="bar"><b>12/'+(14+i)+' · '+d+'</b><span>'+(plan[i]||'休息')+(plan[i]!==schedule(i,true)?' → <b class="badge orange">'+schedule(i,true)+'</b>':'')+'</span><small>营养 3 餐</small></div>').join('')+'</div>')+'<div class="card stack">'+impact()+'</div></div></div>'}
+function count(){return log.filter(Boolean).length}
+function volume(){return log.reduce((v,x)=>v+(x?x[0]*x[1]:0),0)}
+function summary(){return '<div class="card hero stack"><div class="bar"><div><small>小明 · 周三 12 月 16 日</small><h1 style="margin:6px 0">今日训练</h1></div><b>'+count()+' / 3 组</b></div><progress max="3" value="'+count()+'"></progress><div class="bar"><div><div class="kilo">'+volume()+' <small>kg</small></div><small>训练容量</small></div><div><div class="kilo">'+Math.round(grams*1.2)+' <small>kcal</small></div><small>午餐摄入</small></div></div></div>'}
+function sets(){
+ return '<div class="bar"><h2>杠铃深蹲</h2><span class="badge">'+(finished?(count()===3?'已完成':'部分结束'):'进行中')+'</span></div><small>下肢力量 · 目标 3 组 × 10 次 · 每组 40 kg</small>'+
+ '<div class="set muted"><span>组</span><span>kg</span><span>次数</span><span>操作</span></div>'+
+ log.map((x,i)=>'<div class="set"><b>0'+(i+1)+'</b>'+draft[i].map((a,k)=>'<input type="number" inputmode="'+(k?'numeric':'decimal')+'" data-row="'+i+'" data-col="'+k+'" aria-label="第'+(i+1)+'组'+(k?'次数':'重量')+'" value="'+a+'" '+(finished?'disabled':'')+'>').join('')+(finished?'<span>'+(x?'已存':'—')+'</span>':act(x?'更新':'记下','save'+i,x?'':'primary'))+'</div>').join('')+
+ '<div class="bar"><small>已记 '+count()+' 组 · '+volume()+' kg</small>'+act(finished?'继续记录':(count()===3?'完成训练':'部分结束'),finished?'resume':'finish')+'</div>'
+}
+function meal(){return '<div class="bar"><h2>午餐</h2><span class="badge orange">计划 200 g</span></div><div class="meal"><div><b>示例谷物饭</b><br><small>120 kcal / 100 g</small></div><input type="number" min="1" inputmode="decimal" aria-label="实际摄入克数" id="grams" value="'+inputGrams+'"><b>g</b></div>'+
+ '<div class="summary"><div class="bar"><b>已记 '+grams+' g</b><strong>'+Math.round(grams*1.2)+' kcal</strong></div><small>蛋白质 '+(grams*.05).toFixed(1)+' g · 脂肪 '+(grams*.04).toFixed(1)+' g · 碳水 '+(grams*.16).toFixed(1)+' g</small></div>'+act('保存实际摄入','meal','primary')}
+function studentA(){return summary()+'<div class="card stack">'+sets()+'</div><div class="card stack">'+meal()+'</div>'}
+function studentB(){return '<div class="bar"><h1>今日记录</h1><small>12 月 16 日</small></div><div class="seg">'+nav(['训练 · '+count()+'/3','午餐 · '+Math.round(grams*1.2)+' kcal'],tab,'tab')+'</div><div class="card stack">'+(tab?meal():sets())+'</div>'+act(tab?'返回训练':'去记录午餐','tab'+(1-tab))}
+function studentC(){return '<div><small>周三 · 12 月 16 日</small><h1>今天的安排</h1></div>'+[1,0].map(i=>'<section class="card stack"><div class="bar"><span class="eyebrow">'+(i?'12:00 · 午餐':'17:00 · 训练')+'</span>'+act(tab===i?'收起':(i?'修改':'续练'),'tab'+(tab===i?2:i))+'</div>'+(tab===i?(i?meal():sets()):'<b>'+(i?grams+' g · '+Math.round(grams*1.2)+' kcal':'深蹲 · '+count()+'/3 组 · '+volume()+' kg')+'</b>')+'</section>').join('')}
+function render(){
+ const student=view==='student'
+ el('views').innerHTML=nav(['教练','学员'],student?1:0,'role')
+ el('app').className=student?'phone stack':'stack'
+ el('app').innerHTML=(student?({A:studentA,B:studentB,C:studentC}[variant])():intro()+({A:coachA,B:coachB,C:coachC}[variant])())+
+ '<div class="status" role="status">'+note+'</div><small>演示数据 · 仅本页内保留，刷新恢复初始状态</small>'
+ el('switch').innerHTML='<div class="switch">'+act('←','back')+'<b>'+variant+' · '+(student?mobileNames:names)[variant]+'</b>'+act('→','next')+'</div>'
+ url.searchParams.set('view',view);url.searchParams.set('variant',variant)
+ history.replaceState(null,'',url)
+}
+function notify(t){note=t;const status=el('app').querySelector('.status');status.textContent=t;status.scrollIntoView({block:'nearest'})}
+function handle(action){
+ note=''
+ if(action==='next'||action==='back'){variant='ABC'[('ABC'.indexOf(variant)+(action==='next'?1:2))%3];tab=0}
+ if(action.startsWith('role')){view=action==='role1'?'student':'coach';tab=0}
+ if(action.startsWith('tab'))tab=Number(action.at(-1))
+ if(action==='deliver'&&from>2){revised=true;note='已模拟交付。仅影响生效日后的训练。'}
+ if(action==='resetPlan'){revised=false;from=3}
+ if(action.startsWith('save')){
+ const i=Number(action.at(-1)),[w,n]=draft[i].map(Number)
+ if(!(w>0&&Number.isInteger(n)&&n>0))return notify('请输入正重量和正整数次数。')
+ log[i]=[w,n];note='已保存第 '+(i+1)+' 组，当前容量 '+volume()+' kg。'
+ }
+ if(action==='meal'){
+ if(!(Number(inputGrams)>0))return notify('实际重量须大于零。')
+ grams=Number(inputGrams);note='午餐摄入已更新，计划仍为 200 g。'
+ }
+ if(action==='finish'){if(log.some((x,i)=>draft[i].some((d,k)=>x?Number(d)!==x[k]:d!=='')))return notify('有未保存的组，请先保存或清空输入。');finished=true}
+ if(action==='resume')finished=false
+ render()
+ if(action.startsWith('role')||action==='next'||action==='back'){window.scrollTo(0,0);el('app').scrollTop=0}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)handle(b.dataset.act)})
+document.addEventListener('input',e=>{const a=e.target;if(a.id==='grams')inputGrams=a.value;if(a.dataset.row!==undefined)draft[+a.dataset.row][+a.dataset.col]=a.value})
+document.addEventListener('change',e=>{if(e.target.id==='from'){from=Number(e.target.value);note='';render()}})
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select,textarea,[contenteditable]'))return
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();handle(e.key==='ArrowLeft'?'back':'next')}
+})
+render()
+</script></body></html>
