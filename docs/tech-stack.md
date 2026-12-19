@@ -4,7 +4,7 @@
 
 本页是八轮技术选型的依据。确认技术方向不代表已经安装依赖或完成实现。仅固定明确选定的版本，其余版本在工程初始化时验证兼容性并写入锁文件。
 
-业务范围见[产品定位](product.md)和[正式规格](https://github.com/KINMOKUSE1/FitNourish/issues/47)。模块协作见[系统架构](architecture.md)。数据库结构、接口字段和最终界面另行评审。
+业务范围见[产品定位](product.md)和[正式规格](https://github.com/KINMOKUSE1/FitNourish/issues/47)。十项[架构决策](architecture.md#已确认的架构决策)已确认。具体字段仍需与最终界面流程核对。
 
 ## T1 · 前端基础
 

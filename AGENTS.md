@@ -5,7 +5,7 @@
 - 本项目在 `Reconstruct` 分支上独立重构。
 - 不读取原分支的开发文件、设计文档和历史 Issue。
 - 产品定位与范围见 [docs/product.md](docs/product.md)。
-- 技术选型以 [docs/tech-stack.md](docs/tech-stack.md) 为准。系统架构、数据库和接口细节需单独评审。
+- 技术选型以 [docs/tech-stack.md](docs/tech-stack.md) 为准。A1–A10 见[已确认的架构决策](docs/architecture.md#已确认的架构决策)，接口草案中的未决细节随对应任务核对。
 - 正式编码前，先由用户集中完成并确认 UI/UX 设计。临时原型不作为最终设计稿。
 - 项目由一名开发者独立完成。
 - 使用 `kmks-flow` 选择和推进工程工作流。
