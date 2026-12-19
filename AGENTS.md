@@ -1,0 +1,24 @@
+# FitNourish
+
+## Project context
+
+- 本项目在 `Reconstruct` 分支上独立重构。
+- 不读取原分支的开发文件、设计文档和历史 Issue。
+- 产品定位与范围见 [docs/product.md](docs/product.md)。
+- 前端使用 React，后端使用 Python 和 FastAPI。
+- 项目由一名开发者独立完成。
+- 使用 `kmks-flow` 选择和推进工程工作流。
+
+## Agent skills
+
+### Issue tracker
+
+使用 `KINMOKUSE1/FitNourish` 的 GitHub Issues 管理需求规格、决策和开发任务。详见 [docs/agents/issue-tracker.md](docs/agents/issue-tracker.md)。
+
+### Triage labels
+
+采用 KMKS 默认的五种状态标签和两种分类标签。详见 [docs/agents/triage-labels.md](docs/agents/triage-labels.md)。
+
+### Domain docs
+
+采用 single-context 领域文档结构。详见 [docs/agents/domain.md](docs/agents/domain.md)。
