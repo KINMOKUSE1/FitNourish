@@ -306,3 +306,26 @@ def test_expired_server_session_is_rejected_even_when_cookie_is_replayed(monkeyp
         assert response.status_code == 401
         assert response.json()["code"] == "SESSION_EXPIRED"
         assert client.delete("/api/v1/sessions/current").status_code == 204
+
+
+def test_malformed_json_is_400_but_invalid_fields_are_422_without_echoing_secrets():
+    with TestClient(app, headers=HEADERS) as client:
+        broken = client.post(
+            "/api/v1/accounts",
+            content='{"password":"do-not-echo-this-password", broken',
+            headers={"Content-Type": "application/json"},
+        )
+        assert broken.status_code == 400
+        assert broken.json()["code"] == "MALFORMED_REQUEST"
+        assert "do-not-echo-this-password" not in broken.text
+        invalid = client.post(
+            "/api/v1/accounts",
+            json={
+                "email": "invalid",
+                "password": "do-not-echo-this-password",
+                "role": "student",
+            },
+        )
+        assert invalid.status_code == 422
+        assert invalid.json()["code"] == "MALFORMED_REQUEST"
+        assert "do-not-echo-this-password" not in invalid.text

@@ -114,11 +114,14 @@ async def api_error(request: Request, exc: HTTPException):
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError):
     fields: dict[str, list[str]] = {}
-    for error in exc.errors():
+    errors = exc.errors()
+    for error in errors:
         field = ".".join(str(part) for part in error["loc"][1:]) or "request"
         fields.setdefault(field, []).append("Invalid value")
     return JSONResponse(
-        status_code=422,
+        status_code=400
+        if any(error["type"] == "json_invalid" for error in errors)
+        else 422,
         content={
             "code": "MALFORMED_REQUEST",
             "message": "Please check the submitted fields",
@@ -219,6 +222,18 @@ def login(body: Login, request: Request, response: Response, db: DB):
     return identity(account)
 
 
+def cleared_session_response(request: Request) -> Response:
+    response = Response(status_code=204)
+    response.delete_cookie(
+        "fn_session",
+        path="/api/v1",
+        secure=settings.secure_cookies or request.url.scheme == "https",
+        httponly=True,
+        samesite="lax",
+    )
+    return response
+
+
 def current_account(db: Session, token: str | None) -> Account:
     session = db.scalar(
         select(LoginSession).where(LoginSession.token_digest == digest(token or ""))
@@ -278,15 +293,7 @@ def change_password(
         .values(revoked_at=datetime.now(UTC))
     )
     db.commit()
-    response = Response(status_code=204)
-    response.delete_cookie(
-        "fn_session",
-        path="/api/v1",
-        secure=settings.secure_cookies or request.url.scheme == "https",
-        httponly=True,
-        samesite="lax",
-    )
-    return response
+    return cleared_session_response(request)
 
 
 @app.delete(
@@ -308,12 +315,4 @@ def logout(
     if session is not None and session.revoked_at is None:
         session.revoked_at = datetime.now(UTC)
         db.commit()
-    response = Response(status_code=204)
-    response.delete_cookie(
-        "fn_session",
-        path="/api/v1",
-        secure=settings.secure_cookies or request.url.scheme == "https",
-        httponly=True,
-        samesite="lax",
-    )
-    return response
+    return cleared_session_response(request)

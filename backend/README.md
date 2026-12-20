@@ -32,3 +32,5 @@ uv run pyright
 ```
 
 当前 Starlette 版本对 TestClient 的 HTTPX 适配器产生弃用提示；测试仍使用已锁定的 HTTPX 实际执行。后续迁移测试客户端时应保留同一 HTTP API 验收边界。
+
+迁移 `0002` 为账号与会话添加非空 `created_at`（timestamptz），由 PostgreSQL 默认写入当前时间。`0001` 已存在的行使用 `0002` 迁移事务时刻补齐；此前未记录真实创建时间，不能将补齐值解释为历史创建时刻。
