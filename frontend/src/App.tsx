@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createBrowserRouter,
@@ -34,7 +34,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
     const cache = new QueryClient({
       defaultOptions: { queries: { retry: false, staleTime: 0 } },
     });
-    async function identity() {
+    async function identity(returnToPassword = false) {
       try {
         return await cache.fetchQuery({
           queryKey: ["identity"],
@@ -50,12 +50,14 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       } catch (error) {
         cache.clear();
         if (error instanceof Error && error.message === "expired")
-          throw redirect("/login");
+          throw redirect(
+            returnToPassword ? "/login?returnTo=%2Fpassword" : "/login",
+          );
         throw error;
       }
     }
     async function protect(role?: Identity["role"]) {
-      const me = await identity();
+      const me = await identity(!role);
       if (me.mustChangePassword && role) throw redirect("/password");
       if (role && me.role !== role) throw redirect(homes[me.role]);
       return me;
@@ -64,7 +66,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       {
         path: "/password",
         loader: () => protect(),
-        element: <Password cache={cache} />,
+        element: <PasswordPage cache={cache} />,
         errorElement: <Failure />,
       },
       {
@@ -97,6 +99,23 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
         : createBrowserRouter(routes),
     };
   });
+  useEffect(() => {
+    const verify = () => {
+      if (document.visibilityState === "hidden") return;
+      if (
+        ["/coach", "/student", "/admin", "/password"].includes(
+          state.router.state.location.pathname,
+        )
+      )
+        state.router.revalidate();
+    };
+    window.addEventListener("focus", verify);
+    document.addEventListener("visibilitychange", verify);
+    return () => {
+      window.removeEventListener("focus", verify);
+      document.removeEventListener("visibilitychange", verify);
+    };
+  }, [state]);
   return (
     <QueryClientProvider client={state.cache}>
       <header>
@@ -179,9 +198,14 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
           return;
         }
         cache.clear();
-        navigate(r.data.mustChangePassword ? "/password" : homes[r.data.role], {
-          replace: true,
-        });
+        navigate(
+          r.data.mustChangePassword || params.get("returnTo") === "/password"
+            ? "/password"
+            : homes[r.data.role],
+          {
+            replace: true,
+          },
+        );
       }
     } catch {
       setMessage("无法连接服务，请重试。");
@@ -201,7 +225,7 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
               : "密码已修改，请重新登录。"}
           </p>
         )}
-      {message && <p role="alert">{message}</p>}
+      <FormErrors messages={[message]} />
       <form onSubmit={submit} noValidate>
         <Input
           id="email"
@@ -240,11 +264,7 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
             记住登录
           </label>
         )}
-        {Object.values(errors).map((e, i) => (
-          <p role="alert" key={i}>
-            {e.message}
-          </p>
-        ))}
+        <FormErrors messages={Object.values(errors).map((e) => e.message)} />
         <Button disabled={isSubmitting}>
           {register ? "注册账号" : "登录"}
         </Button>
@@ -260,42 +280,17 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
 }
 function Home({ cache }: { cache: QueryClient }) {
   const me = useLoaderData<Identity>();
-  const navigate = useNavigate();
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+
   return (
     <section className="card home">
       <span className="role">{titles[me.role]}</span>
       <h1>{titles[me.role]}首页</h1>
       <p>{me.email}</p>
       <p>账号信息与安全设置</p>
-      {error && <p role="alert">{error}</p>}
+
       <div className="actions">
         <Link to="/password">修改密码</Link>
-        <Button
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              const r = await api.DELETE(
-                "/api/v1/sessions/current",
-                writeIntent,
-              );
-              if (r.error) {
-                setError(errorText(r.error));
-                return;
-              }
-              cache.clear();
-              navigate("/login", { replace: true });
-            } catch {
-              setError("退出失败，请重试。");
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          退出登录
-        </Button>
+        <Logout cache={cache} />
       </div>
     </section>
   );
@@ -328,7 +323,7 @@ function Password({ cache }: { cache: QueryClient }) {
           ? "当前使用临时凭据，请先修改密码。"
           : "修改后所有会话将退出，请使用新密码重新登录。"}
       </p>
-      {message && <p role="alert">{message}</p>}
+      <FormErrors messages={[message]} />
       <form
         noValidate
         onSubmit={handleSubmit(async (v) => {
@@ -377,18 +372,64 @@ function Password({ cache }: { cache: QueryClient }) {
           autoComplete="new-password"
           {...register("confirm")}
         />
-        {Object.values(errors).map((e, i) => (
-          <p role="alert" key={i}>
-            {e.message}
-          </p>
-        ))}
+        <FormErrors messages={Object.values(errors).map((e) => e.message)} />
         <Button disabled={isSubmitting}>保存新密码</Button>
       </form>
+      <Logout cache={cache} />
       {!me.mustChangePassword && (
         <p>
           <Link to={homes[me.role]}>返回首页</Link>
         </p>
       )}
     </section>
+  );
+}
+
+function Logout({ cache }: { cache: QueryClient }) {
+  const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <>
+      {error && <p role="alert">{error}</p>}{" "}
+      <Button
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            const r = await api.DELETE("/api/v1/sessions/current", writeIntent);
+            if (r.error) {
+              setError(errorText(r.error));
+              return;
+            }
+            cache.clear();
+            navigate("/login", { replace: true });
+          } catch {
+            setError("退出失败，请重试。");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        退出登录
+      </Button>
+    </>
+  );
+}
+
+function PasswordPage({ cache }: { cache: QueryClient }) {
+  const me = useLoaderData<Identity>();
+  return <Password key={me.id} cache={cache} />;
+}
+
+function FormErrors({ messages }: { messages: (string | undefined)[] }) {
+  return (
+    <>
+      {messages.filter(Boolean).map((message, index) => (
+        <p role="alert" key={index}>
+          {message}
+        </p>
+      ))}
+    </>
   );
 }

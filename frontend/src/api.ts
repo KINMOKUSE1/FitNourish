@@ -6,5 +6,4 @@ export const api = createClient<paths>({
   baseUrl: window.location.origin,
   fetch: (request) => fetch(request),
   credentials: "same-origin",
-  headers: { "X-FitNourish-Request": "web" },
 });
