@@ -1,5 +1,6 @@
 import createClient from "openapi-fetch";
 import type { paths, components } from "./api.generated";
+export type ApiError = components["schemas"]["ApiError"];
 export type Identity = components["schemas"]["Identity"];
 export const api = createClient<paths>({
   baseUrl: window.location.origin,

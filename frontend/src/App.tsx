@@ -13,7 +13,7 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { api, type Identity } from "./api";
+import { api, type Identity, type ApiError } from "./api";
 import { Input, Button } from "./ui";
 const writeIntent = {
   params: { header: { "X-FitNourish-Request": "web" as const } },
@@ -26,7 +26,7 @@ const messages: Record<string, string> = {
   SESSION_EXPIRED: "登录已过期，请重新登录。",
   INVALID_PASSWORD: "当前密码不正确。",
 };
-function errorText(error: { code: string; message: string }) {
+function errorText(error: ApiError) {
   return messages[error.code] ?? error.message;
 }
 export function App({ initialEntries }: { initialEntries?: string[] }) {
