@@ -1,0 +1,394 @@
+import { useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  createBrowserRouter,
+  createMemoryRouter,
+  RouterProvider,
+  redirect,
+  useLoaderData,
+  Link,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { api, type Identity } from "./api";
+import { Input, Button } from "./ui";
+const writeIntent = {
+  params: { header: { "X-FitNourish-Request": "web" as const } },
+};
+const homes = { coach: "/coach", student: "/student", admin: "/admin" };
+const titles = { coach: "教练", student: "学员", admin: "管理员" };
+const messages: Record<string, string> = {
+  EMAIL_TAKEN: "该邮箱已注册，请直接登录。",
+  INVALID_CREDENTIALS: "邮箱或密码不正确。",
+  SESSION_EXPIRED: "登录已过期，请重新登录。",
+  INVALID_PASSWORD: "当前密码不正确。",
+};
+function errorText(error: { code: string; message: string }) {
+  return messages[error.code] ?? error.message;
+}
+export function App({ initialEntries }: { initialEntries?: string[] }) {
+  const [state] = useState(() => {
+    const cache = new QueryClient({
+      defaultOptions: { queries: { retry: false, staleTime: 0 } },
+    });
+    async function identity() {
+      try {
+        return await cache.fetchQuery({
+          queryKey: ["identity"],
+          queryFn: async () => {
+            const r = await api.GET("/api/v1/me");
+            if (!r.data)
+              throw new Error(
+                r.error?.code === "SESSION_EXPIRED" ? "expired" : "network",
+              );
+            return r.data;
+          },
+        });
+      } catch (error) {
+        cache.clear();
+        if (error instanceof Error && error.message === "expired")
+          throw redirect("/login");
+        throw error;
+      }
+    }
+    async function protect(role?: Identity["role"]) {
+      const me = await identity();
+      if (me.mustChangePassword && role) throw redirect("/password");
+      if (role && me.role !== role) throw redirect(homes[me.role]);
+      return me;
+    }
+    const routes = [
+      {
+        path: "/password",
+        loader: () => protect(),
+        element: <Password cache={cache} />,
+        errorElement: <Failure />,
+      },
+      {
+        path: "/login",
+        element: <Auth key="login" register={false} cache={cache} />,
+      },
+      {
+        path: "/register",
+        element: <Auth key="register" register cache={cache} />,
+      },
+      ...(["coach", "student", "admin"] as const).map((role) => ({
+        path: homes[role],
+        loader: () => protect(role),
+        element: <Home cache={cache} />,
+        errorElement: <Failure />,
+      })),
+      {
+        path: "*",
+        loader: async () => {
+          const me = await identity();
+          return redirect(homes[me.role]);
+        },
+        errorElement: <Failure />,
+      },
+    ];
+    return {
+      cache,
+      router: initialEntries
+        ? createMemoryRouter(routes, { initialEntries })
+        : createBrowserRouter(routes),
+    };
+  });
+  return (
+    <QueryClientProvider client={state.cache}>
+      <header>
+        <strong>FitNourish</strong>
+        <span>训练与营养，循序有据</span>
+      </header>
+      <main>
+        <RouterProvider router={state.router} />
+      </main>
+    </QueryClientProvider>
+  );
+}
+function Failure() {
+  return (
+    <section className="card">
+      <h1>暂时无法连接服务</h1>
+      <p role="alert">请检查网络后重新加载页面。</p>
+      <a href="/">重新加载</a>
+    </section>
+  );
+}
+const credentials = z.object({
+  email: z.email("请输入有效邮箱"),
+  password: z.string().min(1, "请输入密码"),
+  confirm: z.string(),
+  role: z.enum(["student", "coach"]),
+  remember: z.boolean(),
+});
+function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [message, setMessage] = useState("");
+  const {
+    register: field,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(
+      credentials.refine((v) => !register || v.password === v.confirm, {
+        message: "两次密码不一致",
+        path: ["confirm"],
+      }),
+    ),
+    defaultValues: {
+      email: "",
+      password: "",
+      confirm: "",
+      role: "student" as "student" | "coach",
+      remember: false,
+    },
+  });
+  const submit = handleSubmit(async (values) => {
+    setMessage("");
+    try {
+      if (register) {
+        const r = await api.POST("/api/v1/accounts", {
+          ...writeIntent,
+          body: {
+            email: values.email,
+            password: values.password,
+            role: values.role,
+          },
+        });
+        if (r.error) {
+          setMessage(errorText(r.error));
+          return;
+        }
+        navigate("/login?registered=1", { replace: true });
+      } else {
+        const r = await api.POST("/api/v1/sessions", {
+          ...writeIntent,
+          body: {
+            email: values.email,
+            password: values.password,
+            remember: values.remember,
+          },
+        });
+        if (r.error) {
+          setMessage(errorText(r.error));
+          return;
+        }
+        cache.clear();
+        navigate(r.data.mustChangePassword ? "/password" : homes[r.data.role], {
+          replace: true,
+        });
+      }
+    } catch {
+      setMessage("无法连接服务，请重试。");
+    }
+  });
+  return (
+    <section className="card">
+      <h1>{register ? "创建账号" : "欢迎回来"}</h1>
+      <p>
+        {register ? "选择身份后将固定使用该角色。" : "登录后继续你的健康计划。"}
+      </p>
+      {!register &&
+        (params.has("registered") || params.has("passwordChanged")) && (
+          <p role="status">
+            {params.has("registered")
+              ? "注册成功，请登录。"
+              : "密码已修改，请重新登录。"}
+          </p>
+        )}
+      {message && <p role="alert">{message}</p>}
+      <form onSubmit={submit} noValidate>
+        <Input
+          id="email"
+          label="邮箱"
+          type="email"
+          autoComplete="email"
+          {...field("email")}
+        />
+        <Input
+          id="password"
+          label="密码"
+          type="password"
+          autoComplete={register ? "new-password" : "current-password"}
+          {...field("password")}
+        />
+        {register ? (
+          <>
+            <Input
+              id="confirm"
+              label="确认密码"
+              type="password"
+              autoComplete="new-password"
+              {...field("confirm")}
+            />
+            <div className="field">
+              <label htmlFor="role">注册身份</label>
+              <select id="role" {...field("role")}>
+                <option value="student">学员</option>
+                <option value="coach">教练</option>
+              </select>
+            </div>
+          </>
+        ) : (
+          <label className="check">
+            <input type="checkbox" {...field("remember")} />
+            记住登录
+          </label>
+        )}
+        {Object.values(errors).map((e, i) => (
+          <p role="alert" key={i}>
+            {e.message}
+          </p>
+        ))}
+        <Button disabled={isSubmitting}>
+          {register ? "注册账号" : "登录"}
+        </Button>
+      </form>
+      <p>
+        {register ? "已有账号？" : "还没有账号？"}{" "}
+        <Link to={register ? "/login" : "/register"}>
+          {register ? "前往登录" : "创建账号"}
+        </Link>
+      </p>
+    </section>
+  );
+}
+function Home({ cache }: { cache: QueryClient }) {
+  const me = useLoaderData<Identity>();
+  const navigate = useNavigate();
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <section className="card home">
+      <span className="role">{titles[me.role]}</span>
+      <h1>{titles[me.role]}首页</h1>
+      <p>{me.email}</p>
+      <p>账号信息与安全设置</p>
+      {error && <p role="alert">{error}</p>}
+      <div className="actions">
+        <Link to="/password">修改密码</Link>
+        <Button
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              const r = await api.DELETE(
+                "/api/v1/sessions/current",
+                writeIntent,
+              );
+              if (r.error) {
+                setError(errorText(r.error));
+                return;
+              }
+              cache.clear();
+              navigate("/login", { replace: true });
+            } catch {
+              setError("退出失败，请重试。");
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          退出登录
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+const passwordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "请输入当前密码"),
+    newPassword: z.string().min(1, "请输入新密码"),
+    confirm: z.string(),
+  })
+  .refine((v) => v.newPassword === v.confirm, {
+    path: ["confirm"],
+    message: "两次新密码不一致",
+  });
+function Password({ cache }: { cache: QueryClient }) {
+  const me = useLoaderData<Identity>();
+  const navigate = useNavigate();
+  const [message, setMessage] = useState("");
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm({ resolver: zodResolver(passwordSchema) });
+  return (
+    <section className="card">
+      <h1>修改密码</h1>
+      <p>
+        {me.mustChangePassword
+          ? "当前使用临时凭据，请先修改密码。"
+          : "修改后所有会话将退出，请使用新密码重新登录。"}
+      </p>
+      {message && <p role="alert">{message}</p>}
+      <form
+        noValidate
+        onSubmit={handleSubmit(async (v) => {
+          try {
+            const r = await api.PUT("/api/v1/me/password", {
+              ...writeIntent,
+              body: {
+                currentPassword: v.currentPassword,
+                newPassword: v.newPassword,
+              },
+            });
+            if (r.error) {
+              if (r.error.code === "SESSION_EXPIRED") {
+                cache.clear();
+                navigate("/login", { replace: true });
+                return;
+              }
+              setMessage(errorText(r.error));
+              return;
+            }
+            cache.clear();
+            navigate("/login?passwordChanged=1", { replace: true });
+          } catch {
+            setMessage("无法连接服务，请重试。");
+          }
+        })}
+      >
+        <Input
+          id="currentPassword"
+          label="当前密码"
+          type="password"
+          autoComplete="current-password"
+          {...register("currentPassword")}
+        />
+        <Input
+          id="newPassword"
+          label="新密码"
+          type="password"
+          autoComplete="new-password"
+          {...register("newPassword")}
+        />
+        <Input
+          id="confirmPassword"
+          label="确认新密码"
+          type="password"
+          autoComplete="new-password"
+          {...register("confirm")}
+        />
+        {Object.values(errors).map((e, i) => (
+          <p role="alert" key={i}>
+            {e.message}
+          </p>
+        ))}
+        <Button disabled={isSubmitting}>保存新密码</Button>
+      </form>
+      {!me.mustChangePassword && (
+        <p>
+          <Link to={homes[me.role]}>返回首页</Link>
+        </p>
+      )}
+    </section>
+  );
+}
