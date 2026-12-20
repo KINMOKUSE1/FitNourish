@@ -1,6 +1,6 @@
 # FitNourish 系统架构
 
-**架构决策已确认 · 2026-12-20**　用户确认采用下列十项推荐方案。相关依据见[技术选型](tech-stack.md)与[正式规格](https://github.com/KINMOKUSE1/FitNourish/issues/47)。当前进入用户主导的 [UI/UX 设计阶段](product.md#界面与交互设计交接)。尚未创建应用、执行迁移或发布接口。
+**架构决策已确认 · 2026-12-20**　用户确认采用下列十项推荐方案。相关依据见[技术选型](tech-stack.md)与[正式规格](https://github.com/KINMOKUSE1/FitNourish/issues/47)。用户已解除集中设计确认前的编码暂停，#48 注册、登录与固定角色入口开始实现。其余模块尚未实现，后续继续核对 [UI/UX 设计](product.md#界面与交互设计交接)。
 
 ## 已确认的架构决策
 

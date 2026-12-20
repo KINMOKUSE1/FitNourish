@@ -16,4 +16,5 @@
 Thumbs.db
 Desktop.ini
 
-# Dependency and build output rules will be added after the stack is chosen.
+# Node.js dependency caches
+node_modules/
