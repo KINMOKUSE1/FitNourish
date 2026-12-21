@@ -48,7 +48,7 @@ erDiagram
 | invitations | coach_id、code_digest、expires_at、revoked_at、consumed_at | 码摘要唯一，消费前检查教练可用、未过期、未撤销且未被使用 |
 | coaching_relationships | invitation_id、student_id、coach_id、started_at、ended_at、ended_by | invitation_id 唯一。每个学员最多一条未结束关系。教练与学员不可为同一账号 |
 | coach_profiles | coach_id、display_name、introduction；其余资料字段随后续任务补充 | 每位教练一份。受邀者仅见公开介绍，自述资质不能显示为平台认证 |
-| student_profiles | student_id、display_name、birth_date、sex、height_cm、primary_goal、target_weight_kg、goal_deadline、other_goals、training、diet、limitations、resume_step、revision | 每位学员一份。活动水平保存在 training，后三组为结构化 JSONB。按[档案字段表](https://github.com/KINMOKUSE1/FitNourish/issues/38)校验，缺项允许保存。可选头像随私有文件能力接入 |
+| student_profiles | student_id、display_name、birth_date、sex、height_cm、primary_goal、target_weight_kg、goal_deadline、other_goals、training、diet、limitations、resume_step、revision | 每位学员一份。活动水平保存在 training，后三组为结构化 JSONB。按[档案字段表](https://github.com/KINMOKUSE1/FitNourish/issues/38)校验，缺项允许保存。可选头像由 [#67](https://github.com/KINMOKUSE1/FitNourish/issues/67) 接入 |
 | coach_notes | relationship_id、author_id、body | 作者须为该段关系的教练。读取只允许作者，不能随学员转移 |
 | profile_suggestions | relationship_id、body、step、created_at | 不改写档案；学员本人保留历史，教练只见当前关系建议。发送与通知及幂等回执同事务提交 |
 | measurements | student_id、metric、value、measured_at | 指标包含体重 kg、体脂率 %、各位置围度 cm。按学员、指标、测量时间降序取最新，时间相同以修订规则纠错，补录不覆盖较新值 |

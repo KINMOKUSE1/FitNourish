@@ -83,4 +83,4 @@ uv run python -m app.bootstrap_admin --email admin@example.com
 
 学员从首页进入 `/student/profile`，按五组填写和保存，退出后可续填。首页和档案分别显示训练、营养资料缺项。教练从学员名单只读查看当前学员档案，发送修改建议，学员从通知返回对应步骤自行填写。私人备注独立保存，仅原作者可见，换教练或重新绑定不会带入新关系。
 
-档案中的身体数值生成测量记录，留空不删除已有测量。独立历史测量管理与阶段目标由 #52 实现，可选头像上传随私有文件能力接入。当前字段、权限和验收范围见 [#51 实施记录](docs/implementation/51-profiles.md)。
+档案中的身体数值生成测量记录，留空不删除已有测量。独立历史测量管理与阶段目标由 #52 实现，可选头像由 [#67](https://github.com/KINMOKUSE1/FitNourish/issues/67) 在私有文件基础上补齐。当前字段、权限和验收范围见 [#51 实施记录](docs/implementation/51-profiles.md)。
