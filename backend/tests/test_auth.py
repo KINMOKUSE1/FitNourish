@@ -282,7 +282,7 @@ def test_https_login_sets_secure_cookie():
 def test_expired_server_session_is_rejected_even_when_cookie_is_replayed(monkeypatch):
     from datetime import UTC, datetime, timedelta
 
-    from app import main
+    from app import auth as main
 
     email = f"expired-{uuid4()}@example.com"
     with TestClient(app, base_url="http://127.0.0.1:8000", headers=HEADERS) as client:
