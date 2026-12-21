@@ -1,6 +1,6 @@
 # HTTP 接口设计
 
-**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48 的账号与会话接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；其余接口仍为待实现的设计草案。
+**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48 的账号与会话及 #50 的邀请与关系接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；其余接口仍为待实现的设计草案。
 
 - [OpenAPI 核心契约](openapi-core.yaml)覆盖 18 个操作，给出字段、类型、鉴权、请求头、响应与错误。表中以 **★** 标明。没有星号的操作仅确定资源、行为和责任，详细载荷留在相应任务实施前评审。
 - 前端按 [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0.html) 的 operationId 和公开字段消费接口。正式实现后以 FastAPI 导出物为唯一机器契约，逐项对照本草案再退役，避免两处独立维护。领域规则见[系统架构](architecture.md)和[数据库约束](database.md)。
@@ -107,3 +107,19 @@
 1. 逐组保存暂定使用整次训练的修订号。两个设备编辑不同组也会提示冲突，优先避免无声覆盖。若需要并行编辑，再细化为组级修订。
 2. 整餐采用一次替换，减少部分保存造成的总量不一致。需要评审多端修改后的差异呈现。
 3. 照片、档案、模型及管理操作仍需在各任务开始前细化类型、大小和分页上限。预览标识有效期、会话期限和轮询间隔尚未定值。
+
+## #50 邀请与指导关系实现契约
+
+邀请与关系以 `backend/openapi.json` 的 FastAPI 导出物为机器契约，前端运行 `pnpm generate:api` 生成类型。核心草案中的邀请五操作已实施；其余尚未实施的业务操作仍按上文草案处理。
+
+- `GET /me/coach-profile`、`PUT /me/coach-profile`：教练公开的 `displayName` 和 `introduction`。姓名须填写；介绍中的资质是教练自述。邀请预览展示同一份资料。
+- `POST /invitations`：正文 `expiresAt`，返回 `id`、`code`、`expiresAt`、`revokedAt`、`consumedAt`。邀请码只在本次创建响应返回。`GET /invitations` 列表不返回码；`DELETE /invitations/{invitationId}` 撤销未消费邀请。
+- `POST /invitations/preview`：正文 `code`；响应为教练介绍、`sharingNotice`、`changeNotice`、`currentRelationshipId`、`currentCoachDisplayName`。只预览，不消费邀请。
+- `POST /invitations/accept`：正文 `code` 与必传的可空 `expectedRelationshipId`；携带 `Idempotency-Key`。确认原关系未改变后，原子消费邀请并返回新关系。过期、撤销、消费过的码统一返回 `409 INVITATION_INVALID`；关系变化返回 `409 RELATIONSHIP_CHANGED`，需要重新预览。失败和取消不改原关系。
+- `GET /relationships`、`GET /admin/relationships`：返回 `{items,nextCursor}`。每项含 `id`、`coachId`、`studentId`、`coachDisplayName`、`startedAt`、可空 `endedAt` 和 `endedBy`。管理员只查询关系状态。
+- `POST /relationships/{relationshipId}/end`：双方任一方明确二次确认后发送 `{confirm:true}`，成功无正文；结束关系并给对方通知。
+- `GET /notifications`：每项含 `id`、`relationshipId`、`kind`（`relationship_started` 或 `relationship_ended`）、`createdAt`、可空 `readAt`。`PUT /notifications/{notificationId}/read` 成功无正文。列表均使用 `limit` 与 `cursor`。
+
+前端邀请入口为 `/invite#code=...`，邀请码保留在 fragment 中，注册默认学员；完成注册和登录后返回原邀请预览，必须再次明确接受。邀请原文不写入 query string 或持久化浏览器存储。未登录用户先登录再看介绍。
+
+关系变化的确认界面列明：原计划停止、移除未开始和未来任务、保留学员历史实绩和原计划；原教练失去档案与实绩访问，原私聊双方只读；新教练可读档案和历史训练、饮食、身体数据，照片逐张授权，旧计划、反馈和聊天不可见。计划、实绩、照片和聊天的实际撤权由后续对应资源模块接入关系状态检查；本任务提供关系状态与界面说明，不代表尚未实现的资源模块已经具备执行能力。
