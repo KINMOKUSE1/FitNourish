@@ -3,6 +3,7 @@ from sqlalchemy import create_engine
 
 from app.config import Settings
 from app.models import Base
+from app.relations import models  # noqa: F401
 
 url = Settings().database_url
 if not url:
