@@ -23,3 +23,7 @@
 ### Domain docs
 
 采用 single-context 领域文档结构。详见 [docs/agents/domain.md](docs/agents/domain.md)。
+
+### CI
+
+保留本地 TDD，GitHub Actions 验证独立环境。Agent 先读取检查状态和失败摘要，信息不足时再定向读取失败步骤、报告或截图，避免重复读取完整日志。触发规则、检查范围与扩展计划见 [docs/ci.md](docs/ci.md)。

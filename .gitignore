@@ -18,3 +18,7 @@ Desktop.ini
 
 # Node.js dependency caches
 node_modules/
+
+# Generated CI reports and Python caches
+ci-results/
+__pycache__/

@@ -1,0 +1,264 @@
+name: CI
+
+on:
+  push:
+    branches: [Reconstruct, 'codex/**']
+  pull_request:
+    branches: [Reconstruct]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/Reconstruct' }}
+
+env:
+  PYTHON_VERSION: '3.12'
+  UV_VERSION: '0.11.27'
+  NODE_VERSION: '24.11.0'
+  PNPM_VERSION: '11.21.0'
+  PYTHONUTF8: '1'
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  changes:
+    name: Select checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.paths.outputs.backend }}
+      frontend: ${{ steps.paths.outputs.frontend }}
+      e2e: ${{ steps.paths.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test CI selection and summaries
+        run: python3 -m unittest discover -s .github/scripts -p test_ci.py
+      - id: paths
+        run: python3 .github/scripts/ci.py changes
+
+  backend:
+    name: Backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: fitnourish
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: fitnourish_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd 'pg_isready -U fitnourish -d fitnourish_test'
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql+psycopg://fitnourish:ci-only-password@127.0.0.1:5432/fitnourish_test
+      TEST_DATABASE_URL: postgresql+psycopg://fitnourish:ci-only-password@127.0.0.1:5432/fitnourish_test
+    steps:
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - id: install
+        run: |
+          mkdir -p ci-results
+          uv sync --project backend --locked 2>&1 | tee ci-results/install.log
+      - id: lint
+        run: uv run --project backend ruff check --config backend/pyproject.toml backend/app backend/tests backend/migrations .github/scripts 2>&1 | tee ci-results/lint.log
+      - id: format
+        run: uv run --project backend ruff format --config backend/pyproject.toml --check backend/app backend/tests backend/migrations .github/scripts 2>&1 | tee ci-results/format.log
+      - id: types
+        run: uv run --project backend pyright --project backend/pyproject.toml 2>&1 | tee ci-results/types.log
+      - id: migration
+        name: Upgrade empty PostgreSQL and detect schema drift
+        run: |
+          uv run --project backend alembic -c backend/alembic.ini upgrade head 2>&1 | tee ci-results/migration.log
+          uv run --project backend alembic -c backend/alembic.ini check 2>&1 | tee -a ci-results/migration.log
+      - id: tests
+        run: uv run --project backend pytest backend/tests --junitxml=ci-results/pytest.xml 2>&1 | tee ci-results/tests.log
+      - id: contract
+        name: Validate runtime OpenAPI matches committed contract
+        run: |
+          uv run --directory backend python -m app.export_openapi 2>&1 | tee ci-results/contract.log
+          git diff -- backend/openapi.json > ci-results/openapi.patch
+          git diff --exit-code --stat -- backend/openapi.json 2>&1 | tee -a ci-results/contract.log
+      - name: Check summary
+        if: always()
+        env:
+          CI_STEPS_JSON: ${{ toJSON(steps) }}
+        run: python3 .github/scripts/ci.py summary
+      - name: Failure reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-failure
+          path: ci-results/
+          retention-days: 7
+
+  frontend:
+    name: Frontend and client contract
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+      - id: node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - id: install
+        run: |
+          mkdir -p ci-results
+          pnpm --dir frontend install --frozen-lockfile 2>&1 | tee ci-results/install.log
+      - id: lint
+        run: pnpm --dir frontend lint 2>&1 | tee ci-results/lint.log
+      - id: types
+        run: pnpm --dir frontend typecheck 2>&1 | tee ci-results/types.log
+      - id: contract
+        name: Validate generated API client types
+        run: |
+          pnpm --dir frontend generate:api 2>&1 | tee ci-results/contract.log
+          git diff -- frontend/src/api.generated.ts > ci-results/client-types.patch
+          git diff --exit-code --stat -- frontend/src/api.generated.ts 2>&1 | tee -a ci-results/contract.log
+      - id: tests
+        run: pnpm --dir frontend test --reporter=default --reporter=junit --outputFile.junit=../ci-results/vitest.xml 2>&1 | tee ci-results/tests.log
+      - id: build
+        run: pnpm --dir frontend build 2>&1 | tee ci-results/build.log
+      - name: Check summary
+        if: always()
+        env:
+          CI_STEPS_JSON: ${{ toJSON(steps) }}
+        run: python3 .github/scripts/ci.py summary
+      - name: Failure reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-failure
+          path: ci-results/
+          retention-days: 7
+
+  e2e:
+    name: Browser integration
+    needs: [changes, backend, frontend]
+    if: >-
+      always() && !cancelled() && needs.changes.outputs.e2e == 'true' &&
+      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: fitnourish
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: fitnourish_e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd 'pg_isready -U fitnourish -d fitnourish_e2e'
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DATABASE_URL: postgresql+psycopg://fitnourish:ci-only-password@127.0.0.1:5432/fitnourish_e2e
+      FN_API_TARGET: http://127.0.0.1:8000
+      E2E_CHANNEL: chrome
+    steps:
+      - id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          python-version: ${{ env.PYTHON_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - id: pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+      - id: node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: |
+            frontend/pnpm-lock.yaml
+            e2e/pnpm-lock.yaml
+      - id: install
+        run: |
+          mkdir -p ci-results
+          uv sync --project backend --locked 2>&1 | tee ci-results/install.log
+          pnpm --dir frontend install --frozen-lockfile 2>&1 | tee -a ci-results/install.log
+          pnpm --dir e2e install --frozen-lockfile 2>&1 | tee -a ci-results/install.log
+          pnpm --dir e2e exec playwright install --with-deps chrome 2>&1 | tee -a ci-results/install.log
+      - id: types
+        run: pnpm --dir e2e typecheck 2>&1 | tee ci-results/types.log
+      - id: migration
+        run: uv run --project backend alembic -c backend/alembic.ini upgrade head 2>&1 | tee ci-results/migration.log
+      - id: tests
+        run: pnpm --dir e2e test 2>&1 | tee ci-results/tests.log
+      - name: Check summary
+        if: always()
+        env:
+          CI_STEPS_JSON: ${{ toJSON(steps) }}
+        run: python3 .github/scripts/ci.py summary
+      - name: Failure reports
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-failure
+          path: |
+            ci-results/
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7
+
+  ci:
+    name: CI result
+    needs: [changes, backend, frontend, e2e]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Summarize job results
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          results = json.loads(os.environ['RESULTS'])
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('## CI result\n\n| Job | Result |\n| --- | --- |\n')
+              for name, job in results.items():
+                  summary.write(f"| {name} | {job['result']} |\n")
+          raise SystemExit(any(job['result'] in ('failure', 'cancelled') for job in results.values()))
+          PY

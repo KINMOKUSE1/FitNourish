@@ -66,6 +66,8 @@
 | Playwright、Storybook | 走查教练与学员独立会话。视觉回归使用确认过的设计，固定浏览器、字体、运行环境、日期和样例。 |
 | GitHub Actions | 前端检查与构建、后端检查与迁移、契约差异、关键端到端和视觉回归。CI 不自动部署。 |
 
+基础 CI 已接入静态检查、类型检查、真实 PostgreSQL 迁移及测试、构建、契约同步与已有关键端到端。触发、缓存和失败摘要见[持续集成](ci.md)。视觉回归待视觉设计确认后建立基线。
+
 ## T8 · 开发与交付
 
 开发时 Windows 原生运行 Vite 与 Uvicorn，Docker 运行 PostgreSQL。演示采用 Docker Compose，由 Caddy 提供 React 静态资源并按同源路径代理 FastAPI，持久化数据库和私有文件。支持本机复现及局域网手机访问，安装体验另测可信 HTTPS。公网部署暂不纳入必交范围。

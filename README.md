@@ -76,3 +76,5 @@ uv run python -m app.bootstrap_admin --email admin@example.com
 浏览器测试使用真实开发服务和虚构账号，会通过本地预置命令创建独立测试管理员。运行时保留指向专用开发库的 `DATABASE_URL`，API 测试另用 `TEST_DATABASE_URL`。管理员夹具从标准输入传递随机凭据，不写入源码或命令参数。可用 `E2E_BACKEND_PYTHON` 指定其他后端 Python 路径。
 
 本轮来源比较、验证证据与审查结论见 [整合记录](docs/implementation/49-50-integration.md)。
+
+基础 GitHub Actions 的检查范围、触发规则、失败摘要和 Agent 排错顺序见 [持续集成](docs/ci.md)。本地提交不会触发云端检查；仍需单独授权推送。
