@@ -1,3 +1,4 @@
+import { useMyProfile } from "./useMyProfile";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useLoaderData, useSearchParams } from "react-router";
@@ -7,7 +8,7 @@ import { z } from "zod";
 import { api, type Identity } from "../api";
 import { Button } from "../ui";
 import { fields, titles, type Profile, type Step } from "./fields";
-import { checked, ErrorNotice, ProfileFailure, useMyProfile } from "./requests";
+import { checked, ErrorNotice, ApiFailure } from "../requests";
 import { PreparationStatus } from "./Readiness";
 import { ProfileAdvice } from "./Advice";
 
@@ -27,6 +28,9 @@ export function ProfileSummary() {
       <Link to="/student/profile">
         {query.data?.revision ? "继续填写档案" : "开始填写档案"}
       </Link>
+      <p>
+        <Link to="/student/body">身体测量与阶段目标</Link>
+      </p>
     </aside>
   );
 }
@@ -54,13 +58,28 @@ function StudentProfileContent() {
       </p>
       <ErrorNotice error={query.error} />
       {query.isPending && <p role="status">正在载入档案…</p>}
-      {!query.error && query.data && (
-        <ProfileForm
-          key={step}
-          profile={query.data}
-          step={step}
-          reload={query.refetch}
-        />
+      {!query.error &&
+      query.data &&
+      step === "goal" &&
+      query.data.currentGoalId ? (
+        <>
+          <h2>阶段目标</h2>
+          <p>已有阶段目标，请到目标页面调整以保留历史。</p>
+          <Link to="/student/body">查看或调整阶段目标</Link>
+          <p>
+            <Link to="/student/profile?step=training">继续训练情况</Link>
+          </p>
+        </>
+      ) : (
+        !query.error &&
+        query.data && (
+          <ProfileForm
+            key={step}
+            profile={query.data}
+            step={step}
+            reload={query.refetch}
+          />
+        )
       )}
       {!query.error && query.data && <ProfileAdvice />}
     </section>
@@ -250,7 +269,7 @@ function ProfileForm({
                   />
                 )}
                 {field.hint && <small>{field.hint}</small>}
-                {error instanceof ProfileFailure &&
+                {error instanceof ApiFailure &&
                   error.fields?.[`${step}.${field.name}`] && (
                     <small role="alert">请检查{field.label}的填写。</small>
                   )}

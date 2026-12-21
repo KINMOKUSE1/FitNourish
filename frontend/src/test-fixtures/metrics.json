@@ -1,0 +1,58 @@
+{
+  "studentId": "caf7e0b0-4702-4337-8f61-fbc0a43e7b4b",
+  "measurements": {
+    "items": [
+      {
+        "metric": "weight_kg",
+        "value": 76.0,
+        "measuredAt": "2026-01-03T02:00:00Z",
+        "id": "4b3fc0e0-7ae1-4683-a9f7-81d2d2022b02",
+        "revision": 1
+      },
+      {
+        "metric": "weight_kg",
+        "value": 80.0,
+        "measuredAt": "2026-01-01T02:00:00Z",
+        "id": "657911e6-1722-4e48-ac9a-7b0fbf8151cc",
+        "revision": 1
+      }
+    ],
+    "nextCursor": null
+  },
+  "goals": {
+    "items": [
+      {
+        "id": "642ae971-e89a-46ff-b1f2-889b8a4c3e85",
+        "primaryGoal": "减脂",
+        "baselineKg": 80.0,
+        "targetWeightKg": 70.0,
+        "startsOn": "2026-01-01",
+        "deadline": null,
+        "otherGoals": null,
+        "endedAt": null,
+        "createdAt": "2026-12-21T08:10:16.916293Z"
+      }
+    ],
+    "current": {
+      "id": "642ae971-e89a-46ff-b1f2-889b8a4c3e85",
+      "primaryGoal": "减脂",
+      "baselineKg": 80.0,
+      "targetWeightKg": 70.0,
+      "startsOn": "2026-01-01",
+      "deadline": null,
+      "otherGoals": null,
+      "endedAt": null,
+      "createdAt": "2026-12-21T08:10:16.916293Z"
+    },
+    "summary": {
+      "mode": "progress",
+      "baselineKg": 80.0,
+      "latestKg": 76.0,
+      "targetKg": 70.0,
+      "progressPercent": 40.0,
+      "actualChangeKg": -4.0,
+      "daysRemaining": null
+    },
+    "nextCursor": null
+  }
+}

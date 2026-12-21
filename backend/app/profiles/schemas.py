@@ -8,8 +8,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 Step = Literal["basic", "goal", "training", "diet", "health"]
 Answer = Literal["none", "known", "unknown"]
 TextValue = Annotated[str, Field(min_length=1, max_length=1000)]
-Weight = Annotated[float, Field(gt=0, le=500, strict=True, allow_inf_nan=False)]
-Length = Annotated[float, Field(gt=0, le=300, strict=True, allow_inf_nan=False)]
+Weight = Annotated[float, Field(ge=0.01, le=500, strict=True, allow_inf_nan=False)]
+Length = Annotated[float, Field(ge=0.01, le=300, strict=True, allow_inf_nan=False)]
 Percent = Annotated[float, Field(ge=0, le=100, strict=True, allow_inf_nan=False)]
 
 
@@ -137,6 +137,7 @@ class Completion(FieldCount):
 
 class ProfileView(BaseModel):
     studentId: UUID
+    currentGoalId: UUID | None = None
     relationshipId: UUID | None = None
     revision: int
     resumeStep: Step

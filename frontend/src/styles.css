@@ -1,4 +1,26 @@
 @import "tailwindcss";
+.record-list {
+  list-style: none;
+  padding: 0;
+}
+.record-list li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.record-list button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--primary);
+}
 :root {
   font-family: Inter, "Microsoft YaHei", sans-serif;
   color: #17392f;

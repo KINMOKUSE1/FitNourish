@@ -7,8 +7,8 @@ from uuid import UUID
 from fastapi import APIRouter, Header, HTTPException, Security
 from sqlalchemy import select
 
-from app.auth import DB, WRITE, current_account, digest, error_responses, session_cookie
-from app.models import Account
+from app.auth import DB, WRITE, digest, error_responses, session_cookie
+from app.metrics.models import Goal
 from app.pagination import Cursor, Limit, page
 from app.profiles.models import (
     CoachNote,
@@ -32,6 +32,8 @@ from app.relations.models import (
     Relationship,
     RequestReceipt,
 )
+from app.student_access import coached_student
+from app.student_access import require_role as profile_actor
 
 router = APIRouter(prefix="/api/v1", responses=error_responses(401, 403, 404, 409, 422))
 Token = Annotated[str | None, Security(session_cookie)]
@@ -56,45 +58,13 @@ GOAL_COLUMNS = {
 }
 
 
-def profile_actor(db, token, role="student", *, lock=True):
-    account = current_account(db, token, lock=lock)
-    if account.must_change_password:
-        raise HTTPException(403, "PASSWORD_CHANGE_REQUIRED")
-    if account.role != role:
-        raise HTTPException(403, "ROLE_FORBIDDEN")
-    return account
-
-
-def coached_student(db, token, student_id, expected=None):
-    profile_actor(db, token, "coach", lock=False)
-    student = db.scalar(
-        select(Account)
-        .where(Account.id == student_id, Account.role == "student")
-        .with_for_update()
-    )
-    if student is None:
-        raise HTTPException(404, "RESOURCE_NOT_FOUND")
-    coach = profile_actor(db, token, "coach")
-    relation = db.scalar(
-        select(Relationship).where(
-            Relationship.student_id == student_id,
-            Relationship.coach_id == coach.id,
-            Relationship.ended_at.is_(None),
-        )
-    )
-    if relation is None:
-        raise HTTPException(404, "RESOURCE_NOT_FOUND")
-    if expected is not None and relation.id != expected:
-        raise HTTPException(409, "RELATIONSHIP_CHANGED")
-    return relation
-
-
 def latest_measurements(db, student_id):
     rows = db.scalars(
         select(Measurement)
         .where(Measurement.student_id == student_id)
         .order_by(
             Measurement.measured_at.desc(),
+            Measurement.updated_at.desc(),
             Measurement.created_at.desc(),
             Measurement.id.desc(),
         )
@@ -119,6 +89,11 @@ def profile_view(db, student_id):
         }
     )
     data = {
+        "currentGoalId": db.scalar(
+            select(Goal.id).where(
+                Goal.student_id == student_id, Goal.ended_at.is_(None)
+            )
+        ),
         "studentId": student_id,
         "revision": profile.revision if profile else 0,
         "resumeStep": profile.resume_step if profile else "basic",
@@ -157,6 +132,10 @@ def get_profile(db: DB, token: Token = None):
 def patch_profile(body: ProfilePatch, db: DB, token: Token = None):
     account = profile_actor(db, token)
     profile = db.get(StudentProfile, account.id)
+    if body.goal is not None and db.scalar(
+        select(Goal.id).where(Goal.student_id == account.id, Goal.ended_at.is_(None))
+    ):
+        raise HTTPException(409, "GOAL_STAGE_REQUIRED")
     if body.revision != (profile.revision if profile else 0):
         raise HTTPException(409, "REVISION_CONFLICT")
     if profile is None:

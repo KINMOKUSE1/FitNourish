@@ -1,10 +1,17 @@
 # HTTP 接口设计
 
-**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48–#51 的账号、管理员维护、指导关系与档案接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；其余接口仍为待实现的设计草案。
+**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48–#54 的账号、管理员维护、指导关系、档案、测量、阶段目标与公共库接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；其余接口仍为待实现的设计草案。
 
 - [OpenAPI 核心契约](openapi-core.yaml)覆盖 18 个操作，给出字段、类型、鉴权、请求头、响应与错误。表中以 **★** 标明。没有星号的操作仅确定资源、行为和责任，详细载荷留在相应任务实施前评审。
 - 前端按 [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0.html) 的 operationId 和公开字段消费接口。正式实现后以 FastAPI 导出物为唯一机器契约，逐项对照本草案再退役，避免两处独立维护。领域规则见[系统架构](architecture.md)和[数据库约束](database.md)。
 - 状态标识和 URL 不约束页面导航。下表中的编号为 [GitHub 开发任务](https://github.com/KINMOKUSE1/FitNourish/issues/47)与验收标准的对应关系。
+
+## 已实现的测量与公共库接口
+
+测量使用 `GET/POST /students/{studentId}/measurements`、`PATCH /measurements/{measurementId}`，阶段使用 `GET/POST /students/{studentId}/goals`。学员本人维护，当前教练只读；预期关系可经查询参数传递。阶段新建需幂等键并显式提供所见 `expectedCurrentId`（初次为空）。
+
+动作和食物分别使用 `/library/exercises`、`/library/foods` 供新选择（仅启用项），`/{id}/versions` 查看不可变历史。管理员在 `/admin/library/exercises` 和 `/admin/library/foods` 列表／新增、`/{id}` PUT 保存新版本，编辑需修订号。客户端创建时传 `Idempotency-Key`。具体字段、错误、分页和操作 ID 均以导出契约为准。下方其他路径保留设计草案身份，详见 [实施记录](implementation/52-54-foundations.md)。
+
 
 ## 共同约定
 

@@ -1,0 +1,43 @@
+{
+  "adminId": "0ea4c599-48b8-483b-a4c6-a26fa2aa5e21",
+  "exercises": {
+    "items": [
+      {
+        "id": "15306839-9638-4b07-96bb-d199f0409954",
+        "versionId": "1d3c311e-ce06-48c0-9c56-c0bf7edbbf80",
+        "revision": 1,
+        "enabled": true,
+        "createdAt": "2026-12-21T08:18:58.663797Z",
+        "name": "示例深蹲",
+        "bodyPart": "腿部",
+        "equipment": "哑铃",
+        "measureKind": "weighted_reps",
+        "instructions": "保持背部稳定，下蹲后站起。",
+        "isDemo": false
+      }
+    ],
+    "nextCursor": null
+  },
+  "foods": {
+    "items": [
+      {
+        "id": "68023bc9-1b1e-4312-8280-597156dbd978",
+        "versionId": "1d04c95b-5446-4f02-8d9d-f208e40f4bb8",
+        "revision": 1,
+        "enabled": true,
+        "createdAt": "2026-12-21T08:18:58.693586Z",
+        "name": "示例燕麦",
+        "category": "主食",
+        "state": "raw",
+        "unit": "per_100g",
+        "energyKcal": 350.0,
+        "proteinG": 7.0,
+        "fatG": 1.0,
+        "carbohydrateG": 78.0,
+        "source": "自编教学样例，非真实营养建议",
+        "isDemo": true
+      }
+    ],
+    "nextCursor": null
+  }
+}

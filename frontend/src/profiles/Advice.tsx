@@ -10,9 +10,9 @@ import { titles, type Step } from "./fields";
 import {
   checked,
   ErrorNotice,
-  ProfileFailure,
+  ApiFailure,
   useRefreshOnFocus,
-} from "./requests";
+} from "../requests";
 
 export function ProfileAdvice({
   studentId,
@@ -166,7 +166,7 @@ function SuggestionForm({
               await reload();
             } catch (reason) {
               if (
-                reason instanceof ProfileFailure &&
+                reason instanceof ApiFailure &&
                 ["RESOURCE_NOT_FOUND", "RELATIONSHIP_CHANGED"].includes(
                   reason.code,
                 )

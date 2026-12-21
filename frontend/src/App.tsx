@@ -17,6 +17,8 @@ import { z } from "zod";
 import { api, type Identity, type ApiError } from "./api";
 import { Input, Button } from "./ui";
 import { AdminAccountsPage } from "./AdminAccounts";
+import { BodyPage } from "./Metrics";
+import { LibraryPage } from "./Library";
 import {
   CoachStudentProfilePage,
   PrivateNotePage,
@@ -89,6 +91,26 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       return me;
     }
     const routes = [
+      ...(["admin", "coach", "student"] as const).flatMap((role) =>
+        (["exercises", "foods"] as const).map((kind) => ({
+          path: `/${role}/library/${kind}`,
+          loader: () => protect(role),
+          element: <LibraryPage kind={kind} />,
+          errorElement: <Failure />,
+        })),
+      ),
+      {
+        path: "/student/body",
+        loader: () => protect("student"),
+        element: <BodyPage />,
+        errorElement: <Failure />,
+      },
+      {
+        path: "/coach/students/:studentId/body",
+        loader: () => protect("coach"),
+        element: <BodyPage />,
+        errorElement: <Failure />,
+      },
       {
         path: "/coach/students/:studentId/profile",
         loader: () => protect("coach"),
@@ -389,6 +411,8 @@ function Home({ cache }: { cache: QueryClient }) {
       {me.role === "student" && <ProfileSummary />}
 
       <nav className="actions" aria-label="业务导航">
+        <Link to={`${homes[me.role]}/library/exercises`}>动作库</Link>
+        <Link to={`${homes[me.role]}/library/foods`}>食物库</Link>
         <Link to={`${homes[me.role]}/relationships`}>
           {me.role === "coach"
             ? "学员名单"

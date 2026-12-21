@@ -1,6 +1,6 @@
 # PostgreSQL 数据库设计
 
-**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48–#51 已实现账号、会话、邀请、关系、通知、回执、学员档案、初次测量、建议和私人备注。其余业务表仍为设计草案；历史测量管理与阶段目标接口留给 #52。
+**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48–#54 已实现账号、关系、档案、历史测量、阶段目标和公共库。其余业务表仍为设计草案。实施细节及迁移见 [#52–#54 实施记录](implementation/52-54-foundations.md)。
 
 ## 建模约定
 
@@ -61,9 +61,9 @@ erDiagram
 
 | 表 | 关键字段 | 约束 |
 | --- | --- | --- |
-| exercises、foods | name_key、current_version_id、disabled_at，foods 另有 food_state | 动作按名称，食物按名称和食物状态去重。当前指针只能引用本条目的版本 |
-| exercise_versions | exercise_id、version_no、name、body_part、equipment、measure_kind、instructions | 条目和版本号唯一。计量为负重次数、徒手次数、计时 |
-| food_versions | food_id、version_no、name、category、food_state、source、kcal_100g、protein_g_100g、fat_g_100g、carbs_g_100g | 条目和版本号唯一，营养值非负，区分生、熟、即食。同名不同状态由 foods.food_state 区分 |
+| library_items | kind、name_key、state_key、revision、enabled | 公共条目身份稳定。当前版本由条目加修订唯一定位；食物按规范化名称与状态唯一。停用不释放身份 |
+| exercise_versions | item_id、number、name、body_part、equipment、measure_kind、instructions、is_demo、enabled | 关系型不可变版本，条目和版本号唯一。计量为负重次数、徒手次数、计时 |
+| food_versions | item_id、number、name、category、state、unit、source、energy_kcal、protein_g、fat_g、carbohydrate_g、is_demo、enabled | 关系型不可变版本，条目和版本号唯一。营养值为每 100 g 的定点数，区分生、熟、即食；身份由 library_items.name_key 与 state_key 区分 |
 | workout_templates | coach_id、name、content | 私人模板按值复制到草稿，不共享可变内容 |
 | plan_drafts | relationship_id、kind、author_id、revision、content、source_version_id、discarded_at | 训练和营养分开。来源版本可空。交付一次后再次调整须复制 |
 | delivery_previews | draft_id、draft_revision、actor_id、effective_from、basis、expires_at | 预览期间不持锁，保存关系及变更依据。过期或依据改变后重新预览。原请求重试按交付回执处理 |

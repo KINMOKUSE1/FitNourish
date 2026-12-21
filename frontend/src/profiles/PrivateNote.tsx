@@ -7,7 +7,7 @@ import { z } from "zod";
 import { api, type Identity } from "../api";
 import type { components } from "../api.generated";
 import { Button } from "../ui";
-import { checked, ErrorNotice, useRefreshOnFocus } from "./requests";
+import { checked, ErrorNotice, useRefreshOnFocus } from "../requests";
 
 export function PrivateNotePage() {
   const me = useLoaderData<Identity>();

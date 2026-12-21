@@ -293,7 +293,7 @@ test("两台设备的旧版本保存保留输入，显式重新载入后才可�
     await page.getByLabel("昵称", { exact: true }).fill("第一台设备保存");
     await saveStep(page);
     await other.getByRole("button", { name: "保存本步" }).click();
-    await expect(other.getByText(/档案已有新的版本。输入已保留/)).toBeVisible();
+    await expect(other.getByText(/已有新的版本。输入已保留/)).toBeVisible();
     await expect(other.getByLabel("昵称", { exact: true })).toHaveValue(
       "第二台设备输入",
     );

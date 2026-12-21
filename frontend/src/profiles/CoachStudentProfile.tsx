@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams, useSearchParams } from "react-router";
 import { api, type Identity } from "../api";
 import { fields, titles, type Step } from "./fields";
-import { checked, ErrorNotice, useRefreshOnFocus } from "./requests";
+import { checked, ErrorNotice, useRefreshOnFocus } from "../requests";
 import { PreparationStatus } from "./Readiness";
 import { ProfileAdvice } from "./Advice";
 import { PrivateNoteEditor } from "./PrivateNote";
@@ -60,6 +60,13 @@ function CoachStudentContent({ studentId }: { studentId: string }) {
       {!accessError && !query.error && query.data && (
         <>
           <PreparationStatus profile={query.data} editable={false} />
+          <p>
+            <Link
+              to={`/coach/students/${studentId}/body${relationshipId ? `?relationshipId=${relationshipId}` : ""}`}
+            >
+              查看身体测量与阶段目标
+            </Link>
+          </p>
           {(Object.keys(titles) as Step[]).map((step) => (
             <article key={step}>
               <h2>{titles[step]}</h2>
