@@ -59,7 +59,7 @@ jobs:
           POSTGRES_DB: fitnourish_test
         ports: ['5432:5432']
         options: >-
-          --health-cmd 'pg_isready -U fitnourish -d fitnourish_test'
+          --health-cmd "pg_isready -U fitnourish -d fitnourish_test"
           --health-interval 5s --health-timeout 5s --health-retries 12
     env:
       DATABASE_URL: postgresql+psycopg://fitnourish:ci-only-password@127.0.0.1:5432/fitnourish_test
@@ -100,12 +100,12 @@ jobs:
           git diff -- backend/openapi.json > ci-results/openapi.patch
           git diff --exit-code --stat -- backend/openapi.json 2>&1 | tee -a ci-results/contract.log
       - name: Check summary
-        if: always()
+        if: always() && steps.checkout.outcome == 'success'
         env:
           CI_STEPS_JSON: ${{ toJSON(steps) }}
         run: python3 .github/scripts/ci.py summary
       - name: Failure reports
-        if: failure()
+        if: failure() && steps.checkout.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-failure
@@ -153,12 +153,12 @@ jobs:
       - id: build
         run: pnpm --dir frontend build 2>&1 | tee ci-results/build.log
       - name: Check summary
-        if: always()
+        if: always() && steps.checkout.outcome == 'success'
         env:
           CI_STEPS_JSON: ${{ toJSON(steps) }}
         run: python3 .github/scripts/ci.py summary
       - name: Failure reports
-        if: failure()
+        if: failure() && steps.checkout.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: frontend-failure
@@ -182,7 +182,7 @@ jobs:
           POSTGRES_DB: fitnourish_e2e
         ports: ['5432:5432']
         options: >-
-          --health-cmd 'pg_isready -U fitnourish -d fitnourish_e2e'
+          --health-cmd "pg_isready -U fitnourish -d fitnourish_e2e"
           --health-interval 5s --health-timeout 5s --health-retries 12
     env:
       DATABASE_URL: postgresql+psycopg://fitnourish:ci-only-password@127.0.0.1:5432/fitnourish_e2e
@@ -227,12 +227,12 @@ jobs:
       - id: tests
         run: pnpm --dir e2e test 2>&1 | tee ci-results/tests.log
       - name: Check summary
-        if: always()
+        if: always() && steps.checkout.outcome == 'success'
         env:
           CI_STEPS_JSON: ${{ toJSON(steps) }}
         run: python3 .github/scripts/ci.py summary
       - name: Failure reports
-        if: failure()
+        if: failure() && steps.checkout.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: browser-failure

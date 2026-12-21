@@ -77,4 +77,4 @@ uv run python -m app.bootstrap_admin --email admin@example.com
 
 本轮来源比较、验证证据与审查结论见 [整合记录](docs/implementation/49-50-integration.md)。
 
-基础 GitHub Actions 的检查范围、触发规则、失败摘要和 Agent 排错顺序见 [持续集成](docs/ci.md)。本地提交不会触发云端检查；仍需单独授权推送。
+基础 GitHub Actions 的检查范围、触发规则、失败摘要和 Agent 排错顺序见 [持续集成](docs/ci.md)。本地提交不会触发云端检查。用户已永久授权仓库常规推送，创建 PR 和部署仍需单独授权。
