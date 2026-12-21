@@ -46,4 +46,6 @@ uv run python -m app.bootstrap_admin --email admin@example.com
 
 该本地命令读取两次密码，不覆盖已有邮箱。自动化可用 `--password-stdin`，从标准输入提供两行。HTTP 注册始终禁止指定管理员。禁用或重置会撤销已有会话，恢复不复活旧会话。
 
-执行 `alembic upgrade head` 应用到 `0004`。OpenAPI 由完整装配后的应用导出，同时包含管理员和关系操作。关系结束后的其他资源撤权随相应业务模块验收。
+执行 `alembic upgrade head` 应用到 `0007`。OpenAPI 由完整装配后的应用导出，同时包含管理员、关系、档案、建议与私人备注操作。档案已实现关系结束后的撤权；其余资源随对应模块验收。
+
+`app.profiles` 负责分步学员档案、按字段表计算准备状态、初次测量、教练建议与私人备注。档案及备注要求匹配 revision；建议携带所见关系标识和幂等键。分页由 `app.pagination` 共享。权限边界和迁移说明见 `docs/implementation/51-profiles.md`。

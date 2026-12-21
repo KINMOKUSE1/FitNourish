@@ -1,6 +1,6 @@
 # HTTP 接口设计
 
-**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48–#50 的账号、管理员维护与指导关系接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；其余接口仍为待实现的设计草案。
+**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48–#51 的账号、管理员维护、指导关系与档案接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；其余接口仍为待实现的设计草案。
 
 - [OpenAPI 核心契约](openapi-core.yaml)覆盖 18 个操作，给出字段、类型、鉴权、请求头、响应与错误。表中以 **★** 标明。没有星号的操作仅确定资源、行为和责任，详细载荷留在相应任务实施前评审。
 - 前端按 [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0.html) 的 operationId 和公开字段消费接口。正式实现后以 FastAPI 导出物为唯一机器契约，逐项对照本草案再退役，避免两处独立维护。领域规则见[系统架构](architecture.md)和[数据库约束](database.md)。
@@ -44,6 +44,7 @@
 | [邀请与关系](https://github.com/KINMOKUSE1/FitNourish/issues/50) · AC-1、3、4 | ★ POST /invitations、★ DELETE /invitations/{invitationId}、★ POST /invitations/preview、★ POST /invitations/accept、★ POST /relationships/{relationshipId}/end | 预览和确认分别调用。受邀学员登录后查看教练介绍，确认原关系标识，接受结果返回新关系。关系结束须确认 |
 | 指导列表 | GET /relationships、GET /notifications、PUT /notifications/{id}/read | 返回当前身份可见的关系摘要与通知，不返回教练私人备注 |
 | [档案引导](https://github.com/KINMOKUSE1/FitNourish/issues/51) · AC-5 | GET、PATCH /me/profile，GET /students/{id}/profile，GET、PUT /relationships/{id}/private-note | 本人维护对应角色资料。返回两类缺项与完成度。教练对学员只读，建议通过消息发送，备注只回给作者。教练介绍编辑随邀请入口提供 |
+| 档案建议 · #51 | POST、GET /students/{id}/profile-suggestions，GET /me/profile-suggestions | 建议独立于档案；POST 以 Idempotency-Key 去重，带 expectedRelationshipId。学员见本人历史，教练仅见当前关系。GET 档案与建议可带 relationshipId 拒绝旧页面上下文 |
 | [测量与目标](https://github.com/KINMOKUSE1/FitNourish/issues/52) · AC-6 | GET、POST /students/{id}/measurements，PATCH /measurements/{id}，GET、POST /students/{id}/goals | 本人写，现任教练读授权视图。补录按测量时间排序，目标保留初始基线 |
 
 ### 从公共库到交付

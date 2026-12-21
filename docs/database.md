@@ -1,6 +1,6 @@
 # PostgreSQL 数据库设计
 
-**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48–#50 的账号、会话、邀请、指导关系、关系通知与请求回执已有模型和迁移。其余业务表仍为设计草案。
+**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48–#51 已实现账号、会话、邀请、关系、通知、回执、学员档案、初次测量、建议和私人备注。其余业务表仍为设计草案；历史测量管理与阶段目标接口留给 #52。
 
 ## 建模约定
 
@@ -48,8 +48,9 @@ erDiagram
 | invitations | coach_id、code_digest、expires_at、revoked_at、consumed_at | 码摘要唯一，消费前检查教练可用、未过期、未撤销且未被使用 |
 | coaching_relationships | invitation_id、student_id、coach_id、started_at、ended_at、ended_by | invitation_id 唯一。每个学员最多一条未结束关系。教练与学员不可为同一账号 |
 | coach_profiles | coach_id、display_name、introduction；其余资料字段随后续任务补充 | 每位教练一份。受邀者仅见公开介绍，自述资质不能显示为平台认证 |
-| student_profiles | student_id、display_name、avatar_id、birth_date、sex、height_cm、activity_level、training、diet、limitations | 每位学员一份。后三组按[档案字段表](https://github.com/KINMOKUSE1/FitNourish/issues/38)分组校验。缺项允许保存，单独检查两类计划资格 |
+| student_profiles | student_id、display_name、birth_date、sex、height_cm、primary_goal、target_weight_kg、goal_deadline、other_goals、training、diet、limitations、resume_step、revision | 每位学员一份。活动水平保存在 training，后三组为结构化 JSONB。按[档案字段表](https://github.com/KINMOKUSE1/FitNourish/issues/38)校验，缺项允许保存。可选头像随私有文件能力接入 |
 | coach_notes | relationship_id、author_id、body | 作者须为该段关系的教练。读取只允许作者，不能随学员转移 |
+| profile_suggestions | relationship_id、body、step、created_at | 不改写档案；学员本人保留历史，教练只见当前关系建议。发送与通知及幂等回执同事务提交 |
 | measurements | student_id、metric、value、measured_at | 指标包含体重 kg、体脂率 %、各位置围度 cm。按学员、指标、测量时间降序取最新，时间相同以修订规则纠错，补录不覆盖较新值 |
 | goals | student_id、primary_goal、baseline_kg、target_kg、starts_on、deadline、other_goals、ended_at | 新阶段冻结基线，保留旧阶段。体重目标可空，起点等于目标时单独表示保持 |
 | private_files | owner_id、storage_key、media_type、size_bytes、thumbnail_key、deleted_at | 底层位置唯一，不对外返回。头像与进度照片按各自用途鉴权 |

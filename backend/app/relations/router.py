@@ -1,16 +1,15 @@
-import base64
-import binascii
 import secrets
 from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Header, HTTPException, Query, Security
+from fastapi import APIRouter, Header, HTTPException, Security
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.auth import DB, WRITE, current_account, digest, error_responses, session_cookie
 from app.models import Account
+from app.pagination import Cursor, Limit, page
 from app.relations.models import (
     CoachProfile,
     Invitation,
@@ -78,26 +77,7 @@ def put_profile(body: CoachProfileData, db: DB, token: Token = None):
     return body
 
 
-Limit = Annotated[int, Query(ge=1, le=100)]
-Cursor = Annotated[str | None, Query(max_length=100)]
 Key = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=200)]
-
-
-def page(db, statement, model, limit, cursor):
-    if cursor:
-        try:
-            position = UUID(
-                bytes=base64.b64decode(cursor, altchars=b"-_", validate=True)
-            )
-        except (ValueError, binascii.Error):
-            raise HTTPException(422, "INVALID_CURSOR") from None
-        statement = statement.where(model.id > position)
-    rows = list(db.scalars(statement.order_by(model.id).limit(limit + 1)))
-    return rows[:limit], (
-        base64.urlsafe_b64encode(rows[limit - 1].id.bytes).decode()
-        if len(rows) > limit
-        else None
-    )
 
 
 def invite_data(invitation):

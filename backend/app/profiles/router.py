@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from app.auth import DB, WRITE, current_account, digest, error_responses, session_cookie
 from app.models import Account
+from app.pagination import Cursor, Limit, page
 from app.profiles.models import (
     CoachNote,
     Measurement,
@@ -31,7 +32,6 @@ from app.relations.models import (
     Relationship,
     RequestReceipt,
 )
-from app.relations.router import Cursor, Limit, page
 
 router = APIRouter(prefix="/api/v1", responses=error_responses(401, 403, 404, 409, 422))
 Token = Annotated[str | None, Security(session_cookie)]

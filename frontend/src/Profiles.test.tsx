@@ -30,6 +30,46 @@ afterEach(() => {
 });
 afterAll(() => server.close());
 
+test("无效步骤链接回退到可继续的步骤", async () => {
+  render(<App initialEntries={["/student/profile?step=toString"]} />);
+  expect(await screen.findByLabelText("昵称")).toBeVisible();
+});
+
+test("同一教练重新绑定后不沿用上一段关系的未发送建议", async () => {
+  let relationId = "00000000-0000-4000-8000-000000000050";
+  server.use(
+    http.get("*/api/v1/me", () =>
+      HttpResponse.json({ ...identity, id: "coach-51", role: "coach" }),
+    ),
+    http.get("*/api/v1/students/:id/profile", () =>
+      HttpResponse.json({
+        ...trainingProfile,
+        basic: {
+          ...trainingProfile.basic,
+          displayName: relationId.endsWith("50") ? "旧关系资料" : "新关系资料",
+        },
+        relationshipId: relationId,
+      }),
+    ),
+    http.get("*/api/v1/relationships/:id/private-note", ({ params }) =>
+      HttpResponse.json({ relationshipId: params.id, revision: 0, body: "" }),
+    ),
+    http.get("*/api/v1/students/:id/profile-suggestions", () =>
+      HttpResponse.json({ items: [], nextCursor: null }),
+    ),
+  );
+  const user = userEvent.setup();
+  render(<App initialEntries={[`/coach/students/${identity.id}/profile`]} />);
+  await user.type(
+    await screen.findByLabelText("给学员的修改建议"),
+    "上一段关系未发送的内容",
+  );
+  relationId = "00000000-0000-4000-8000-000000000055";
+  window.dispatchEvent(new Event("focus"));
+  await screen.findByText("新关系资料");
+  expect(screen.getByLabelText("给学员的修改建议")).toHaveValue("");
+});
+
 test("重新聚焦后关系已解除，旧档案与备注不再显示", async () => {
   let ended = false;
   const relationId = "00000000-0000-4000-8000-000000000050";
