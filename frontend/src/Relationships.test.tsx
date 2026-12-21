@@ -192,3 +192,47 @@ test("邀请页切换账号清空原邀请码与预览，不自动提交", async
     screen.queryByRole("heading", { name: "陈教练" }),
   ).not.toBeInTheDocument();
 });
+
+test("首次加入仅说明共享范围，不提示结束不存在的旧关系", async () => {
+  server.use(
+    http.get("*/api/v1/me", () => HttpResponse.json(student)),
+    http.post("*/api/v1/invitations/preview", () =>
+      HttpResponse.json({
+        ...preview,
+        currentRelationshipId: null,
+        currentCoachDisplayName: null,
+        changeNotice: "更换将结束原关系",
+      }),
+    ),
+  );
+  render(<App initialEntries={["/invite#code=first-invitation"]} />);
+  await screen.findByRole("heading", { name: "陈教练" });
+  expect(screen.getByText("共享历史实绩")).toBeVisible();
+  expect(screen.queryByText("更换将结束原关系")).not.toBeInTheDocument();
+  expect(screen.queryByText(/原计划停止，移除/)).not.toBeInTheDocument();
+});
+
+test("接受时凭据被重置会进入改密，不自动重放接受请求", async () => {
+  let reset = false;
+  let accepts = 0;
+  server.use(
+    http.get("*/api/v1/me", () =>
+      HttpResponse.json({ ...student, mustChangePassword: reset }),
+    ),
+    http.post("*/api/v1/invitations/preview", () => HttpResponse.json(preview)),
+    http.post("*/api/v1/invitations/accept", () => {
+      reset = true;
+      accepts++;
+      return HttpResponse.json(
+        { code: "PASSWORD_CHANGE_REQUIRED", message: "Change required" },
+        { status: 403 },
+      );
+    }),
+  );
+  render(<App initialEntries={["/invite#code=reset-invitation"]} />);
+  await userEvent.click(
+    await screen.findByRole("button", { name: "确认接受邀请" }),
+  );
+  expect(await screen.findByLabelText("当前密码")).toBeVisible();
+  expect(accepts).toBe(1);
+});

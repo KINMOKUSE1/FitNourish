@@ -1,3 +1,4 @@
+import { provisionAdministrator } from "./fixtures/admin.js";
 import { test, expect, type Page } from "@playwright/test";
 const password = "RelationPass50!";
 const email = () =>
@@ -143,7 +144,7 @@ test("已有教练学员取消更换不变，确认后仅有新现任教练", as
     const replacement = await invite(next);
     await student.goto(replacement);
     await expect(student.getByText(/现任教练：原教练/)).toBeVisible();
-    await expect(student.getByText(/照片需逐张授权/)).toBeVisible();
+    await expect(student.getByText(/照片[须需]逐张授权/)).toBeVisible();
     await student.getByRole("link", { name: "取消", exact: true }).click();
     await expect(student.getByText(/状态：指导中/)).toHaveCount(1);
     await student.goto(replacement);
@@ -170,17 +171,10 @@ test("已有教练学员取消更换不变，确认后仅有新现任教练", as
   }
 });
 test("管理员只查看关系状态，不出现接受或解除写入口", async ({ page }) => {
-  test.skip(
-    !process.env.E2E_ADMIN_EMAIL || !process.env.E2E_ADMIN_PASSWORD,
-    "需显式提供独立虚构管理员 fixture",
-  );
+  const administrator = provisionAdministrator();
   await page.goto("/login");
-  await page
-    .getByLabel("邮箱", { exact: true })
-    .fill(process.env.E2E_ADMIN_EMAIL!);
-  await page
-    .getByLabel("密码", { exact: true })
-    .fill(process.env.E2E_ADMIN_PASSWORD!);
+  await page.getByLabel("邮箱", { exact: true }).fill(administrator.email);
+  await page.getByLabel("密码", { exact: true }).fill(administrator.password);
   await page.getByRole("button", { name: "登录", exact: true }).click();
   await page.getByRole("link", { name: "关系状态" }).click();
   await expect(page.getByRole("heading", { name: "关系状态" })).toBeVisible();

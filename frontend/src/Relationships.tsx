@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   useQuery,
   useQueryClient,
@@ -44,9 +44,14 @@ function useAction() {
       try {
         await action();
       } catch (e) {
-        if (e instanceof RequestFailure && e.code === "SESSION_EXPIRED") {
+        if (
+          e instanceof RequestFailure &&
+          ["SESSION_EXPIRED", "PASSWORD_CHANGE_REQUIRED"].includes(e.code)
+        ) {
           cache.clear();
-          navigate("/login", { replace: true });
+          navigate(e.code === "SESSION_EXPIRED" ? "/login" : "/password", {
+            replace: true,
+          });
         } else
           setError(e instanceof Error ? e.message : "无法连接服务，请重试。");
       } finally {
@@ -56,6 +61,19 @@ function useAction() {
   };
 }
 function Notice({ error }: { error: unknown }) {
+  const cache = useQueryClient();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (
+      error instanceof RequestFailure &&
+      ["SESSION_EXPIRED", "PASSWORD_CHANGE_REQUIRED"].includes(error.code)
+    ) {
+      cache.clear();
+      navigate(error.code === "SESSION_EXPIRED" ? "/login" : "/password", {
+        replace: true,
+      });
+    }
+  }, [error, cache, navigate]);
   return error ? (
     <p role="alert">{error instanceof Error ? error.message : String(error)}</p>
   ) : null;
@@ -205,8 +223,7 @@ function InviteContent({ cache }: { cache: QueryClient }) {
               )}
               <h3>共享与关系变化</h3>
               <p>{shown.sharingNotice}</p>
-              <p>{shown.changeNotice}</p>
-              <p>{impact}</p>
+              {shown.currentRelationshipId && <p>{shown.changeNotice}</p>}
               <div className="actions">
                 <Button
                   disabled={action.busy || query.isFetching}
