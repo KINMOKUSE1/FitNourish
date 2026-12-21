@@ -95,6 +95,7 @@ test("教练与独立学员会话完成邀请注册、显式接受、撤销与�
     await expect(student.getByText(/状态：已结束/)).toBeVisible();
     const revoked = await invite(page);
     await page.getByRole("button", { name: "撤销邀请" }).click();
+    await expect(page.getByText(/已撤销/)).toBeVisible();
     await student.goto(revoked);
     await expect(student.getByRole("alert")).toContainText(
       "请向教练索取新邀请",
