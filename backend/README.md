@@ -9,7 +9,7 @@ uv run alembic upgrade head
 uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Vite 经同源 `/api` 代理访问，浏览器携带 Cookie；后端不开放凭据 CORS。写请求必须包含可信 `Origin` 和 `X-FitNourish-Request: web`。公开操作仅限注册、登录、当前身份、退出和改密。邀请、管理和业务功能不在此实现中。
+Vite 经同源 `/api` 代理访问，浏览器携带 Cookie；后端不开放凭据 CORS。写请求必须包含可信 `Origin` 和 `X-FitNourish-Request: web`。账号认证提供注册、登录、当前身份、退出和改密。管理员账号维护及邀请、关系与通知通过各自路由提供，业务入口逐次检查身份。
 
 默认会话在服务端 12 小时后失效，记住登录为 30 天。普通 Cookie 随浏览器会话结束，持久 Cookie 包含 Max-Age。HTTPS 请求自动设置 Secure；TLS 代理后建议 `SECURE_COOKIES=true`。HttpOnly、SameSite=Lax、私有响应 no-store。密码由 argon2-cffi 的 Argon2id 处理，数据库只保存会话令牌摘要。改密与登录按账号行锁串行执行，改密撤销所有现有会话。
 
@@ -34,3 +34,16 @@ uv run pyright
 当前 Starlette 版本对 TestClient 的 HTTPX 适配器产生弃用提示；测试仍使用已锁定的 HTTPX 实际执行。后续迁移测试客户端时应保留同一 HTTP API 验收边界。
 
 迁移 `0002` 为账号与会话添加非空 `created_at`（timestamptz），由 PostgreSQL 默认写入当前时间。`0001` 已存在的行使用 `0002` 迁移事务时刻补齐；此前未记录真实创建时间，不能将补齐值解释为历史创建时刻。
+
+
+## 管理员与关系入口
+
+`app.main` 统一装配 `app.auth`、`app.admin` 和 `app.relations.router`。认证测试模拟时间时引用 `app.auth`。`current_account` 默认锁定账号；只有需要先确定多个账号的加锁顺序时才预读，业务写入前必须重新锁定并复核状态。
+
+```powershell
+uv run python -m app.bootstrap_admin --email admin@example.com
+```
+
+该本地命令读取两次密码，不覆盖已有邮箱。自动化可用 `--password-stdin`，从标准输入提供两行。HTTP 注册始终禁止指定管理员。禁用或重置会撤销已有会话，恢复不复活旧会话。
+
+执行 `alembic upgrade head` 应用到 `0004`。OpenAPI 由完整装配后的应用导出，同时包含管理员和关系操作。关系结束后的其他资源撤权随相应业务模块验收。

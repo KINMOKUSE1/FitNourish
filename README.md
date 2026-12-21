@@ -1,6 +1,6 @@
 # FitNourish · Reconstruct
 
-目前实现范围为 #48：邮箱注册、登录、退出、改密和固定角色入口。其余业务接口仍为设计草案。界面先采用基础组件，后续继续打磨视觉与交互；临时原型仅供参考。
+当前实现 #48 账号认证、#49 管理员账号维护与 #50 一次性邀请及指导关系。计划、执行记录、聊天、照片和 AI 等业务继续按依赖图实施。界面先采用基础组件，后续继续打磨视觉与交互；临时原型仅供参考。
 
 ## Windows PowerShell 本地运行
 
@@ -58,3 +58,21 @@ pnpm --dir e2e test
 ```
 
 浏览器验收需要上述前后端持续运行，并连接真实 PostgreSQL。可用 `$env:E2E_CHANNEL = 'msedge'` 改用已安装的 Edge，或用 `E2E_BASE_URL` 指定验收地址。浏览器测试会创建唯一的虚构邮箱，结果写入 `e2e/playwright-report`，失败追踪写入 `e2e/test-results`，均不提交 Git。
+
+## 管理员与指导关系
+
+管理员通过本地命令预置，命令会提示输入并确认密码，不提供默认口令。先使用开发库连接并在 backend 目录执行。
+
+```powershell
+uv run python -m app.bootstrap_admin --email admin@example.com
+```
+
+同一邮箱再次执行会拒绝，不覆盖已有账号。登录后可进入 `/admin/accounts` 管理账号状态和重置临时凭据，`/admin/relationships` 只展示关系摘要。临时凭据首次登录只能改密或退出，新密码须不同于临时凭据。
+
+教练在 `/coach/profile` 完善公开介绍，在 `/coach/invitations` 生成单次邀请，学员通过链接注册或登录后确认。邀请码放在 URL fragment，服务端只保存摘要。双向解除、换教练、通知及已读状态均已接通。
+
+`FN_API_TARGET` 控制 Vite 代理目标，默认 `http://127.0.0.1:8000`。自定义前端端口时，后端 `TRUSTED_ORIGINS` 也需包含实际浏览器来源，使用 JSON 数组配置。接口修改后重新导出 OpenAPI 并生成前端类型，不能手工维护生成文件。
+
+浏览器测试使用真实开发服务和虚构账号，会通过本地预置命令创建独立测试管理员。运行时保留指向专用开发库的 `DATABASE_URL`，API 测试另用 `TEST_DATABASE_URL`。管理员夹具从标准输入传递随机凭据，不写入源码或命令参数。可用 `E2E_BACKEND_PYTHON` 指定其他后端 Python 路径。
+
+本轮来源比较、验证证据与审查结论见 [整合记录](docs/implementation/49-50-integration.md)。

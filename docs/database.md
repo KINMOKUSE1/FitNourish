@@ -1,6 +1,6 @@
 # PostgreSQL 数据库设计
 
-**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48 的账号与会话已有 SQLAlchemy 模型及 Alembic 迁移，其余业务表尚未实现。
+**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48–#50 的账号、会话、邀请、指导关系、关系通知与请求回执已有模型和迁移。其余业务表仍为设计草案。
 
 ## 建模约定
 
@@ -47,7 +47,7 @@ erDiagram
 | sessions | account_id、token_digest、expires_at、revoked_at、remember | 摘要唯一。按账号查找有效会话，过期和撤销独立判断 |
 | invitations | coach_id、code_digest、expires_at、revoked_at、consumed_at | 码摘要唯一，消费前检查教练可用、未过期、未撤销且未被使用 |
 | coaching_relationships | invitation_id、student_id、coach_id、started_at、ended_at、ended_by | invitation_id 唯一。每个学员最多一条未结束关系。教练与学员不可为同一账号 |
-| coach_profiles | coach_id、display_name、avatar_id、bio、specialties、experience_years、credentials、contact | 每位教练一份。受邀者仅见公开介绍，自述资质不能显示为平台认证 |
+| coach_profiles | coach_id、display_name、introduction；其余资料字段随后续任务补充 | 每位教练一份。受邀者仅见公开介绍，自述资质不能显示为平台认证 |
 | student_profiles | student_id、display_name、avatar_id、birth_date、sex、height_cm、activity_level、training、diet、limitations | 每位学员一份。后三组按[档案字段表](https://github.com/KINMOKUSE1/FitNourish/issues/38)分组校验。缺项允许保存，单独检查两类计划资格 |
 | coach_notes | relationship_id、author_id、body | 作者须为该段关系的教练。读取只允许作者，不能随学员转移 |
 | measurements | student_id、metric、value、measured_at | 指标包含体重 kg、体脂率 %、各位置围度 cm。按学员、指标、测量时间降序取最新，时间相同以修订规则纠错，补录不覆盖较新值 |
@@ -88,7 +88,7 @@ erDiagram
 | messages、read_positions | conversation_id、sender_id、client_message_id、seq、body / conversation_id、reader_id、last_seq | 每会话序号唯一且单调。发送者和客户端消息标识共同去重。阅读位置按会话和读者分开，只前进 |
 | notifications | recipient_id、event_type、relationship_id、created_at、read_at | 同一事务写入关系通知，仅接收者可读。通知不嵌入私人数据 |
 | ai_runs | relationship_id、requester_id、operation、mode、source_revision、status、result、created_at | 标记真实或样例，记录最小生成依据。读取再次鉴权。不得记入原始凭据、私人备注或聊天内容 |
-| request_receipts | actor_id、operation、key、request_fingerprint、result_id | 按调用者、操作、幂等键唯一。只保存引用，重试时重新鉴权，不能绕过撤权 |
+| request_receipts | account_id、operation、key、request_digest、resource_id | 按调用者、操作、幂等键唯一。只保存引用，重试时重新鉴权，不能绕过撤权 |
 
 ## 关键约束与事务
 
@@ -142,3 +142,9 @@ CREATE UNIQUE INDEX one_meal_per_slot
 | 解绑后重连、照片撤权与误录删除 | 原会话只读，旧授权不复活，新教练无旧计划信息，删除实绩不再计入统计 |
 
 建议在独立 PostgreSQL 空库应用迁移，使用两个连接与可控事务顺序验证。SQL 语法检查不能代替这些测试。参考 PostgreSQL 的[范围排斥约束](https://www.postgresql.org/docs/current/rangetypes.html#RANGETYPES-CONSTRAINT)、[部分唯一索引](https://www.postgresql.org/docs/current/indexes-partial.html)和[行锁顺序](https://www.postgresql.org/docs/current/explicit-locking.html)。
+
+## 已实现的关系生命周期
+
+`0003` 建立邀请、指导关系与通知，`0004` 补齐创建时间并将接受回执演进为通用 `request_receipts`。已执行迁移保留。关系的 `started_at` 同时记录建立时刻。`0004` 前未保存的创建时间使用迁移事务时刻补齐。
+
+接受邀请、换教练和解除均先锁学员的稳定账号行，写入前重新核验会话与账号状态。管理员管理多个账号时按 UUID 顺序取锁，再复核权限。关系变化与通知同一事务提交。计划、聊天、照片和档案的具体访问规则随对应资源实现，不由本轮的状态提示代替验收。
