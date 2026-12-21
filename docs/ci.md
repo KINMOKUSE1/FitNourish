@@ -5,12 +5,12 @@
 ## 触发与成本
 
 - `Reconstruct`、`codex/**` 的推送，以及目标为 `Reconstruct` 的 PR 触发检查，也可手动运行。
-
-仓库当前默认分支仍为 `main`。[GitHub 的手动运行入口](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#defining-inputs-for-manually-triggered-workflows)要求该工作流存在于默认分支，因此仅推送到 `Reconstruct` 后先使用 push/PR 触发；本次不改动默认分支或原分支文件。
 - 功能分支比较相对 `origin/Reconstruct` 的完整改动，PR 比较其目标基线。这样取消旧运行后，前一次提交涉及的模块仍会检查。基线不可用时运行全部检查。
 - 纯 Markdown 修改只运行轻量的路径选择测试与汇总。后端修改触发后端、客户端契约及浏览器验证；前端修改触发前端与浏览器验证；仅 `e2e/` 修改只运行浏览器验证；CI 配置修改运行全部检查。
 - `Reconstruct` 推送和手动运行始终全检。同一功能分支的旧运行自动取消，推送和 PR 使用相同分组；`Reconstruct` 运行保留，以免跳过集成提交的验证。
 - 后端、前端在路径选择完成后并行。浏览器验证等相关检查通过后运行。固定的 `CI result` 检查汇总失败、取消与合理跳过的状态，可作为后续分支保护的检查项；本次未修改远程分支保护。
+
+仓库当前默认分支仍为 `main`。[GitHub 的手动运行入口](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#defining-inputs-for-manually-triggered-workflows)要求该工作流存在于默认分支，因此仅推送到 `Reconstruct` 后先使用 push/PR 触发；本次不改动默认分支或原分支文件。
 
 ## 已接入的检查
 
@@ -51,7 +51,7 @@ API 修改必须重新导出 `backend/openapi.json` 并生成 `frontend/src/api.
 
 ### Spec
 
-逐项核对本轮七项工程要求。Ubuntu、缓存、并行、路径判断、取消过期运行、静态/类型/迁移/测试/构建、精简摘要及测试扩展均已配置；累计分支差异避免取消运行后漏掉早先改动。没有自动部署或改动原分支。云端任务调度、真实缓存命中与取消行为尚未实测，作为 #66 的未完成验收项保留。
+逐项核对本轮七项工程要求。Ubuntu、缓存、并行、路径判断、取消过期运行、静态/类型/迁移/测试/构建、精简摘要及测试扩展均已配置；累计分支差异避免取消运行后漏掉早先改动。没有自动部署或改动原分支。云端验收发现并修复了健康检查参数解析与浏览器测试等待条件两项问题，修复后完整复验通过。
 
 验证采用独立 Ubuntu 24.04 容器、冻结的依赖、两个全新 PostgreSQL 数据库和真实 Chrome；这是本地 Linux 集成验证，不替代 GitHub 托管运行。工作流另外通过 actionlint 1.7.12 检查。
 
@@ -70,4 +70,15 @@ API 修改必须重新导出 `backend/openapi.json` 并生成 `frontend/src/api.
 
 本地审查结论为 Standards 0 项未解决发现，Spec 0 项已确认的代码缺陷。随后用户永久授权常规推送，已开始云端验收；没有创建 PR 或部署。
 
-首次云端运行发现 Actions 对服务容器 `options` 的单引号解析与 shell 不同，导致 Docker 把 `-U` 误作自身参数。已把 PostgreSQL 健康检查改为双引号，并让摘要和 artifact 步骤仅在 checkout 成功后执行，避免容器尚未初始化时出现次生错误。修复后的云端前后端任务已通过，继续核验浏览器、缓存及旧运行取消。
+首次云端运行发现 Actions 对服务容器 `options` 的单引号解析与 shell 不同，导致 Docker 把 `-U` 误作自身参数。已把 PostgreSQL 健康检查改为双引号，并让摘要和 artifact 步骤仅在 checkout 成功后执行，避免容器尚未初始化时出现次生错误。
+
+浏览器回归另发现撤销邀请测试在事务完成前就打开学员预览。trace 显示预览早于撤销完成约 20 毫秒。测试已改为等待页面显示“已撤销”，保留原失败断言和零重试。
+
+| GitHub 托管验收 | 证据 |
+| --- | --- |
+| 完整 CI 通过 | [50744669542](https://github.com/KINMOKUSE1/FitNourish/actions/runs/50744669542)，提交 `9741f28`，所有任务 success，含真实数据库与 12 项浏览器测试 |
+| 自动取消过期运行 | 新提交触发后，[50743227633](https://github.com/KINMOKUSE1/FitNourish/actions/runs/50743227633) 自动 cancelled，没有人工取消 |
+| 缓存复用 | 同分支 uv、pnpm 缓存的 `last_accessed_at` 分别更新到 `2026-12-21T06:32:13Z`、`06:32:03Z`，晚于缓存创建时间；独立浏览器任务也复用后端缓存 |
+| 前后端并行 | 同一次运行的 Backend 与 Frontend 任务在选择检查完成后同时执行 |
+
+云端复验后的 Standards 无未解决发现，Spec 两项确认问题已修复，无未解决验收缺口。最终 `Reconstruct` 集成运行链接与关闭记录见 #66。没有创建 PR、改动原分支或部署。
