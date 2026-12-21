@@ -4502,6 +4502,1896 @@
           }
         }
       }
+    },
+    "/api/v1/drafts/{draftId}/nutrition-days/copy": {
+      "post": {
+        "summary": "Copy Nutrition Day",
+        "operationId": "copyNutritionDay",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draftid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "X-FitNourish-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "web",
+              "type": "string",
+              "title": "X-Fitnourish-Request"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NutritionCopy"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/students/{studentId}/drafts": {
+      "post": {
+        "summary": "Create Draft",
+        "operationId": "createPlanDraft",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Studentid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "X-FitNourish-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "web",
+              "type": "string",
+              "title": "X-Fitnourish-Request"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/TrainingDraftCreate"
+                  },
+                  {
+                    "$ref": "#/components/schemas/NutritionDraftCreate"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "training": "#/components/schemas/TrainingDraftCreate",
+                    "nutrition": "#/components/schemas/NutritionDraftCreate"
+                  }
+                },
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "get": {
+        "summary": "List Drafts",
+        "operationId": "listPlanDrafts",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Studentid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "training",
+                    "nutrition"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "relationshipId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Relationshipid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/drafts/{draftId}/from-template": {
+      "post": {
+        "summary": "Apply Template",
+        "operationId": "copyTemplateToDraft",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draftid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "X-FitNourish-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "web",
+              "type": "string",
+              "title": "X-Fitnourish-Request"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateCopy"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/drafts/{draftId}": {
+      "get": {
+        "summary": "Get Draft",
+        "operationId": "getPlanDraft",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draftid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "put": {
+        "summary": "Edit Draft",
+        "operationId": "editPlanDraft",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draftid"
+            }
+          },
+          {
+            "name": "X-FitNourish-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "web",
+              "type": "string",
+              "title": "X-Fitnourish-Request"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/TrainingDraftEdit"
+                  },
+                  {
+                    "$ref": "#/components/schemas/NutritionDraftEdit"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "training": "#/components/schemas/TrainingDraftEdit",
+                    "nutrition": "#/components/schemas/NutritionDraftEdit"
+                  }
+                },
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Discard Draft",
+        "operationId": "discardPlanDraft",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draftid"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Revision"
+            }
+          },
+          {
+            "name": "X-FitNourish-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "web",
+              "type": "string",
+              "title": "X-Fitnourish-Request"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/workout-templates": {
+      "post": {
+        "summary": "Create Template",
+        "operationId": "createWorkoutTemplate",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "X-FitNourish-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "web",
+              "type": "string",
+              "title": "X-Fitnourish-Request"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "get": {
+        "summary": "List Templates",
+        "operationId": "listWorkoutTemplates",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatePage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/workout-templates/{templateId}": {
+      "get": {
+        "summary": "Get Template",
+        "operationId": "getWorkoutTemplate",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "templateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Templateid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "put": {
+        "summary": "Edit Template",
+        "operationId": "editWorkoutTemplate",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "templateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Templateid"
+            }
+          },
+          {
+            "name": "X-FitNourish-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "web",
+              "type": "string",
+              "title": "X-Fitnourish-Request"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Discard Template",
+        "operationId": "discardWorkoutTemplate",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "templateId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Templateid"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Revision"
+            }
+          },
+          {
+            "name": "X-FitNourish-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "web",
+              "type": "string",
+              "title": "X-Fitnourish-Request"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/drafts/{draftId}/preview": {
+      "post": {
+        "summary": "Preview",
+        "operationId": "previewPlanDelivery",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draftid"
+            }
+          },
+          {
+            "name": "X-FitNourish-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "web",
+              "type": "string",
+              "title": "X-Fitnourish-Request"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviewView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/drafts/{draftId}/deliver": {
+      "post": {
+        "summary": "Deliver",
+        "operationId": "deliverPlan",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "draftId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Draftid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "X-FitNourish-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "web",
+              "type": "string",
+              "title": "X-Fitnourish-Request"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliverInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/plan-versions/{versionId}": {
+      "get": {
+        "summary": "Get Version",
+        "operationId": "getPlanVersion",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "versionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Versionid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/students/{studentId}/plan-versions": {
+      "get": {
+        "summary": "List Versions",
+        "operationId": "listPlanVersions",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Studentid"
+            }
+          },
+          {
+            "name": "relationshipId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Relationshipid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/students/{studentId}/calendar": {
+      "get": {
+        "summary": "Calendar",
+        "operationId": "getStudentCalendar",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Studentid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "To"
+            }
+          },
+          {
+            "name": "relationshipId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Relationshipid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4638,6 +6528,38 @@
         ],
         "title": "ApiError"
       },
+      "AssignedExercise": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "exerciseVersionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exerciseversionid"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/SetTarget"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Sets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AssignedExercise"
+      },
       "BasicFields": {
         "properties": {
           "displayName": {
@@ -4765,6 +6687,43 @@
         "type": "object",
         "title": "BasicFields"
       },
+      "CalendarView": {
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Studentid"
+          },
+          "items": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TrainingCalendarDay"
+                },
+                {
+                  "$ref": "#/components/schemas/NutritionCalendarDay"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "nutrition": "#/components/schemas/NutritionCalendarDay",
+                  "training": "#/components/schemas/TrainingCalendarDay"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "studentId",
+          "items"
+        ],
+        "title": "CalendarView"
+      },
       "CoachProfileData": {
         "properties": {
           "displayName": {
@@ -4859,6 +6818,27 @@
           "confirm"
         ],
         "title": "ConfirmEnd"
+      },
+      "DeliverInput": {
+        "properties": {
+          "previewId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Previewid"
+          },
+          "draftRevision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Draftrevision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "previewId",
+          "draftRevision"
+        ],
+        "title": "DeliverInput"
       },
       "DietFields": {
         "properties": {
@@ -4973,6 +6953,59 @@
         "additionalProperties": false,
         "type": "object",
         "title": "DietFields"
+      },
+      "DraftPage": {
+        "properties": {
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Relationshipid"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DraftView"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "relationshipId",
+          "items",
+          "nextCursor"
+        ],
+        "title": "DraftPage"
+      },
+      "DraftView": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TrainingDraftView"
+          },
+          {
+            "$ref": "#/components/schemas/NutritionDraftView"
+          }
+        ],
+        "title": "DraftView",
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "nutrition": "#/components/schemas/NutritionDraftView",
+            "training": "#/components/schemas/TrainingDraftView"
+          }
+        }
       },
       "ExerciseEdit": {
         "properties": {
@@ -6249,6 +8282,69 @@
         ],
         "title": "Login"
       },
+      "MealDraft": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Name",
+            "default": ""
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedFood"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "MealDraft"
+      },
+      "MealView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "ordinal": {
+            "type": "integer",
+            "title": "Ordinal"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedFoodView"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "planned": {
+            "$ref": "#/components/schemas/NutrientValues"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "ordinal",
+          "name",
+          "items",
+          "planned"
+        ],
+        "title": "MealView"
+      },
       "MeasurementCreate": {
         "properties": {
           "metric": {
@@ -6574,6 +8670,679 @@
         ],
         "title": "NotificationPage"
       },
+      "NutrientDelta": {
+        "properties": {
+          "energyKcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energykcal"
+          },
+          "proteinG": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proteing"
+          },
+          "fatG": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fatg"
+          },
+          "carbohydrateG": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carbohydrateg"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "energyKcal",
+          "proteinG",
+          "fatG",
+          "carbohydrateG"
+        ],
+        "title": "NutrientDelta"
+      },
+      "NutrientValues": {
+        "properties": {
+          "energyKcal": {
+            "type": "number",
+            "title": "Energykcal"
+          },
+          "proteinG": {
+            "type": "number",
+            "title": "Proteing"
+          },
+          "fatG": {
+            "type": "number",
+            "title": "Fatg"
+          },
+          "carbohydrateG": {
+            "type": "number",
+            "title": "Carbohydrateg"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "energyKcal",
+          "proteinG",
+          "fatG",
+          "carbohydrateG"
+        ],
+        "title": "NutrientValues"
+      },
+      "NutritionCalendarDay": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "nutrition",
+            "title": "Kind"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Versionid"
+          },
+          "nutrition": {
+            "$ref": "#/components/schemas/NutritionDayView"
+          },
+          "actual": {
+            "type": "null",
+            "title": "Actual"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "day",
+          "versionId",
+          "nutrition"
+        ],
+        "title": "NutritionCalendarDay"
+      },
+      "NutritionContent": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/NutritionDayDraft"
+            },
+            "type": "array",
+            "maxItems": 91,
+            "title": "Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NutritionContent"
+      },
+      "NutritionCopy": {
+        "properties": {
+          "draftRevision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Draftrevision"
+          },
+          "sourceDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Sourceday"
+          },
+          "targetDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Targetday"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draftRevision",
+          "sourceDay",
+          "targetDay"
+        ],
+        "title": "NutritionCopy"
+      },
+      "NutritionDayDraft": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/NutritionTargets"
+          },
+          "meals": {
+            "items": {
+              "$ref": "#/components/schemas/MealDraft"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "title": "Meals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NutritionDayDraft"
+      },
+      "NutritionDayView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/NutrientValues"
+          },
+          "meals": {
+            "items": {
+              "$ref": "#/components/schemas/MealView"
+            },
+            "type": "array",
+            "title": "Meals"
+          },
+          "planned": {
+            "$ref": "#/components/schemas/NutrientValues"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "day",
+          "targets",
+          "meals",
+          "planned"
+        ],
+        "title": "NutritionDayView"
+      },
+      "NutritionDraftCreate": {
+        "properties": {
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Relationshipid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "startsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startson"
+          },
+          "endsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endson"
+          },
+          "kind": {
+            "type": "string",
+            "const": "nutrition",
+            "title": "Kind"
+          },
+          "content": {
+            "$ref": "#/components/schemas/NutritionContent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "relationshipId",
+          "name",
+          "kind"
+        ],
+        "title": "NutritionDraftCreate"
+      },
+      "NutritionDraftEdit": {
+        "properties": {
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Relationshipid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "startsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startson"
+          },
+          "endsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endson"
+          },
+          "kind": {
+            "type": "string",
+            "const": "nutrition",
+            "title": "Kind"
+          },
+          "content": {
+            "$ref": "#/components/schemas/NutritionContent"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "relationshipId",
+          "name",
+          "kind",
+          "revision"
+        ],
+        "title": "NutritionDraftEdit"
+      },
+      "NutritionDraftView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Studentid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "resourceWarnings": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceWarning"
+            },
+            "type": "array",
+            "title": "Resourcewarnings"
+          },
+          "publishedVersionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedversionid"
+          },
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Relationshipid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "startsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startson"
+          },
+          "endsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endson"
+          },
+          "kind": {
+            "type": "string",
+            "const": "nutrition",
+            "title": "Kind"
+          },
+          "content": {
+            "$ref": "#/components/schemas/NutritionContent"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "foodReferences": {
+            "items": {
+              "$ref": "#/components/schemas/FoodView"
+            },
+            "type": "array",
+            "title": "Foodreferences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "studentId",
+          "createdAt",
+          "resourceWarnings",
+          "relationshipId",
+          "name",
+          "kind",
+          "revision",
+          "foodReferences"
+        ],
+        "title": "NutritionDraftView"
+      },
+      "NutritionMealSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "planned": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NutrientValues"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "planned"
+        ],
+        "title": "NutritionMealSummary"
+      },
+      "NutritionSummary": {
+        "properties": {
+          "day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "targets": {
+            "$ref": "#/components/schemas/NutritionTargets"
+          },
+          "planned": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NutrientValues"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "difference": {
+            "$ref": "#/components/schemas/NutrientDelta"
+          },
+          "meals": {
+            "items": {
+              "$ref": "#/components/schemas/NutritionMealSummary"
+            },
+            "type": "array",
+            "title": "Meals"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "day",
+          "targets",
+          "planned",
+          "difference",
+          "meals"
+        ],
+        "title": "NutritionSummary"
+      },
+      "NutritionTargets": {
+        "properties": {
+          "energyKcal": {
+            "anyOf": [
+              {
+                "type": "number",
+                "multipleOf": 0.0001,
+                "maximum": 100000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Energykcal"
+          },
+          "proteinG": {
+            "anyOf": [
+              {
+                "type": "number",
+                "multipleOf": 0.0001,
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proteing"
+          },
+          "fatG": {
+            "anyOf": [
+              {
+                "type": "number",
+                "multipleOf": 0.0001,
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fatg"
+          },
+          "carbohydrateG": {
+            "anyOf": [
+              {
+                "type": "number",
+                "multipleOf": 0.0001,
+                "maximum": 10000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Carbohydrateg"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "NutritionTargets"
+      },
+      "NutritionVersionView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Studentid"
+          },
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Relationshipid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Publishedat"
+          },
+          "profileSnapshot": {
+            "$ref": "#/components/schemas/ProfileView"
+          },
+          "kind": {
+            "type": "string",
+            "const": "nutrition",
+            "title": "Kind"
+          },
+          "contentSnapshot": {
+            "$ref": "#/components/schemas/NutritionContent"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/NutritionDayView"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "studentId",
+          "relationshipId",
+          "name",
+          "start",
+          "end",
+          "publishedAt",
+          "profileSnapshot",
+          "kind",
+          "contentSnapshot",
+          "days"
+        ],
+        "title": "NutritionVersionView"
+      },
       "PasswordChange": {
         "properties": {
           "currentPassword": {
@@ -6599,6 +9368,194 @@
         ],
         "title": "PasswordChange"
       },
+      "PlanChange": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "add",
+              "replace",
+              "remove"
+            ],
+            "title": "Action"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "action",
+          "description"
+        ],
+        "title": "PlanChange"
+      },
+      "PlannedExercise": {
+        "properties": {
+          "exerciseOrder": {
+            "type": "integer",
+            "title": "Exerciseorder"
+          },
+          "exerciseId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exerciseid"
+          },
+          "exerciseVersionId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Exerciseversionid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "measureKind": {
+            "type": "string",
+            "enum": [
+              "weighted_reps",
+              "bodyweight_reps",
+              "timed"
+            ],
+            "title": "Measurekind"
+          },
+          "instructions": {
+            "type": "string",
+            "title": "Instructions"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/PrescribedSetView"
+            },
+            "type": "array",
+            "title": "Sets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "exerciseOrder",
+          "exerciseId",
+          "exerciseVersionId",
+          "name",
+          "measureKind",
+          "instructions",
+          "sets"
+        ],
+        "title": "PlannedExercise"
+      },
+      "PlannedFood": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "foodVersionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Foodversionid"
+          },
+          "grams": {
+            "anyOf": [
+              {
+                "type": "number",
+                "multipleOf": 0.01,
+                "maximum": 10000.0,
+                "minimum": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grams"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "PlannedFood"
+      },
+      "PlannedFoodView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "foodId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Foodid"
+          },
+          "foodVersionId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Foodversionid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "raw",
+              "cooked",
+              "ready_to_eat"
+            ],
+            "title": "State"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "unit": {
+            "type": "string",
+            "const": "per_100g",
+            "title": "Unit"
+          },
+          "per100g": {
+            "$ref": "#/components/schemas/NutrientValues"
+          },
+          "grams": {
+            "type": "number",
+            "title": "Grams"
+          },
+          "planned": {
+            "$ref": "#/components/schemas/NutrientValues"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "foodId",
+          "foodVersionId",
+          "name",
+          "state",
+          "source",
+          "unit",
+          "per100g",
+          "grams",
+          "planned"
+        ],
+        "title": "PlannedFoodView"
+      },
       "Preparation": {
         "properties": {
           "ready": {
@@ -6619,6 +9576,190 @@
           "missingFields"
         ],
         "title": "Preparation"
+      },
+      "PrescribedSetView": {
+        "properties": {
+          "kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "multipleOf": 0.01,
+                "maximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 86400.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "restSeconds": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 0.0,
+            "title": "Restseconds",
+            "default": 60
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "setNo": {
+            "type": "integer",
+            "title": "Setno"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "setNo"
+        ],
+        "title": "PrescribedSetView"
+      },
+      "PreviewInput": {
+        "properties": {
+          "draftRevision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Draftrevision"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date",
+            "title": "Effectivefrom"
+          },
+          "riskAcknowledgement": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 1000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Riskacknowledgement"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draftRevision",
+          "effectiveFrom"
+        ],
+        "title": "PreviewInput"
+      },
+      "PreviewView": {
+        "properties": {
+          "previewId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previewid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "training",
+              "nutrition"
+            ],
+            "title": "Kind"
+          },
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Studentid"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date",
+            "title": "Effectivefrom"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/PlanChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          },
+          "profileSnapshot": {
+            "$ref": "#/components/schemas/ProfileView"
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiresat"
+          },
+          "nutritionSummary": {
+            "items": {
+              "$ref": "#/components/schemas/NutritionSummary"
+            },
+            "type": "array",
+            "title": "Nutritionsummary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "previewId",
+          "kind",
+          "studentId",
+          "effectiveFrom",
+          "changes",
+          "conflicts",
+          "profileSnapshot",
+          "expiresAt"
+        ],
+        "title": "PreviewView"
       },
       "ProfilePatch": {
         "properties": {
@@ -6903,6 +10044,85 @@
         ],
         "title": "RelationshipPage"
       },
+      "ResourceWarning": {
+        "properties": {
+          "versionId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Versionid"
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "DISABLED_RESOURCE",
+              "RESOURCE_CHANGED",
+              "RESOURCE_MISSING"
+            ],
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "versionId",
+          "code"
+        ],
+        "title": "ResourceWarning"
+      },
+      "SetTarget": {
+        "properties": {
+          "kg": {
+            "anyOf": [
+              {
+                "type": "number",
+                "multipleOf": 0.01,
+                "maximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 86400.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "restSeconds": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 0.0,
+            "title": "Restseconds",
+            "default": 60
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SetTarget"
+      },
       "Signup": {
         "properties": {
           "email": {
@@ -7069,6 +10289,174 @@
         ],
         "title": "SuggestionView"
       },
+      "TemplateContent": {
+        "properties": {
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/AssignedExercise"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Exercises"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TemplateContent"
+      },
+      "TemplateCopy": {
+        "properties": {
+          "draftRevision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Draftrevision"
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Templateid"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "draftRevision",
+          "templateId",
+          "day"
+        ],
+        "title": "TemplateCopy"
+      },
+      "TemplateCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "content": {
+            "$ref": "#/components/schemas/TemplateContent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "TemplateCreate"
+      },
+      "TemplateEdit": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "content": {
+            "$ref": "#/components/schemas/TemplateContent"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "revision"
+        ],
+        "title": "TemplateEdit"
+      },
+      "TemplatePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateView"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "title": "TemplatePage"
+      },
+      "TemplateView": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "content": {
+            "$ref": "#/components/schemas/TemplateContent"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "resourceWarnings": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceWarning"
+            },
+            "type": "array",
+            "title": "Resourcewarnings"
+          },
+          "exerciseReferences": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseView"
+            },
+            "type": "array",
+            "title": "Exercisereferences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "revision",
+          "id",
+          "createdAt",
+          "resourceWarnings",
+          "exerciseReferences"
+        ],
+        "title": "TemplateView"
+      },
       "TemporaryCredential": {
         "properties": {
           "temporaryCredential": {
@@ -7081,6 +10469,283 @@
           "temporaryCredential"
         ],
         "title": "TemporaryCredential"
+      },
+      "TrainingCalendarDay": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "training",
+            "title": "Kind"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Versionid"
+          },
+          "workouts": {
+            "items": {
+              "$ref": "#/components/schemas/WorkoutView"
+            },
+            "type": "array",
+            "title": "Workouts"
+          },
+          "actual": {
+            "type": "null",
+            "title": "Actual"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "day",
+          "versionId",
+          "workouts"
+        ],
+        "title": "TrainingCalendarDay"
+      },
+      "TrainingContent": {
+        "properties": {
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/WorkoutDraft"
+            },
+            "type": "array",
+            "maxItems": 120,
+            "title": "Sessions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "TrainingContent"
+      },
+      "TrainingDraftCreate": {
+        "properties": {
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Relationshipid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "startsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startson"
+          },
+          "endsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endson"
+          },
+          "kind": {
+            "type": "string",
+            "const": "training",
+            "title": "Kind"
+          },
+          "content": {
+            "$ref": "#/components/schemas/TrainingContent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "relationshipId",
+          "name",
+          "kind"
+        ],
+        "title": "TrainingDraftCreate"
+      },
+      "TrainingDraftEdit": {
+        "properties": {
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Relationshipid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "startsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startson"
+          },
+          "endsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endson"
+          },
+          "kind": {
+            "type": "string",
+            "const": "training",
+            "title": "Kind"
+          },
+          "content": {
+            "$ref": "#/components/schemas/TrainingContent"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "relationshipId",
+          "name",
+          "kind",
+          "revision"
+        ],
+        "title": "TrainingDraftEdit"
+      },
+      "TrainingDraftView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Studentid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "resourceWarnings": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceWarning"
+            },
+            "type": "array",
+            "title": "Resourcewarnings"
+          },
+          "publishedVersionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedversionid"
+          },
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Relationshipid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "startsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startson"
+          },
+          "endsOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endson"
+          },
+          "kind": {
+            "type": "string",
+            "const": "training",
+            "title": "Kind"
+          },
+          "content": {
+            "$ref": "#/components/schemas/TrainingContent"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "exerciseReferences": {
+            "items": {
+              "$ref": "#/components/schemas/ExerciseView"
+            },
+            "type": "array",
+            "title": "Exercisereferences"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "studentId",
+          "createdAt",
+          "resourceWarnings",
+          "relationshipId",
+          "name",
+          "kind",
+          "revision",
+          "exerciseReferences"
+        ],
+        "title": "TrainingDraftView"
       },
       "TrainingFields": {
         "properties": {
@@ -7210,6 +10875,202 @@
         "additionalProperties": false,
         "type": "object",
         "title": "TrainingFields"
+      },
+      "TrainingVersionView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Studentid"
+          },
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Relationshipid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Publishedat"
+          },
+          "profileSnapshot": {
+            "$ref": "#/components/schemas/ProfileView"
+          },
+          "kind": {
+            "type": "string",
+            "const": "training",
+            "title": "Kind"
+          },
+          "contentSnapshot": {
+            "$ref": "#/components/schemas/TrainingContent"
+          },
+          "workouts": {
+            "items": {
+              "$ref": "#/components/schemas/WorkoutView"
+            },
+            "type": "array",
+            "title": "Workouts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "studentId",
+          "relationshipId",
+          "name",
+          "start",
+          "end",
+          "publishedAt",
+          "profileSnapshot",
+          "kind",
+          "contentSnapshot",
+          "workouts"
+        ],
+        "title": "TrainingVersionView"
+      },
+      "VersionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/VersionView"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "title": "VersionPage"
+      },
+      "VersionView": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/TrainingVersionView"
+          },
+          {
+            "$ref": "#/components/schemas/NutritionVersionView"
+          }
+        ],
+        "title": "VersionView",
+        "discriminator": {
+          "propertyName": "kind",
+          "mapping": {
+            "nutrition": "#/components/schemas/NutritionVersionView",
+            "training": "#/components/schemas/TrainingVersionView"
+          }
+        }
+      },
+      "WorkoutDraft": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Title",
+            "default": ""
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/AssignedExercise"
+            },
+            "type": "array",
+            "maxItems": 30,
+            "title": "Exercises"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "WorkoutDraft"
+      },
+      "WorkoutView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "ordinal": {
+            "type": "integer",
+            "title": "Ordinal"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "exercises": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedExercise"
+            },
+            "type": "array",
+            "title": "Exercises"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "day",
+          "ordinal",
+          "title",
+          "exercises"
+        ],
+        "title": "WorkoutView"
       }
     },
     "securitySchemes": {

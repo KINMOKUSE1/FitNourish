@@ -43,6 +43,7 @@ class Invitation(Base):
 class Relationship(Base):
     __tablename__ = "coaching_relationships"
     __table_args__ = (
+        UniqueConstraint("id", "student_id", name="relationship_student"),
         CheckConstraint("coach_id <> student_id", name="different_participants"),
         CheckConstraint("(ended_at IS NULL) = (ended_by IS NULL)", name="end_actor"),
         Index(

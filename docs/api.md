@@ -1,6 +1,6 @@
 # HTTP 接口设计
 
-**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48–#54 的账号、管理员维护、指导关系、档案、测量、阶段目标与公共库接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；其余接口仍为待实现的设计草案。
+**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48–#56 的账号、管理员维护、指导关系、档案、测量、阶段目标、公共库、草稿模板与首次交付接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；其余接口仍为待实现的设计草案。
 
 - [OpenAPI 核心契约](openapi-core.yaml)覆盖 18 个操作，给出字段、类型、鉴权、请求头、响应与错误。表中以 **★** 标明。没有星号的操作仅确定资源、行为和责任，详细载荷留在相应任务实施前评审。
 - 前端按 [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0.html) 的 operationId 和公开字段消费接口。正式实现后以 FastAPI 导出物为唯一机器契约，逐项对照本草案再退役，避免两处独立维护。领域规则见[系统架构](architecture.md)和[数据库约束](database.md)。
@@ -10,8 +10,14 @@
 
 测量使用 `GET/POST /students/{studentId}/measurements`、`PATCH /measurements/{measurementId}`，阶段使用 `GET/POST /students/{studentId}/goals`。学员本人维护，当前教练只读；预期关系可经查询参数传递。阶段新建需幂等键并显式提供所见 `expectedCurrentId`（初次为空）。
 
-动作和食物分别使用 `/library/exercises`、`/library/foods` 供新选择（仅启用项），`/{id}/versions` 查看不可变历史。管理员在 `/admin/library/exercises` 和 `/admin/library/foods` 列表／新增、`/{id}` PUT 保存新版本，编辑需修订号。客户端创建时传 `Idempotency-Key`。具体字段、错误、分页和操作 ID 均以导出契约为准。下方其他路径保留设计草案身份，详见 [实施记录](implementation/52-54-foundations.md)。
+动作和食物分别使用 `/library/exercises`、`/library/foods` 供新选择（仅启用项），`/{id}/versions` 查看不可变历史。管理员在 `/admin/library/exercises` 和 `/admin/library/foods` 列表／新增、`/{id}` PUT 保存新版本，编辑需修订号。客户端创建时传 `Idempotency-Key`。具体字段、错误、分页和操作 ID 均以导出契约为准。下方未实现路径保留设计草案身份，详见 [实施记录](implementation/52-54-foundations.md)。
 
+
+## 已实现的计划编排和首次交付
+
+草稿使用 `kind` 判别训练／营养内容；允许缺项保存，所有读写均限原作者及当前指导关系。模板为教练私人资源，`POST /drafts/{draftId}/from-template` 按值复制；`POST /drafts/{draftId}/nutrition-days/copy` 复制营养日并拒绝覆盖已有日期。草稿、模板创建及复制允许 `Idempotency-Key`，浏览器均传稳定键。编辑和丢弃带所见修订号。
+
+`POST /drafts/{draftId}/preview` 检查对应档案缺项、已知风险处理说明、资源、日期和重叠区间；有效预览保留 10 分钟。`deliver` 必传幂等键及 previewId／draftRevision，确认时重新计算全部依据。返回不可变的训练或营养版本；周历查询 `from`、`to` 最多 93 天，当前无 kind 筛选参数，`actual` 明确为空。替换、撤回及实际记录由后续任务实现。错误与精度以生成契约为准；负重最多两位、每日营养目标最多四位小数。详见 [实施记录](implementation/55-56-plans.md)。
 
 ## 共同约定
 

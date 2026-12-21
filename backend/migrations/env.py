@@ -5,6 +5,11 @@ from app.config import Settings
 from app.library import models as library_models  # noqa: F401
 from app.metrics import models as metric_models  # noqa: F401
 from app.models import Base
+from app.plans import (
+    delivery_models,  # noqa: F401
+    nutrition_models,  # noqa: F401
+)
+from app.plans import models as plan_models  # noqa: F401
 from app.profiles import models as profile_models  # noqa: F401
 from app.relations import models  # noqa: F401
 

@@ -21,6 +21,12 @@ export class ApiFailure extends Error {
       IMMUTABLE_METRIC: "不能改变测量指标，请新增一条测量。",
       LIBRARY_DUPLICATE: "已有同名、同生熟状态的食物，请编辑现有条目。",
       LIBRARY_NAME_TOO_LONG: "名称标准化后过长，请缩短名称。",
+      PREVIEW_STALE: "预览已失效。草稿仍保留，请重新载入核对后再次预览。",
+      DRAFT_DELIVERED: "这份草稿已经交付，请重新载入并查看已交付版本。",
+      RESOURCE_ARCHIVED: "这份内容已丢弃，请返回列表创建新内容。",
+      NUTRITION_DAY_EXISTS: "目标日期已有营养安排，请选择其他日期。",
+      PLAN_CONFLICT: "日期与已有同类计划冲突，请重新预览。",
+      DRAFT_TOO_LARGE: "安排数量已达到上限，请缩小本次计划范围。",
     };
     super(text[error.code] ?? error.message);
     this.code = error.code;

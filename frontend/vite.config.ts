@@ -13,6 +13,7 @@ export default defineConfig({
     },
   },
   test: {
+    maxWorkers: 2,
     environment: "jsdom",
     environmentOptions: { jsdom: { url: "http://127.0.0.1:5173" } },
     setupFiles: ["./src/test-setup.ts"],

@@ -591,6 +591,199 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/drafts/{draftId}/nutrition-days/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy Nutrition Day */
+        post: operations["copyNutritionDay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/students/{studentId}/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Drafts */
+        get: operations["listPlanDrafts"];
+        put?: never;
+        /** Create Draft */
+        post: operations["createPlanDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drafts/{draftId}/from-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply Template */
+        post: operations["copyTemplateToDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drafts/{draftId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Draft */
+        get: operations["getPlanDraft"];
+        /** Edit Draft */
+        put: operations["editPlanDraft"];
+        post?: never;
+        /** Discard Draft */
+        delete: operations["discardPlanDraft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workout-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Templates */
+        get: operations["listWorkoutTemplates"];
+        put?: never;
+        /** Create Template */
+        post: operations["createWorkoutTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workout-templates/{templateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Template */
+        get: operations["getWorkoutTemplate"];
+        /** Edit Template */
+        put: operations["editWorkoutTemplate"];
+        post?: never;
+        /** Discard Template */
+        delete: operations["discardWorkoutTemplate"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drafts/{draftId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["previewPlanDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drafts/{draftId}/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deliver */
+        post: operations["deliverPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plan-versions/{versionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Version */
+        get: operations["getPlanVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/students/{studentId}/plan-versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Versions */
+        get: operations["listPlanVersions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/students/{studentId}/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calendar */
+        get: operations["getStudentCalendar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -645,6 +838,18 @@ export interface components {
                 [key: string]: string[];
             } | null;
         };
+        /** AssignedExercise */
+        AssignedExercise: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id?: string;
+            /** Exerciseversionid */
+            exerciseVersionId?: string | null;
+            /** Sets */
+            sets?: components["schemas"]["SetTarget"][];
+        };
         /** BasicFields */
         BasicFields: {
             /** Displayname */
@@ -665,6 +870,16 @@ export interface components {
             hipCm?: number | null;
             /** Chestcm */
             chestCm?: number | null;
+        };
+        /** CalendarView */
+        CalendarView: {
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /** Items */
+            items: (components["schemas"]["TrainingCalendarDay"] | components["schemas"]["NutritionCalendarDay"])[];
         };
         /** CoachProfileData */
         CoachProfileData: {
@@ -701,6 +916,16 @@ export interface components {
              */
             confirm: true;
         };
+        /** DeliverInput */
+        DeliverInput: {
+            /**
+             * Previewid
+             * Format: uuid
+             */
+            previewId: string;
+            /** Draftrevision */
+            draftRevision: number;
+        };
         /** DietFields */
         DietFields: {
             /** Diettype */
@@ -720,6 +945,20 @@ export interface components {
             /** Budget */
             budget?: string | null;
         };
+        /** DraftPage */
+        DraftPage: {
+            /**
+             * Relationshipid
+             * Format: uuid
+             */
+            relationshipId: string;
+            /** Items */
+            items: components["schemas"]["DraftView"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
+        /** DraftView */
+        DraftView: components["schemas"]["TrainingDraftView"] | components["schemas"]["NutritionDraftView"];
         /** ExerciseEdit */
         ExerciseEdit: {
             /** Name */
@@ -1160,6 +1399,36 @@ export interface components {
             /** Remember */
             remember: boolean;
         };
+        /** MealDraft */
+        MealDraft: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id?: string;
+            /**
+             * Name
+             * @default
+             */
+            name: string;
+            /** Items */
+            items?: components["schemas"]["PlannedFood"][];
+        };
+        /** MealView */
+        MealView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Ordinal */
+            ordinal: number;
+            /** Name */
+            name: string;
+            /** Items */
+            items: components["schemas"]["PlannedFoodView"][];
+            planned: components["schemas"]["NutrientValues"];
+        };
         /** MeasurementCreate */
         MeasurementCreate: {
             /**
@@ -1299,6 +1568,260 @@ export interface components {
             /** Nextcursor */
             nextCursor: string | null;
         };
+        /** NutrientDelta */
+        NutrientDelta: {
+            /** Energykcal */
+            energyKcal: number | null;
+            /** Proteing */
+            proteinG: number | null;
+            /** Fatg */
+            fatG: number | null;
+            /** Carbohydrateg */
+            carbohydrateG: number | null;
+        };
+        /** NutrientValues */
+        NutrientValues: {
+            /** Energykcal */
+            energyKcal: number;
+            /** Proteing */
+            proteinG: number;
+            /** Fatg */
+            fatG: number;
+            /** Carbohydrateg */
+            carbohydrateG: number;
+        };
+        /** NutritionCalendarDay */
+        NutritionCalendarDay: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "nutrition";
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Versionid
+             * Format: uuid
+             */
+            versionId: string;
+            nutrition: components["schemas"]["NutritionDayView"];
+            /** Actual */
+            actual?: null;
+        };
+        /** NutritionContent */
+        NutritionContent: {
+            /** Days */
+            days?: components["schemas"]["NutritionDayDraft"][];
+        };
+        /** NutritionCopy */
+        NutritionCopy: {
+            /** Draftrevision */
+            draftRevision: number;
+            /**
+             * Sourceday
+             * Format: date
+             */
+            sourceDay: string;
+            /**
+             * Targetday
+             * Format: date
+             */
+            targetDay: string;
+        };
+        /** NutritionDayDraft */
+        NutritionDayDraft: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id?: string;
+            /** Day */
+            day?: string | null;
+            targets?: components["schemas"]["NutritionTargets"];
+            /** Meals */
+            meals?: components["schemas"]["MealDraft"][];
+        };
+        /** NutritionDayView */
+        NutritionDayView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            targets: components["schemas"]["NutrientValues"];
+            /** Meals */
+            meals: components["schemas"]["MealView"][];
+            planned: components["schemas"]["NutrientValues"];
+        };
+        /** NutritionDraftCreate */
+        NutritionDraftCreate: {
+            /**
+             * Relationshipid
+             * Format: uuid
+             */
+            relationshipId: string;
+            /** Name */
+            name: string;
+            /** Startson */
+            startsOn?: string | null;
+            /** Endson */
+            endsOn?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "nutrition";
+            content?: components["schemas"]["NutritionContent"];
+        };
+        /** NutritionDraftEdit */
+        NutritionDraftEdit: {
+            /**
+             * Relationshipid
+             * Format: uuid
+             */
+            relationshipId: string;
+            /** Name */
+            name: string;
+            /** Startson */
+            startsOn?: string | null;
+            /** Endson */
+            endsOn?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "nutrition";
+            content?: components["schemas"]["NutritionContent"];
+            /** Revision */
+            revision: number;
+        };
+        /** NutritionDraftView */
+        NutritionDraftView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Resourcewarnings */
+            resourceWarnings: components["schemas"]["ResourceWarning"][];
+            /** Publishedversionid */
+            publishedVersionId?: string | null;
+            /**
+             * Relationshipid
+             * Format: uuid
+             */
+            relationshipId: string;
+            /** Name */
+            name: string;
+            /** Startson */
+            startsOn?: string | null;
+            /** Endson */
+            endsOn?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "nutrition";
+            content?: components["schemas"]["NutritionContent"];
+            /** Revision */
+            revision: number;
+            /** Foodreferences */
+            foodReferences: components["schemas"]["FoodView"][];
+        };
+        /** NutritionMealSummary */
+        NutritionMealSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            planned: components["schemas"]["NutrientValues"] | null;
+        };
+        /** NutritionSummary */
+        NutritionSummary: {
+            /** Day */
+            day: string | null;
+            targets: components["schemas"]["NutritionTargets"];
+            planned: components["schemas"]["NutrientValues"] | null;
+            difference: components["schemas"]["NutrientDelta"];
+            /** Meals */
+            meals: components["schemas"]["NutritionMealSummary"][];
+        };
+        /** NutritionTargets */
+        NutritionTargets: {
+            /** Energykcal */
+            energyKcal?: number | null;
+            /** Proteing */
+            proteinG?: number | null;
+            /** Fatg */
+            fatG?: number | null;
+            /** Carbohydrateg */
+            carbohydrateG?: number | null;
+        };
+        /** NutritionVersionView */
+        NutritionVersionView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /**
+             * Relationshipid
+             * Format: uuid
+             */
+            relationshipId: string;
+            /** Name */
+            name: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Publishedat
+             * Format: date-time
+             */
+            publishedAt: string;
+            profileSnapshot: components["schemas"]["ProfileView"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "nutrition";
+            contentSnapshot: components["schemas"]["NutritionContent"];
+            /** Days */
+            days: components["schemas"]["NutritionDayView"][];
+        };
         /** PasswordChange */
         PasswordChange: {
             /** Currentpassword */
@@ -1306,12 +1829,163 @@ export interface components {
             /** Newpassword */
             newPassword: string;
         };
+        /** PlanChange */
+        PlanChange: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "add" | "replace" | "remove";
+            /** Description */
+            description: string;
+        };
+        /** PlannedExercise */
+        PlannedExercise: {
+            /** Exerciseorder */
+            exerciseOrder: number;
+            /**
+             * Exerciseid
+             * Format: uuid
+             */
+            exerciseId: string;
+            /**
+             * Exerciseversionid
+             * Format: uuid
+             */
+            exerciseVersionId: string;
+            /** Name */
+            name: string;
+            /**
+             * Measurekind
+             * @enum {string}
+             */
+            measureKind: "weighted_reps" | "bodyweight_reps" | "timed";
+            /** Instructions */
+            instructions: string;
+            /** Sets */
+            sets: components["schemas"]["PrescribedSetView"][];
+        };
+        /** PlannedFood */
+        PlannedFood: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id?: string;
+            /** Foodversionid */
+            foodVersionId?: string | null;
+            /** Grams */
+            grams?: number | null;
+        };
+        /** PlannedFoodView */
+        PlannedFoodView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Foodid
+             * Format: uuid
+             */
+            foodId: string;
+            /**
+             * Foodversionid
+             * Format: uuid
+             */
+            foodVersionId: string;
+            /** Name */
+            name: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "raw" | "cooked" | "ready_to_eat";
+            /** Source */
+            source: string;
+            /**
+             * Unit
+             * @constant
+             */
+            unit: "per_100g";
+            per100g: components["schemas"]["NutrientValues"];
+            /** Grams */
+            grams: number;
+            planned: components["schemas"]["NutrientValues"];
+        };
         /** Preparation */
         Preparation: {
             /** Ready */
             ready: boolean;
             /** Missingfields */
             missingFields: components["schemas"]["MissingField"][];
+        };
+        /** PrescribedSetView */
+        PrescribedSetView: {
+            /** Kg */
+            kg?: number | null;
+            /** Reps */
+            reps?: number | null;
+            /** Seconds */
+            seconds?: number | null;
+            /**
+             * Restseconds
+             * @default 60
+             */
+            restSeconds: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Setno */
+            setNo: number;
+        };
+        /** PreviewInput */
+        PreviewInput: {
+            /** Draftrevision */
+            draftRevision: number;
+            /**
+             * Effectivefrom
+             * Format: date
+             */
+            effectiveFrom: string;
+            /** Riskacknowledgement */
+            riskAcknowledgement?: string | null;
+        };
+        /** PreviewView */
+        PreviewView: {
+            /** Previewid */
+            previewId: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "training" | "nutrition";
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /**
+             * Effectivefrom
+             * Format: date
+             */
+            effectiveFrom: string;
+            /** Changes */
+            changes: components["schemas"]["PlanChange"][];
+            /** Conflicts */
+            conflicts: components["schemas"]["ApiError"][];
+            profileSnapshot: components["schemas"]["ProfileView"];
+            /** Expiresat */
+            expiresAt: string | null;
+            /** Nutritionsummary */
+            nutritionSummary?: components["schemas"]["NutritionSummary"][];
         };
         /** ProfilePatch */
         ProfilePatch: {
@@ -1396,6 +2070,33 @@ export interface components {
             /** Nextcursor */
             nextCursor: string | null;
         };
+        /** ResourceWarning */
+        ResourceWarning: {
+            /**
+             * Versionid
+             * Format: uuid
+             */
+            versionId: string;
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "DISABLED_RESOURCE" | "RESOURCE_CHANGED" | "RESOURCE_MISSING";
+        };
+        /** SetTarget */
+        SetTarget: {
+            /** Kg */
+            kg?: number | null;
+            /** Reps */
+            reps?: number | null;
+            /** Seconds */
+            seconds?: number | null;
+            /**
+             * Restseconds
+             * @default 60
+             */
+            restSeconds: number;
+        };
         /** Signup */
         Signup: {
             /**
@@ -1453,10 +2154,185 @@ export interface components {
             /** Relationshipended */
             relationshipEnded: boolean;
         };
+        /** TemplateContent */
+        TemplateContent: {
+            /** Exercises */
+            exercises?: components["schemas"]["AssignedExercise"][];
+        };
+        /** TemplateCopy */
+        TemplateCopy: {
+            /** Draftrevision */
+            draftRevision: number;
+            /**
+             * Templateid
+             * Format: uuid
+             */
+            templateId: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+        };
+        /** TemplateCreate */
+        TemplateCreate: {
+            /** Name */
+            name: string;
+            content?: components["schemas"]["TemplateContent"];
+        };
+        /** TemplateEdit */
+        TemplateEdit: {
+            /** Name */
+            name: string;
+            content?: components["schemas"]["TemplateContent"];
+            /** Revision */
+            revision: number;
+        };
+        /** TemplatePage */
+        TemplatePage: {
+            /** Items */
+            items: components["schemas"]["TemplateView"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
+        /** TemplateView */
+        TemplateView: {
+            /** Name */
+            name: string;
+            content?: components["schemas"]["TemplateContent"];
+            /** Revision */
+            revision: number;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Resourcewarnings */
+            resourceWarnings: components["schemas"]["ResourceWarning"][];
+            /** Exercisereferences */
+            exerciseReferences: components["schemas"]["ExerciseView"][];
+        };
         /** TemporaryCredential */
         TemporaryCredential: {
             /** Temporarycredential */
             temporaryCredential: string;
+        };
+        /** TrainingCalendarDay */
+        TrainingCalendarDay: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "training";
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Versionid
+             * Format: uuid
+             */
+            versionId: string;
+            /** Workouts */
+            workouts: components["schemas"]["WorkoutView"][];
+            /** Actual */
+            actual?: null;
+        };
+        /** TrainingContent */
+        TrainingContent: {
+            /** Sessions */
+            sessions?: components["schemas"]["WorkoutDraft"][];
+        };
+        /** TrainingDraftCreate */
+        TrainingDraftCreate: {
+            /**
+             * Relationshipid
+             * Format: uuid
+             */
+            relationshipId: string;
+            /** Name */
+            name: string;
+            /** Startson */
+            startsOn?: string | null;
+            /** Endson */
+            endsOn?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "training";
+            content?: components["schemas"]["TrainingContent"];
+        };
+        /** TrainingDraftEdit */
+        TrainingDraftEdit: {
+            /**
+             * Relationshipid
+             * Format: uuid
+             */
+            relationshipId: string;
+            /** Name */
+            name: string;
+            /** Startson */
+            startsOn?: string | null;
+            /** Endson */
+            endsOn?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "training";
+            content?: components["schemas"]["TrainingContent"];
+            /** Revision */
+            revision: number;
+        };
+        /** TrainingDraftView */
+        TrainingDraftView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Resourcewarnings */
+            resourceWarnings: components["schemas"]["ResourceWarning"][];
+            /** Publishedversionid */
+            publishedVersionId?: string | null;
+            /**
+             * Relationshipid
+             * Format: uuid
+             */
+            relationshipId: string;
+            /** Name */
+            name: string;
+            /** Startson */
+            startsOn?: string | null;
+            /** Endson */
+            endsOn?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "training";
+            content?: components["schemas"]["TrainingContent"];
+            /** Revision */
+            revision: number;
+            /** Exercisereferences */
+            exerciseReferences: components["schemas"]["ExerciseView"][];
         };
         /** TrainingFields */
         TrainingFields: {
@@ -1476,6 +2352,95 @@ export interface components {
             equipment?: string | null;
             /** Preferences */
             preferences?: string | null;
+        };
+        /** TrainingVersionView */
+        TrainingVersionView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /**
+             * Relationshipid
+             * Format: uuid
+             */
+            relationshipId: string;
+            /** Name */
+            name: string;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Publishedat
+             * Format: date-time
+             */
+            publishedAt: string;
+            profileSnapshot: components["schemas"]["ProfileView"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "training";
+            contentSnapshot: components["schemas"]["TrainingContent"];
+            /** Workouts */
+            workouts: components["schemas"]["WorkoutView"][];
+        };
+        /** VersionPage */
+        VersionPage: {
+            /** Items */
+            items: components["schemas"]["VersionView"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
+        /** VersionView */
+        VersionView: components["schemas"]["TrainingVersionView"] | components["schemas"]["NutritionVersionView"];
+        /** WorkoutDraft */
+        WorkoutDraft: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id?: string;
+            /** Day */
+            day?: string | null;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /** Exercises */
+            exercises?: components["schemas"]["AssignedExercise"][];
+        };
+        /** WorkoutView */
+        WorkoutView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Ordinal */
+            ordinal: number;
+            /** Title */
+            title: string;
+            /** Exercises */
+            exercises: components["schemas"]["PlannedExercise"][];
         };
     };
     responses: never;
@@ -4363,6 +5328,1214 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FoodPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    copyNutritionDay: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key"?: string | null;
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NutritionCopy"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listPlanDrafts: {
+        parameters: {
+            query?: {
+                kind?: ("training" | "nutrition") | null;
+                relationshipId?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    createPlanDraft: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key"?: string | null;
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingDraftCreate"] | components["schemas"]["NutritionDraftCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    copyTemplateToDraft: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key"?: string | null;
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateCopy"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getPlanDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    editPlanDraft: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingDraftEdit"] | components["schemas"]["NutritionDraftEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    discardPlanDraft: {
+        parameters: {
+            query: {
+                revision: number;
+            };
+            header: {
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listWorkoutTemplates: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplatePage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    createWorkoutTemplate: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key"?: string | null;
+                "X-FitNourish-Request": "web";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getWorkoutTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    editWorkoutTemplate: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    discardWorkoutTemplate: {
+        parameters: {
+            query: {
+                revision: number;
+            };
+            header: {
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                templateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    previewPlanDelivery: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    deliverPlan: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliverInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getPlanVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listPlanVersions: {
+        parameters: {
+            query?: {
+                relationshipId?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getStudentCalendar: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                relationshipId?: string | null;
+            };
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarView"];
                 };
             };
             /** @description Unauthorized */

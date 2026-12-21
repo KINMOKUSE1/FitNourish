@@ -1,3 +1,12 @@
+import {
+  draftQuery,
+  versionQuery,
+  draftsQuery,
+  profileQuery,
+  measurementsQuery,
+  goalsQuery,
+} from "./private-queries";
+import { ApiFailure, ErrorNotice } from "./requests";
 import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -10,6 +19,8 @@ import {
   useNavigate,
   useSearchParams,
   useLocation,
+  useRouteError,
+  type LoaderFunctionArgs,
 } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -91,6 +102,88 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       return me;
     }
     const routes = [
+      {
+        path: "/coach/templates",
+        loader: () => protect("coach"),
+        lazy: async () => ({
+          Component: (await import("./plans/TemplatesPage")).TemplatesPage,
+        }),
+        errorElement: <Failure />,
+      },
+      {
+        path: "/coach/students/:studentId/plans",
+        loader: async ({ params, request }: LoaderFunctionArgs) => {
+          const me = await protect("coach");
+          const relationshipId =
+            new URL(request.url).searchParams.get("relationshipId") ??
+            undefined;
+          const list = draftsQuery(
+            me.id,
+            params.studentId ?? "",
+            relationshipId,
+          );
+          const profile = profileQuery(
+            me.id,
+            params.studentId ?? "",
+            relationshipId,
+          );
+          await Promise.all([
+            cache.cancelQueries({ queryKey: list.queryKey, exact: true }),
+            cache.cancelQueries({ queryKey: profile.queryKey, exact: true }),
+          ]);
+          await Promise.all([
+            cache.fetchInfiniteQuery(list),
+            cache.fetchQuery(profile),
+          ]);
+          return me;
+        },
+        lazy: async () => ({
+          Component: (await import("./plans/CoachPlansPage")).CoachPlansPage,
+        }),
+        errorElement: <Failure />,
+      },
+      ...(["coach", "student"] as const).map((role) => ({
+        path: `/${role}/plan-versions/:versionId`,
+        loader: async ({ params }: LoaderFunctionArgs) => {
+          const me = await protect(role);
+          const options = versionQuery(me.id, params.versionId ?? "");
+          await cache.cancelQueries({
+            queryKey: options.queryKey,
+            exact: true,
+          });
+          await cache.fetchQuery(options);
+          return me;
+        },
+        lazy: async () => ({
+          Component: (await import("./plans/VersionPage")).VersionPage,
+        }),
+        errorElement: <Failure />,
+      })),
+      {
+        path: "/coach/drafts/:draftId",
+        loader: async ({ params }: LoaderFunctionArgs) => {
+          const me = await protect("coach");
+          const options = draftQuery(me.id, params.draftId ?? "");
+          await cache.cancelQueries({
+            queryKey: options.queryKey,
+            exact: true,
+          });
+          await cache.fetchQuery(options);
+          return me;
+        },
+        lazy: async () => ({
+          Component: (await import("./plans/DraftPage")).DraftPage,
+        }),
+        errorElement: <Failure />,
+      },
+      {
+        path: "/student/calendar",
+        loader: () => protect("student"),
+        lazy: async () => ({
+          Component: (await import("./plans/Calendar")).StudentCalendarPage,
+        }),
+        errorElement: <Failure />,
+      },
       ...(["admin", "coach", "student"] as const).flatMap((role) =>
         (["exercises", "foods"] as const).map((kind) => ({
           path: `/${role}/library/${kind}`,
@@ -107,13 +200,52 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       },
       {
         path: "/coach/students/:studentId/body",
-        loader: () => protect("coach"),
+        loader: async ({ params, request }: LoaderFunctionArgs) => {
+          const me = await protect("coach");
+          const relationshipId =
+            new URL(request.url).searchParams.get("relationshipId") ??
+            undefined;
+          const measures = measurementsQuery(
+            me.id,
+            params.studentId ?? "",
+            relationshipId,
+            "weight_kg",
+          );
+          const goals = goalsQuery(
+            me.id,
+            params.studentId ?? "",
+            relationshipId,
+          );
+          await Promise.all([
+            cache.cancelQueries({ queryKey: measures.queryKey, exact: true }),
+            cache.cancelQueries({ queryKey: goals.queryKey, exact: true }),
+          ]);
+          await Promise.all([
+            cache.fetchInfiniteQuery(measures),
+            cache.fetchInfiniteQuery(goals),
+          ]);
+          return me;
+        },
         element: <BodyPage />,
         errorElement: <Failure />,
       },
       {
         path: "/coach/students/:studentId/profile",
-        loader: () => protect("coach"),
+        loader: async ({ params, request }: LoaderFunctionArgs) => {
+          const me = await protect("coach");
+          const options = profileQuery(
+            me.id,
+            params.studentId ?? "",
+            new URL(request.url).searchParams.get("relationshipId") ??
+              undefined,
+          );
+          await cache.cancelQueries({
+            queryKey: options.queryKey,
+            exact: true,
+          });
+          await cache.fetchQuery(options);
+          return me;
+        },
         element: <CoachStudentProfilePage />,
         errorElement: <Failure />,
       },
@@ -241,6 +373,15 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
   );
 }
 function Failure() {
+  const error = useRouteError();
+  if (error instanceof ApiFailure)
+    return (
+      <section className="card">
+        <h1>无法访问这项内容</h1>
+        <ErrorNotice error={error} />
+        <a href="/">返回首页</a>
+      </section>
+    );
   return (
     <section className="card">
       <h1>暂时无法连接服务</h1>
@@ -411,6 +552,10 @@ function Home({ cache }: { cache: QueryClient }) {
       {me.role === "student" && <ProfileSummary />}
 
       <nav className="actions" aria-label="业务导航">
+        {me.role === "coach" && <Link to="/coach/templates">私人训练模板</Link>}
+        {me.role === "student" && (
+          <Link to="/student/calendar">日历与我的计划</Link>
+        )}
         <Link to={`${homes[me.role]}/library/exercises`}>动作库</Link>
         <Link to={`${homes[me.role]}/library/foods`}>食物库</Link>
         <Link to={`${homes[me.role]}/relationships`}>

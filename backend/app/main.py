@@ -2,6 +2,10 @@ from app.admin import router as admin_router
 from app.auth import app as app
 from app.library.router import router as library_router
 from app.metrics.router import router as metrics_router
+from app.plans.delivery import router as delivery_router
+from app.plans.drafts import router as drafts_router
+from app.plans.preview import router as preview_router
+from app.plans.templates import router as templates_router
 from app.profiles.router import router as profiles_router
 from app.relations.router import router as relations_router
 
@@ -10,3 +14,7 @@ app.include_router(relations_router)
 app.include_router(profiles_router)
 app.include_router(metrics_router)
 app.include_router(library_router)
+app.include_router(drafts_router)
+app.include_router(templates_router)
+app.include_router(preview_router)
+app.include_router(delivery_router)

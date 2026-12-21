@@ -1,10 +1,10 @@
+import { measurementsQuery, goalsQuery } from "./private-queries";
 import { lazy, Suspense, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams, useSearchParams } from "react-router";
-import { api, type Identity } from "./api";
+import { type Identity } from "./api";
 import { Button } from "./ui";
 import {
-  checked,
   ErrorNotice,
   useRefreshOnFocus,
   isAccessFailure,
@@ -43,37 +43,12 @@ function BodyContent({ studentId }: { studentId: string }) {
   const [editing, setEditing] = useState<Measurement>();
   const prefix = ["body", me.id, studentId, relationshipId ?? "self"];
   const measurements = useInfiniteQuery({
-    queryKey: [...prefix, "measurements", metric],
-    initialPageParam: null as string | null,
-    queryFn: async ({ pageParam }) =>
-      checked(
-        await api.GET("/api/v1/students/{studentId}/measurements", {
-          params: {
-            path: { studentId },
-            query: {
-              metric,
-              relationshipId,
-              cursor: pageParam ?? undefined,
-              limit: 30,
-            },
-          },
-        }),
-      ),
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
+    ...measurementsQuery(me.id, studentId, relationshipId, metric),
+    refetchOnMount: editable,
   });
   const goals = useInfiniteQuery({
-    queryKey: [...prefix, "goals"],
-    initialPageParam: null as string | null,
-    queryFn: async ({ pageParam }) =>
-      checked(
-        await api.GET("/api/v1/students/{studentId}/goals", {
-          params: {
-            path: { studentId },
-            query: { relationshipId, cursor: pageParam ?? undefined },
-          },
-        }),
-      ),
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
+    ...goalsQuery(me.id, studentId, relationshipId),
+    refetchOnMount: editable,
   });
   useRefreshOnFocus(measurements.refetch);
   useRefreshOnFocus(goals.refetch);

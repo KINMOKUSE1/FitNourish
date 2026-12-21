@@ -212,6 +212,9 @@ def notify(db, relation, kind):
 def finish(db, relation, actor_id):
     relation.ended_at = datetime.now(UTC)
     relation.ended_by = actor_id
+    from app.plans.lifecycle import stop_relationship_plans
+
+    stop_relationship_plans(db, relation, actor_id)
     notify(db, relation, "relationship_ended")
 
 

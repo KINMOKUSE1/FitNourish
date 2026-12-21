@@ -1,9 +1,10 @@
+import { profileQuery } from "../private-queries";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams, useSearchParams } from "react-router";
-import { api, type Identity } from "../api";
+import { type Identity } from "../api";
 import { fields, titles, type Step } from "./fields";
-import { checked, ErrorNotice, useRefreshOnFocus } from "../requests";
+import { ErrorNotice, useRefreshOnFocus } from "../requests";
 import { PreparationStatus } from "./Readiness";
 import { ProfileAdvice } from "./Advice";
 import { PrivateNoteEditor } from "./PrivateNote";
@@ -26,19 +27,9 @@ function CoachStudentContent({ studentId }: { studentId: string }) {
   const relationshipId = params.get("relationshipId") ?? undefined;
   const [accessError, setAccessError] = useState<unknown>();
   const query = useQuery({
-    queryKey: [
-      "student-profile",
-      me.id,
-      studentId,
-      relationshipId ?? "current",
-    ],
+    ...profileQuery(me.id, studentId, relationshipId),
     enabled: !accessError,
-    queryFn: async () =>
-      checked(
-        await api.GET("/api/v1/students/{studentId}/profile", {
-          params: { path: { studentId }, query: { relationshipId } },
-        }),
-      ),
+    refetchOnMount: false,
   });
   useRefreshOnFocus(query.refetch, !accessError);
   const unavailable = (reason: unknown) => {
@@ -60,6 +51,13 @@ function CoachStudentContent({ studentId }: { studentId: string }) {
       {!accessError && !query.error && query.data && (
         <>
           <PreparationStatus profile={query.data} editable={false} />
+          <p>
+            <Link
+              to={`/coach/students/${studentId}/plans?relationshipId=${query.data.relationshipId}`}
+            >
+              查看或制定计划
+            </Link>
+          </p>
           <p>
             <Link
               to={`/coach/students/${studentId}/body${relationshipId ? `?relationshipId=${relationshipId}` : ""}`}

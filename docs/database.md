@@ -1,6 +1,6 @@
 # PostgreSQL 数据库设计
 
-**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48–#54 已实现账号、关系、档案、历史测量、阶段目标和公共库。其余业务表仍为设计草案。实施细节及迁移见 [#52–#54 实施记录](implementation/52-54-foundations.md)。
+**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48–#56 已实现账号、关系、档案、历史测量、阶段目标、公共库、草稿模板、预览与两类交付安排。实绩、沟通、照片及 AI 业务表仍为设计草案。实施细节及迁移见 [#52–#54 实施记录](implementation/52-54-foundations.md)。
 
 ## 建模约定
 
@@ -65,15 +65,17 @@ erDiagram
 | exercise_versions | item_id、number、name、body_part、equipment、measure_kind、instructions、is_demo、enabled | 关系型不可变版本，条目和版本号唯一。计量为负重次数、徒手次数、计时 |
 | food_versions | item_id、number、name、category、state、unit、source、energy_kcal、protein_g、fat_g、carbohydrate_g、is_demo、enabled | 关系型不可变版本，条目和版本号唯一。营养值为每 100 g 的定点数，区分生、熟、即食；身份由 library_items.name_key 与 state_key 区分 |
 | workout_templates | coach_id、name、content | 私人模板按值复制到草稿，不共享可变内容 |
-| plan_drafts | relationship_id、kind、author_id、revision、content、source_version_id、discarded_at | 训练和营养分开。来源版本可空。交付一次后再次调整须复制 |
-| delivery_previews | draft_id、draft_revision、actor_id、effective_from、basis、expires_at | 预览期间不持锁，保存关系及变更依据。过期或依据改变后重新预览。原请求重试按交付回执处理 |
+| plan_drafts | relationship_id、kind、author_id、name、starts_on、ends_on、revision、content、discarded_at | 训练和营养分开。当前未实现来源版本复制；交付一次后不可改写 |
+| delivery_previews | draft_id、effective_from、basis、expires_at | 预览期间不持锁，保存关系及变更依据。过期或依据改变后重新预览。原请求重试按交付回执处理 |
 | plan_versions | draft_id、student_id、relationship_id、kind、published_at、original_start、original_end、profile_snapshot、content_snapshot | draft_id 唯一，版本只读，保留当时资料和内容。学员必须与关系匹配 |
 | plan_windows | version_id、student_id、kind、effective_days | 版本最多一个现行或截断后的非空区间，复合外键继承版本学员和类别。完全撤回时移除区间，保留版本和事件 |
 | plan_events | version_id、actor_id、action、previous_days、new_days、occurred_at | 记录交付、替换、撤回及因解绑停止，不用可变状态覆盖历史 |
 | workout_slots | version_id、student_id、day、ordinal、title | 每个版本按日和序号唯一，支持同日多次训练 |
 | prescribed_sets | slot_id、exercise_version_id、exercise_order、set_no、target_kg、target_reps、target_seconds、rest_seconds | 每个安排内按动作顺序和组号唯一。校验目标与动作类型相符 |
-| nutrition_days | version_id、student_id、day、kcal、protein_g、fat_g、carbs_g | 同一版本同日唯一，目标非负。零目标不计算比率 |
+| nutrition_days | version_id、student_id、day、energy_kcal、protein_g、fat_g、carbohydrate_g | 同一版本同日唯一，目标非负。零目标不计算比率 |
 | meal_slots、meal_items | nutrition_day_id、ordinal、name / meal_slot_id、food_version_id、grams | 前者定义餐次，后者定义各食物和计划克数。餐次序号按日唯一，克数为正 |
+
+迁移 0013–0017 建立上述计划表及 `btree_gist` 扩展。正式版本与学员／关系、窗口与版本／类别均有复合外键；窗口排斥同学员同类重叠日期。当前已实现首次交付和解绑截断；替换、撤回和已开始任务判断留给 #57–#59。详见 [实施记录](implementation/55-56-plans.md)。
 
 ## 实绩、沟通和模型请求
 
