@@ -68,4 +68,6 @@ API 修改必须重新导出 `backend/openapi.json` 并生成 `frontend/src/api.
 
 本地另外实际执行了模拟失败的摘要输出，确认只输出失败步骤的末尾内容。日志保留既有 TestClient 弃用、路由测试 HydrateFallback 提示、Zod 注释与构建包体积警告；没有在本轮升级业务依赖。
 
-审查结论为 Standards 0 项未解决发现，Spec 0 项已确认的代码缺陷；云端实际运行验收仍有 1 项未完成。尚未推送、创建 PR 或部署。
+本地审查结论为 Standards 0 项未解决发现，Spec 0 项已确认的代码缺陷。随后用户永久授权常规推送，已开始云端验收；没有创建 PR 或部署。
+
+首次云端运行发现 Actions 对服务容器 `options` 的单引号解析与 shell 不同，导致 Docker 把 `-U` 误作自身参数。已把 PostgreSQL 健康检查改为双引号，并让摘要和 artifact 步骤仅在 checkout 成功后执行，避免容器尚未初始化时出现次生错误。修复后的云端前后端任务已通过，继续核验浏览器、缓存及旧运行取消。
