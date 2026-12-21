@@ -18,6 +18,12 @@ import { api, type Identity, type ApiError } from "./api";
 import { Input, Button } from "./ui";
 import { AdminAccountsPage } from "./AdminAccounts";
 import {
+  CoachStudentProfilePage,
+  PrivateNotePage,
+  ProfileSummary,
+  StudentProfilePage,
+} from "./Profiles";
+import {
   InvitePage,
   RelationsPage,
   CoachProfile,
@@ -83,6 +89,24 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       return me;
     }
     const routes = [
+      {
+        path: "/coach/students/:studentId/profile",
+        loader: () => protect("coach"),
+        element: <CoachStudentProfilePage />,
+        errorElement: <Failure />,
+      },
+      {
+        path: "/coach/relationships/:relationshipId/note",
+        loader: () => protect("coach"),
+        element: <PrivateNotePage />,
+        errorElement: <Failure />,
+      },
+      {
+        path: "/student/profile",
+        loader: () => protect("student"),
+        element: <StudentProfilePage />,
+        errorElement: <Failure />,
+      },
       {
         path: "/admin/accounts",
         loader: () => protect("admin"),
@@ -362,6 +386,7 @@ function Home({ cache }: { cache: QueryClient }) {
       <h1>{titles[me.role]}首页</h1>
       <p>{me.email}</p>
       <p>账号信息与安全设置</p>
+      {me.role === "student" && <ProfileSummary />}
 
       <nav className="actions" aria-label="业务导航">
         <Link to={`${homes[me.role]}/relationships`}>

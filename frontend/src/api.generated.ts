@@ -312,6 +312,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Profile */
+        get: operations["getMyProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Profile */
+        patch: operations["updateMyProfile"];
+        trace?: never;
+    };
+    "/api/v1/students/{studentId}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Coach Profile */
+        get: operations["getStudentProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/relationships/{relationshipId}/private-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Note */
+        get: operations["getPrivateNote"];
+        /** Put Note */
+        put: operations["updatePrivateNote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/students/{studentId}/profile-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Student Suggestions */
+        get: operations["getStudentProfileSuggestions"];
+        put?: never;
+        /** Suggest Profile */
+        post: operations["suggestProfileChanges"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/profile-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Suggestions */
+        get: operations["getMyProfileSuggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -366,6 +454,27 @@ export interface components {
                 [key: string]: string[];
             } | null;
         };
+        /** BasicFields */
+        BasicFields: {
+            /** Displayname */
+            displayName?: string | null;
+            /** Birthdate */
+            birthDate?: string | null;
+            /** Sex */
+            sex?: ("female" | "male" | "other" | "undisclosed") | null;
+            /** Heightcm */
+            heightCm?: number | null;
+            /** Weightkg */
+            weightKg?: number | null;
+            /** Bodyfatpercent */
+            bodyFatPercent?: number | null;
+            /** Waistcm */
+            waistCm?: number | null;
+            /** Hipcm */
+            hipCm?: number | null;
+            /** Chestcm */
+            chestCm?: number | null;
+        };
         /** CoachProfileData */
         CoachProfileData: {
             /** Displayname */
@@ -380,6 +489,19 @@ export interface components {
             /** Introduction */
             introduction: string;
         };
+        /** Completion */
+        Completion: {
+            /** Completed */
+            completed: number;
+            /** Required */
+            required: number;
+            /** Percent */
+            percent: number;
+            /** Bystep */
+            byStep: {
+                [key: string]: components["schemas"]["FieldCount"];
+            };
+        };
         /** ConfirmEnd */
         ConfirmEnd: {
             /**
@@ -387,6 +509,54 @@ export interface components {
              * @constant
              */
             confirm: true;
+        };
+        /** DietFields */
+        DietFields: {
+            /** Diettype */
+            dietType?: string | null;
+            /** Mealsperday */
+            mealsPerDay?: number | null;
+            /** Allergies */
+            allergies?: ("none" | "known" | "unknown") | null;
+            /** Allergydetails */
+            allergyDetails?: string | null;
+            /** Restrictions */
+            restrictions?: string | null;
+            /** Preferences */
+            preferences?: string | null;
+            /** Cooking */
+            cooking?: string | null;
+            /** Budget */
+            budget?: string | null;
+        };
+        /** FieldCount */
+        FieldCount: {
+            /** Completed */
+            completed: number;
+            /** Required */
+            required: number;
+            /** Percent */
+            percent: number;
+        };
+        /** GoalFields */
+        GoalFields: {
+            /** Primarygoal */
+            primaryGoal?: string | null;
+            /** Targetweightkg */
+            targetWeightKg?: number | null;
+            /** Deadline */
+            deadline?: string | null;
+            /** Othergoals */
+            otherGoals?: string | null;
+        };
+        /** HealthFields */
+        HealthFields: {
+            /** Status */
+            status?: ("none" | "known" | "unknown") | null;
+            /** Details */
+            details?: string | null;
+            /** Precautions */
+            precautions?: string | null;
         };
         /** Identity */
         Identity: {
@@ -503,6 +673,52 @@ export interface components {
             /** Remember */
             remember: boolean;
         };
+        /** MeasurementView */
+        MeasurementView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Value */
+            value: number;
+            /**
+             * Measuredat
+             * Format: date-time
+             */
+            measuredAt: string;
+        };
+        /** MissingField */
+        MissingField: {
+            /** Path */
+            path: string;
+            /** Label */
+            label: string;
+            /**
+             * Step
+             * @enum {string}
+             */
+            step: "basic" | "goal" | "training" | "diet" | "health";
+        };
+        /** NotePatch */
+        NotePatch: {
+            /** Revision */
+            revision: number;
+            /** Body */
+            body: string;
+        };
+        /** NoteView */
+        NoteView: {
+            /**
+             * Relationshipid
+             * Format: uuid
+             */
+            relationshipId: string;
+            /** Revision */
+            revision: number;
+            /** Body */
+            body: string;
+        };
         /** NotificationData */
         NotificationData: {
             /**
@@ -519,7 +735,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "relationship_started" | "relationship_ended";
+            kind: "relationship_started" | "relationship_ended" | "profile_suggestion";
             /**
              * Createdat
              * Format: date-time
@@ -541,6 +757,58 @@ export interface components {
             currentPassword: string;
             /** Newpassword */
             newPassword: string;
+        };
+        /** Preparation */
+        Preparation: {
+            /** Ready */
+            ready: boolean;
+            /** Missingfields */
+            missingFields: components["schemas"]["MissingField"][];
+        };
+        /** ProfilePatch */
+        ProfilePatch: {
+            /** Revision */
+            revision: number;
+            /** Resumestep */
+            resumeStep?: ("basic" | "goal" | "training" | "diet" | "health") | null;
+            basic?: components["schemas"]["BasicFields"] | null;
+            goal?: components["schemas"]["GoalFields"] | null;
+            training?: components["schemas"]["TrainingFields"] | null;
+            diet?: components["schemas"]["DietFields"] | null;
+            health?: components["schemas"]["HealthFields"] | null;
+        };
+        /** ProfileView */
+        ProfileView: {
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /** Relationshipid */
+            relationshipId?: string | null;
+            /** Revision */
+            revision: number;
+            /**
+             * Resumestep
+             * @enum {string}
+             */
+            resumeStep: "basic" | "goal" | "training" | "diet" | "health";
+            basic: components["schemas"]["BasicFields"];
+            goal: components["schemas"]["GoalFields"];
+            training: components["schemas"]["TrainingFields"];
+            diet: components["schemas"]["DietFields"];
+            health: components["schemas"]["HealthFields"];
+            /** Latestmeasurements */
+            latestMeasurements: {
+                [key: string]: components["schemas"]["MeasurementView"];
+            };
+            completion: components["schemas"]["Completion"];
+            /** Readiness */
+            readiness: {
+                [key: string]: components["schemas"]["Preparation"];
+            };
+            /** Warnings */
+            warnings: string[];
         };
         /** RelationshipData */
         RelationshipData: {
@@ -593,10 +861,71 @@ export interface components {
              */
             role: "coach" | "student";
         };
+        /** SuggestionCreate */
+        SuggestionCreate: {
+            /** Body */
+            body: string;
+            /** Step */
+            step?: ("basic" | "goal" | "training" | "diet" | "health") | null;
+            /** Expectedrelationshipid */
+            expectedRelationshipId?: string | null;
+        };
+        /** SuggestionPage */
+        SuggestionPage: {
+            /** Items */
+            items: components["schemas"]["SuggestionView"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
+        /** SuggestionView */
+        SuggestionView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Relationshipid
+             * Format: uuid
+             */
+            relationshipId: string;
+            /** Body */
+            body: string;
+            /** Step */
+            step: ("basic" | "goal" | "training" | "diet" | "health") | null;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Coachdisplayname */
+            coachDisplayName: string;
+            /** Relationshipended */
+            relationshipEnded: boolean;
+        };
         /** TemporaryCredential */
         TemporaryCredential: {
             /** Temporarycredential */
             temporaryCredential: string;
+        };
+        /** TrainingFields */
+        TrainingFields: {
+            /** Experience */
+            experience?: ("beginner" | "intermediate" | "advanced") | null;
+            /** Daysperweek */
+            daysPerWeek?: number | null;
+            /** Sessionminutes */
+            sessionMinutes?: number | null;
+            /** Location */
+            location?: string | null;
+            /** Activitylevel */
+            activityLevel?: ("sedentary" | "light" | "moderate" | "high") | null;
+            /** Availabledays */
+            availableDays?: ("mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun")[] | null;
+            /** Equipment */
+            equipment?: string | null;
+            /** Preferences */
+            preferences?: string | null;
         };
     };
     responses: never;
@@ -1848,6 +2177,564 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RelationshipPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getMyProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    updateMyProfile: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-FitNourish-Request": "web";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfilePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getStudentProfile: {
+        parameters: {
+            query?: {
+                relationshipId?: string | null;
+            };
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getPrivateNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    updatePrivateNote: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getStudentProfileSuggestions: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+                relationshipId?: string | null;
+            };
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    suggestProfileChanges: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getMyProfileSuggestions: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionPage"];
                 };
             };
             /** @description Unauthorized */

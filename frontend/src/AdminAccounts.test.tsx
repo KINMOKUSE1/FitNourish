@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { App } from "./App";
+import { emptyProfile } from "./test-fixtures/profile";
 
 const admin = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -20,6 +21,7 @@ const account = {
   createdAt: "2026-12-21T00:00:00Z",
 };
 const server = setupServer(
+  http.get("*/api/v1/me/profile", () => HttpResponse.json(emptyProfile)),
   http.get("*/api/v1/me", () => HttpResponse.json(admin)),
   http.get("*/api/v1/admin/accounts", () =>
     HttpResponse.json({ items: [account], nextCursor: null }),

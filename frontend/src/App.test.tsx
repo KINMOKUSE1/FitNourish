@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, test, expect } from "vitest";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { App } from "./App";
+import { emptyProfile } from "./test-fixtures/profile";
 const identity = {
   id: "11111111-1111-4111-8111-111111111111",
   email: "coach@example.com",
@@ -11,6 +12,7 @@ const identity = {
   mustChangePassword: false,
 };
 const server = setupServer(
+  http.get("*/api/v1/me/profile", () => HttpResponse.json(emptyProfile)),
   http.get("*/api/v1/me", () =>
     HttpResponse.json(
       { code: "SESSION_EXPIRED", message: "expired" },

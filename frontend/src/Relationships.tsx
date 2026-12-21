@@ -324,6 +324,18 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
           <h2>{r.coachDisplayName || "教练"}</h2>
           <p>关系编号：{r.id}</p>
           <p>学员：{r.studentId}</p>
+          {me.role === "coach" && (
+            <div className="actions">
+              {!r.endedAt && (
+                <Link
+                  to={`/coach/students/${r.studentId}/profile?relationshipId=${r.id}`}
+                >
+                  查看学员档案
+                </Link>
+              )}
+              <Link to={`/coach/relationships/${r.id}/note`}>我的私人备注</Link>
+            </div>
+          )}
           <p>
             状态：{r.endedAt ? "已结束" : "指导中"} · 开始：
             {new Date(r.startedAt).toLocaleString()}
@@ -591,11 +603,18 @@ export function NotificationsPage() {
           <h2>
             {n.kind === "relationship_started"
               ? "指导关系已建立"
-              : "指导关系已结束"}
+              : n.kind === "profile_suggestion"
+                ? "档案修改建议"
+                : "指导关系已结束"}
           </h2>
           <p>
             关系：{n.relationshipId} · {new Date(n.createdAt).toLocaleString()}
           </p>
+          {n.kind === "profile_suggestion" && (
+            <p>
+              <Link to="/student/profile#suggestions">查看档案建议</Link>
+            </p>
+          )}
           {n.readAt ? (
             <p>已读</p>
           ) : (

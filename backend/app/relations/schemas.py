@@ -87,7 +87,7 @@ class CoachProfileView(BaseModel):
 class NotificationData(BaseModel):
     id: UUID
     relationshipId: UUID
-    kind: Literal["relationship_started", "relationship_ended"]
+    kind: Literal["relationship_started", "relationship_ended", "profile_suggestion"]
     createdAt: datetime
     readAt: datetime | None
 
