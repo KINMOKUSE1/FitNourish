@@ -1,6 +1,6 @@
 # PostgreSQL 数据库设计
 
-**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48–#56 已实现账号、关系、档案、历史测量、阶段目标、公共库、草稿模板、预览与两类交付安排。实绩、沟通、照片及 AI 业务表仍为设计草案。实施细节及迁移见 [#52–#54 实施记录](implementation/52-54-foundations.md)。
+**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48–#56 已实现账号、关系、档案、历史测量、阶段目标、公共库、草稿模板、预览与两类交付安排。另实现 #62 的照片和授权表；实绩、沟通、独立头像元数据及 AI 业务表仍为设计草案。实施细节及迁移见 [#52–#54 实施记录](implementation/52-54-foundations.md)。
 
 ## 建模约定
 
@@ -53,8 +53,8 @@ erDiagram
 | profile_suggestions | relationship_id、body、step、created_at | 不改写档案；学员本人保留历史，教练只见当前关系建议。发送与通知及幂等回执同事务提交 |
 | measurements | student_id、metric、value、measured_at | 指标包含体重 kg、体脂率 %、各位置围度 cm。按学员、指标、测量时间降序取最新，时间相同以修订规则纠错，补录不覆盖较新值 |
 | goals | student_id、primary_goal、baseline_kg、target_kg、starts_on、deadline、other_goals、ended_at | 新阶段冻结基线，保留旧阶段。体重目标可空，起点等于目标时单独表示保持 |
-| private_files | owner_id、storage_key、media_type、size_bytes、thumbnail_key、deleted_at | 底层位置唯一，不对外返回。头像与进度照片按各自用途鉴权 |
-| progress_photos | student_id、file_id、captured_on、angle、origin_relationship_id | 标明所属学员、拍摄日、角度及可空的上传时关系。上传前已有的照片不因补录自动共享 |
+| private_files（后续独立头像设计） | owner_id、storage_key、media_type、size_bytes、thumbnail_key、deleted_at | 底层位置唯一，不对外返回。头像与进度照片按各自用途鉴权 |
+| photos（已实现） | student_id、relationship_id、taken_on、angle、width、height、deleted_at | 标明所属学员、拍摄日、角度及可空的上传时关系。同日期和角度仅一张未删除照片。文件由同一 UUID 派生私有位置，不存储用户文件名；早于关系开始日的补录不自动共享 |
 | photo_grants | photo_id、relationship_id、granted_at、revoked_at | 核对同一学员。按照片与关系限定有效授权。撤销和关系结束任一成立即失效 |
 
 ## 公共资源与计划
@@ -151,3 +151,5 @@ CREATE UNIQUE INDEX one_meal_per_slot
 `0003` 建立邀请、指导关系与通知，`0004` 补齐创建时间并将接受回执演进为通用 `request_receipts`。已执行迁移保留。关系的 `started_at` 同时记录建立时刻。`0004` 前未保存的创建时间使用迁移事务时刻补齐。
 
 接受邀请、换教练和解除均先锁学员的稳定账号行，写入前重新核验会话与账号状态。管理员管理多个账号时按 UUID 顺序取锁，再复核权限。关系变化与通知同一事务提交。计划、聊天、照片和档案的具体访问规则随对应资源实现，不由本轮的状态提示代替验收。
+
+照片迁移 0018–0019 分别建立元数据与 `(photo_id, relationship_id)` 唯一授权。当前关系内新拍照片初始化授权；历史补录须主动授权。撤回标记 revoked_at，解绑以 ended_at 立即使原授权失效；重连产生新关系，不复活旧授权。删除先提交不可读标记，再移除两种文件，清理失败可重试。0018 已执行后添加授权功能采用新迁移，保留已有元数据。

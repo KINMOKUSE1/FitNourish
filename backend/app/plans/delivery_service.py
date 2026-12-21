@@ -6,19 +6,7 @@ from app.library.models import ExerciseVersion
 from app.plans.delivery_models import PlanVersion, PrescribedSet, WorkoutSlot
 from app.plans.nutrition import day_views
 from app.plans.nutrition_models import NutritionDay
-from app.student_access import coached_student, require_role
-
-
-def subject(db, token, student_id, expected=None):
-    actor = current_account(db, token, lock=False)
-    if actor.role == "student":
-        actor = require_role(db, token)
-        if actor.id != student_id:
-            raise HTTPException(404, "RESOURCE_NOT_FOUND")
-        return None
-    if actor.role == "coach":
-        return coached_student(db, token, student_id, expected)
-    raise HTTPException(403, "ROLE_FORBIDDEN")
+from app.student_access import subject
 
 
 def version_access(db, token, identifier):

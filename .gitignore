@@ -21,4 +21,5 @@ node_modules/
 
 # Generated CI reports and Python caches
 ci-results/
+.private-files/
 __pycache__/

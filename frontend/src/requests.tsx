@@ -24,6 +24,12 @@ export class ApiFailure extends Error {
       PREVIEW_STALE: "预览已失效。草稿仍保留，请重新载入核对后再次预览。",
       DRAFT_DELIVERED: "这份草稿已经交付，请重新载入并查看已交付版本。",
       RESOURCE_ARCHIVED: "这份内容已丢弃，请返回列表创建新内容。",
+      IMAGE_TOO_LARGE: "照片不能超过 10 MiB，请选择较小的文件。",
+      INVALID_IMAGE:
+        "请选择有效的静态 JPEG、PNG 或 WebP，且不超过 2400 万像素。",
+      FUTURE_PHOTO_DATE: "拍摄日期不能晚于北京时间今天。",
+      PHOTO_ALREADY_EXISTS: "这一天此角度已有照片，请先删除原照片后再上传。",
+      FILE_STORAGE_UNAVAILABLE: "照片文件暂时不可用，请稍后重试。",
       NUTRITION_DAY_EXISTS: "目标日期已有营养安排，请选择其他日期。",
       PLAN_CONFLICT: "日期与已有同类计划冲突，请重新预览。",
       DRAFT_TOO_LARGE: "安排数量已达到上限，请缩小本次计划范围。",

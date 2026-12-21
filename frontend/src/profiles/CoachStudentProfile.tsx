@@ -57,6 +57,12 @@ function CoachStudentContent({ studentId }: { studentId: string }) {
             >
               查看或制定计划
             </Link>
+            {" · "}
+            <Link
+              to={`/coach/students/${studentId}/photos?relationshipId=${query.data.relationshipId}`}
+            >
+              进度照片
+            </Link>
           </p>
           <p>
             <Link

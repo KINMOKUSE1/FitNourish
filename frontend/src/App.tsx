@@ -7,6 +7,7 @@ import {
   goalsQuery,
 } from "./private-queries";
 import { ApiFailure, ErrorNotice } from "./requests";
+import { photosQuery } from "./photos/queries";
 import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -102,6 +103,31 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       return me;
     }
     const routes = [
+      ...(["student", "coach"] as const).map((role) => ({
+        path:
+          role === "student"
+            ? "/student/photos"
+            : "/coach/students/:studentId/photos",
+        loader: async ({ params, request }: LoaderFunctionArgs) => {
+          const me = await protect(role);
+          const options = photosQuery(
+            me.id,
+            params.studentId ?? me.id,
+            new URL(request.url).searchParams.get("relationshipId") ??
+              undefined,
+          );
+          await cache.cancelQueries({
+            queryKey: options.queryKey,
+            exact: true,
+          });
+          await cache.fetchInfiniteQuery(options);
+          return me;
+        },
+        lazy: async () => ({
+          Component: (await import("./photos/PhotosPage")).PhotosPage,
+        }),
+        errorElement: <Failure />,
+      })),
       {
         path: "/coach/templates",
         loader: () => protect("coach"),
@@ -556,6 +582,7 @@ function Home({ cache }: { cache: QueryClient }) {
         {me.role === "student" && (
           <Link to="/student/calendar">日历与我的计划</Link>
         )}
+        {me.role === "student" && <Link to="/student/photos">进度照片</Link>}
         <Link to={`${homes[me.role]}/library/exercises`}>动作库</Link>
         <Link to={`${homes[me.role]}/library/foods`}>食物库</Link>
         <Link to={`${homes[me.role]}/relationships`}>

@@ -43,7 +43,7 @@
 
 既定三个边界：HTTPX／真实 PostgreSQL、Testing Library／MSW、真实 Chrome。前端夹具来自实际 API 响应。后端 96 项、前端 58 项、CI 辅助 10 项通过；Ruff、Pyright、ESLint、前后端与浏览器脚本类型检查、生产构建通过。空库迁移到 0017，Alembic 无漂移，运行中 OpenAPI 与导出物全部 60 操作一致。
 
-首次完整前端并行测试触发本机内存分配失败，Vitest 限制为两个进程后全量 58 项通过。同一资源压力期间浏览器管理员登录超时，其余 18 项通过；已保留追踪；内存压力解除后完整 Chrome 重跑 19/19 通过。GitHub Actions 结果待发布后补记。
+首次完整前端并行测试触发本机内存分配失败，Vitest 限制为两个进程后全量 58 项通过。同一资源压力期间浏览器管理员登录超时，其余 18 项通过；已保留追踪；内存压力解除后完整 Chrome 重跑 19/19 通过。提交 eb6c22d 的 [功能分支 CI](https://github.com/KINMOKUSE1/FitNourish/actions/runs/50821144775) 和 [Reconstruct 集成 CI](https://github.com/KINMOKUSE1/FitNourish/actions/runs/50822380464) 全部通过，#55、#56 已验收关闭。
 
 本地报告 ci-results/plans-{backend,frontend}.xml；浏览器截图与首次失败追踪保存在本机 acceptance-55-56 目录。现有 TestClient 弃用、HydrateFallback、Zod 注释和构建大块提示仍存在，未隐藏检查。主要包约 572 kB，延迟图表约 504 kB，计划页面独立延迟加载。
 

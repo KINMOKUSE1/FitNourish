@@ -8,6 +8,7 @@ from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.exc import IntegrityError
 
 from app.auth import DB, WRITE, error_responses, session_cookie
+from app.idempotency import Intent
 from app.pagination import Cursor, Limit, page
 from app.plans import nutrition, training
 from app.plans.delivery_models import (
@@ -17,12 +18,10 @@ from app.plans.delivery_models import (
     WorkoutSlot,
 )
 from app.plans.delivery_service import (
-    subject,
     version_access,
     version_view,
     workout_views,
 )
-from app.plans.intent import Intent
 from app.plans.models import DeliveryPreview
 from app.plans.nutrition_models import NutritionDay
 from app.plans.preview import preview_state
@@ -33,6 +32,7 @@ from app.plans.schemas import (
     VersionView,
 )
 from app.plans.service import access
+from app.student_access import subject
 
 router = APIRouter(prefix="/api/v1", responses=error_responses(401, 403, 404, 409, 422))
 Token = Annotated[str | None, Security(session_cookie)]

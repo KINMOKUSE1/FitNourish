@@ -1,4 +1,4 @@
-"""Idempotent plan mutations; caller owns the account lock and transaction."""
+"""Idempotent mutations; caller owns the account lock and transaction."""
 
 import json
 from dataclasses import dataclass

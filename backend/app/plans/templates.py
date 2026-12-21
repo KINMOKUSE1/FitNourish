@@ -6,8 +6,8 @@ from fastapi import APIRouter, HTTPException, Query, Security
 from sqlalchemy import select
 
 from app.auth import DB, WRITE, error_responses, session_cookie
+from app.idempotency import Intent, OptionalKey
 from app.pagination import Cursor, Limit, page
-from app.plans.intent import Intent, OptionalKey
 from app.plans.models import WorkoutTemplate
 from app.plans.schemas import TemplateCreate, TemplateEdit, TemplatePage, TemplateView
 from app.plans.service import template_access, template_view

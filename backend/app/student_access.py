@@ -37,3 +37,15 @@ def coached_student(db, token, student_id, expected=None):
     if expected is not None and relation.id != expected:
         raise HTTPException(409, "RELATIONSHIP_CHANGED")
     return relation
+
+
+def subject(db, token, student_id, expected=None):
+    actor = current_account(db, token, lock=False)
+    if actor.role == "student":
+        actor = require_role(db, token)
+        if actor.id != student_id:
+            raise HTTPException(404, "RESOURCE_NOT_FOUND")
+        return None
+    if actor.role == "coach":
+        return coached_student(db, token, student_id, expected)
+    raise HTTPException(403, "ROLE_FORBIDDEN")
