@@ -38,6 +38,12 @@ FastAPI 生成 `backend/openapi.json`，前端由它生成类型。新增测量�
 
 ## 验证
 
-采用 HTTPX／真实 PostgreSQL、Testing Library／MSW、真实 Chrome 三个既定边界。前端边界数据由真实 API 录制。自动化结果与托管 CI 在整批验收后补记。
+采用 HTTPX／真实 PostgreSQL、Testing Library／MSW、真实 Chrome 三个既定边界。前端边界数据由真实 API 录制。最终本地后端 **82/82**、前端 **51/51**、Chrome **17/17**、CI 辅助测试 **10/10** 通过；Ruff、ESLint、Pyright、前后端类型、生产构建、迁移与漂移检查通过，导出契约包含 **43** 个操作。
+
+对初版 API 录制的两个公共资源版本逐字段复核，0012 迁移后的版本 ID、内容和时间全部一致。种子初始化重复运行创建 0 项，不覆盖现有修改。回归期间一条旧档案浏览器测试因通用错误文案由“档案”改为“数据”而失配；保留版本冲突和输入保留断言，修正定位后全部 17 项重跑通过。
+
+提交 `f925ce5` 的 [GitHub Actions](https://github.com/KINMOKUSE1/FitNourish/actions/runs/50762799668) 在独立 Ubuntu／PostgreSQL 17 下，后端、前端与客户端契约、真实浏览器和汇总全部通过。现有 TestClient 弃用、React Router 初始 HydrateFallback、Zod 构建注释和大块体积提示未作为失败掩盖；构建主包约 567 kB，延迟加载图表约 504 kB，后续随工作区扩展再拆分。
+
+本地报告在 `ci-results/foundations-{backend,frontend}.xml`、`e2e/playwright-report`；真实截图保存在本机 `acceptance-52-54` 验收目录，不作为最终视觉稿。
 
 计划快照不随身体测量或公共库更新而重算、旧计划继续执行、旧模板停用项提示替换，留在 #55–#58 及最终演示中联验，不将当前公共库浏览误报为计划交付。照片、执行率和营养达标统计属于后续任务。未创建 PR 或部署。

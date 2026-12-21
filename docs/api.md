@@ -58,7 +58,7 @@
 
 | 任务 | 方法及路径 | 输入与结果 |
 | --- | --- | --- |
-| [动作](https://github.com/KINMOKUSE1/FitNourish/issues/53)与[食物](https://github.com/KINMOKUSE1/FitNourish/issues/54) · AC-7、8 | GET、POST /exercises 与 /foods，PATCH /exercises/{id} 与 /foods/{id} | 登录用户搜索筛选，管理员新增、修订、停用。读取包含稳定 id 与具体 versionId，旧实绩使用原版本 |
+| [动作](https://github.com/KINMOKUSE1/FitNourish/issues/53)与[食物](https://github.com/KINMOKUSE1/FitNourish/issues/54) · AC-7、8 | GET /library/exercises 与 /library/foods；管理员在 /admin/library 下 GET、POST 列表及 PUT /{id}；GET /library/{kind}/{id}/versions | 登录用户搜索筛选，管理员新增、修订、停用。返回稳定 id 与具体 versionId，旧引用保留原版本 |
 | [训练编排](https://github.com/KINMOKUSE1/FitNourish/issues/55) · AC-5、7、9 | GET、POST /workout-templates，GET、PUT、DELETE /workout-templates/{id} | 教练私有模板。复制为独立草稿，保留动作顺序和每组目标，拒绝新用停用项 |
 | 训练与[营养编排](https://github.com/KINMOKUSE1/FitNourish/issues/56) · AC-5、10 | GET、POST /students/{id}/drafts，GET、PUT、DELETE /drafts/{id} | 以 kind 区分。训练含每日安排和组，营养含每日目标和计划餐次。允许缺项保存，草稿不向学员公开 |
 | [版本交付](https://github.com/KINMOKUSE1/FitNourish/issues/59) · AC-4、6、11 | ★ POST /drafts/{draftId}/preview、★ POST /drafts/{draftId}/deliver，POST /plan-versions/{id}/withdraw | 从首次交付即使用预览与确认。变更时返回截断和删除的日期。撤回须重验版本，不能自动恢复老任务 |
