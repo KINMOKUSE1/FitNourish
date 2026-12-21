@@ -145,3 +145,80 @@ a:focus-visible {
 p {
   overflow-wrap: anywhere;
 }
+
+.list-item {
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+  padding-top: 20px;
+}
+textarea {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  min-height: 140px;
+  width: 100%;
+  font: inherit;
+}
+article,
+nav {
+  margin-block: 20px;
+}
+h2 {
+  font-size: 22px;
+  font-weight: 650;
+}
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.admin-accounts {
+  max-width: 1080px;
+  min-width: 0;
+}
+.admin-accounts form {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  margin-bottom: 24px;
+}
+.account-table {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 24px 0;
+}
+.account-table table {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+  text-align: left;
+}
+.account-table th,
+.account-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.account-table td:first-child {
+  overflow-wrap: anywhere;
+  max-width: 280px;
+}
+.account-table button {
+  padding: 8px 12px;
+  margin: 4px 0;
+}
+.temporary-credential {
+  padding: 20px;
+  margin: 20px 0;
+  border: 2px solid var(--primary);
+  border-radius: 12px;
+}
+.temporary-credential h2 {
+  overflow-wrap: anywhere;
+}
+.temporary-credential button {
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .admin-accounts form {
+    grid-template-columns: 1fr;
+  }
+}

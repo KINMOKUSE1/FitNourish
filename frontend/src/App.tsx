@@ -9,12 +9,21 @@ import {
   Link,
   useNavigate,
   useSearchParams,
+  useLocation,
 } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { api, type Identity, type ApiError } from "./api";
 import { Input, Button } from "./ui";
+import { AdminAccountsPage } from "./AdminAccounts";
+import {
+  InvitePage,
+  RelationsPage,
+  CoachProfile,
+  InvitationsPage,
+  NotificationsPage,
+} from "./Relationships";
 const writeIntent = {
   params: { header: { "X-FitNourish-Request": "web" as const } },
 };
@@ -25,6 +34,7 @@ const messages: Record<string, string> = {
   INVALID_CREDENTIALS: "邮箱或密码不正确。",
   SESSION_EXPIRED: "登录已过期，请重新登录。",
   INVALID_PASSWORD: "当前密码不正确。",
+  PASSWORD_UNCHANGED: "新密码必须与临时凭据不同。",
 };
 function errorText(error: ApiError) {
   return messages[error.code] ?? error.message;
@@ -34,6 +44,15 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
     const cache = new QueryClient({
       defaultOptions: { queries: { retry: false, staleTime: 0 } },
     });
+    let activeIdentity: string | undefined;
+    function rememberIdentity(me: Identity | null) {
+      const changed = activeIdentity !== undefined && activeIdentity !== me?.id;
+      if (activeIdentity !== me?.id) {
+        cache.removeQueries({ predicate: (q) => q.queryKey[0] !== "identity" });
+        activeIdentity = me?.id;
+      }
+      return changed;
+    }
     async function identity(returnToPassword = false) {
       try {
         return await cache.fetchQuery({
@@ -44,6 +63,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
               throw new Error(
                 r.error?.code === "SESSION_EXPIRED" ? "expired" : "network",
               );
+            rememberIdentity(r.data);
             return r.data;
           },
         });
@@ -63,6 +83,52 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       return me;
     }
     const routes = [
+      {
+        path: "/admin/accounts",
+        loader: () => protect("admin"),
+        element: <AdminAccountsPage cache={cache} />,
+        errorElement: <Failure />,
+      },
+      {
+        path: "/invite",
+        loader: async () => {
+          const r = await api.GET("/api/v1/me");
+          if (rememberIdentity(r.data ?? null)) throw redirect("/invite");
+          return r.data ?? null;
+        },
+        element: <InvitePage cache={cache} />,
+        errorElement: <Failure />,
+      },
+      ...(["coach", "student", "admin"] as const).flatMap((role) => [
+        {
+          path: `${homes[role]}/relationships`,
+          loader: () => protect(role),
+          element: <RelationsPage key={role} cache={cache} />,
+          errorElement: <Failure />,
+        },
+        ...(role !== "admin"
+          ? [
+              {
+                path: `${homes[role]}/notifications`,
+                loader: () => protect(role),
+                element: <NotificationsPage />,
+                errorElement: <Failure />,
+              },
+            ]
+          : []),
+      ]),
+      {
+        path: "/coach/profile",
+        loader: () => protect("coach"),
+        element: <CoachProfile />,
+        errorElement: <Failure />,
+      },
+      {
+        path: "/coach/invitations",
+        loader: () => protect("coach"),
+        element: <InvitationsPage />,
+        errorElement: <Failure />,
+      },
       {
         path: "/password",
         loader: () => protect(),
@@ -103,8 +169,8 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
     const verify = () => {
       if (document.visibilityState === "hidden") return;
       if (
-        ["/coach", "/student", "/admin", "/password"].includes(
-          state.router.state.location.pathname,
+        ["/coach", "/student", "/admin", "/password", "/invite"].some((path) =>
+          state.router.state.location.pathname.startsWith(path),
         )
       )
         state.router.revalidate();
@@ -147,6 +213,9 @@ const credentials = z.object({
 function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
+  const location = useLocation();
+  const inviteHash = params.get("returnTo") === "/invite" ? location.hash : "";
+  const inviteReturn = inviteHash ? "?returnTo=%2Finvite" + inviteHash : "";
   const [message, setMessage] = useState("");
   const {
     register: field,
@@ -183,7 +252,11 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
           setMessage(errorText(r.error));
           return;
         }
-        navigate("/login?registered=1", { replace: true });
+        navigate(
+          "/login?registered=1" +
+            (inviteHash ? "&returnTo=%2Finvite" + inviteHash : ""),
+          { replace: true },
+        );
       } else {
         const r = await api.POST("/api/v1/sessions", {
           ...writeIntent,
@@ -201,7 +274,9 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
         navigate(
           r.data.mustChangePassword || params.get("returnTo") === "/password"
             ? "/password"
-            : homes[r.data.role],
+            : inviteHash && r.data.role === "student"
+              ? "/invite" + inviteHash
+              : homes[r.data.role],
           {
             replace: true,
           },
@@ -271,7 +346,7 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
       </form>
       <p>
         {register ? "已有账号？" : "还没有账号？"}{" "}
-        <Link to={register ? "/login" : "/register"}>
+        <Link to={(register ? "/login" : "/register") + inviteReturn}>
           {register ? "前往登录" : "创建账号"}
         </Link>
       </p>
@@ -288,7 +363,26 @@ function Home({ cache }: { cache: QueryClient }) {
       <p>{me.email}</p>
       <p>账号信息与安全设置</p>
 
+      <nav className="actions" aria-label="业务导航">
+        <Link to={`${homes[me.role]}/relationships`}>
+          {me.role === "coach"
+            ? "学员名单"
+            : me.role === "admin"
+              ? "关系状态"
+              : "我的教练"}
+        </Link>
+        {me.role === "coach" && (
+          <>
+            <Link to="/coach/invitations">邀请管理</Link>
+            <Link to="/coach/profile">教练公开资料</Link>
+          </>
+        )}
+        {me.role !== "admin" && (
+          <Link to={`${homes[me.role]}/notifications`}>关系通知</Link>
+        )}
+      </nav>
       <div className="actions">
+        {me.role === "admin" && <Link to="/admin/accounts">账号管理</Link>}
         <Link to="/password">修改密码</Link>
         <Logout cache={cache} />
       </div>
