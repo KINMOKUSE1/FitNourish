@@ -400,6 +400,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/students/{studentId}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Progress */
+        get: operations["getStudentProgress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/students/{studentId}/measurements": {
         parameters: {
             query?: never;
@@ -967,6 +984,23 @@ export interface paths {
         };
         /** List Workouts */
         get: operations["listWorkouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/students/{studentId}/meals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Meal History */
+        get: operations["listMeals"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2023,6 +2057,13 @@ export interface components {
             /** Items */
             items: components["schemas"]["IntakeInput"][];
         };
+        /** MealRecordPage */
+        MealRecordPage: {
+            /** Items */
+            items: components["schemas"]["MealRecordView"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
         /** MealRecordView */
         MealRecordView: {
             /**
@@ -2275,6 +2316,19 @@ export interface components {
             /** Nextcursor */
             nextCursor: string | null;
         };
+        /** NutrientAssessment */
+        NutrientAssessment: {
+            /** Target */
+            target: number | null;
+            /** Actual */
+            actual: number | null;
+            /** Difference */
+            difference: number | null;
+            /** Ratiopercent */
+            ratioPercent: number | null;
+            /** Inrange */
+            inRange: boolean | null;
+        };
         /** NutrientDelta */
         NutrientDelta: {
             /** Energykcal */
@@ -2285,6 +2339,17 @@ export interface components {
             fatG: number | null;
             /** Carbohydrateg */
             carbohydrateG: number | null;
+        };
+        /** NutrientRate */
+        NutrientRate: {
+            /** Inrangedays */
+            inRangeDays: number;
+            /** Eligibledays */
+            eligibleDays: number;
+            /** Rate */
+            rate: number | null;
+            /** Zerotargetdays */
+            zeroTargetDays: number;
         };
         /** NutrientValues */
         NutrientValues: {
@@ -2359,6 +2424,29 @@ export interface components {
             targets?: components["schemas"]["NutritionTargets"];
             /** Meals */
             meals?: components["schemas"]["MealDraft"][];
+        };
+        /** NutritionDayStats */
+        NutritionDayStats: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Hasplan */
+            hasPlan: boolean;
+            /**
+             * Completeness
+             * @enum {string}
+             */
+            completeness: "no_plan" | "missing" | "partial" | "unconfirmed" | "complete";
+            /** Missingmeals */
+            missingMeals: number;
+            targets: components["schemas"]["NutrientValues"] | null;
+            actual: components["schemas"]["NutrientValues"] | null;
+            /** Nutrients */
+            nutrients: {
+                [key: string]: components["schemas"]["NutrientAssessment"];
+            };
         };
         /** NutritionDayView */
         NutritionDayView: {
@@ -2472,6 +2560,21 @@ export interface components {
             /** Name */
             name: string;
             planned: components["schemas"]["NutrientValues"] | null;
+        };
+        /** NutritionPeriodStats */
+        NutritionPeriodStats: {
+            recordCompleteness: components["schemas"]["RecordCompletenessStats"];
+            /** Nutrients */
+            nutrients: {
+                [key: string]: components["schemas"]["NutrientRate"];
+            };
+        };
+        /** NutritionProgress */
+        NutritionProgress: {
+            ended: components["schemas"]["NutritionPeriodStats"];
+            today: components["schemas"]["NutritionDayStats"];
+            /** Daily */
+            daily: components["schemas"]["NutritionDayStats"][];
         };
         /** NutritionRecordingDay */
         NutritionRecordingDay: {
@@ -2843,10 +2946,51 @@ export interface components {
             /** Warnings */
             warnings: string[];
         };
+        /** ProgressPeriod */
+        ProgressPeriod: {
+            /** Days */
+            days: number;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Endedthrough
+             * Format: date
+             */
+            endedThrough: string;
+        };
+        /** ProgressView */
+        ProgressView: {
+            period: components["schemas"]["ProgressPeriod"];
+            training: components["schemas"]["TrainingProgress"];
+            nutrition: components["schemas"]["NutritionProgress"];
+        };
         /** ReadInput */
         ReadInput: {
             /** Lastseq */
             lastSeq: number;
+        };
+        /** RecordCompletenessStats */
+        RecordCompletenessStats: {
+            /** Completedays */
+            completeDays: number;
+            /** Scheduleddays */
+            scheduledDays: number;
+            /** Rate */
+            rate: number | null;
+            /** Missingdays */
+            missingDays: number;
+            /** Partialdays */
+            partialDays: number;
+            /** Unconfirmeddays */
+            unconfirmedDays: number;
         };
         /** RelationshipData */
         RelationshipData: {
@@ -3067,6 +3211,23 @@ export interface components {
             /** Seconds */
             seconds: number;
         };
+        /** TrainingActualStats */
+        TrainingActualStats: {
+            /** Workoutcount */
+            workoutCount: number;
+            /** Activedays */
+            activeDays: number;
+            /** Savedsets */
+            savedSets: number;
+            /** Volumekg */
+            volumeKg: number;
+            /** Weightedreps */
+            weightedReps: number;
+            /** Bodyweightreps */
+            bodyweightReps: number;
+            /** Timedseconds */
+            timedSeconds: number;
+        };
         /** TrainingCalendarDay */
         TrainingCalendarDay: {
             /**
@@ -3093,6 +3254,16 @@ export interface components {
         TrainingContent: {
             /** Sessions */
             sessions?: components["schemas"]["WorkoutDraft"][];
+        };
+        /** TrainingDay */
+        TrainingDay: {
+            plan: components["schemas"]["TrainingPlanStats"];
+            actual: components["schemas"]["TrainingActualStats"];
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
         };
         /** TrainingDraftCreate */
         TrainingDraftCreate: {
@@ -3198,6 +3369,37 @@ export interface components {
             /** Preferences */
             preferences?: string | null;
         };
+        /** TrainingPlanStats */
+        TrainingPlanStats: {
+            /** Scheduled */
+            scheduled: number;
+            /** Completed */
+            completed: number;
+            /** Partial */
+            partial: number;
+            /** Skipped */
+            skipped: number;
+            /** Missed */
+            missed: number;
+            /** Unfinished */
+            unfinished: number;
+            /** Completionrate */
+            completionRate: number | null;
+            /** Streak */
+            streak: number;
+        };
+        /** TrainingProgress */
+        TrainingProgress: {
+            ended: components["schemas"]["TrainingSlice"];
+            today: components["schemas"]["TrainingSlice"];
+            /** Daily */
+            daily: components["schemas"]["TrainingDay"][];
+        };
+        /** TrainingSlice */
+        TrainingSlice: {
+            plan: components["schemas"]["TrainingPlanStats"];
+            actual: components["schemas"]["TrainingActualStats"];
+        };
         /** TrainingVersionView */
         TrainingVersionView: {
             /**
@@ -3284,6 +3486,11 @@ export interface components {
             /** Reps */
             reps: number;
         };
+        /**
+         * WindowDays
+         * @enum {integer}
+         */
+        WindowDays: 7 | 30;
         /** WithdrawInput */
         WithdrawInput: {
             /**
@@ -5245,6 +5452,67 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getStudentProgress: {
+        parameters: {
+            query?: {
+                days?: components["schemas"]["WindowDays"];
+                relationshipId?: string | null;
+            };
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8663,6 +8931,7 @@ export interface operations {
         parameters: {
             query?: {
                 relationshipId?: string | null;
+                exerciseId?: string | null;
                 limit?: number;
                 cursor?: string | null;
             };
@@ -8681,6 +8950,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkoutPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listMeals: {
+        parameters: {
+            query?: {
+                relationshipId?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealRecordPage"];
                 };
             };
             /** @description Unauthorized */

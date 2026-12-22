@@ -18,7 +18,6 @@ from app.plans.delivery_models import (
     PlanEvent,
     PlanVersion,
     PlanWindow,
-    WorkoutSlot,
 )
 from app.plans.delivery_service import (
     version_access,
@@ -28,6 +27,7 @@ from app.plans.delivery_service import (
 from app.plans.models import DeliveryPreview
 from app.plans.nutrition_models import MealSlot, NutritionDay
 from app.plans.preview import preview_state
+from app.plans.schedule import planned_workouts
 from app.plans.schemas import (
     CalendarView,
     DeliverInput,
@@ -37,7 +37,6 @@ from app.plans.schemas import (
 from app.plans.service import access
 from app.plans.windows import truncate_window
 from app.student_access import subject
-from app.workouts.models import WorkoutLog
 from app.workouts.service import calendar_actuals, calendar_log_summaries
 
 router = APIRouter(prefix="/api/v1", responses=error_responses(401, 403, 404, 409, 422))
@@ -184,29 +183,7 @@ def calendar(
     relation = subject(db, token, studentId, relationshipId)
     if to < from_date or (to - from_date).days > 92:
         raise HTTPException(422, "INVALID_CALENDAR_RANGE")
-    statement = (
-        select(WorkoutSlot)
-        .outerjoin(PlanWindow, WorkoutSlot.version_id == PlanWindow.version_id)
-        .join(PlanVersion, PlanVersion.id == WorkoutSlot.version_id)
-        .where(
-            WorkoutSlot.student_id == studentId,
-            WorkoutSlot.day >= from_date,
-            WorkoutSlot.day <= to,
-            or_(
-                PlanWindow.effective_days.contains(WorkoutSlot.day),
-                select(WorkoutLog.id)
-                .where(
-                    WorkoutLog.slot_id == WorkoutSlot.id,
-                    WorkoutLog.removed_at.is_(None),
-                )
-                .exists(),
-            ),
-        )
-        .order_by(WorkoutSlot.day, WorkoutSlot.ordinal)
-    )
-    if relation is not None:
-        statement = statement.where(PlanVersion.relationship_id == relation.id)
-    slots = list(db.scalars(statement))
+    slots = planned_workouts(db, studentId, from_date, to, relation)
     details = workout_views(db, slots)
     actuals = calendar_actuals(db, [slot.id for slot in slots])
     items = {}

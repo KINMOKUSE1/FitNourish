@@ -9,7 +9,8 @@ import {
 import { ApiFailure, ErrorNotice } from "./requests";
 import { photosQuery } from "./photos/queries";
 import { workoutQuery, workoutsQuery } from "./workouts/queries";
-import { nutritionDayQuery } from "./meals/queries";
+import { nutritionDayQuery, mealsQuery } from "./meals/queries";
+import { progressQuery } from "./progress/queries";
 import { inboxQuery, messagesQuery } from "./messages/queries";
 import { businessToday } from "./plans/types";
 import { useEffect, useState } from "react";
@@ -110,6 +111,57 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       ...(["student", "coach"] as const).map((role) => ({
         path:
           role === "student"
+            ? "/student/progress"
+            : "/coach/students/:studentId/progress",
+        loader: async ({ params, request }: LoaderFunctionArgs) => {
+          const me = await protect(role);
+          const search = new URL(request.url).searchParams;
+          const options = progressQuery(
+            me.id,
+            params.studentId ?? me.id,
+            search.get("days") === "30" ? 30 : 7,
+            search.get("relationshipId") ?? undefined,
+          );
+          await cache.cancelQueries({
+            queryKey: options.queryKey,
+            exact: true,
+          });
+          await cache.fetchQuery(options);
+          return me;
+        },
+        lazy: async () => ({
+          Component: (await import("./progress/ProgressPage")).ProgressPage,
+        }),
+        errorElement: <Failure />,
+      })),
+      ...(["student", "coach"] as const).map((role) => ({
+        path:
+          role === "student"
+            ? "/student/meals"
+            : "/coach/students/:studentId/meals",
+        loader: async ({ params, request }: LoaderFunctionArgs) => {
+          const me = await protect(role);
+          const search = new URL(request.url).searchParams;
+          const options = mealsQuery(
+            me.id,
+            params.studentId ?? me.id,
+            search.get("relationshipId") ?? undefined,
+          );
+          await cache.cancelQueries({
+            queryKey: options.queryKey,
+            exact: true,
+          });
+          await cache.fetchInfiniteQuery(options);
+          return me;
+        },
+        lazy: async () => ({
+          Component: (await import("./meals/HistoryPage")).MealHistory,
+        }),
+        errorElement: <Failure />,
+      })),
+      ...(["student", "coach"] as const).map((role) => ({
+        path:
+          role === "student"
             ? "/student/nutrition"
             : "/coach/students/:studentId/nutrition",
         loader: async ({ params, request }: LoaderFunctionArgs) => {
@@ -154,6 +206,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
             params.studentId ?? me.id,
             new URL(request.url).searchParams.get("relationshipId") ??
               undefined,
+            new URL(request.url).searchParams.get("exerciseId") ?? undefined,
           );
           await cache.cancelQueries({
             queryKey: options.queryKey,
@@ -700,6 +753,7 @@ function Home({ cache }: { cache: QueryClient }) {
           <Link to="/student/calendar">日历与我的计划</Link>
         )}
         {me.role === "student" && <Link to="/student/photos">进度照片</Link>}
+        {me.role === "student" && <Link to="/student/progress">进度比较</Link>}
         {me.role === "student" && (
           <Link to="/student/nutrition">实际饮食与每日汇总</Link>
         )}

@@ -16,9 +16,16 @@ export const workoutsQuery = (
   actor: string,
   studentId: string,
   relationshipId?: string,
+  exerciseId?: string,
 ) =>
   infiniteQueryOptions({
-    queryKey: ["workouts", actor, studentId, relationshipId ?? "self"],
+    queryKey: [
+      "workouts",
+      actor,
+      studentId,
+      relationshipId ?? "self",
+      exerciseId ?? "all",
+    ],
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam, signal }) =>
       checked(
@@ -26,7 +33,11 @@ export const workoutsQuery = (
           signal,
           params: {
             path: { studentId },
-            query: { relationshipId, cursor: pageParam ?? undefined },
+            query: {
+              relationshipId,
+              exerciseId,
+              cursor: pageParam ?? undefined,
+            },
           },
         }),
       ),

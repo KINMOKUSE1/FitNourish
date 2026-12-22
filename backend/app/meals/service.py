@@ -172,7 +172,7 @@ def day_view(db, student_id, day, relation=None):
     }
 
 
-def calendar_totals(db, student_id, from_date, to):
+def actual_totals(db, student_id, from_date, to):
     rows = db.execute(
         select(
             MealLog.eaten_on,
@@ -194,7 +194,11 @@ def calendar_totals(db, student_id, from_date, to):
         .group_by(MealLog.eaten_on)
         .order_by(MealLog.eaten_on)
     )
+    return {day: dict(zip(NUTRIENTS, values, strict=True)) for day, *values in rows}
+
+
+def calendar_totals(db, student_id, from_date, to):
     return [
-        {"day": row[0], "total": dict(zip(NUTRIENTS, row[1:], strict=True))}
-        for row in rows
+        {"day": day, "total": total}
+        for day, total in actual_totals(db, student_id, from_date, to).items()
     ]

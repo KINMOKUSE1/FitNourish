@@ -10,14 +10,17 @@ from app.auth import DB, WRITE, error_responses, session_cookie
 from app.business_time import today
 from app.idempotency import Intent
 from app.library.models import FoodVersion, LibraryItem
+from app.meals.history import history_page
 from app.meals.models import IntakeItem, MealLog, NutritionConfirmation
 from app.meals.schemas import (
     ConfirmationInput,
     MealInput,
+    MealRecordPage,
     MealRecordView,
     NutritionRecordingDay,
 )
 from app.meals.service import access, day_view, record_view
+from app.pagination import Cursor, Limit
 from app.plans.delivery_models import PlanVersion, PlanWindow
 from app.plans.nutrition_models import MealItem, MealSlot, NutritionDay
 from app.relations.models import Relationship
@@ -26,6 +29,30 @@ from app.student_access import require_role, subject
 router = APIRouter(prefix="/api/v1", responses=error_responses(401, 403, 404, 409, 422))
 Token = Annotated[str | None, Security(session_cookie)]
 Key = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=200)]
+
+
+@router.get(
+    "/students/{studentId}/meals",
+    response_model=MealRecordPage,
+    operation_id="listMeals",
+)
+def meal_history(
+    studentId: UUID,
+    db: DB,
+    token: Token = None,
+    relationshipId: UUID | None = None,
+    limit: Limit = 20,
+    cursor: Cursor = None,
+):
+    relation = subject(db, token, studentId, relationshipId)
+    rows, next_cursor = history_page(db, studentId, limit, cursor)
+    return {
+        "items": [
+            record_view(db, row, relation is None or relation.id == row.relationship_id)
+            for row in rows
+        ],
+        "nextCursor": next_cursor,
+    }
 
 
 @router.put(

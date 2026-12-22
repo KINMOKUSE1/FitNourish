@@ -52,6 +52,13 @@ function CoachStudentContent({ studentId }: { studentId: string }) {
       {!accessError && !query.error && query.data && (
         <>
           <PreparationStatus profile={query.data} editable={false} />
+          <p>
+            <Link
+              to={`/coach/students/${studentId}/progress?relationshipId=${query.data.relationshipId}`}
+            >
+              进度比较
+            </Link>
+          </p>
           {query.data.relationshipId && (
             <OpenConversation relationshipId={query.data.relationshipId} />
           )}

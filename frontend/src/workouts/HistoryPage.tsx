@@ -8,21 +8,20 @@ import { statuses } from "./status";
 export function WorkoutHistory() {
   const me = useLoaderData<Identity>();
   const { studentId = me.id } = useParams();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const relationshipId = params.get("relationshipId") ?? undefined;
+  const exerciseId = params.get("exerciseId") ?? undefined;
   const query = useInfiniteQuery({
-    ...workoutsQuery(me.id, studentId, relationshipId),
+    ...workoutsQuery(me.id, studentId, relationshipId, exerciseId),
     refetchOnMount: false,
   });
   useRefreshOnFocus(query.refetch);
-  const records =
-    query.data?.pages
-      .flatMap((page) => page.items)
-      .sort(
-        (a, b) =>
-          b.performedOn.localeCompare(a.performedOn) ||
-          b.startedAt.localeCompare(a.startedAt),
-      ) ?? [];
+  const records = query.data?.pages.flatMap((page) => page.items) ?? [];
+  const choices = new Map<string, string>();
+  for (const record of records)
+    for (const exercise of record.exercises)
+      if (!choices.has(exercise.exerciseId))
+        choices.set(exercise.exerciseId, exercise.name);
   return (
     <section className="card home">
       <h1>实际训练历史</h1>
@@ -51,6 +50,29 @@ export function WorkoutHistory() {
       {!isAccessFailure(query.error) && (
         <>
           <p>列表仅包含已经建立的实际记录，计划漏练在日历中单独标示。</p>
+          <label htmlFor="history-exercise">筛选已记录的动作</label>
+          <select
+            id="history-exercise"
+            value={exerciseId ?? ""}
+            onChange={(event) => {
+              const next = new URLSearchParams(params);
+              if (event.target.value)
+                next.set("exerciseId", event.target.value);
+              else next.delete("exerciseId");
+              setParams(next);
+            }}
+          >
+            <option value="">所有动作</option>
+            {exerciseId && !choices.has(exerciseId) && (
+              <option value={exerciseId}>当前筛选动作</option>
+            )}
+            {Array.from(choices, ([id, name]) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <p>筛选含此动作的训练；可先载入更早记录查找历史动作。</p>
           {records.length === 0 && <p>暂无实际训练记录。</p>}
           <ul className="record-list">
             {records.map((record) => (

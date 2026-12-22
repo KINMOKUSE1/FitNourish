@@ -1,57 +1,25 @@
-import base64
-import binascii
-import json
-from datetime import UTC, date, datetime
-from uuid import UUID
+from sqlalchemy import select
 
-from fastapi import HTTPException
-from sqlalchemy import select, tuple_
-
-from app.workouts.models import WorkoutLog
+from app.library.models import ExerciseVersion
+from app.pagination import dated_page
+from app.workouts.models import WorkoutExercise, WorkoutLog
 
 
-def history_page(db, student_id, limit, cursor):
+def history_page(db, student_id, limit, cursor, exercise_id=None):
     statement = select(WorkoutLog).where(
         WorkoutLog.student_id == student_id, WorkoutLog.removed_at.is_(None)
     )
-    if cursor:
-        try:
-            parts = json.loads(base64.b64decode(cursor, altchars=b"-_", validate=True))
-            if (
-                not isinstance(parts, list)
-                or len(parts) != 3
-                or any(not isinstance(part, str) for part in parts)
-            ):
-                raise ValueError
-            position = (
-                date.fromisoformat(parts[0]),
-                datetime.strptime(parts[1], "%Y%m%d%H%M%S%f").replace(tzinfo=UTC),
-                UUID(hex=parts[2]),
-            )
-        except (ValueError, binascii.Error):
-            raise HTTPException(422, "INVALID_CURSOR") from None
+    if exercise_id is not None:
         statement = statement.where(
-            tuple_(WorkoutLog.performed_on, WorkoutLog.created_at, WorkoutLog.id)
-            < position
+            select(WorkoutExercise.workout_log_id)
+            .join(
+                ExerciseVersion,
+                WorkoutExercise.exercise_version_id == ExerciseVersion.id,
+            )
+            .where(
+                WorkoutExercise.workout_log_id == WorkoutLog.id,
+                ExerciseVersion.item_id == exercise_id,
+            )
+            .exists()
         )
-    rows = list(
-        db.scalars(
-            statement.order_by(
-                WorkoutLog.performed_on.desc(),
-                WorkoutLog.created_at.desc(),
-                WorkoutLog.id.desc(),
-            ).limit(limit + 1)
-        )
-    )
-    next_cursor = None
-    if len(rows) > limit:
-        last = rows[limit - 1]
-        payload = [
-            last.performed_on.isoformat(),
-            last.created_at.astimezone(UTC).strftime("%Y%m%d%H%M%S%f"),
-            last.id.hex,
-        ]
-        next_cursor = base64.urlsafe_b64encode(
-            json.dumps(payload, separators=(",", ":")).encode()
-        ).decode()
-    return rows[:limit], next_cursor
+    return dated_page(db, statement, WorkoutLog, WorkoutLog.performed_on, limit, cursor)

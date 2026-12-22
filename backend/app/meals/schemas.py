@@ -72,3 +72,8 @@ class NutritionRecordingDay(ProfileFields):
 
 class ConfirmationInput(ProfileFields):
     basis: Annotated[str, Field(min_length=64, max_length=64)]
+
+
+class MealRecordPage(ProfileFields):
+    items: list[MealRecordView]
+    nextCursor: str | None

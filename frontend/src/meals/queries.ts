@@ -1,6 +1,26 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, infiniteQueryOptions } from "@tanstack/react-query";
 import { api } from "../api";
 import { checked } from "../requests";
+export const mealsQuery = (
+  actor: string,
+  studentId: string,
+  relationshipId?: string,
+) =>
+  infiniteQueryOptions({
+    queryKey: ["meals", actor, studentId, relationshipId ?? "self"],
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam, signal }) =>
+      checked(
+        await api.GET("/api/v1/students/{studentId}/meals", {
+          signal,
+          params: {
+            path: { studentId },
+            query: { relationshipId, cursor: pageParam ?? undefined },
+          },
+        }),
+      ),
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+  });
 export const nutritionDayQuery = (
   actor: string,
   studentId: string,

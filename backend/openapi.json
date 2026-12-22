@@ -2670,6 +2670,107 @@
         }
       }
     },
+    "/api/v1/students/{studentId}/progress": {
+      "get": {
+        "summary": "Progress",
+        "operationId": "getStudentProgress",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Studentid"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/WindowDays",
+              "default": 7
+            }
+          },
+          {
+            "name": "relationshipId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Relationshipid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
     "/api/v1/students/{studentId}/measurements": {
       "post": {
         "summary": "Create Measurement",
@@ -8166,6 +8267,23 @@
             }
           },
           {
+            "name": "exerciseId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Exerciseid"
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -8202,6 +8320,137 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/WorkoutPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/students/{studentId}/meals": {
+      "get": {
+        "summary": "Meal History",
+        "operationId": "listMeals",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Studentid"
+            }
+          },
+          {
+            "name": "relationshipId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Relationshipid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MealRecordPage"
                 }
               }
             }
@@ -12038,6 +12287,35 @@
         ],
         "title": "MealInput"
       },
+      "MealRecordPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MealRecordView"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "title": "MealRecordPage"
+      },
       "MealRecordView": {
         "properties": {
           "canDiscuss": {
@@ -12623,6 +12901,75 @@
         ],
         "title": "NotificationPage"
       },
+      "NutrientAssessment": {
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "actual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          },
+          "ratioPercent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratiopercent"
+          },
+          "inRange": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inrange"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "target",
+          "actual",
+          "difference",
+          "ratioPercent",
+          "inRange"
+        ],
+        "title": "NutrientAssessment"
+      },
       "NutrientDelta": {
         "properties": {
           "energyKcal": {
@@ -12679,6 +13026,42 @@
           "carbohydrateG"
         ],
         "title": "NutrientDelta"
+      },
+      "NutrientRate": {
+        "properties": {
+          "inRangeDays": {
+            "type": "integer",
+            "title": "Inrangedays"
+          },
+          "eligibleDays": {
+            "type": "integer",
+            "title": "Eligibledays"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "zeroTargetDays": {
+            "type": "integer",
+            "title": "Zerotargetdays"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "inRangeDays",
+          "eligibleDays",
+          "rate",
+          "zeroTargetDays"
+        ],
+        "title": "NutrientRate"
       },
       "NutrientValues": {
         "properties": {
@@ -12854,6 +13237,73 @@
         "additionalProperties": false,
         "type": "object",
         "title": "NutritionDayDraft"
+      },
+      "NutritionDayStats": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "hasPlan": {
+            "type": "boolean",
+            "title": "Hasplan"
+          },
+          "completeness": {
+            "type": "string",
+            "enum": [
+              "no_plan",
+              "missing",
+              "partial",
+              "unconfirmed",
+              "complete"
+            ],
+            "title": "Completeness"
+          },
+          "missingMeals": {
+            "type": "integer",
+            "title": "Missingmeals"
+          },
+          "targets": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NutrientValues"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "actual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NutrientValues"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nutrients": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/NutrientAssessment"
+            },
+            "type": "object",
+            "title": "Nutrients"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "day",
+          "hasPlan",
+          "completeness",
+          "missingMeals",
+          "targets",
+          "actual",
+          "nutrients"
+        ],
+        "title": "NutritionDayStats"
       },
       "NutritionDayView": {
         "properties": {
@@ -13145,6 +13595,52 @@
           "planned"
         ],
         "title": "NutritionMealSummary"
+      },
+      "NutritionPeriodStats": {
+        "properties": {
+          "recordCompleteness": {
+            "$ref": "#/components/schemas/RecordCompletenessStats"
+          },
+          "nutrients": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/NutrientRate"
+            },
+            "type": "object",
+            "title": "Nutrients"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "recordCompleteness",
+          "nutrients"
+        ],
+        "title": "NutritionPeriodStats"
+      },
+      "NutritionProgress": {
+        "properties": {
+          "ended": {
+            "$ref": "#/components/schemas/NutritionPeriodStats"
+          },
+          "today": {
+            "$ref": "#/components/schemas/NutritionDayStats"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/NutritionDayStats"
+            },
+            "type": "array",
+            "title": "Daily"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ended",
+          "today",
+          "daily"
+        ],
+        "title": "NutritionProgress"
       },
       "NutritionRecordingDay": {
         "properties": {
@@ -14202,6 +14698,59 @@
         ],
         "title": "ProfileView"
       },
+      "ProgressPeriod": {
+        "properties": {
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "endedThrough": {
+            "type": "string",
+            "format": "date",
+            "title": "Endedthrough"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "days",
+          "start",
+          "end",
+          "endedThrough"
+        ],
+        "title": "ProgressPeriod"
+      },
+      "ProgressView": {
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/ProgressPeriod"
+          },
+          "training": {
+            "$ref": "#/components/schemas/TrainingProgress"
+          },
+          "nutrition": {
+            "$ref": "#/components/schemas/NutritionProgress"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period",
+          "training",
+          "nutrition"
+        ],
+        "title": "ProgressView"
+      },
       "ReadInput": {
         "properties": {
           "lastSeq": {
@@ -14216,6 +14765,52 @@
           "lastSeq"
         ],
         "title": "ReadInput"
+      },
+      "RecordCompletenessStats": {
+        "properties": {
+          "completeDays": {
+            "type": "integer",
+            "title": "Completedays"
+          },
+          "scheduledDays": {
+            "type": "integer",
+            "title": "Scheduleddays"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "missingDays": {
+            "type": "integer",
+            "title": "Missingdays"
+          },
+          "partialDays": {
+            "type": "integer",
+            "title": "Partialdays"
+          },
+          "unconfirmedDays": {
+            "type": "integer",
+            "title": "Unconfirmeddays"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "completeDays",
+          "scheduledDays",
+          "rate",
+          "missingDays",
+          "partialDays",
+          "unconfirmedDays"
+        ],
+        "title": "RecordCompletenessStats"
       },
       "RelationshipData": {
         "properties": {
@@ -14818,6 +15413,50 @@
         ],
         "title": "TimedActual"
       },
+      "TrainingActualStats": {
+        "properties": {
+          "workoutCount": {
+            "type": "integer",
+            "title": "Workoutcount"
+          },
+          "activeDays": {
+            "type": "integer",
+            "title": "Activedays"
+          },
+          "savedSets": {
+            "type": "integer",
+            "title": "Savedsets"
+          },
+          "volumeKg": {
+            "type": "number",
+            "title": "Volumekg"
+          },
+          "weightedReps": {
+            "type": "integer",
+            "title": "Weightedreps"
+          },
+          "bodyweightReps": {
+            "type": "integer",
+            "title": "Bodyweightreps"
+          },
+          "timedSeconds": {
+            "type": "integer",
+            "title": "Timedseconds"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workoutCount",
+          "activeDays",
+          "savedSets",
+          "volumeKg",
+          "weightedReps",
+          "bodyweightReps",
+          "timedSeconds"
+        ],
+        "title": "TrainingActualStats"
+      },
       "TrainingCalendarDay": {
         "properties": {
           "kind": {
@@ -14881,6 +15520,29 @@
         "additionalProperties": false,
         "type": "object",
         "title": "TrainingContent"
+      },
+      "TrainingDay": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/TrainingPlanStats"
+          },
+          "actual": {
+            "$ref": "#/components/schemas/TrainingActualStats"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plan",
+          "actual",
+          "day"
+        ],
+        "title": "TrainingDay"
       },
       "TrainingDraftCreate": {
         "properties": {
@@ -15234,6 +15896,104 @@
         "type": "object",
         "title": "TrainingFields"
       },
+      "TrainingPlanStats": {
+        "properties": {
+          "scheduled": {
+            "type": "integer",
+            "title": "Scheduled"
+          },
+          "completed": {
+            "type": "integer",
+            "title": "Completed"
+          },
+          "partial": {
+            "type": "integer",
+            "title": "Partial"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped"
+          },
+          "missed": {
+            "type": "integer",
+            "title": "Missed"
+          },
+          "unfinished": {
+            "type": "integer",
+            "title": "Unfinished"
+          },
+          "completionRate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completionrate"
+          },
+          "streak": {
+            "type": "integer",
+            "title": "Streak"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scheduled",
+          "completed",
+          "partial",
+          "skipped",
+          "missed",
+          "unfinished",
+          "completionRate",
+          "streak"
+        ],
+        "title": "TrainingPlanStats"
+      },
+      "TrainingProgress": {
+        "properties": {
+          "ended": {
+            "$ref": "#/components/schemas/TrainingSlice"
+          },
+          "today": {
+            "$ref": "#/components/schemas/TrainingSlice"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/TrainingDay"
+            },
+            "type": "array",
+            "title": "Daily"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ended",
+          "today",
+          "daily"
+        ],
+        "title": "TrainingProgress"
+      },
+      "TrainingSlice": {
+        "properties": {
+          "plan": {
+            "$ref": "#/components/schemas/TrainingPlanStats"
+          },
+          "actual": {
+            "$ref": "#/components/schemas/TrainingActualStats"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plan",
+          "actual"
+        ],
+        "title": "TrainingSlice"
+      },
       "TrainingVersionView": {
         "properties": {
           "id": {
@@ -15440,6 +16200,14 @@
           "reps"
         ],
         "title": "WeightedActual"
+      },
+      "WindowDays": {
+        "type": "integer",
+        "enum": [
+          7,
+          30
+        ],
+        "title": "WindowDays"
       },
       "WithdrawInput": {
         "properties": {

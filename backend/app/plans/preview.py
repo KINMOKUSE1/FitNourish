@@ -2,12 +2,12 @@ import json
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from uuid import UUID
-from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Security
 from sqlalchemy import select
 
 from app.auth import DB, WRITE, digest, error_responses, session_cookie
+from app.business_time import today as business_today
 from app.plans import nutrition, training
 from app.plans.delivery_models import PlanVersion, PlanWindow, WorkoutSlot
 from app.plans.models import DeliveryPreview
@@ -66,7 +66,7 @@ def preview_state(
                 "RISK_REVIEW_REQUIRED", "请说明本计划如何处理学员已告知的食物过敏。"
             )
         )
-    today = datetime.now(ZoneInfo("Asia/Shanghai")).date()
+    today = business_today()
     started = category_started(db, draft.student_id, draft.kind, today)
     if effective_from == today and started:
         conflicts.append(

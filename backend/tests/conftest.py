@@ -1,5 +1,7 @@
 import os
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 from alembic import command
@@ -20,3 +22,21 @@ os.environ["DATABASE_URL"] = test_url
 @pytest.fixture(scope="session", autouse=True)
 def migrated_database():
     command.upgrade(Config(str(Path(__file__).parents[1] / "alembic.ini")), "head")
+
+
+@pytest.fixture
+def business_clock(monkeypatch):
+    class ControlledDateTime(datetime):
+        current_day = datetime.now(ZoneInfo("Asia/Shanghai")).date()
+        instant_utc = None
+
+        @classmethod
+        def now(cls, tz=None):
+            point = cls.instant_utc or datetime.combine(
+                cls.current_day, datetime.min.time(), UTC
+            ) + timedelta(hours=4)
+            return point.astimezone(tz) if tz else point.replace(tzinfo=None)
+
+    # Only the external clock is controlled; all business reads/writes use HTTP.
+    monkeypatch.setattr("app.business_time.datetime", ControlledDateTime)
+    return ControlledDateTime

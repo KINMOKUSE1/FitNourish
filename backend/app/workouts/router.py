@@ -363,11 +363,12 @@ def list_workouts(
     db: DB,
     token: Token = None,
     relationshipId: UUID | None = None,
+    exerciseId: UUID | None = None,
     limit: Limit = 20,
     cursor: Cursor = None,
 ):
     relation = subject(db, token, studentId, relationshipId)
-    rows, next_cursor = history_page(db, studentId, limit, cursor)
+    rows, next_cursor = history_page(db, studentId, limit, cursor, exerciseId)
     summaries = load_summaries(db, [row.id for row in rows])
     return {
         "items": [
