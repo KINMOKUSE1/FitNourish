@@ -1,15 +1,13 @@
 from datetime import date, timedelta
 from typing import Annotated
 from uuid import UUID, uuid4
-from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Header, HTTPException, Security
-from sqlalchemy import select
 
 from app.auth import DB, WRITE, error_responses, session_cookie
 from app.business_time import today
 from app.idempotency import Intent
-from app.plans.delivery_models import PlanVersion, PlanWindow
+from app.plans.delivery_models import PlanWindow
 from app.plans.delivery_service import version_access, version_view
 from app.plans.models import PlanDraft
 from app.plans.occupancy import category_started
@@ -130,18 +128,3 @@ def withdraw(
     intent.record(db, version.id)
     db.commit()
     return version_view(db, version)
-
-
-def stop_relationship_plans(db, relationship, actor_id):
-    """Caller holds the stable student lock; retain immutable versions and past days."""
-    stop_day = relationship.ended_at.astimezone(ZoneInfo("Asia/Shanghai")).date()
-    windows = db.scalars(
-        select(PlanWindow)
-        .join(PlanVersion, PlanWindow.version_id == PlanVersion.id)
-        .where(PlanVersion.relationship_id == relationship.id)
-    )
-    for window in windows:
-        previous = window.effective_days
-        if previous.upper <= stop_day:
-            continue
-        truncate_window(db, window, stop_day, actor_id, "relationship_end")

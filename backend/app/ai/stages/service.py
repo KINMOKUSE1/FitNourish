@@ -1,7 +1,6 @@
-from datetime import UTC, datetime, timedelta
-
 from fastapi import HTTPException
 
+from app.ai.lifetime import expired, pending_problem
 from app.ai.stages.inputs import stage_input
 from app.ai.stages.models import StageReview
 from app.config import Settings
@@ -23,13 +22,14 @@ def access(db, token, identifier):
 
 
 def unchanged(db, row, relation):
-    if row.created_at + timedelta(minutes=10) <= datetime.now(UTC):
+    if expired(row.created_at):
         raise HTTPException(409, "AI_PREVIEW_EXPIRED")
     if stage_input(db, row.student_id, row.days, relation) != row.payload:
         raise HTTPException(409, "AI_INPUT_CHANGED")
 
 
 def view(db, row, relation):
+    interrupted = pending_problem(row.state, row.created_at)
     conflicts = []
     if row.state == "ready":
         try:
@@ -44,13 +44,13 @@ def view(db, row, relation):
         "id": row.id,
         "studentId": row.student_id,
         "relationshipId": row.relationship_id,
-        "state": row.state,
+        "state": "failed" if interrupted else row.state,
         "payload": row.payload,
         "configured": bool(Settings().deepseek_api_key),
         "mode": row.mode,
         "dataConsent": row.data_consent,
         "proposal": row.proposal,
-        "problem": row.problem,
+        "problem": interrupted or row.problem,
         "model": row.model,
         "usage": row.usage,
         "createdAt": row.created_at,
@@ -164,8 +164,8 @@ def finish(db, token, identifier, result, problem):
         return view(db, row, relation)
     try:
         unchanged(db, row, relation)
-    except HTTPException:
-        problem = conflict("AI_INPUT_CHANGED", "生成期间统计或目标已更新，请重新预览。")
+    except HTTPException as error:
+        problem = conflict(error.detail, "生成依据已有更新或预览过期，请重新预览。")
     if problem is not None:
         row.state, row.problem = "failed", problem
     else:

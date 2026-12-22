@@ -1,4 +1,7 @@
 import json
+from datetime import UTC, datetime, timedelta
+from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from test_profiles import account, connect
 
@@ -15,6 +18,49 @@ def preview_stage(coach, identifier, relation, days=7):
         f"/api/v1/students/{identifier}/stage-previews",
         json={"relationshipId": relation["id"], "days": days},
     )
+
+
+def test_goal_ending_at_beijing_window_start_is_still_part_of_stage_basis(
+    business_clock, monkeypatch
+):
+    student, identifier, coach, relation = stage_case()
+    start = business_clock.current_day - timedelta(days=6)
+    instant = datetime.combine(start, datetime.min.time(), ZoneInfo("Asia/Shanghai"))
+    instant += timedelta(minutes=1)
+
+    class GoalClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return instant.astimezone(tz or UTC)
+
+    monkeypatch.setattr("app.metrics.router.datetime", GoalClock)
+    path = f"/api/v1/students/{identifier}/goals"
+    old = student.post(
+        path,
+        headers={"Idempotency-Key": str(uuid4())},
+        json={
+            "primaryGoal": "窗口首日结束的目标",
+            "startsOn": (start - timedelta(days=1)).isoformat(),
+            "expectedCurrentId": None,
+        },
+    )
+    assert old.status_code == 201, old.text
+    current = student.post(
+        path,
+        headers={"Idempotency-Key": str(uuid4())},
+        json={
+            "primaryGoal": "新的阶段目标",
+            "startsOn": start.isoformat(),
+            "expectedCurrentId": old.json()["id"],
+        },
+    )
+    assert current.status_code == 201, current.text
+    response = preview_stage(coach, identifier, relation)
+    assert response.status_code == 200, response.text
+    assert {goal["primaryGoal"] for goal in response.json()["payload"]["goals"]} == {
+        "窗口首日结束的目标",
+        "新的阶段目标",
+    }
 
 
 def test_stage_preview_uses_progress_basis_and_explicit_missing_samples_without_ids():
@@ -193,3 +239,25 @@ def test_two_sessions_create_one_adjustment_draft_under_student_lock():
     assert [r.status_code for r in responses] == [201, 201]
     assert responses[0].json()["id"] == responses[1].json()["id"]
     assert responses[0].json()["content"] == {"days": []}
+
+
+def test_month_review_persists_thirty_day_basis_and_origin_without_recounting():
+    from test_stage_provider import generate_stage
+
+    _, identifier, coach, relation = stage_case()
+    preview = preview_stage(coach, identifier, relation, 30).json()
+    assert preview["payload"]["progress"]["period"]["days"] == 30
+    assert len(preview["payload"]["missing"]["nutritionDaysWithoutActual"]) == 30
+    review = generate_stage(coach, preview, "sample").json()
+    assert (
+        coach.get(f"/api/v1/stage-reviews/{review['id']}").json()["payload"]
+        == preview["payload"]
+    )
+    response = coach.post(
+        f"/api/v1/stage-reviews/{review['id']}/drafts",
+        json={"adjustmentIndex": 1, "safetyConfirmed": True},
+    )
+    assert response.status_code == 201, response.text
+    origin = response.json()["origin"]
+    assert origin["periodStart"] == preview["payload"]["progress"]["period"]["start"]
+    assert origin["periodEnd"] == preview["payload"]["progress"]["period"]["end"]

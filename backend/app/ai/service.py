@@ -1,8 +1,9 @@
-from datetime import UTC, date, datetime, timedelta
+from datetime import date
 
 from fastapi import HTTPException
 
 from app.ai.inputs import build_input
+from app.ai.lifetime import expired, pending_problem
 from app.ai.models import AIReview
 from app.ai.proposals import inspect, sample
 from app.ai.schemas import AIInput
@@ -25,7 +26,7 @@ def access(db, token, identifier):
 
 
 def unchanged(db, row, draft):
-    if row.created_at + timedelta(minutes=10) <= datetime.now(UTC):
+    if expired(row.created_at):
         raise HTTPException(409, "AI_PREVIEW_EXPIRED")
     if draft.revision != row.draft_revision:
         raise HTTPException(409, "AI_INPUT_CHANGED")
@@ -35,6 +36,7 @@ def unchanged(db, row, draft):
 
 
 def view(db, row, draft):
+    interrupted = pending_problem(row.state, row.created_at)
     conflicts = []
     if row.proposal is not None and row.state == "ready":
         try:
@@ -57,12 +59,12 @@ def view(db, row, draft):
         "draftId": draft.id,
         "basedOnRevision": row.draft_revision,
         "currentDraftRevision": draft.revision,
-        "state": row.state,
+        "state": "failed" if interrupted else row.state,
         "mode": row.mode,
         "dataConsent": row.data_consent,
         "proposal": row.proposal,
         "conflicts": conflicts,
-        "problem": row.problem,
+        "problem": interrupted or row.problem,
         "model": row.model,
         "usage": row.usage,
         "payload": row.payload,
@@ -109,9 +111,9 @@ def finish_generation(db, token, identifier, result, problem):
         return view(db, row, draft)
     try:
         unchanged(db, row, draft)
-    except HTTPException:
+    except HTTPException as error:
         problem = conflict(
-            "AI_INPUT_CHANGED", "生成期间资料、资源或草稿已有更新，原草稿未改变。"
+            error.detail, "生成依据已有更新或预览过期，原草稿未改变，请重新预览。"
         )
     if problem is not None:
         row.state, row.problem = "failed", problem

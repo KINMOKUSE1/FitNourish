@@ -1,4 +1,5 @@
 from datetime import date
+from zoneinfo import ZoneInfo
 
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy import select
@@ -31,7 +32,8 @@ def stage_input(db, student_id, days, relation):
         }
         for row in goals
         if row.ended_at is None
-        or row.ended_at.date() >= date.fromisoformat(period["start"])
+        or row.ended_at.astimezone(ZoneInfo("Asia/Shanghai")).date()
+        >= date.fromisoformat(period["start"])
     ]
     training_missing = [
         d["day"] for d in progress["training"]["daily"] if d["actual"]["savedSets"] == 0

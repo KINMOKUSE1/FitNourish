@@ -7,7 +7,8 @@
 - `Reconstruct`、`codex/**` 的推送，以及目标为 `Reconstruct` 的 PR 触发检查，也可手动运行。
 - 功能分支比较相对 `origin/Reconstruct` 的完整改动，PR 比较其目标基线。这样取消旧运行后，前一次提交涉及的模块仍会检查。基线不可用时运行全部检查。
 - 纯 Markdown 修改只运行轻量的路径选择测试与汇总。后端修改触发后端、客户端契约及浏览器验证；前端修改触发前端与浏览器验证；仅 `e2e/` 修改只运行浏览器验证；CI 配置修改运行全部检查。
-- `Reconstruct` 推送和手动运行始终全检。同一功能分支的旧运行自动取消，推送和 PR 使用相同分组；`Reconstruct` 运行保留，以免跳过集成提交的验证。
+- `Reconstruct` 推送始终运行三类应用检查，容器检查按此次推送的实际差异选择；手动运行全检。同一功能分支的旧运行自动取消，推送和 PR 使用相同分组；`Reconstruct` 运行保留，以免跳过集成提交的验证。
+- `infra/`、`scripts/`、Compose、构建忽略规则、CI修改触发容器检查；PWA资源、入口、健康检查、初始化脚本及依赖锁等运行配置变化也触发。普通业务修改继续由三类应用检查覆盖，避免每次重建浏览器镜像。
 - 后端、前端在路径选择完成后并行。浏览器验证等相关检查通过后运行。固定的 `CI result` 检查汇总失败、取消与合理跳过的状态，可作为后续分支保护的检查项；本次未修改远程分支保护。
 
 仓库当前默认分支仍为 `main`。[GitHub 的手动运行入口](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow#defining-inputs-for-manually-triggered-workflows)要求该工作流存在于默认分支，因此仅推送到 `Reconstruct` 后先使用 push/PR 触发；本次不改动默认分支或原分支文件。
@@ -19,6 +20,7 @@
 | 后端 | uv 锁定安装、Ruff 静态与格式检查、Pyright、全新 PostgreSQL 17 升级到 Alembic head、模型与迁移差异检查、pytest API/权限/并发回归、运行时 OpenAPI 与提交文件一致性 |
 | 前端 | pnpm 冻结安装、ESLint、TypeScript、生成 API 类型差异、Vitest/Testing Library/MSW、生产构建 |
 | 浏览器 | 独立 PostgreSQL 17、真实迁移、E2E TypeScript、Playwright 安装 Chrome 与系统依赖、自动启动真实 API/Vite、已有多角色浏览器流程 |
+| 容器与可信HTTPS | 独立Compose生产镜像、空库迁移、公开CLI虚构数据、有窗口Chrome实际PWA安装、独立窗口与退出清理、数据库及私有文件备份恢复后一致性；与应用检查并行 |
 | CI 自身 | 路径选择、实际 Git 分支累计差异和删除文件、手动全检、失败摘要裁剪 |
 
 后端与浏览器任务各自使用临时 PostgreSQL 服务，测试凭据仅用于该运行器，不需要仓库 Secret。数据库不复用开发数据。浏览器任务禁止 `test.only`，保留零重试，失败会直接暴露。
@@ -30,7 +32,7 @@
 1. 先用 `gh run list --workflow CI --branch <branch> --limit 5` 找到对应提交，再用 `gh run view <run-id> --json status,conclusion,jobs` 读取状态与失败步骤。
 2. 先看运行页面的 `CI result` 和失败任务的 Check results 摘要。摘要包含每步结果和每个失败检查最多 40 行、4000 字符的日志尾部。
 3. 信息不足时，用 `gh run view <run-id> --job <job-id> --log-failed` 定向读取失败步骤，或下载该任务的失败 artifact。避免反复读取整份工作流日志。
-4. 仅浏览器失败且摘要不足时，查看对应 HTML 报告、截图、错误上下文或 trace。失败 artifact 保留 7 天，不上传成功运行的截图。
+4. 仅浏览器失败且摘要不足时，查看对应 HTML 报告、截图、错误上下文或 trace。失败 artifact 保留 7 天。容器安装证据另以`runtime-evidence`保留7天，包含安全JSON和安装截图；不上传演示凭据、数据库备份、密钥或用户目录。
 5. 本地复现失败检查并修复，先运行受影响测试，必要时做完整回归。用户已永久授权仓库常规推送；创建 PR、部署和改写共享历史仍需单独授权。
 
 API 修改必须重新导出 `backend/openapi.json` 并生成 `frontend/src/api.generated.ts`。CI 使用运行时导出及重新生成后的 Git 差异验证同步关系；摘要只显示变更统计，完整生成差异保存为失败 artifact 的 patch。目前不做跨发布版本的自动兼容性判定。

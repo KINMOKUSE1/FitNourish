@@ -1,4 +1,5 @@
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from datetime import date, timedelta
@@ -13,11 +14,18 @@ from test_ai_samples import generate, review_case
 from test_plan_lifecycle import edit_draft
 from test_profiles import HEADERS
 
+from app.config import Settings
 from app.main import app
 
 
 @pytest.fixture
 def provider(monkeypatch):
+    # The fixture's loopback server must not traverse the host's system proxy.
+    bypass = os.environ.get("no_proxy", os.environ.get("NO_PROXY", ""))
+    monkeypatch.delenv("no_proxy", raising=False)
+    monkeypatch.setenv(
+        "NO_PROXY", ",".join(filter(None, [bypass, "127.0.0.1", "localhost"]))
+    )
     state = SimpleNamespace(
         content="",
         finish_reason="stop",
@@ -72,6 +80,7 @@ def provider(monkeypatch):
     thread.start()
     monkeypatch.setenv("DEEPSEEK_BASE_URL", f"http://127.0.0.1:{server.server_port}")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "contract-test-key")
+    assert Settings().deepseek_base_url == f"http://127.0.0.1:{server.server_port}"
     try:
         yield state
     finally:
@@ -99,7 +108,10 @@ def test_sdk_transport_sends_only_preview_payload_and_saves_unadopted_change(pro
     response = generate(coach, preview, "live")
     assert response.status_code == 200, response.text
     review = response.json()
-    assert review["state"] == "ready" and review["mode"] == "live"
+    assert review["state"] == "ready" and review["mode"] == "live", {
+        "problem": review.get("problem"),
+        "receivedCalls": len(provider.calls),
+    }
     assert review["model"] == "contract-provider-fixture"
     assert review["usage"] == {
         "promptTokens": 100,

@@ -1,0 +1,23 @@
+{
+    auto_https disable_redirects
+}
+
+https://localhost {
+    tls internal
+    handle /api/* {
+        reverse_proxy api:8000
+    }
+    handle /openapi.json {
+        reverse_proxy api:8000
+    }
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        header Cache-Control "no-cache"
+        file_server
+    }
+}
+
+http://:8080 {
+    respond /health "ok" 200
+}

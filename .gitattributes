@@ -1,0 +1,2 @@
+# Shell entrypoints copied into Linux images must survive Windows checkouts.
+*.sh text eol=lf
