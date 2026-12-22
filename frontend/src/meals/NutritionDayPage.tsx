@@ -20,6 +20,7 @@ import {
 import { MealEditor } from "./MealEditor";
 import { nutritionDayQuery } from "./queries";
 import type { MealEditorState, MealRecord, Nutrients } from "./types";
+import { RecordDiscussion } from "../messages/Entry";
 
 function Amounts({ values }: { values: Nutrients }) {
   return (
@@ -31,7 +32,7 @@ function Amounts({ values }: { values: Nutrients }) {
 }
 function ActualMeal({ record }: { record: MealRecord }) {
   return (
-    <section>
+    <section id={`meal-${record.id}`}>
       <p>
         {record.status === "not_eaten" ? "明确未进食（计零）" : "本餐实际摄入"}
         ：{formatted(record.actual.energyKcal, true)} kcal
@@ -47,6 +48,7 @@ function ActualMeal({ record }: { record: MealRecord }) {
           ))}
         </ul>
       )}
+      {record.canDiscuss && <RecordDiscussion kind="meal" id={record.id} />}
     </section>
   );
 }

@@ -101,6 +101,7 @@ class WorkoutRecordView(ProfileFields):
     isBackfill: bool
     exercises: list[ExecutedExercise]
     summary: WorkoutSummary
+    canDiscuss: bool = False
 
 
 class WorkoutPage(ProfileFields):

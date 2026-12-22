@@ -4,7 +4,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Header, HTTPException, Path, Query, Security
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.auth import DB, WRITE, error_responses, session_cookie
 from app.business_time import today
@@ -52,7 +52,10 @@ def start(body: WorkoutCreate, db: DB, key: Key, token: Token = None):
     )
     previous = intent.recall(db)
     if previous is not None:
-        return view(db, db.get(WorkoutLog, previous))
+        saved = db.get(WorkoutLog, previous)
+        if saved is None or saved.removed_at is not None:
+            raise HTTPException(409, "RESOURCE_ARCHIVED")
+        return view(db, saved)
     if body.performedOn > today():
         raise HTTPException(422, "FUTURE_WORKOUT_DATE")
     if isinstance(body, AutonomousWorkoutCreate):
@@ -99,31 +102,38 @@ def start(body: WorkoutCreate, db: DB, key: Key, token: Token = None):
     if slot is None or slot.student_id != actor.id:
         raise HTTPException(404, "RESOURCE_NOT_FOUND")
     existing = db.scalar(select(WorkoutLog).where(WorkoutLog.slot_id == slot.id))
-    if existing is not None:
+    if existing is not None and existing.removed_at is None:
         raise HTTPException(409, "WORKOUT_ALREADY_EXISTS")
     version = db.get(PlanVersion, slot.version_id)
     assert version is not None
     relation = db.get(Relationship, version.relationship_id)
     assert relation is not None
     window = db.get(PlanWindow, version.id)
-    if window is None:
-        raise HTTPException(409, "WORKOUT_UNAVAILABLE")
-    assert window.effective_days.lower is not None
-    assert window.effective_days.upper is not None
-    if (
-        relation.ended_at is not None
-        or window is None
-        or not window.effective_days.lower <= slot.day < window.effective_days.upper
-        or slot.day > today()
-    ):
-        raise HTTPException(409, "WORKOUT_UNAVAILABLE")
-    row = WorkoutLog(
+    if existing is None:
+        if window is None:
+            raise HTTPException(409, "WORKOUT_UNAVAILABLE")
+        assert window.effective_days.lower is not None
+        assert window.effective_days.upper is not None
+        if (
+            relation.ended_at is not None
+            or not window.effective_days.lower <= slot.day < window.effective_days.upper
+            or slot.day > today()
+        ):
+            raise HTTPException(409, "WORKOUT_UNAVAILABLE")
+    row = existing or WorkoutLog(
         student_id=actor.id,
         relationship_id=version.relationship_id,
         slot_id=slot.id,
         performed_on=body.performedOn,
         title=slot.title,
     )
+    if existing is not None:
+        row.removed_at = None
+        row.status = "in_progress"
+        row.performed_on = body.performedOn
+        row.ended_at = None
+        row.started_at = datetime.now(UTC)
+        row.revision += 1
     db.add(row)
     db.flush()
     prescriptions = list(
@@ -147,6 +157,39 @@ def start(body: WorkoutCreate, db: DB, key: Key, token: Token = None):
     intent.record(db, row.id)
     db.commit()
     return view(db, row)
+
+
+@router.delete(
+    "/workouts/{workoutId}",
+    status_code=204,
+    operation_id="removeWorkout",
+    dependencies=WRITE,
+)
+def remove_workout(
+    workoutId: UUID,
+    revision: Annotated[int, Query(ge=1)],
+    db: DB,
+    key: Key,
+    token: Token = None,
+):
+    row, _ = access(db, token, workoutId, write=True, include_removed=True)
+    intent = Intent.from_payload(
+        row.student_id,
+        "removeWorkout",
+        key,
+        {"workoutId": str(row.id), "revision": revision},
+    )
+    if intent.recall(db) is not None:
+        return
+    if row.revision != revision:
+        raise HTTPException(409, "REVISION_CONFLICT")
+    row.removed_at = datetime.now(UTC)
+    row.revision += 1
+    row.notes = ""
+    db.execute(delete(SetLog).where(SetLog.workout_log_id == row.id))
+    db.execute(delete(WorkoutExercise).where(WorkoutExercise.workout_log_id == row.id))
+    intent.record(db, row.id)
+    db.commit()
 
 
 @router.delete(

@@ -62,6 +62,7 @@ def record_view(db, row, include_plan=True):
             }
         )
     return {
+        "canDiscuss": include_plan and row.relationship_id is not None,
         "id": row.id,
         "mealSlotId": row.meal_slot_id if include_plan else None,
         "eatenOn": row.eaten_on,

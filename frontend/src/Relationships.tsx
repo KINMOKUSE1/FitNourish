@@ -8,6 +8,7 @@ import { Link, useLoaderData, useLocation, useNavigate } from "react-router";
 import { api, type Identity, type ApiError } from "./api";
 import type { components } from "./api.generated";
 import { Input, Button } from "./ui";
+import { OpenConversation } from "./messages/Entry";
 const write = {
   params: { header: { "X-FitNourish-Request": "web" as const } },
 };
@@ -324,6 +325,9 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
           <h2>{r.coachDisplayName || "教练"}</h2>
           <p>关系编号：{r.id}</p>
           <p>学员：{r.studentId}</p>
+          {me.role === "student" && !r.endedAt && (
+            <OpenConversation relationshipId={r.id} />
+          )}
           {me.role === "coach" && (
             <div className="actions">
               {!r.endedAt && (

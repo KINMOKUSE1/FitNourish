@@ -2,6 +2,7 @@ from app.admin import router as admin_router
 from app.auth import app as app
 from app.library.router import router as library_router
 from app.meals.router import router as meals_router
+from app.messages.router import router as messages_router
 from app.metrics.router import router as metrics_router
 from app.photos.body_limit import UploadLimit
 from app.photos.router import router as photos_router
@@ -27,4 +28,5 @@ app.include_router(preview_router)
 app.include_router(delivery_router)
 app.include_router(workouts_router)
 app.include_router(meals_router)
+app.include_router(messages_router)
 app.add_middleware(UploadLimit)

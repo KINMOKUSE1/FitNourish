@@ -1,6 +1,6 @@
 # HTTP 接口设计
 
-**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48–#59 的账号、管理员维护、指导关系、档案、测量、阶段目标、公共库、草稿模板、首次交付与实绩接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；另已实现 #62 照片接口，其余接口仍为待实现的设计草案。
+**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48–#60 的账号、管理员维护、指导关系、档案、测量、阶段目标、公共库、草稿模板、首次交付与实绩接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；另已实现 #62 照片接口，其余接口仍为待实现的设计草案。
 
 - [OpenAPI 核心契约](openapi-core.yaml)覆盖 18 个操作，给出字段、类型、鉴权、请求头、响应与错误。表中以 **★** 标明。没有星号的操作仅确定资源、行为和责任，详细载荷留在相应任务实施前评审。
 - 前端按 [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0.html) 的 operationId 和公开字段消费接口。正式实现后以 FastAPI 导出物为唯一机器契约，逐项对照本草案再退役，避免两处独立维护。领域规则见[系统架构](architecture.md)和[数据库约束](database.md)。
@@ -34,6 +34,14 @@
 上传为 `POST /students/{studentId}/photos` 的 multipart 表单：file、takenOn、angle（front／side／back），必传幂等键；不信任扩展名或浏览器 MIME。列表支持游标与角度筛选，返回当前关系标识与每张照片的共享状态。`GET /photos/{photoId}/content?variant=original|thumbnail` 返回 WebP；original 为去除元数据并规范方向的完整分辨率副本，两种尺寸同等鉴权且 no-store。
 
 按张共享用 `PUT /photos/{photoId}/grants/{relationshipId}`，必传幂等键；撤回用 DELETE，删除整张用 `DELETE /photos/{photoId}`。仅本人可写，管理员不可读写。已结束关系的授权无效，重连不得沿用。完整字段和错误以生成契约为准，详见 [#62 实施记录](implementation/62-photos.md)。
+
+## 已实现的消息和记录反馈
+
+`POST /conversations` 按 relationshipId 打开私聊，或按 workoutLogId／mealLogId 打开原关系的记录反馈，两类来源不能混选。重复打开同一上下文返回原会话。`GET /conversations` 按最近活动时间和稳定标识降序游标翻页，返回分别计算的未读和原记录定位信息。`GET /conversations/{conversationId}` 返回可见性与可发送状态。
+
+消息 GET 使用 afterSeq／limit 增量获取，POST 使用 clientMessageId 去重；空白及超过4000字符的内容被拒绝，同标识不同意图冲突。`PUT /conversations/{conversationId}/read` 只推进该会话的 lastSeq，不允许越过现有消息。解绑后双方私聊只读，反馈仅学员可见，读取和写入均重新检查。
+
+`DELETE /workouts/{workoutId}` 携带 revision、幂等键清除误录实际值，保留父记录及反馈占位；同安排重新开始复用原标识。饮食删除沿用相同占位规则。详情读取增加 canDiscuss，向新教练共享的旧记录为 false。当前正式契约共86个操作，详见 [#60 实施记录](implementation/60-messages.md)。
 
 ## 共同约定
 

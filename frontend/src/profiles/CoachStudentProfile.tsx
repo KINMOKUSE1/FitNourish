@@ -8,6 +8,7 @@ import { ErrorNotice, useRefreshOnFocus } from "../requests";
 import { PreparationStatus } from "./Readiness";
 import { ProfileAdvice } from "./Advice";
 import { PrivateNoteEditor } from "./PrivateNote";
+import { OpenConversation } from "../messages/Entry";
 
 export function CoachStudentProfilePage() {
   const me = useLoaderData<Identity>();
@@ -51,6 +52,9 @@ function CoachStudentContent({ studentId }: { studentId: string }) {
       {!accessError && !query.error && query.data && (
         <>
           <PreparationStatus profile={query.data} editable={false} />
+          {query.data.relationshipId && (
+            <OpenConversation relationshipId={query.data.relationshipId} />
+          )}
           <p>
             <Link
               to={`/coach/students/${studentId}/plans?relationshipId=${query.data.relationshipId}`}

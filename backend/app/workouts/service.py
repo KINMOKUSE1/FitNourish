@@ -59,11 +59,13 @@ def previous_performance(db, row, version):
     }
 
 
-def access(db, token, identifier, *, write=False):
+def access(db, token, identifier, *, write=False, include_removed=False):
     if write:
         actor = require_role(db, token)
         row = db.get(WorkoutLog, identifier)
         if row is None or row.student_id != actor.id:
+            raise HTTPException(404, "RESOURCE_NOT_FOUND")
+        if row.removed_at is not None and not include_removed:
             raise HTTPException(404, "RESOURCE_NOT_FOUND")
         return row, True
     actor = current_account(db, token, lock=False)
@@ -76,6 +78,8 @@ def access(db, token, identifier, *, write=False):
         raise HTTPException(404, "RESOURCE_NOT_FOUND")
     relation = subject(db, token, row.student_id)
     db.refresh(row)
+    if row.removed_at is not None and not include_removed:
+        raise HTTPException(404, "RESOURCE_NOT_FOUND")
     return row, relation is None or relation.id == row.relationship_id
 
 
@@ -140,6 +144,7 @@ def view(db, row, include_plan=True, *, summary=None):
         "isBackfill": row.performed_on
         < row.started_at.astimezone(ZoneInfo("Asia/Shanghai")).date(),
         "exercises": exercises,
+        "canDiscuss": include_plan and row.relationship_id is not None,
         "summary": {
             **counts,
             "plannedSets": counts["plannedSets"] if include_plan else None,
@@ -148,7 +153,13 @@ def view(db, row, include_plan=True, *, summary=None):
 
 
 def calendar_actuals(db, slot_ids):
-    logs = list(db.scalars(select(WorkoutLog).where(WorkoutLog.slot_id.in_(slot_ids))))
+    logs = list(
+        db.scalars(
+            select(WorkoutLog).where(
+                WorkoutLog.slot_id.in_(slot_ids), WorkoutLog.removed_at.is_(None)
+            )
+        )
+    )
     totals = load_summaries(db, [row.id for row in logs])
     return {
         row.slot_id: {
@@ -169,6 +180,7 @@ def calendar_log_summaries(db, student_id, from_date, to, relation=None):
             select(WorkoutLog)
             .where(
                 WorkoutLog.student_id == student_id,
+                WorkoutLog.removed_at.is_(None),
                 WorkoutLog.performed_on >= from_date,
                 WorkoutLog.performed_on <= to,
             )

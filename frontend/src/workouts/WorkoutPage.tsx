@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useLoaderData, useParams } from "react-router";
+import { Link, useLoaderData, useParams, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { api, type Identity } from "../api";
 import type { components } from "../api.generated";
@@ -16,6 +16,7 @@ import { Button, Input } from "../ui";
 import { businessToday } from "../plans/types";
 import { workoutQuery } from "./queries";
 import { statuses } from "./status";
+import { RecordDiscussion } from "../messages/Entry";
 export type WorkoutRecord = components["schemas"]["WorkoutRecordView"];
 type Exercise = WorkoutRecord["exercises"][number];
 type Actual = Exercise["sets"][number];
@@ -30,6 +31,9 @@ export function WorkoutPage() {
   const me = useLoaderData<Identity>();
   const { workoutId = "" } = useParams();
   const cache = useQueryClient();
+  const navigate = useNavigate();
+  const removalKey = useRequestKey();
+  const [removing, setRemoving] = useState(false);
   const query = useQuery({
     ...workoutQuery(me.id, workoutId),
     refetchOnMount: false,
@@ -74,7 +78,7 @@ export function WorkoutPage() {
       >
         重新载入已保存记录
       </Button>
-      {!isAccessFailure(query.error) && query.data && (
+      {!isAccessFailure(query.error ?? error) && query.data && (
         <RecordEditor
           key={`${workoutId}:${editorKey}`}
           record={query.data}
@@ -83,6 +87,56 @@ export function WorkoutPage() {
           reload={query.refetch}
         />
       )}
+      {!isAccessFailure(query.error ?? error) && query.data?.canDiscuss && (
+        <RecordDiscussion kind="workout" id={workoutId} />
+      )}
+      {!isAccessFailure(query.error ?? error) &&
+        me.role === "student" &&
+        query.data && (
+          <Button
+            disabled={removing}
+            onClick={async () => {
+              if (
+                !window.confirm(
+                  "删除这次误录会清除实际组数和备注，已有反馈保留。确定继续？",
+                )
+              )
+                return;
+              setRemoving(true);
+              setError(undefined);
+              try {
+                const body = { workoutId, revision: query.data!.revision };
+                const result = await api.DELETE(
+                  "/api/v1/workouts/{workoutId}",
+                  {
+                    params: {
+                      path: { workoutId },
+                      query: { revision: body.revision },
+                      header: {
+                        "X-FitNourish-Request": "web",
+                        "Idempotency-Key": removalKey.keyFor(body),
+                      },
+                    },
+                  },
+                );
+                if (result.error) throw new ApiFailure(result.error);
+                await cache.invalidateQueries({
+                  queryKey: ["workouts", me.id],
+                });
+                await cache.invalidateQueries({
+                  queryKey: ["calendar", me.id],
+                });
+                navigate("/student/workouts");
+              } catch (reason) {
+                setError(reason);
+              } finally {
+                setRemoving(false);
+              }
+            }}
+          >
+            删除这次误录
+          </Button>
+        )}
     </section>
   );
 }

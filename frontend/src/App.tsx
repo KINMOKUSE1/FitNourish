@@ -10,6 +10,7 @@ import { ApiFailure, ErrorNotice } from "./requests";
 import { photosQuery } from "./photos/queries";
 import { workoutQuery, workoutsQuery } from "./workouts/queries";
 import { nutritionDayQuery } from "./meals/queries";
+import { inboxQuery, messagesQuery } from "./messages/queries";
 import { businessToday } from "./plans/types";
 import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -248,6 +249,42 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
         }),
         errorElement: <Failure />,
       },
+      ...(["coach", "student"] as const).flatMap((role) => [
+        {
+          path: `/${role}/messages`,
+          loader: async () => {
+            const me = await protect(role);
+            const options = inboxQuery(me.id);
+            await cache.cancelQueries({
+              queryKey: options.queryKey,
+              exact: true,
+            });
+            await cache.fetchInfiniteQuery(options);
+            return me;
+          },
+          lazy: async () => ({
+            Component: (await import("./messages/Pages")).InboxPage,
+          }),
+          errorElement: <Failure />,
+        },
+        {
+          path: `/${role}/conversations/:conversationId`,
+          loader: async ({ params }: LoaderFunctionArgs) => {
+            const me = await protect(role);
+            const options = messagesQuery(me.id, params.conversationId ?? "");
+            await cache.cancelQueries({
+              queryKey: options.queryKey,
+              exact: true,
+            });
+            await cache.fetchInfiniteQuery(options);
+            return me;
+          },
+          lazy: async () => ({
+            Component: (await import("./messages/Pages")).ConversationPage,
+          }),
+          errorElement: <Failure />,
+        },
+      ]),
       ...(["coach", "student"] as const).map((role) => ({
         path: `/${role}/plan-versions/:versionId`,
         loader: async ({ params }: LoaderFunctionArgs) => {
@@ -683,6 +720,9 @@ function Home({ cache }: { cache: QueryClient }) {
             <Link to="/coach/invitations">邀请管理</Link>
             <Link to="/coach/profile">教练公开资料</Link>
           </>
+        )}
+        {me.role !== "admin" && (
+          <Link to={`${homes[me.role]}/messages`}>消息与记录反馈</Link>
         )}
         {me.role !== "admin" && (
           <Link to={`${homes[me.role]}/notifications`}>关系通知</Link>

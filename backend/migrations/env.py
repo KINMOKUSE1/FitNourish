@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from app.config import Settings
 from app.library import models as library_models  # noqa: F401
 from app.meals import models as meal_models  # noqa: F401
+from app.messages import models as message_models  # noqa: F401
 from app.metrics import models as metric_models  # noqa: F401
 from app.models import Base
 from app.photos import models as photo_models  # noqa: F401

@@ -18,6 +18,9 @@ from app.models import Base
 
 class MealLog(Base):
     __tablename__ = "meal_logs"
+    __table_args__ = (
+        UniqueConstraint("id", "relationship_id", name="meal_original_relation"),
+    )
     id: Mapped[UUID] = mapped_column(primary_key=True)
     student_id: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"), index=True)
     relationship_id: Mapped[UUID | None] = mapped_column(

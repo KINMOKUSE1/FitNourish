@@ -39,6 +39,7 @@ class IntakeView(ProfileFields):
 
 
 class MealRecordView(ProfileFields):
+    canDiscuss: bool = False
     id: UUID
     mealSlotId: UUID | None
     eatenOn: date

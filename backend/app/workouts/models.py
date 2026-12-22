@@ -10,6 +10,7 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
@@ -19,6 +20,9 @@ from app.models import Base
 
 class WorkoutLog(Base):
     __tablename__ = "workout_logs"
+    __table_args__ = (
+        UniqueConstraint("id", "relationship_id", name="workout_original_relation"),
+    )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     student_id: Mapped[UUID] = mapped_column(ForeignKey("accounts.id"), index=True)
     relationship_id: Mapped[UUID | None] = mapped_column(
@@ -32,6 +36,7 @@ class WorkoutLog(Base):
     status: Mapped[str] = mapped_column(String(16), default="in_progress")
     revision: Mapped[int] = mapped_column(default=1)
     notes: Mapped[str] = mapped_column(Text, default="")
+    removed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     started_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

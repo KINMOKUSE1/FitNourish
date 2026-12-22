@@ -11,7 +11,9 @@ from app.workouts.models import WorkoutLog
 
 
 def history_page(db, student_id, limit, cursor):
-    statement = select(WorkoutLog).where(WorkoutLog.student_id == student_id)
+    statement = select(WorkoutLog).where(
+        WorkoutLog.student_id == student_id, WorkoutLog.removed_at.is_(None)
+    )
     if cursor:
         try:
             parts = json.loads(base64.b64decode(cursor, altchars=b"-_", validate=True))

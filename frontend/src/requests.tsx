@@ -12,6 +12,9 @@ export class ApiFailure extends Error {
         "数据已有新的版本。输入已保留，请重新载入已保存版本后核对。",
       RESOURCE_NOT_FOUND: "内容不存在或已无权访问。",
       RELATIONSHIP_CHANGED: "指导关系已经变化，请从学员名单重新进入。",
+      RELATIONSHIP_ENDED:
+        "指导关系已结束，不能新建会话或继续发送；已有私聊可回看。",
+      INVALID_READ_POSITION: "消息已有变化，请刷新后重试标记已读。",
       MALFORMED_REQUEST: "请检查标出的字段，其他输入已保留。",
       ROLE_FORBIDDEN: "当前账号无权访问这些内容。",
       KEY_REUSED: "这次请求的内容已变化，请核对后重新提交。",

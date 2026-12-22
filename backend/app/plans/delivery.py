@@ -195,7 +195,10 @@ def calendar(
             or_(
                 PlanWindow.effective_days.contains(WorkoutSlot.day),
                 select(WorkoutLog.id)
-                .where(WorkoutLog.slot_id == WorkoutSlot.id)
+                .where(
+                    WorkoutLog.slot_id == WorkoutSlot.id,
+                    WorkoutLog.removed_at.is_(None),
+                )
                 .exists(),
             ),
         )
