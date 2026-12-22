@@ -5,7 +5,14 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { App } from "./App";
 import { emptyProfile } from "./test-fixtures/profile";
+import avatarFixture from "./test-fixtures/avatars.json";
 const server = setupServer(
+  http.post("*/api/v1/invitations/avatar", () =>
+    HttpResponse.json(avatarFixture.denied, { status: 404 }),
+  ),
+  http.get("*/api/v1/accounts/:id/avatar", () =>
+    HttpResponse.json(avatarFixture.empty),
+  ),
   http.get("*/api/v1/me/profile", () => HttpResponse.json(emptyProfile)),
   http.get("*/api/v1/me", () =>
     HttpResponse.json(

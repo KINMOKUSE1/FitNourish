@@ -35,6 +35,12 @@
 
 `GET /students/{studentId}/meals` 及已有 workouts 使用实际日期降序游标；workouts 可传 exerciseId 筛选含指定稳定动作标识的训练。旧教练失权，新教练只见历史实绩，不含旧计划目标或分母。当前共88个公开操作，完整证据见 [#61 实施记录](implementation/61-progress.md)。
 
+## 已实现的可选头像
+
+`GET /accounts/{accountId}/avatar` 经档案／关系权限读取头像元数据，无头像时各字段为空。`PUT /me/avatar` 使用multipart的file、expectedAvatarId和幂等键，替换后原标识停止读取；`DELETE /me/avatar` 传所见expectedAvatarId查询参数及幂等键清除。旧页面返回修订冲突，同键重试保留原意图。
+
+`GET /avatars/{avatarId}/content` 返回经鉴权的WebP缩略图。已登录学员持有效邀请时用 `POST /invitations/avatar`，邀请码仅在请求体中；没有通用公开读取能力。头像不进入进度照片授权，不计档案完成度。本批完成后正式机器契约共93个操作，见 [#67 实施记录](implementation/67-avatars.md)。
+
 ## 已实现的照片接口
 
 上传为 `POST /students/{studentId}/photos` 的 multipart 表单：file、takenOn、angle（front／side／back），必传幂等键；不信任扩展名或浏览器 MIME。列表支持游标与角度筛选，返回当前关系标识与每张照片的共享状态。`GET /photos/{photoId}/content?variant=original|thumbnail` 返回 WebP；original 为去除元数据并规范方向的完整分辨率副本，两种尺寸同等鉴权且 no-store。

@@ -9,6 +9,7 @@ import { api, type Identity, type ApiError } from "./api";
 import type { components } from "./api.generated";
 import { Input, Button } from "./ui";
 import { OpenConversation } from "./messages/Entry";
+import { Avatar, InviteAvatar } from "./avatars/Avatar";
 const write = {
   params: { header: { "X-FitNourish-Request": "web" as const } },
 };
@@ -224,6 +225,7 @@ function InviteContent({ cache }: { cache: QueryClient }) {
               )}
               <h3>共享与关系变化</h3>
               <p>{shown.sharingNotice}</p>
+              <InviteAvatar code={code} />
               {shown.currentRelationshipId && <p>{shown.changeNotice}</p>}
               <div className="actions">
                 <Button
@@ -323,6 +325,9 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
       {query.data?.items.map((r) => (
         <article className="list-item" key={r.id}>
           <h2>{r.coachDisplayName || "教练"}</h2>
+          {me.role === "student" && !r.endedAt && (
+            <Avatar accountId={r.coachId} />
+          )}
           <p>关系编号：{r.id}</p>
           <p>学员：{r.studentId}</p>
           {me.role === "student" && !r.endedAt && (
@@ -411,6 +416,7 @@ function CoachProfileContent() {
   return (
     <section className="card">
       <h1>教练公开资料</h1>
+      <Avatar accountId={me.id} editable />
       <Back />
       <p>邀请预览会向学员展示这些资料；资质为本人自述。</p>
       <Notice error={q.error} />

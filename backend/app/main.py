@@ -1,5 +1,6 @@
 from app.admin import router as admin_router
 from app.auth import app as app
+from app.avatars.router import router as avatars_router
 from app.library.router import router as library_router
 from app.meals.router import router as meals_router
 from app.messages.router import router as messages_router
@@ -17,6 +18,7 @@ from app.relations.router import router as relations_router
 from app.workouts.router import router as workouts_router
 
 app.include_router(admin_router)
+app.include_router(avatars_router)
 app.include_router(relations_router)
 app.include_router(profiles_router)
 app.include_router(progress_router)

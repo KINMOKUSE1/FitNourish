@@ -1,0 +1,233 @@
+{
+  "student": {
+    "id": "b011b48d-fdb6-43dd-9822-a661ef824d62",
+    "role": "student",
+    "email": "profile-be141d7f-9668-46df-a520-b9964308c09e@example.com",
+    "mustChangePassword": false
+  },
+  "empty": {
+    "id": null,
+    "width": null,
+    "height": null
+  },
+  "uploaded": {
+    "id": "098b0602-8c36-4cef-ab01-b2b4458f5b7d",
+    "width": 640,
+    "height": 800
+  },
+  "profile": {
+    "studentId": "b011b48d-fdb6-43dd-9822-a661ef824d62",
+    "currentGoalId": null,
+    "relationshipId": null,
+    "revision": 0,
+    "resumeStep": "basic",
+    "basic": {
+      "displayName": null,
+      "birthDate": null,
+      "sex": null,
+      "heightCm": null,
+      "weightKg": null,
+      "bodyFatPercent": null,
+      "waistCm": null,
+      "hipCm": null,
+      "chestCm": null
+    },
+    "goal": {
+      "primaryGoal": null,
+      "targetWeightKg": null,
+      "deadline": null,
+      "otherGoals": null
+    },
+    "training": {
+      "experience": null,
+      "daysPerWeek": null,
+      "sessionMinutes": null,
+      "location": null,
+      "activityLevel": null,
+      "availableDays": null,
+      "equipment": null,
+      "preferences": null
+    },
+    "diet": {
+      "dietType": null,
+      "mealsPerDay": null,
+      "allergies": null,
+      "allergyDetails": null,
+      "restrictions": null,
+      "preferences": null,
+      "cooking": null,
+      "budget": null
+    },
+    "health": {
+      "status": null,
+      "details": null,
+      "precautions": null
+    },
+    "latestMeasurements": {},
+    "completion": {
+      "completed": 0,
+      "required": 15,
+      "percent": 0.0,
+      "byStep": {
+        "basic": {
+          "completed": 0,
+          "required": 5,
+          "percent": 0.0
+        },
+        "goal": {
+          "completed": 0,
+          "required": 1,
+          "percent": 0.0
+        },
+        "training": {
+          "completed": 0,
+          "required": 5,
+          "percent": 0.0
+        },
+        "diet": {
+          "completed": 0,
+          "required": 3,
+          "percent": 0.0
+        },
+        "health": {
+          "completed": 0,
+          "required": 1,
+          "percent": 0.0
+        }
+      }
+    },
+    "readiness": {
+      "training": {
+        "ready": false,
+        "missingFields": [
+          {
+            "path": "basic.displayName",
+            "label": "昵称",
+            "step": "basic"
+          },
+          {
+            "path": "basic.birthDate",
+            "label": "出生日期",
+            "step": "basic"
+          },
+          {
+            "path": "basic.sex",
+            "label": "性别",
+            "step": "basic"
+          },
+          {
+            "path": "basic.heightCm",
+            "label": "身高",
+            "step": "basic"
+          },
+          {
+            "path": "basic.weightKg",
+            "label": "当前体重",
+            "step": "basic"
+          },
+          {
+            "path": "goal.primaryGoal",
+            "label": "主要目标",
+            "step": "goal"
+          },
+          {
+            "path": "training.experience",
+            "label": "训练经验",
+            "step": "training"
+          },
+          {
+            "path": "training.daysPerWeek",
+            "label": "每周可练天数",
+            "step": "training"
+          },
+          {
+            "path": "training.sessionMinutes",
+            "label": "单次时长",
+            "step": "training"
+          },
+          {
+            "path": "training.location",
+            "label": "训练场所",
+            "step": "training"
+          },
+          {
+            "path": "training.activityLevel",
+            "label": "日常活动水平",
+            "step": "training"
+          },
+          {
+            "path": "health.status",
+            "label": "伤病或运动限制",
+            "step": "health"
+          }
+        ]
+      },
+      "nutrition": {
+        "ready": false,
+        "missingFields": [
+          {
+            "path": "basic.displayName",
+            "label": "昵称",
+            "step": "basic"
+          },
+          {
+            "path": "basic.birthDate",
+            "label": "出生日期",
+            "step": "basic"
+          },
+          {
+            "path": "basic.sex",
+            "label": "性别",
+            "step": "basic"
+          },
+          {
+            "path": "basic.heightCm",
+            "label": "身高",
+            "step": "basic"
+          },
+          {
+            "path": "basic.weightKg",
+            "label": "当前体重",
+            "step": "basic"
+          },
+          {
+            "path": "goal.primaryGoal",
+            "label": "主要目标",
+            "step": "goal"
+          },
+          {
+            "path": "training.activityLevel",
+            "label": "日常活动水平",
+            "step": "training"
+          },
+          {
+            "path": "diet.dietType",
+            "label": "饮食类型",
+            "step": "diet"
+          },
+          {
+            "path": "diet.mealsPerDay",
+            "label": "每日餐次",
+            "step": "diet"
+          },
+          {
+            "path": "diet.allergies",
+            "label": "过敏情况",
+            "step": "diet"
+          },
+          {
+            "path": "health.status",
+            "label": "伤病或运动限制",
+            "step": "health"
+          }
+        ]
+      }
+    },
+    "warnings": []
+  },
+  "denied": {
+    "code": "RESOURCE_NOT_FOUND",
+    "message": "RESOURCE_NOT_FOUND"
+  },
+  "contentBase64": "UklGRtAAAABXRUJQVlA4IMQAAABwFACdASoAAUABPm02mUmkIqKhICgAgA2JaW7hd2EbQArN2vFych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyG8AAP7/tlh//62/i39kS+AAAAAAAAAAAAAA"
+}

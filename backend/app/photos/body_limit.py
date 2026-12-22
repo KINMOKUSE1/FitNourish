@@ -12,10 +12,9 @@ class UploadLimit:
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send):
-        if (
-            scope["type"] != "http"
-            or scope["method"] != "POST"
-            or not scope["path"].endswith("/photos")
+        if scope["type"] != "http" or not (
+            (scope["method"] == "POST" and scope["path"].endswith("/photos"))
+            or (scope["method"] == "PUT" and scope["path"] == "/api/v1/me/avatar")
         ):
             return await self.app(scope, receive, send)
         total = 0

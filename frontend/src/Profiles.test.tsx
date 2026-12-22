@@ -16,7 +16,11 @@ const identity = {
   role: "student",
   mustChangePassword: false,
 };
+import avatarFixture from "./test-fixtures/avatars.json";
 const server = setupServer(
+  http.get("*/api/v1/accounts/:id/avatar", () =>
+    HttpResponse.json(avatarFixture.empty),
+  ),
   http.get("*/api/v1/me", () => HttpResponse.json(identity)),
   http.get("*/api/v1/me/profile", () => HttpResponse.json(emptyProfile)),
   http.get("*/api/v1/me/profile-suggestions", () =>

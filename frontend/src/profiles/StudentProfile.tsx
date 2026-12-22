@@ -11,6 +11,7 @@ import { fields, titles, type Profile, type Step } from "./fields";
 import { checked, ErrorNotice, ApiFailure } from "../requests";
 import { PreparationStatus } from "./Readiness";
 import { ProfileAdvice } from "./Advice";
+import { Avatar } from "../avatars/Avatar";
 
 export function ProfileSummary() {
   const me = useLoaderData<Identity>();
@@ -50,6 +51,7 @@ function StudentProfileContent() {
   return (
     <section className="card home">
       <h1>学员档案</h1>
+      <Avatar accountId={me.id} editable />
       <p>
         <Link to="/student">返回首页</Link>
       </p>

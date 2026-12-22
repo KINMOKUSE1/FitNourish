@@ -9,6 +9,7 @@ import { PreparationStatus } from "./Readiness";
 import { ProfileAdvice } from "./Advice";
 import { PrivateNoteEditor } from "./PrivateNote";
 import { OpenConversation } from "../messages/Entry";
+import { Avatar } from "../avatars/Avatar";
 
 export function CoachStudentProfilePage() {
   const me = useLoaderData<Identity>();
@@ -51,6 +52,7 @@ function CoachStudentContent({ studentId }: { studentId: string }) {
       {!accessError && query.isPending && <p role="status">正在载入档案…</p>}
       {!accessError && !query.error && query.data && (
         <>
+          <Avatar accountId={studentId} />
           <PreparationStatus profile={query.data} editable={false} />
           <p>
             <Link

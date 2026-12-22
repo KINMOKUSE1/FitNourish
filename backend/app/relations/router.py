@@ -31,6 +31,7 @@ from app.relations.schemas import (
     RelationshipData,
     RelationshipPage,
 )
+from app.relations.service import valid_invitation
 
 router = APIRouter(prefix="/api/v1", responses=error_responses(401, 403, 404, 409, 422))
 Token = Annotated[str | None, Security(session_cookie)]
@@ -108,26 +109,6 @@ def current_relation(db, student_id):
             Relationship.student_id == student_id, Relationship.ended_at.is_(None)
         )
     )
-
-
-def valid_invitation(db, code, lock=False):
-    query = select(Invitation).where(Invitation.code_digest == digest(code))
-    if lock:
-        query = query.with_for_update()
-    invitation = db.scalar(query)
-    if invitation is None:
-        raise HTTPException(404, "RESOURCE_NOT_FOUND")
-    coach = db.get(Account, invitation.coach_id)
-    if (
-        invitation.revoked_at is not None
-        or invitation.consumed_at is not None
-        or invitation.expires_at <= datetime.now(UTC)
-        or coach is None
-        or coach.disabled_at is not None
-        or coach.must_change_password
-    ):
-        raise HTTPException(409, "INVITATION_INVALID")
-    return invitation
 
 
 @router.post(

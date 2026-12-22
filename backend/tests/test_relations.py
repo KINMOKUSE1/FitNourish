@@ -178,14 +178,14 @@ def test_invalid_invitation_keeps_existing_relationship(invalid_kind, monkeypatc
         other, _ = user("student")
         assert accept(other, invitation).status_code == 201
     else:
-        from app.relations import router
+        from app.relations import service
 
         class FutureDatetime(datetime):
             @classmethod
             def now(cls, tz=None):
                 return datetime.now(UTC) + timedelta(days=2)
 
-        monkeypatch.setattr(router, "datetime", FutureDatetime)
+        monkeypatch.setattr(service, "datetime", FutureDatetime)
     result = accept(student, invitation, original["id"])
     assert result.status_code == 409
     assert result.json()["code"] == "INVITATION_INVALID"
