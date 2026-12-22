@@ -7,6 +7,7 @@ from app.photos.body_limit import UploadLimit
 from app.photos.router import router as photos_router
 from app.plans.delivery import router as delivery_router
 from app.plans.drafts import router as drafts_router
+from app.plans.lifecycle import router as lifecycle_router
 from app.plans.preview import router as preview_router
 from app.plans.templates import router as templates_router
 from app.profiles.router import router as profiles_router
@@ -20,6 +21,7 @@ app.include_router(metrics_router)
 app.include_router(photos_router)
 app.include_router(library_router)
 app.include_router(drafts_router)
+app.include_router(lifecycle_router)
 app.include_router(templates_router)
 app.include_router(preview_router)
 app.include_router(delivery_router)

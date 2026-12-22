@@ -35,6 +35,7 @@ from app.plans.schemas import (
     VersionView,
 )
 from app.plans.service import access
+from app.plans.windows import truncate_window
 from app.student_access import subject
 from app.workouts.models import WorkoutLog
 from app.workouts.service import calendar_actuals, calendar_log_summaries
@@ -81,10 +82,21 @@ def deliver(
     ):
         raise HTTPException(409, "PREVIEW_STALE")
     state, current_fingerprint = preview_state(
-        db, draft, preview.effective_from, preview.basis["riskAcknowledgement"]
+        db,
+        draft,
+        preview.effective_from,
+        preview.basis["riskAcknowledgement"],
+        UUID(preview.basis["replaceVersionId"])
+        if preview.basis.get("replaceVersionId")
+        else None,
     )
     if state["conflicts"] or current_fingerprint != preview.basis["fingerprint"]:
         raise HTTPException(409, "PREVIEW_STALE")
+    if preview.basis.get("replaceVersionId"):
+        old = db.get(PlanWindow, UUID(preview.basis["replaceVersionId"]))
+        assert old is not None
+        truncate_window(db, old, preview.effective_from, draft.author_id, "replace")
+        db.flush()
     row = PlanVersion(
         draft_id=draft.id,
         student_id=draft.student_id,

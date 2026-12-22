@@ -1,9 +1,16 @@
+from datetime import timedelta
+
 from fastapi import HTTPException
 from sqlalchemy import select
 
 from app.auth import current_account
 from app.library.models import ExerciseVersion
-from app.plans.delivery_models import PlanVersion, PrescribedSet, WorkoutSlot
+from app.plans.delivery_models import (
+    PlanVersion,
+    PlanWindow,
+    PrescribedSet,
+    WorkoutSlot,
+)
 from app.plans.nutrition import day_views
 from app.plans.nutrition_models import NutritionDay
 from app.student_access import subject
@@ -72,6 +79,13 @@ def workout_views(db, slots):
 
 
 def version_view(db, row):
+    window = db.get(PlanWindow, row.id)
+    effective = {
+        "effectiveFrom": window.effective_days.lower if window else None,
+        "effectiveTo": window.effective_days.upper - timedelta(days=1)
+        if window
+        else None,
+    }
     if row.kind == "nutrition":
         days = list(
             db.scalars(
@@ -81,6 +95,7 @@ def version_view(db, row):
             )
         )
         return {
+            **effective,
             "id": row.id,
             "studentId": row.student_id,
             "relationshipId": row.relationship_id,
@@ -101,6 +116,7 @@ def version_view(db, row):
         )
     )
     return {
+        **effective,
         "id": row.id,
         "studentId": row.student_id,
         "relationshipId": row.relationship_id,

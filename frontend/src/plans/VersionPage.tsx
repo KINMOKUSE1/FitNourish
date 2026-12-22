@@ -4,15 +4,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams } from "react-router";
 import { type Identity } from "../api";
 import { Button } from "../ui";
-import {
-  ErrorNotice,
-  isAccessFailure,
-  useRefreshOnFocus,
-} from "../requests";
+import { ErrorNotice, isAccessFailure, useRefreshOnFocus } from "../requests";
 import { WorkoutDetails } from "./Calendar";
+import { VersionActions } from "./VersionActions";
+import { useState } from "react";
 export function VersionPage() {
   const me = useLoaderData<Identity>();
   const { versionId = "" } = useParams();
+  const [actionError, setActionError] = useState<unknown>();
   const query = useQuery({
     ...versionQuery(me.id, versionId),
     refetchOnMount: false,
@@ -21,11 +20,18 @@ export function VersionPage() {
   return (
     <section className="card home">
       <h1>已交付计划版本</h1>
-      <ErrorNotice error={query.error} />
-      {query.error && (
-        <Button onClick={() => void query.refetch()}>重试读取计划</Button>
+      <ErrorNotice error={actionError ?? query.error} />
+      {(actionError || query.error) && (
+        <Button
+          onClick={() => {
+            setActionError(undefined);
+            void query.refetch();
+          }}
+        >
+          重试读取计划
+        </Button>
       )}
-      {!isAccessFailure(query.error) && query.data && (
+      {!isAccessFailure(actionError ?? query.error) && query.data && (
         <>
           <h2>{query.data.name}</h2>
           <p>
@@ -46,6 +52,19 @@ export function VersionPage() {
               返回日历与计划
             </Link>
           </p>
+          <p>
+            {query.data.effectiveFrom && query.data.effectiveTo
+              ? `当前生效范围：${query.data.effectiveFrom}—${query.data.effectiveTo}`
+              : "当前没有生效安排。"}
+          </p>
+          {me.role === "coach" && (
+            <VersionActions
+              key={query.data.id}
+              version={query.data}
+              reload={query.refetch}
+              denied={setActionError}
+            />
+          )}
           <h2>交付时档案摘要</h2>
           <p>
             昵称：{query.data.profileSnapshot.basic.displayName ?? "暂无"} ·

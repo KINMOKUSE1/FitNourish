@@ -213,6 +213,7 @@ class NutritionCopy(ProfileFields):
 class PreviewInput(ProfileFields):
     draftRevision: Annotated[int, Field(ge=1, strict=True)]
     effectiveFrom: date
+    replaceVersionId: UUID | None = None
     riskAcknowledgement: Annotated[str, Field(min_length=1, max_length=1000)] | None = (
         None
     )
@@ -269,6 +270,18 @@ class DeliverInput(ProfileFields):
     draftRevision: Annotated[int, Field(ge=1, strict=True)]
 
 
+class VersionCopy(ProfileFields):
+    name: Annotated[str, Field(min_length=1, max_length=200)]
+    startsOn: date
+
+
+class WithdrawInput(ProfileFields):
+    effectiveFrom: date
+    expectedEffectiveFrom: date
+    expectedEffectiveTo: date
+    confirm: Literal[True]
+
+
 class PrescribedSetView(SetTarget):
     id: UUID
     setNo: int
@@ -300,6 +313,8 @@ class VersionBase(ProfileFields):
     start: date
     end: date
     publishedAt: datetime
+    effectiveFrom: date | None = None
+    effectiveTo: date | None = None
     profileSnapshot: ProfileView
 
 

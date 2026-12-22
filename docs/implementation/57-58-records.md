@@ -26,6 +26,6 @@
 
 ## 验证
 
-使用真实 PostgreSQL、HTTPX/TestClient、由真实接口录制 DTO 的 MSW/Testing Library，以及真实 Chrome。后端 111 项、前端 67 项、Chrome 22 项、CI 辅助脚本 10 项通过，无跳过和重试。Ruff、Pyright、ESLint、前端与浏览器 TypeScript、生产构建通过；全新数据库迁移到 0022，无模型漂移，运行时 OpenAPI 与 77 操作导出契约完全一致。GitHub 托管验证随后补记。
+使用真实 PostgreSQL、HTTPX/TestClient、由真实接口录制 DTO 的 MSW/Testing Library，以及真实 Chrome。后端 111 项、前端 67 项、Chrome 22 项、CI 辅助脚本 10 项通过，无跳过和重试。Ruff、Pyright、ESLint、前端与浏览器 TypeScript、生产构建通过；全新数据库迁移到 0022，无模型漂移，运行时 OpenAPI 与 77 操作导出契约完全一致。[Reconstruct 独立 CI 50943812332](https://github.com/KINMOKUSE1/FitNourish/actions/runs/50943812332) 全部通过。同提交功能分支运行 50943348513 的浏览器任务停在依赖安装，已有完整集成结果覆盖，取消冗余运行以节省额度，不记为通过。
 
 手机 390 × 844 的逐组续练和按餐纠错均验证无整页横向溢出，截图已查看并保留在本机 acceptance-57-58。此前工具会话中断的运行不计通过，恢复服务后重新执行完整检查。既有 TestClient、路由测试和构建依赖提示保留，不属于新增失败。未创建 PR 或部署。

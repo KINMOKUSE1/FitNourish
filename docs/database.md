@@ -1,6 +1,6 @@
 # PostgreSQL 数据库设计
 
-**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48–#58 已实现账号、关系、档案、历史测量、阶段目标、公共库、草稿模板、预览与两类交付安排。另实现 #62 的照片和授权表；训练和饮食实绩见下文，沟通、独立头像元数据及 AI 业务表仍为设计草案。实施细节及迁移见 [#52–#54 实施记录](implementation/52-54-foundations.md)。
+**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48–#59 已实现账号、关系、档案、历史测量、阶段目标、公共库、草稿模板、预览与两类交付安排。另实现 #62 的照片和授权表；训练和饮食实绩见下文，沟通、独立头像元数据及 AI 业务表仍为设计草案。实施细节及迁移见 [#52–#54 实施记录](implementation/52-54-foundations.md)。
 
 ## 建模约定
 
@@ -75,7 +75,7 @@ erDiagram
 | nutrition_days | version_id、student_id、day、energy_kcal、protein_g、fat_g、carbohydrate_g | 同一版本同日唯一，目标非负。零目标不计算比率 |
 | meal_slots、meal_items | nutrition_day_id、ordinal、name / meal_slot_id、food_version_id、grams | 前者定义餐次，后者定义各食物和计划克数。餐次序号按日唯一，克数为正 |
 
-迁移 0013–0017 建立上述计划表及 `btree_gist` 扩展。正式版本与学员／关系、窗口与版本／类别均有复合外键；窗口排斥同学员同类重叠日期。当前已实现首次交付和解绑截断；替换、撤回和已开始任务判断留给 #57–#59。详见 [实施记录](implementation/55-56-plans.md)。
+迁移 0013–0017 建立上述计划表及 `btree_gist` 扩展。正式版本与学员／关系、窗口与版本／类别均有复合外键；窗口排斥同学员同类重叠日期。已实现首次交付、替换、撤回和解绑截断；#59 复用窗口与事件，未新增表。当天占用查询原计划实绩，不因解绑或更换教练而清除。详见 [首次交付](implementation/55-56-plans.md) 与 [生命周期实施记录](implementation/59-plan-lifecycle.md)。
 
 ## 实绩、沟通和模型请求
 
@@ -83,7 +83,7 @@ erDiagram
 | --- | --- | --- |
 | workout_logs | student_id、relationship_id、slot_id、performed_on、status、started_at、ended_at | 关系与安排可空，自主记录不抵计划。非空 slot_id 唯一，按实际训练日统计。漏练从历史安排和缺失记录推导 |
 | workout_exercises | workout_log_id、ordinal、exercise_version_id、expected_sets | 动作位置是组记录的父键，锁定不可变动作版本；同一动作可在一次训练出现多次 |
-| set_logs | workout_log_id、exercise_version_id、exercise_order、set_no、kg、reps、seconds | 记录内按动作序号与组号唯一。负重记总外加 kg 和次数，徒手只记次数，计时只记秒数 |
+| set_logs | workout_log_id、exercise_order、set_no、kg、reps、seconds | 记录内按动作序号与组号唯一，经 workout_exercises 引用版本。负重记总外加 kg 和次数，徒手只记次数，计时只记秒数 |
 | meal_logs | student_id、relationship_id、meal_slot_id、eaten_on、name、status | 计划外加餐无安排。非空 meal_slot_id 唯一。未记录无实绩，明确未进食不得有食物行 |
 | intake_items | meal_log_id、food_version_id、grams | 克数大于零，从引用版本按每百克换算。纠错用同一条目，不重复累加 |
 | nutrition_confirmations | student_id、day、confirmed_at | 同一学员同一天唯一。仅所有应记餐次已处理时可确认，编辑后重新检查 |

@@ -9,8 +9,10 @@ from sqlalchemy import select
 
 from app.auth import DB, WRITE, digest, error_responses, session_cookie
 from app.plans import nutrition, training
-from app.plans.delivery_models import PlanWindow
+from app.plans.delivery_models import PlanVersion, PlanWindow, WorkoutSlot
 from app.plans.models import DeliveryPreview
+from app.plans.nutrition_models import NutritionDay
+from app.plans.occupancy import category_started
 from app.plans.schemas import PreviewInput, PreviewView
 from app.plans.service import access
 from app.plans.validation import conflict
@@ -20,7 +22,9 @@ router = APIRouter(prefix="/api/v1", responses=error_responses(401, 403, 404, 40
 Token = Annotated[str | None, Security(session_cookie)]
 
 
-def preview_state(db, draft, effective_from, risk_acknowledgement):
+def preview_state(
+    db, draft, effective_from, risk_acknowledgement, replace_version_id=None
+):
     profile = profile_view(db, draft.student_id).model_dump(mode="json")
     conflicts = []
     readiness = profile["readiness"][draft.kind]
@@ -63,6 +67,11 @@ def preview_state(db, draft, effective_from, risk_acknowledgement):
             )
         )
     today = datetime.now(ZoneInfo("Asia/Shanghai")).date()
+    started = category_started(db, draft.student_id, draft.kind, today)
+    if effective_from == today and started:
+        conflicts.append(
+            conflict("CATEGORY_STARTED", "该类别今天已有执行记录，最早从次日起变更。")
+        )
     if draft.starts_on is None or draft.ends_on is None:
         conflicts.append(conflict("PLAN_DATES_REQUIRED", "请填写计划起止日期。"))
     elif (
@@ -95,7 +104,58 @@ def preview_state(db, draft, effective_from, risk_acknowledgement):
             )
         )
     )
+    replacement = next(
+        (window for window in windows if window.version_id == replace_version_id), None
+    )
+    source = db.get(PlanVersion, replace_version_id) if replacement else None
+    if replace_version_id is not None:
+        if (
+            replacement is None
+            or source is None
+            or source.relationship_id != draft.relationship_id
+            or not draft.ends_on
+            or replacement.effective_days.upper <= effective_from
+            or replacement.effective_days.lower > draft.ends_on
+        ):
+            conflicts.append(
+                conflict(
+                    "REPLACEMENT_UNAVAILABLE",
+                    "所选原版本已变化或不在替换范围，请刷新后重新选择。",
+                )
+            )
+            replacement = None
+        else:
+            assert replacement is not None
+            model = WorkoutSlot if draft.kind == "training" else NutritionDay
+            removed = list(
+                db.scalars(
+                    select(model)
+                    .where(
+                        model.version_id == replacement.version_id,
+                        model.day >= effective_from,
+                        model.day >= replacement.effective_days.lower,
+                        model.day < replacement.effective_days.upper,
+                    )
+                    .order_by(model.day)
+                )
+            )
+            result["changes"] = [
+                {
+                    "date": item.day,
+                    "action": "remove",
+                    "description": f"截断原版本「{source.name}」："
+                    + (
+                        f"{item.title}（第{item.ordinal}次训练）"
+                        if draft.kind == "training"
+                        else "当日营养安排"
+                    )
+                    + "；新版本结束后旧安排不会恢复。",
+                }
+                for item in removed
+            ] + result["changes"]
     for window in windows:
+        if window is replacement:
+            continue
         if (
             draft.starts_on
             and draft.ends_on
@@ -112,6 +172,9 @@ def preview_state(db, draft, effective_from, risk_acknowledgement):
         "draftRevision": draft.revision,
         "relationshipId": str(draft.relationship_id),
         "effectiveFrom": effective_from.isoformat(),
+        "replaceVersionId": str(replace_version_id) if replace_version_id else None,
+        "today": today.isoformat(),
+        "categoryStarted": started,
         "profile": profile,
         "resources": sorted(resources, key=lambda r: r["versionId"]),
         "riskAcknowledgement": risk_acknowledgement,
@@ -137,7 +200,7 @@ def preview(draftId: UUID, body: PreviewInput, db: DB, token: Token = None):
     if draft.revision != body.draftRevision:
         raise HTTPException(409, "REVISION_CONFLICT")
     result, fingerprint = preview_state(
-        db, draft, body.effectiveFrom, body.riskAcknowledgement
+        db, draft, body.effectiveFrom, body.riskAcknowledgement, body.replaceVersionId
     )
     if result["conflicts"]:
         return {**result, "previewId": None, "expiresAt": None}
@@ -147,6 +210,9 @@ def preview(draftId: UUID, body: PreviewInput, db: DB, token: Token = None):
         basis={
             "fingerprint": fingerprint,
             "riskAcknowledgement": body.riskAcknowledgement,
+            "replaceVersionId": str(body.replaceVersionId)
+            if body.replaceVersionId
+            else None,
         },
         expires_at=datetime.now(UTC) + timedelta(minutes=10),
     )

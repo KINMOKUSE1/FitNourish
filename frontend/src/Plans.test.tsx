@@ -6,6 +6,9 @@ import { setupServer } from "msw/node";
 import { App } from "./App";
 import fixture from "./test-fixtures/plans.json";
 const server = setupServer(
+  http.get("*/api/v1/students/:id/plan-versions", () =>
+    HttpResponse.json({ items: [], nextCursor: null }),
+  ),
   http.get("*/api/v1/me", () => HttpResponse.json(fixture.coach)),
   http.get("*/api/v1/drafts/:id", () => HttpResponse.json(fixture.draft)),
   http.get("*/api/v1/library/exercises", () =>

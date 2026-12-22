@@ -732,6 +732,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plan-versions/{versionId}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copy Version */
+        post: operations["copyPlanVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plan-versions/{versionId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw */
+        post: operations["withdrawPlanVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workout-templates": {
         parameters: {
             query?: never;
@@ -2327,6 +2361,10 @@ export interface components {
              * Format: date-time
              */
             publishedAt: string;
+            /** Effectivefrom */
+            effectiveFrom?: string | null;
+            /** Effectiveto */
+            effectiveTo?: string | null;
             profileSnapshot: components["schemas"]["ProfileView"];
             /**
              * @description discriminator enum property added by openapi-typescript
@@ -2521,6 +2559,8 @@ export interface components {
              * Format: date
              */
             effectiveFrom: string;
+            /** Replaceversionid */
+            replaceVersionId?: string | null;
             /** Riskacknowledgement */
             riskAcknowledgement?: string | null;
         };
@@ -2994,6 +3034,10 @@ export interface components {
              * Format: date-time
              */
             publishedAt: string;
+            /** Effectivefrom */
+            effectiveFrom?: string | null;
+            /** Effectiveto */
+            effectiveTo?: string | null;
             profileSnapshot: components["schemas"]["ProfileView"];
             /**
              * @description discriminator enum property added by openapi-typescript
@@ -3003,6 +3047,16 @@ export interface components {
             contentSnapshot: components["schemas"]["TrainingContent"];
             /** Workouts */
             workouts: components["schemas"]["WorkoutView"][];
+        };
+        /** VersionCopy */
+        VersionCopy: {
+            /** Name */
+            name: string;
+            /**
+             * Startson
+             * Format: date
+             */
+            startsOn: string;
         };
         /** VersionPage */
         VersionPage: {
@@ -3031,6 +3085,29 @@ export interface components {
             kg: number;
             /** Reps */
             reps: number;
+        };
+        /** WithdrawInput */
+        WithdrawInput: {
+            /**
+             * Effectivefrom
+             * Format: date
+             */
+            effectiveFrom: string;
+            /**
+             * Expectedeffectivefrom
+             * Format: date
+             */
+            expectedEffectiveFrom: string;
+            /**
+             * Expectedeffectiveto
+             * Format: date
+             */
+            expectedEffectiveTo: string;
+            /**
+             * Confirm
+             * @constant
+             */
+            confirm: true;
         };
         /** WorkoutDraft */
         WorkoutDraft: {
@@ -7045,6 +7122,154 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    copyPlanVersion: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VersionCopy"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    withdrawPlanVersion: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionView"];
+                };
             };
             /** @description Unauthorized */
             401: {

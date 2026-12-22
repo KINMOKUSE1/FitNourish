@@ -5,7 +5,13 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Link, useLoaderData, useParams, useNavigate } from "react-router";
+import {
+  Link,
+  useLoaderData,
+  useParams,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -96,6 +102,28 @@ function DraftEditor({
   const [preview, setPreview] = useState<Preview>();
   const [delivered, setDelivered] = useState<Version>();
   const [review, setReview] = useState("");
+  const [params] = useSearchParams();
+  const [replaceVersionId, setReplaceVersionId] = useState(
+    params.get("replaceVersionId") ?? "",
+  );
+  const versions = useInfiniteQuery({
+    queryKey: ["plan-versions", me.id, draft.studentId, draft.relationshipId],
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) =>
+      checked(
+        await api.GET("/api/v1/students/{studentId}/plan-versions", {
+          params: {
+            path: { studentId: draft.studentId },
+            query: {
+              relationshipId: draft.relationshipId,
+              cursor: pageParam ?? undefined,
+            },
+          },
+        }),
+      ),
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+  });
+  useRefreshOnFocus(versions.refetch);
   const [templateId, setTemplateId] = useState("");
   const [copyDay, setCopyDay] = useState(draft.startsOn ?? businessToday());
   const [copySource, setCopySource] = useState(
@@ -468,6 +496,49 @@ function DraftEditor({
               </Button>
             </section>
           )}
+          <label htmlFor="replace-version">替换原版本</label>
+          <select
+            id="replace-version"
+            value={replaceVersionId}
+            onChange={(event) => {
+              setReplaceVersionId(event.target.value);
+              setPreview(undefined);
+            }}
+          >
+            <option value="">首次交付／不替换</option>
+            {replaceVersionId &&
+              !versions.data?.pages.some((page) =>
+                page.items.some((version) => version.id === replaceVersionId),
+              ) && (
+                <option value={replaceVersionId}>复制来源版本（请核对）</option>
+              )}
+            {versions.data?.pages
+              .flatMap((page) => page.items)
+              .filter(
+                (version) =>
+                  version.kind === draft.kind &&
+                  version.effectiveFrom &&
+                  version.effectiveTo &&
+                  version.effectiveTo >= businessToday(),
+              )
+              .map((version) => (
+                <option key={version.id} value={version.id}>
+                  {version.name} · {version.effectiveFrom}—{version.effectiveTo}
+                </option>
+              ))}
+          </select>
+          <ErrorNotice error={versions.error} />
+          {versions.hasNextPage && (
+            <Button
+              disabled={versions.isFetchingNextPage}
+              onClick={() => void versions.fetchNextPage()}
+            >
+              更多原版本
+            </Button>
+          )}
+          <p>
+            只替换所选同类版本，从草稿起始日截断原版本后续安排。新版本较短时旧安排不会恢复；其他未来版本若冲突须先处理。
+          </p>
           <label htmlFor="plan-risk">
             已知限制或过敏的处理说明（有相关情况时必填）
           </label>
@@ -499,6 +570,7 @@ function DraftEditor({
                       body: {
                         draftRevision: baseline.revision,
                         effectiveFrom: baseline.startsOn!,
+                        replaceVersionId: replaceVersionId || null,
                         riskAcknowledgement: review.trim() || null,
                       },
                     }),
@@ -529,7 +601,12 @@ function DraftEditor({
               <ul>
                 {preview.changes.map((change, index) => (
                   <li key={index}>
-                    {change.date} · {change.description} · 新增安排
+                    {change.date} · {change.description} ·{" "}
+                    {change.action === "remove"
+                      ? "移除原安排"
+                      : change.action === "replace"
+                        ? "替换安排"
+                        : "新增安排"}
                   </li>
                 ))}
               </ul>
