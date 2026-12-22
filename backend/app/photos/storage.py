@@ -64,7 +64,11 @@ def store(identifier: UUID, original: bytes, thumbnail: bytes):
             temporary.write_bytes(data)
             temporary.replace(target)
     except OSError:
-        remove(identifier)
+        try:
+            remove(identifier)
+        except OSError:
+            # Cleanup must not hide the original storage failure.
+            pass
         raise HTTPException(503, "FILE_STORAGE_UNAVAILABLE") from None
 
 
