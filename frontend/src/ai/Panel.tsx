@@ -63,7 +63,8 @@ function AIContent({
   const [inputEdited, setInputEdited] = useState(false);
   const [safety, setSafety] = useState(false);
   const [instruction, setInstruction] = useState(
-    "根据已保存资料与日期起草；有修改要求时保留其他内容。",
+    draft.origin?.instruction ??
+      "根据已保存资料与日期起草；有修改要求时保留其他内容。",
   );
   const [riskReview, setRiskReview] = useState("");
   const [searchInput, setSearchInput] = useState("");

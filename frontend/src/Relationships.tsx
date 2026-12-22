@@ -107,12 +107,14 @@ function InviteContent({ cache }: { cache: QueryClient }) {
   >(null);
   const [key, setKey] = useState(() => crypto.randomUUID());
   const [success, setSuccess] = useState(false);
+  const [previewInvalid, setPreviewInvalid] = useState(false);
   const [lastHash, setLastHash] = useState(location.hash);
   if (lastHash !== location.hash) {
     setLastHash(location.hash);
     if (location.hash) setSuccess(false);
     setCode(new URLSearchParams(location.hash.slice(1)).get("code") ?? "");
     setPreview(null);
+    setPreviewInvalid(false);
     setKey(crypto.randomUUID());
   }
   const query = useQuery({
@@ -133,11 +135,12 @@ function InviteContent({ cache }: { cache: QueryClient }) {
       ),
     retry: false,
   });
-  const shown =
-    preview ??
-    (new URLSearchParams(location.hash.slice(1)).get("code") === code
-      ? query.data
-      : null);
+  const shown = previewInvalid
+    ? null
+    : (preview ??
+      (new URLSearchParams(location.hash.slice(1)).get("code") === code
+        ? query.data
+        : null));
   if (!me)
     return (
       <section className="card">
@@ -182,6 +185,7 @@ function InviteContent({ cache }: { cache: QueryClient }) {
               e.preventDefault();
               void action.run(async () => {
                 setPreview(null);
+                setPreviewInvalid(true);
                 const value = checked(
                   await api.POST("/api/v1/invitations/preview", {
                     ...write,
@@ -189,6 +193,7 @@ function InviteContent({ cache }: { cache: QueryClient }) {
                   }),
                 );
                 setPreview(value);
+                setPreviewInvalid(false);
                 setKey(crypto.randomUUID());
                 navigate("/invite#code=" + encodeURIComponent(code), {
                   replace: true,
@@ -261,6 +266,7 @@ function InviteContent({ cache }: { cache: QueryClient }) {
                           ].includes(e.code)
                         ) {
                           setPreview(null);
+                          setPreviewInvalid(true);
                           cache.removeQueries({ queryKey: ["invite-preview"] });
                           navigate("/invite", { replace: true });
                         }

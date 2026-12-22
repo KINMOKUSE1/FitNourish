@@ -5,17 +5,12 @@ import type { Identity } from "../api";
 import type { components } from "../api.generated";
 import { ErrorNotice, isAccessFailure, useRefreshOnFocus } from "../requests";
 import { Button } from "../ui";
+import { StagePanel } from "../ai/StagePanel";
 import { formatted, nutrientLabels } from "../plans/nutrition-types";
 import { progressQuery, type WindowDays } from "./queries";
 const Chart = lazy(() => import("./Chart"));
 type Actual = components["schemas"]["TrainingActualStats"];
-const completeness = {
-  no_plan: "无营养安排",
-  missing: "未记录",
-  partial: "部分记录",
-  unconfirmed: "待确认齐全",
-  complete: "已确认齐全",
-};
+import { completenessLabels as completeness } from "./labels";
 const kg = (value: number) =>
   value.toLocaleString("zh-CN", { maximumFractionDigits: 2 });
 function ActualTraining({ actual, label }: { actual: Actual; label: string }) {
@@ -212,6 +207,24 @@ export function ProgressPage() {
             </Suspense>
           )}
           <section aria-label="每日明细">
+            {me.role === "coach" && relationshipId && (
+              <StagePanel
+                key={`${studentId}:${relationshipId}:${days}`}
+                studentId={studentId}
+                relationshipId={relationshipId}
+                days={days}
+                unavailable={() => {
+                  void query.refetch();
+                }}
+              />
+            )}
+            {me.role === "coach" && !relationshipId && (
+              <p>
+                <Link to={`/coach/students/${studentId}/profile`}>
+                  从学员档案进入阶段复盘，核对当前指导关系
+                </Link>
+              </p>
+            )}
             <h2>每日明细</h2>
             {data.training.daily.map((training, index) => {
               const nutrition = data.nutrition.daily[index];

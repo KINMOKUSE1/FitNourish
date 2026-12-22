@@ -1166,6 +1166,457 @@
         }
       }
     },
+    "/api/v1/students/{studentId}/stage-previews": {
+      "post": {
+        "summary": "Preview",
+        "operationId": "previewStageInput",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "studentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Studentid"
+            }
+          },
+          {
+            "name": "X-FitNourish-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "web",
+              "type": "string",
+              "title": "X-Fitnourish-Request"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StageInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageReviewView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/stage-reviews/{reviewId}/generate": {
+      "post": {
+        "summary": "Generate",
+        "operationId": "generateStageReview",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reviewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Reviewid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "title": "Idempotency-Key"
+            }
+          },
+          {
+            "name": "X-FitNourish-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "web",
+              "type": "string",
+              "title": "X-Fitnourish-Request"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateAI"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageReviewView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/stage-reviews/{reviewId}": {
+      "get": {
+        "summary": "Get Review",
+        "operationId": "getStageReview",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reviewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Reviewid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageReviewView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
+    "/api/v1/stage-reviews/{reviewId}/drafts": {
+      "post": {
+        "summary": "Draft",
+        "operationId": "createStageAdjustmentDraft",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "reviewId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Reviewid"
+            }
+          },
+          {
+            "name": "X-FitNourish-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "web",
+              "type": "string",
+              "title": "X-Fitnourish-Request"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StageDraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftView"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
+    },
     "/api/v1/accounts/{accountId}/avatar": {
       "get": {
         "summary": "Get Avatar",
@@ -14893,6 +15344,16 @@
             ],
             "title": "Publishedversionid"
           },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StageDraftOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "relationshipId": {
             "type": "string",
             "format": "uuid",
@@ -16462,6 +16923,520 @@
         ],
         "title": "Signup"
       },
+      "StageAdjustment": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "training",
+              "nutrition"
+            ],
+            "title": "Kind"
+          },
+          "instruction": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Instruction"
+          },
+          "basisKeys": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "period",
+                "samples",
+                "missing",
+                "goals",
+                "training",
+                "nutrition"
+              ]
+            },
+            "type": "array",
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Basiskeys"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "instruction",
+          "basisKeys"
+        ],
+        "title": "StageAdjustment"
+      },
+      "StageDraftOrigin": {
+        "properties": {
+          "reviewId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Reviewid"
+          },
+          "adjustmentIndex": {
+            "type": "integer",
+            "title": "Adjustmentindex"
+          },
+          "instruction": {
+            "type": "string",
+            "title": "Instruction"
+          },
+          "periodStart": {
+            "type": "string",
+            "format": "date",
+            "title": "Periodstart"
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date",
+            "title": "Periodend"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "sample"
+            ],
+            "title": "Mode"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reviewId",
+          "adjustmentIndex",
+          "instruction",
+          "periodStart",
+          "periodEnd",
+          "mode",
+          "model"
+        ],
+        "title": "StageDraftOrigin"
+      },
+      "StageDraftRequest": {
+        "properties": {
+          "adjustmentIndex": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Adjustmentindex"
+          },
+          "safetyConfirmed": {
+            "type": "boolean",
+            "title": "Safetyconfirmed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "adjustmentIndex",
+          "safetyConfirmed"
+        ],
+        "title": "StageDraftRequest"
+      },
+      "StageFinding": {
+        "properties": {
+          "basisKey": {
+            "type": "string",
+            "enum": [
+              "period",
+              "samples",
+              "missing",
+              "goals",
+              "training",
+              "nutrition"
+            ],
+            "title": "Basiskey"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "basisKey",
+          "text"
+        ],
+        "title": "StageFinding"
+      },
+      "StageGoal": {
+        "properties": {
+          "primaryGoal": {
+            "type": "string",
+            "title": "Primarygoal"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Startson"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "baselineKg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baselinekg"
+          },
+          "targetWeightKg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Targetweightkg"
+          },
+          "endedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Endedat"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "primaryGoal",
+          "startsOn",
+          "deadline",
+          "baselineKg",
+          "targetWeightKg",
+          "endedAt"
+        ],
+        "title": "StageGoal"
+      },
+      "StageInput": {
+        "properties": {
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Relationshipid"
+          },
+          "days": {
+            "$ref": "#/components/schemas/WindowDays"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "relationshipId",
+          "days"
+        ],
+        "title": "StageInput"
+      },
+      "StageMissing": {
+        "properties": {
+          "trainingDaysWithoutValidSets": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Trainingdayswithoutvalidsets"
+          },
+          "nutritionDaysWithoutActual": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Nutritiondayswithoutactual"
+          },
+          "goalUnavailable": {
+            "type": "boolean",
+            "title": "Goalunavailable"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trainingDaysWithoutValidSets",
+          "nutritionDaysWithoutActual",
+          "goalUnavailable",
+          "note"
+        ],
+        "title": "StageMissing"
+      },
+      "StagePayload": {
+        "properties": {
+          "progress": {
+            "$ref": "#/components/schemas/ProgressView"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/StageGoal"
+            },
+            "type": "array",
+            "title": "Goals"
+          },
+          "samples": {
+            "$ref": "#/components/schemas/StageSamples"
+          },
+          "missing": {
+            "$ref": "#/components/schemas/StageMissing"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "progress",
+          "goals",
+          "samples",
+          "missing"
+        ],
+        "title": "StagePayload"
+      },
+      "StageProposal": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Summary"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/StageFinding"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Findings"
+          },
+          "adjustments": {
+            "items": {
+              "$ref": "#/components/schemas/StageAdjustment"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Adjustments"
+          },
+          "unresolvedIssues": {
+            "items": {
+              "type": "string",
+              "maxLength": 2000,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Unresolvedissues"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "summary",
+          "findings",
+          "adjustments",
+          "unresolvedIssues"
+        ],
+        "title": "StageProposal"
+      },
+      "StageReviewView": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "studentId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Studentid"
+          },
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Relationshipid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "pending",
+              "ready",
+              "failed"
+            ],
+            "title": "State"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/StagePayload"
+          },
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "live",
+                  "sample"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "dataConsent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fictional",
+                  "authorized"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataconsent"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StageProposal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApiError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usage"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/ApiError"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "studentId",
+          "relationshipId",
+          "state",
+          "payload",
+          "configured",
+          "mode",
+          "dataConsent",
+          "proposal",
+          "problem",
+          "model",
+          "usage",
+          "createdAt",
+          "conflicts"
+        ],
+        "title": "StageReviewView"
+      },
+      "StageSamples": {
+        "properties": {
+          "includesToday": {
+            "type": "boolean",
+            "title": "Includestoday"
+          },
+          "trainingDaysWithValidSets": {
+            "type": "integer",
+            "title": "Trainingdayswithvalidsets"
+          },
+          "nutritionDaysWithActual": {
+            "type": "integer",
+            "title": "Nutritiondayswithactual"
+          },
+          "completeNutritionDays": {
+            "type": "integer",
+            "title": "Completenutritiondays"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "includesToday",
+          "trainingDaysWithValidSets",
+          "nutritionDaysWithActual",
+          "completeNutritionDays"
+        ],
+        "title": "StageSamples"
+      },
       "StatusInput": {
         "properties": {
           "revision": {
@@ -17143,6 +18118,16 @@
               }
             ],
             "title": "Publishedversionid"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StageDraftOrigin"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "relationshipId": {
             "type": "string",

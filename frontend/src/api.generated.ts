@@ -208,6 +208,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/students/{studentId}/stage-previews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["previewStageInput"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stage-reviews/{reviewId}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate */
+        post: operations["generateStageReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stage-reviews/{reviewId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Review */
+        get: operations["getStageReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stage-reviews/{reviewId}/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft */
+        post: operations["createStageAdjustmentDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounts/{accountId}/avatar": {
         parameters: {
             query?: never;
@@ -2786,6 +2854,7 @@ export interface components {
             resourceWarnings: components["schemas"]["ResourceWarning"][];
             /** Publishedversionid */
             publishedVersionId?: string | null;
+            origin?: components["schemas"]["StageDraftOrigin"] | null;
             /**
              * Relationshipid
              * Format: uuid
@@ -3351,6 +3420,177 @@ export interface components {
              */
             role: "coach" | "student";
         };
+        /** StageAdjustment */
+        StageAdjustment: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "training" | "nutrition";
+            /** Instruction */
+            instruction: string;
+            /** Basiskeys */
+            basisKeys: ("period" | "samples" | "missing" | "goals" | "training" | "nutrition")[];
+        };
+        /** StageDraftOrigin */
+        StageDraftOrigin: {
+            /**
+             * Reviewid
+             * Format: uuid
+             */
+            reviewId: string;
+            /** Adjustmentindex */
+            adjustmentIndex: number;
+            /** Instruction */
+            instruction: string;
+            /**
+             * Periodstart
+             * Format: date
+             */
+            periodStart: string;
+            /**
+             * Periodend
+             * Format: date
+             */
+            periodEnd: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "live" | "sample";
+            /** Model */
+            model: string;
+        };
+        /** StageDraftRequest */
+        StageDraftRequest: {
+            /** Adjustmentindex */
+            adjustmentIndex: number;
+            /** Safetyconfirmed */
+            safetyConfirmed: boolean;
+        };
+        /** StageFinding */
+        StageFinding: {
+            /**
+             * Basiskey
+             * @enum {string}
+             */
+            basisKey: "period" | "samples" | "missing" | "goals" | "training" | "nutrition";
+            /** Text */
+            text: string;
+        };
+        /** StageGoal */
+        StageGoal: {
+            /** Primarygoal */
+            primaryGoal: string;
+            /**
+             * Startson
+             * Format: date
+             */
+            startsOn: string;
+            /** Deadline */
+            deadline: string | null;
+            /** Baselinekg */
+            baselineKg: number | null;
+            /** Targetweightkg */
+            targetWeightKg: number | null;
+            /** Endedat */
+            endedAt: string | null;
+        };
+        /** StageInput */
+        StageInput: {
+            /**
+             * Relationshipid
+             * Format: uuid
+             */
+            relationshipId: string;
+            days: components["schemas"]["WindowDays"];
+        };
+        /** StageMissing */
+        StageMissing: {
+            /** Trainingdayswithoutvalidsets */
+            trainingDaysWithoutValidSets: string[];
+            /** Nutritiondayswithoutactual */
+            nutritionDaysWithoutActual: string[];
+            /** Goalunavailable */
+            goalUnavailable: boolean;
+            /** Note */
+            note: string;
+        };
+        /** StagePayload */
+        StagePayload: {
+            progress: components["schemas"]["ProgressView"];
+            /** Goals */
+            goals: components["schemas"]["StageGoal"][];
+            samples: components["schemas"]["StageSamples"];
+            missing: components["schemas"]["StageMissing"];
+        };
+        /** StageProposal */
+        StageProposal: {
+            /** Summary */
+            summary: string;
+            /** Findings */
+            findings: components["schemas"]["StageFinding"][];
+            /** Adjustments */
+            adjustments: components["schemas"]["StageAdjustment"][];
+            /** Unresolvedissues */
+            unresolvedIssues: string[];
+        };
+        /** StageReviewView */
+        StageReviewView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Studentid
+             * Format: uuid
+             */
+            studentId: string;
+            /**
+             * Relationshipid
+             * Format: uuid
+             */
+            relationshipId: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "preview" | "pending" | "ready" | "failed";
+            payload: components["schemas"]["StagePayload"];
+            /** Configured */
+            configured: boolean;
+            /** Mode */
+            mode: ("live" | "sample") | null;
+            /** Dataconsent */
+            dataConsent: ("fictional" | "authorized") | null;
+            proposal: components["schemas"]["StageProposal"] | null;
+            problem: components["schemas"]["ApiError"] | null;
+            /** Model */
+            model: string | null;
+            /** Usage */
+            usage: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Conflicts */
+            conflicts: components["schemas"]["ApiError"][];
+        };
+        /** StageSamples */
+        StageSamples: {
+            /** Includestoday */
+            includesToday: boolean;
+            /** Trainingdayswithvalidsets */
+            trainingDaysWithValidSets: number;
+            /** Nutritiondayswithactual */
+            nutritionDaysWithActual: number;
+            /** Completenutritiondays */
+            completeNutritionDays: number;
+        };
         /** StatusInput */
         StatusInput: {
             /** Revision */
@@ -3609,6 +3849,7 @@ export interface components {
             resourceWarnings: components["schemas"]["ResourceWarning"][];
             /** Publishedversionid */
             publishedVersionId?: string | null;
+            origin?: components["schemas"]["StageDraftOrigin"] | null;
             /**
              * Relationshipid
              * Format: uuid
@@ -4654,6 +4895,329 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AIReviewView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    previewStageInput: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageReviewView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    generateStageReview: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateAI"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageReviewView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getStageReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageReviewView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    createStageAdjustmentDraft: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                reviewId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftView"];
                 };
             };
             /** @description Unauthorized */

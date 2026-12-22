@@ -1,5 +1,6 @@
 from app.admin import router as admin_router
 from app.ai.router import router as ai_router
+from app.ai.stages.router import router as stage_router
 from app.auth import app as app
 from app.avatars.router import router as avatars_router
 from app.library.router import router as library_router
@@ -20,6 +21,7 @@ from app.workouts.router import router as workouts_router
 
 app.include_router(admin_router)
 app.include_router(ai_router)
+app.include_router(stage_router)
 app.include_router(avatars_router)
 app.include_router(relations_router)
 app.include_router(profiles_router)

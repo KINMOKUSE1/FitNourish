@@ -68,6 +68,27 @@ function DraftContent({ draftId }: { draftId: string }) {
         {query.data?.kind === "nutrition" ? "营养计划草稿" : "训练计划草稿"}
       </h1>
       <ErrorNotice error={blocked ?? query.error} />
+      {!blocked && !isAccessFailure(query.error) && query.data?.origin && (
+        <section aria-label="复盘建议来源">
+          <h2>复盘建议来源</h2>
+          <p>
+            {query.data.origin.mode === "sample"
+              ? "演示样例建议，非真实模型"
+              : "真实模型建议，待教练审核"}{" "}
+            · {query.data.origin.model}
+          </p>
+          <p>
+            {query.data.origin.periodStart}—{query.data.origin.periodEnd}
+          </p>
+          <p>{query.data.origin.instruction}</p>
+          <p>新草稿仍需补齐日期、资源与安排，再通过正常预览和交付。</p>
+          <Link
+            to={`/coach/students/${query.data.studentId}/progress?relationshipId=${query.data.relationshipId}&stageReviewId=${query.data.origin.reviewId}&days=${query.data.origin.periodStart === addDays(query.data.origin.periodEnd, -6) ? 7 : 30}`}
+          >
+            核对原阶段复盘
+          </Link>
+        </section>
+      )}
       {query.isPending && <p role="status">正在载入草稿…</p>}
       {!blocked && !isAccessFailure(query.error) && query.data && (
         <DraftEditor

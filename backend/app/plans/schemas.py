@@ -143,12 +143,23 @@ class ResourceWarning(ProfileFields):
     code: Literal["DISABLED_RESOURCE", "RESOURCE_CHANGED", "RESOURCE_MISSING"]
 
 
+class StageDraftOrigin(ProfileFields):
+    reviewId: UUID
+    adjustmentIndex: int
+    instruction: str
+    periodStart: date
+    periodEnd: date
+    mode: Literal["live", "sample"]
+    model: str
+
+
 class DraftMetadata(ProfileFields):
     id: UUID
     studentId: UUID
     createdAt: datetime
     resourceWarnings: list[ResourceWarning]
     publishedVersionId: UUID | None = None
+    origin: StageDraftOrigin | None = None
 
 
 class TrainingDraftView(TrainingDraftEdit, DraftMetadata):

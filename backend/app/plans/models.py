@@ -22,6 +22,7 @@ class PlanDraft(Base):
     starts_on: Mapped[date | None] = mapped_column(Date)
     ends_on: Mapped[date | None] = mapped_column(Date)
     content: Mapped[dict] = mapped_column(JSONB)
+    origin: Mapped[dict | None] = mapped_column(JSONB)
     discarded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()

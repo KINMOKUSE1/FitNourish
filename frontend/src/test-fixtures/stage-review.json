@@ -1,0 +1,2379 @@
+{
+  "coach": {
+    "id": "cc52e4be-73b7-4752-9ea4-8be448869765",
+    "role": "coach",
+    "email": "profile-fd8cbc41-4cdb-4f0a-a39f-191583069d38@example.com",
+    "mustChangePassword": false
+  },
+  "studentId": "6ca94ee1-115e-480a-bcd2-109e8a3abb96",
+  "relationship": {
+    "id": "6d6e6ef2-8730-417b-be55-874ab12522d9",
+    "coachId": "cc52e4be-73b7-4752-9ea4-8be448869765",
+    "studentId": "6ca94ee1-115e-480a-bcd2-109e8a3abb96",
+    "startedAt": "2026-12-22T12:10:25.309357Z",
+    "endedAt": null,
+    "endedBy": null,
+    "coachDisplayName": "教练"
+  },
+  "report": {
+    "period": {
+      "days": 7,
+      "start": "2026-12-16",
+      "end": "2026-12-22",
+      "endedThrough": "2026-12-21"
+    },
+    "training": {
+      "ended": {
+        "plan": {
+          "scheduled": 0,
+          "completed": 0,
+          "partial": 0,
+          "skipped": 0,
+          "missed": 0,
+          "unfinished": 0,
+          "completionRate": null,
+          "streak": 0
+        },
+        "actual": {
+          "workoutCount": 0,
+          "activeDays": 0,
+          "savedSets": 0,
+          "volumeKg": 0.0,
+          "weightedReps": 0,
+          "bodyweightReps": 0,
+          "timedSeconds": 0
+        }
+      },
+      "today": {
+        "plan": {
+          "scheduled": 0,
+          "completed": 0,
+          "partial": 0,
+          "skipped": 0,
+          "missed": 0,
+          "unfinished": 0,
+          "completionRate": null,
+          "streak": 0
+        },
+        "actual": {
+          "workoutCount": 0,
+          "activeDays": 0,
+          "savedSets": 0,
+          "volumeKg": 0.0,
+          "weightedReps": 0,
+          "bodyweightReps": 0,
+          "timedSeconds": 0
+        }
+      },
+      "daily": [
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-16"
+        },
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-17"
+        },
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-18"
+        },
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-19"
+        },
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-20"
+        },
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-21"
+        },
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-22"
+        }
+      ]
+    },
+    "nutrition": {
+      "ended": {
+        "recordCompleteness": {
+          "completeDays": 0,
+          "scheduledDays": 0,
+          "rate": null,
+          "missingDays": 0,
+          "partialDays": 0,
+          "unconfirmedDays": 0
+        },
+        "nutrients": {
+          "energyKcal": {
+            "inRangeDays": 0,
+            "eligibleDays": 0,
+            "rate": null,
+            "zeroTargetDays": 0
+          },
+          "proteinG": {
+            "inRangeDays": 0,
+            "eligibleDays": 0,
+            "rate": null,
+            "zeroTargetDays": 0
+          },
+          "fatG": {
+            "inRangeDays": 0,
+            "eligibleDays": 0,
+            "rate": null,
+            "zeroTargetDays": 0
+          },
+          "carbohydrateG": {
+            "inRangeDays": 0,
+            "eligibleDays": 0,
+            "rate": null,
+            "zeroTargetDays": 0
+          }
+        }
+      },
+      "today": {
+        "day": "2026-12-22",
+        "hasPlan": false,
+        "completeness": "no_plan",
+        "missingMeals": 0,
+        "targets": null,
+        "actual": null,
+        "nutrients": {
+          "energyKcal": {
+            "target": null,
+            "actual": null,
+            "difference": null,
+            "ratioPercent": null,
+            "inRange": null
+          },
+          "proteinG": {
+            "target": null,
+            "actual": null,
+            "difference": null,
+            "ratioPercent": null,
+            "inRange": null
+          },
+          "fatG": {
+            "target": null,
+            "actual": null,
+            "difference": null,
+            "ratioPercent": null,
+            "inRange": null
+          },
+          "carbohydrateG": {
+            "target": null,
+            "actual": null,
+            "difference": null,
+            "ratioPercent": null,
+            "inRange": null
+          }
+        }
+      },
+      "daily": [
+        {
+          "day": "2026-12-16",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        },
+        {
+          "day": "2026-12-17",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        },
+        {
+          "day": "2026-12-18",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        },
+        {
+          "day": "2026-12-19",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        },
+        {
+          "day": "2026-12-20",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        },
+        {
+          "day": "2026-12-21",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        },
+        {
+          "day": "2026-12-22",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        }
+      ]
+    }
+  },
+  "preview": {
+    "id": "8e2e7f74-2409-4bf6-9b5d-e15039e361b5",
+    "studentId": "6ca94ee1-115e-480a-bcd2-109e8a3abb96",
+    "relationshipId": "6d6e6ef2-8730-417b-be55-874ab12522d9",
+    "state": "preview",
+    "payload": {
+      "progress": {
+        "period": {
+          "days": 7,
+          "start": "2026-12-16",
+          "end": "2026-12-22",
+          "endedThrough": "2026-12-21"
+        },
+        "training": {
+          "ended": {
+            "plan": {
+              "scheduled": 0,
+              "completed": 0,
+              "partial": 0,
+              "skipped": 0,
+              "missed": 0,
+              "unfinished": 0,
+              "completionRate": null,
+              "streak": 0
+            },
+            "actual": {
+              "workoutCount": 0,
+              "activeDays": 0,
+              "savedSets": 0,
+              "volumeKg": 0.0,
+              "weightedReps": 0,
+              "bodyweightReps": 0,
+              "timedSeconds": 0
+            }
+          },
+          "today": {
+            "plan": {
+              "scheduled": 0,
+              "completed": 0,
+              "partial": 0,
+              "skipped": 0,
+              "missed": 0,
+              "unfinished": 0,
+              "completionRate": null,
+              "streak": 0
+            },
+            "actual": {
+              "workoutCount": 0,
+              "activeDays": 0,
+              "savedSets": 0,
+              "volumeKg": 0.0,
+              "weightedReps": 0,
+              "bodyweightReps": 0,
+              "timedSeconds": 0
+            }
+          },
+          "daily": [
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-16"
+            },
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-17"
+            },
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-18"
+            },
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-19"
+            },
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-20"
+            },
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-21"
+            },
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-22"
+            }
+          ]
+        },
+        "nutrition": {
+          "ended": {
+            "recordCompleteness": {
+              "completeDays": 0,
+              "scheduledDays": 0,
+              "rate": null,
+              "missingDays": 0,
+              "partialDays": 0,
+              "unconfirmedDays": 0
+            },
+            "nutrients": {
+              "fatG": {
+                "inRangeDays": 0,
+                "eligibleDays": 0,
+                "rate": null,
+                "zeroTargetDays": 0
+              },
+              "proteinG": {
+                "inRangeDays": 0,
+                "eligibleDays": 0,
+                "rate": null,
+                "zeroTargetDays": 0
+              },
+              "energyKcal": {
+                "inRangeDays": 0,
+                "eligibleDays": 0,
+                "rate": null,
+                "zeroTargetDays": 0
+              },
+              "carbohydrateG": {
+                "inRangeDays": 0,
+                "eligibleDays": 0,
+                "rate": null,
+                "zeroTargetDays": 0
+              }
+            }
+          },
+          "today": {
+            "day": "2026-12-22",
+            "hasPlan": false,
+            "completeness": "no_plan",
+            "missingMeals": 0,
+            "targets": null,
+            "actual": null,
+            "nutrients": {
+              "fatG": {
+                "target": null,
+                "actual": null,
+                "difference": null,
+                "ratioPercent": null,
+                "inRange": null
+              },
+              "proteinG": {
+                "target": null,
+                "actual": null,
+                "difference": null,
+                "ratioPercent": null,
+                "inRange": null
+              },
+              "energyKcal": {
+                "target": null,
+                "actual": null,
+                "difference": null,
+                "ratioPercent": null,
+                "inRange": null
+              },
+              "carbohydrateG": {
+                "target": null,
+                "actual": null,
+                "difference": null,
+                "ratioPercent": null,
+                "inRange": null
+              }
+            }
+          },
+          "daily": [
+            {
+              "day": "2026-12-16",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            },
+            {
+              "day": "2026-12-17",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            },
+            {
+              "day": "2026-12-18",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            },
+            {
+              "day": "2026-12-19",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            },
+            {
+              "day": "2026-12-20",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            },
+            {
+              "day": "2026-12-21",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            },
+            {
+              "day": "2026-12-22",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            }
+          ]
+        }
+      },
+      "goals": [],
+      "samples": {
+        "includesToday": true,
+        "trainingDaysWithValidSets": 0,
+        "nutritionDaysWithActual": 0,
+        "completeNutritionDays": 0
+      },
+      "missing": {
+        "trainingDaysWithoutValidSets": [
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22"
+        ],
+        "nutritionDaysWithoutActual": [
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22"
+        ],
+        "goalUnavailable": true,
+        "note": "无有效记录不等于未训练或未进食。无计划不计完成率；未确认齐全不计营养达标率。今天单列，不纳入历史比率。"
+      }
+    },
+    "configured": true,
+    "mode": null,
+    "dataConsent": null,
+    "proposal": null,
+    "problem": null,
+    "model": null,
+    "usage": null,
+    "createdAt": "2026-12-22T12:10:25.355374Z",
+    "conflicts": []
+  },
+  "ready": {
+    "id": "8e2e7f74-2409-4bf6-9b5d-e15039e361b5",
+    "studentId": "6ca94ee1-115e-480a-bcd2-109e8a3abb96",
+    "relationshipId": "6d6e6ef2-8730-417b-be55-874ab12522d9",
+    "state": "ready",
+    "payload": {
+      "progress": {
+        "period": {
+          "days": 7,
+          "start": "2026-12-16",
+          "end": "2026-12-22",
+          "endedThrough": "2026-12-21"
+        },
+        "training": {
+          "ended": {
+            "plan": {
+              "scheduled": 0,
+              "completed": 0,
+              "partial": 0,
+              "skipped": 0,
+              "missed": 0,
+              "unfinished": 0,
+              "completionRate": null,
+              "streak": 0
+            },
+            "actual": {
+              "workoutCount": 0,
+              "activeDays": 0,
+              "savedSets": 0,
+              "volumeKg": 0.0,
+              "weightedReps": 0,
+              "bodyweightReps": 0,
+              "timedSeconds": 0
+            }
+          },
+          "today": {
+            "plan": {
+              "scheduled": 0,
+              "completed": 0,
+              "partial": 0,
+              "skipped": 0,
+              "missed": 0,
+              "unfinished": 0,
+              "completionRate": null,
+              "streak": 0
+            },
+            "actual": {
+              "workoutCount": 0,
+              "activeDays": 0,
+              "savedSets": 0,
+              "volumeKg": 0.0,
+              "weightedReps": 0,
+              "bodyweightReps": 0,
+              "timedSeconds": 0
+            }
+          },
+          "daily": [
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-16"
+            },
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-17"
+            },
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-18"
+            },
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-19"
+            },
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-20"
+            },
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-21"
+            },
+            {
+              "plan": {
+                "scheduled": 0,
+                "completed": 0,
+                "partial": 0,
+                "skipped": 0,
+                "missed": 0,
+                "unfinished": 0,
+                "completionRate": null,
+                "streak": 0
+              },
+              "actual": {
+                "workoutCount": 0,
+                "activeDays": 0,
+                "savedSets": 0,
+                "volumeKg": 0.0,
+                "weightedReps": 0,
+                "bodyweightReps": 0,
+                "timedSeconds": 0
+              },
+              "day": "2026-12-22"
+            }
+          ]
+        },
+        "nutrition": {
+          "ended": {
+            "recordCompleteness": {
+              "completeDays": 0,
+              "scheduledDays": 0,
+              "rate": null,
+              "missingDays": 0,
+              "partialDays": 0,
+              "unconfirmedDays": 0
+            },
+            "nutrients": {
+              "fatG": {
+                "inRangeDays": 0,
+                "eligibleDays": 0,
+                "rate": null,
+                "zeroTargetDays": 0
+              },
+              "proteinG": {
+                "inRangeDays": 0,
+                "eligibleDays": 0,
+                "rate": null,
+                "zeroTargetDays": 0
+              },
+              "energyKcal": {
+                "inRangeDays": 0,
+                "eligibleDays": 0,
+                "rate": null,
+                "zeroTargetDays": 0
+              },
+              "carbohydrateG": {
+                "inRangeDays": 0,
+                "eligibleDays": 0,
+                "rate": null,
+                "zeroTargetDays": 0
+              }
+            }
+          },
+          "today": {
+            "day": "2026-12-22",
+            "hasPlan": false,
+            "completeness": "no_plan",
+            "missingMeals": 0,
+            "targets": null,
+            "actual": null,
+            "nutrients": {
+              "fatG": {
+                "target": null,
+                "actual": null,
+                "difference": null,
+                "ratioPercent": null,
+                "inRange": null
+              },
+              "proteinG": {
+                "target": null,
+                "actual": null,
+                "difference": null,
+                "ratioPercent": null,
+                "inRange": null
+              },
+              "energyKcal": {
+                "target": null,
+                "actual": null,
+                "difference": null,
+                "ratioPercent": null,
+                "inRange": null
+              },
+              "carbohydrateG": {
+                "target": null,
+                "actual": null,
+                "difference": null,
+                "ratioPercent": null,
+                "inRange": null
+              }
+            }
+          },
+          "daily": [
+            {
+              "day": "2026-12-16",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            },
+            {
+              "day": "2026-12-17",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            },
+            {
+              "day": "2026-12-18",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            },
+            {
+              "day": "2026-12-19",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            },
+            {
+              "day": "2026-12-20",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            },
+            {
+              "day": "2026-12-21",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            },
+            {
+              "day": "2026-12-22",
+              "hasPlan": false,
+              "completeness": "no_plan",
+              "missingMeals": 0,
+              "targets": null,
+              "actual": null,
+              "nutrients": {
+                "fatG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "proteinG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "energyKcal": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                },
+                "carbohydrateG": {
+                  "target": null,
+                  "actual": null,
+                  "difference": null,
+                  "ratioPercent": null,
+                  "inRange": null
+                }
+              }
+            }
+          ]
+        }
+      },
+      "goals": [],
+      "samples": {
+        "includesToday": true,
+        "trainingDaysWithValidSets": 0,
+        "nutritionDaysWithActual": 0,
+        "completeNutritionDays": 0
+      },
+      "missing": {
+        "trainingDaysWithoutValidSets": [
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22"
+        ],
+        "nutritionDaysWithoutActual": [
+          "2026-12-16",
+          "2026-12-17",
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-21",
+          "2026-12-22"
+        ],
+        "goalUnavailable": true,
+        "note": "无有效记录不等于未训练或未进食。无计划不计完成率；未确认齐全不计营养达标率。今天单列，不纳入历史比率。"
+      }
+    },
+    "configured": true,
+    "mode": "sample",
+    "dataConsent": "fictional",
+    "proposal": {
+      "summary": "演示样例，非真实模型。仅示范依据核对和转草稿，不判断训练或饮食效果。",
+      "findings": [
+        {
+          "basisKey": "samples",
+          "text": "请核对下方有效样本数；无记录不能等同未执行。"
+        },
+        {
+          "basisKey": "missing",
+          "text": "先核实缺失日期、未确认营养及无阶段目标，不能推断为零。"
+        }
+      ],
+      "adjustments": [
+        {
+          "kind": "training",
+          "instruction": "先与学员核实缺失训练样本及当前条件，再安排新的训练草稿；不得自动增加负荷。",
+          "basisKeys": ["samples", "missing"]
+        },
+        {
+          "kind": "nutrition",
+          "instruction": "先核实缺失饮食及过敏信息，再起草营养安排；不得把漏记当作未进食。",
+          "basisKeys": ["samples", "missing"]
+        }
+      ],
+      "unresolvedIssues": []
+    },
+    "problem": null,
+    "model": "prebuilt-sample",
+    "usage": null,
+    "createdAt": "2026-12-22T12:10:25.355374Z",
+    "conflicts": []
+  },
+  "draft": {
+    "id": "d044849d-c728-4e77-b66b-930d139d5992",
+    "studentId": "6ca94ee1-115e-480a-bcd2-109e8a3abb96",
+    "createdAt": "2026-12-22T12:10:25.660158Z",
+    "resourceWarnings": [],
+    "publishedVersionId": null,
+    "origin": {
+      "reviewId": "8e2e7f74-2409-4bf6-9b5d-e15039e361b5",
+      "adjustmentIndex": 0,
+      "instruction": "先与学员核实缺失训练样本及当前条件，再安排新的训练草稿；不得自动增加负荷。",
+      "periodStart": "2026-12-16",
+      "periodEnd": "2026-12-22",
+      "mode": "sample",
+      "model": "prebuilt-sample"
+    },
+    "relationshipId": "6d6e6ef2-8730-417b-be55-874ab12522d9",
+    "name": "阶段复盘调整（待审核）",
+    "startsOn": null,
+    "endsOn": null,
+    "kind": "training",
+    "content": {
+      "sessions": []
+    },
+    "revision": 1,
+    "exerciseReferences": []
+  },
+  "otherStudentId": "f5bdb602-a1b7-4af2-aa73-dbb268a30de6",
+  "otherRelationship": {
+    "id": "7ceac5a2-1a34-4cf8-934a-fd01856dda7b",
+    "coachId": "cc52e4be-73b7-4752-9ea4-8be448869765",
+    "studentId": "f5bdb602-a1b7-4af2-aa73-dbb268a30de6",
+    "startedAt": "2026-12-22T12:10:26.002079Z",
+    "endedAt": null,
+    "endedBy": null,
+    "coachDisplayName": "教练"
+  },
+  "otherReport": {
+    "period": {
+      "days": 7,
+      "start": "2026-12-16",
+      "end": "2026-12-22",
+      "endedThrough": "2026-12-21"
+    },
+    "training": {
+      "ended": {
+        "plan": {
+          "scheduled": 0,
+          "completed": 0,
+          "partial": 0,
+          "skipped": 0,
+          "missed": 0,
+          "unfinished": 0,
+          "completionRate": null,
+          "streak": 0
+        },
+        "actual": {
+          "workoutCount": 0,
+          "activeDays": 0,
+          "savedSets": 0,
+          "volumeKg": 0.0,
+          "weightedReps": 0,
+          "bodyweightReps": 0,
+          "timedSeconds": 0
+        }
+      },
+      "today": {
+        "plan": {
+          "scheduled": 0,
+          "completed": 0,
+          "partial": 0,
+          "skipped": 0,
+          "missed": 0,
+          "unfinished": 0,
+          "completionRate": null,
+          "streak": 0
+        },
+        "actual": {
+          "workoutCount": 0,
+          "activeDays": 0,
+          "savedSets": 0,
+          "volumeKg": 0.0,
+          "weightedReps": 0,
+          "bodyweightReps": 0,
+          "timedSeconds": 0
+        }
+      },
+      "daily": [
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-16"
+        },
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-17"
+        },
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-18"
+        },
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-19"
+        },
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-20"
+        },
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-21"
+        },
+        {
+          "plan": {
+            "scheduled": 0,
+            "completed": 0,
+            "partial": 0,
+            "skipped": 0,
+            "missed": 0,
+            "unfinished": 0,
+            "completionRate": null,
+            "streak": 0
+          },
+          "actual": {
+            "workoutCount": 0,
+            "activeDays": 0,
+            "savedSets": 0,
+            "volumeKg": 0.0,
+            "weightedReps": 0,
+            "bodyweightReps": 0,
+            "timedSeconds": 0
+          },
+          "day": "2026-12-22"
+        }
+      ]
+    },
+    "nutrition": {
+      "ended": {
+        "recordCompleteness": {
+          "completeDays": 0,
+          "scheduledDays": 0,
+          "rate": null,
+          "missingDays": 0,
+          "partialDays": 0,
+          "unconfirmedDays": 0
+        },
+        "nutrients": {
+          "energyKcal": {
+            "inRangeDays": 0,
+            "eligibleDays": 0,
+            "rate": null,
+            "zeroTargetDays": 0
+          },
+          "proteinG": {
+            "inRangeDays": 0,
+            "eligibleDays": 0,
+            "rate": null,
+            "zeroTargetDays": 0
+          },
+          "fatG": {
+            "inRangeDays": 0,
+            "eligibleDays": 0,
+            "rate": null,
+            "zeroTargetDays": 0
+          },
+          "carbohydrateG": {
+            "inRangeDays": 0,
+            "eligibleDays": 0,
+            "rate": null,
+            "zeroTargetDays": 0
+          }
+        }
+      },
+      "today": {
+        "day": "2026-12-22",
+        "hasPlan": false,
+        "completeness": "no_plan",
+        "missingMeals": 0,
+        "targets": null,
+        "actual": null,
+        "nutrients": {
+          "energyKcal": {
+            "target": null,
+            "actual": null,
+            "difference": null,
+            "ratioPercent": null,
+            "inRange": null
+          },
+          "proteinG": {
+            "target": null,
+            "actual": null,
+            "difference": null,
+            "ratioPercent": null,
+            "inRange": null
+          },
+          "fatG": {
+            "target": null,
+            "actual": null,
+            "difference": null,
+            "ratioPercent": null,
+            "inRange": null
+          },
+          "carbohydrateG": {
+            "target": null,
+            "actual": null,
+            "difference": null,
+            "ratioPercent": null,
+            "inRange": null
+          }
+        }
+      },
+      "daily": [
+        {
+          "day": "2026-12-16",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        },
+        {
+          "day": "2026-12-17",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        },
+        {
+          "day": "2026-12-18",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        },
+        {
+          "day": "2026-12-19",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        },
+        {
+          "day": "2026-12-20",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        },
+        {
+          "day": "2026-12-21",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        },
+        {
+          "day": "2026-12-22",
+          "hasPlan": false,
+          "completeness": "no_plan",
+          "missingMeals": 0,
+          "targets": null,
+          "actual": null,
+          "nutrients": {
+            "energyKcal": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "proteinG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "fatG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            },
+            "carbohydrateG": {
+              "target": null,
+              "actual": null,
+              "difference": null,
+              "ratioPercent": null,
+              "inRange": null
+            }
+          }
+        }
+      ]
+    }
+  }
+}

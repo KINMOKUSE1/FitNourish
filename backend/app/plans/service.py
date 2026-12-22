@@ -61,6 +61,7 @@ def view(row, db):
     )
     return {
         "id": row.id,
+        "origin": row.origin,
         "publishedVersionId": db.scalar(
             select(PlanVersion.id).where(PlanVersion.draft_id == row.id)
         ),
@@ -130,3 +131,30 @@ def require_editable(db, row):
         is not None
     ):
         raise HTTPException(409, "DRAFT_DELIVERED")
+
+
+def review_draft(db, author_id, origin_key):
+    row = db.scalar(
+        select(PlanDraft).where(
+            PlanDraft.author_id == author_id, PlanDraft.origin.contains(origin_key)
+        )
+    )
+    if row is not None and row.discarded_at is not None:
+        raise HTTPException(409, "RESOURCE_ARCHIVED")
+    return row
+
+
+def new_review_draft(db, relation, kind, origin):
+    """Create an empty private draft; the caller owns the student lock and commit."""
+    row = PlanDraft(
+        student_id=relation.student_id,
+        author_id=relation.coach_id,
+        relationship_id=relation.id,
+        kind=kind,
+        name="阶段复盘调整（待审核）",
+        origin=origin,
+        content={"sessions": []} if kind == "training" else {"days": []},
+    )
+    db.add(row)
+    db.flush()
+    return row

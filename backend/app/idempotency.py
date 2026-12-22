@@ -14,6 +14,9 @@ from app.relations.models import RequestReceipt
 OptionalKey = Annotated[
     str | None, Header(alias="Idempotency-Key", min_length=1, max_length=200)
 ]
+RequiredKey = Annotated[
+    str, Header(alias="Idempotency-Key", min_length=1, max_length=200)
+]
 
 
 @dataclass(frozen=True)

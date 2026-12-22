@@ -15,12 +15,6 @@ class ProviderFailure(Exception):
 
 
 async def generate(payload):
-    settings = Settings()
-    if (
-        not settings.deepseek_api_key
-        or not settings.deepseek_api_key.get_secret_value()
-    ):
-        raise ProviderFailure("AI_NOT_CONFIGURED", "尚未配置模型凭据，可继续手工编辑。")
     schema = TrainingProposal if payload["kind"] == "training" else NutritionProposal
     system = (
         "你是教练的训练与营养草稿助手，只输出符合所给Schema的json对象。"
@@ -36,6 +30,16 @@ async def generate(payload):
         "日期必须使用实际输入和教练要求，上述仅为结构示例。Schema: "
         + json.dumps(schema.model_json_schema(), ensure_ascii=False)
     )
+    return await request_json(payload, proposal_adapter, system)
+
+
+async def request_json(payload, adapter, system):
+    settings = Settings()
+    if (
+        not settings.deepseek_api_key
+        or not settings.deepseek_api_key.get_secret_value()
+    ):
+        raise ProviderFailure("AI_NOT_CONFIGURED", "尚未配置模型凭据，可继续手工编辑。")
     try:
         async with AsyncOpenAI(
             api_key=settings.deepseek_api_key.get_secret_value(),
@@ -69,7 +73,7 @@ async def generate(payload):
             or not choice.message.content.strip()
         ):
             raise ValueError
-        proposal = proposal_adapter.validate_json(choice.message.content)
+        proposal = adapter.validate_json(choice.message.content)
         if not response.model or len(response.model) > 200:
             raise ValueError
         usage = response.usage

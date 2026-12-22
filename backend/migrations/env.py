@@ -2,6 +2,7 @@ from alembic import context
 from sqlalchemy import create_engine
 
 from app.ai import models as ai_models  # noqa: F401
+from app.ai.stages import models as stage_models  # noqa: F401
 from app.avatars import models as avatar_models  # noqa: F401
 from app.config import Settings
 from app.library import models as library_models  # noqa: F401

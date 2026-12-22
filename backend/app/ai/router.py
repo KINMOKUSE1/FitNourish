@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Header, Security
+from fastapi import APIRouter, Security
 from starlette.concurrency import run_in_threadpool
 
 from app.ai import provider, service
@@ -10,13 +10,13 @@ from app.ai.models import AIReview
 from app.ai.schemas import AIDecision, AIInput, AIInputPreview, AIReviewView, GenerateAI
 from app.auth import DB, WRITE, error_responses, session_cookie
 from app.config import Settings
+from app.idempotency import RequiredKey
 from app.plans.service import access, require_editable
 
 router = APIRouter(
     prefix="/api/v1", responses=error_responses(401, 403, 404, 409, 422, 503)
 )
 Token = Annotated[str | None, Security(session_cookie)]
-Key = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=200)]
 
 
 @router.post(
@@ -57,7 +57,7 @@ def preview_input(draftId: UUID, body: AIInput, db: DB, token: Token = None):
     dependencies=WRITE,
 )
 async def generate(
-    previewId: UUID, body: GenerateAI, db: DB, key: Key, token: Token = None
+    previewId: UUID, body: GenerateAI, db: DB, key: RequiredKey, token: Token = None
 ):
     prepared = await run_in_threadpool(
         service.begin_generation, db, token, previewId, body, key
