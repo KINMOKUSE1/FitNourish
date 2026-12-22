@@ -122,6 +122,7 @@ def test_disable_revokes_all_sessions_and_restore_requires_fresh_login(admin):
         assert login(first, member["email"]).status_code == 200
         assert login(other, member["email"]).status_code == 200
         old_cookie = first.cookies.get("fn_session")
+        assert old_cookie is not None
         path = f"/api/v1/admin/accounts/{member['id']}/status"
         disabled = admin.patch(path, json={"disabled": True})
         assert disabled.status_code == 200

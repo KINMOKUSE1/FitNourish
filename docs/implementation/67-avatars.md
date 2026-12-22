@@ -27,3 +27,5 @@
 完整后端139、前端78、真实Chrome26及CI辅助10项通过，无跳过、零重试。Ruff、Pyright、ESLint、前端与E2E类型、生产构建、全新库迁移至0026、模型无漂移和运行时93操作契约一致通过。既有TestClient弃用与构建包体积告警保留，未掩盖。独立CI结果记录在任务Issue。未创建PR或部署；既有研究文件、旧分支及工作树全部保留。
 
 首次Ubuntu CI 50997941065的后端为138通过、1失败：配置目录为文件时，Linux清理不存在的子路径抛出NotADirectoryError，掩盖了写入失败的503；Windows未出现同样行为。修复为失败清理不覆盖原存储错误，仍拒绝本次写入且不登记新元数据。复用原公开HTTP故障用例，不放宽503断言；随后独立复验记录在Issue。
+
+修复后的[独立Ubuntu完整CI 51000369195](https://github.com/KINMOKUSE1/FitNourish/actions/runs/51000369195)全部通过，任务已验收关闭。

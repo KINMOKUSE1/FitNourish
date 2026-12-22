@@ -1,4 +1,5 @@
 import { draftQuery } from "../private-queries";
+import { AIPanel } from "../ai/Panel";
 import { useState } from "react";
 import {
   useInfiniteQuery,
@@ -289,6 +290,17 @@ function DraftEditor({
           <Button>保存草稿</Button>
         </fieldset>
       </form>
+      {!locked && (
+        <AIPanel
+          draft={baseline}
+          dirty={dirty}
+          disabled={busy || isSubmitting || mismatch}
+          replaceVersionId={replaceVersionId}
+          adopt={adopt}
+          lockEditor={setBusy}
+          unavailable={unavailable}
+        />
+      )}
       {!locked && (
         <>
           <Button

@@ -10,6 +10,15 @@ export class ApiFailure extends Error {
     const text: Record<string, string> = {
       REVISION_CONFLICT:
         "数据已有新的版本。输入已保留，请重新载入已保存版本后核对。",
+      AI_NOT_CONFIGURED:
+        "真实模型凭据尚未配置，可以手工继续或显式选择演示样例。",
+      AI_PREVIEW_EXPIRED: "这次AI预览已过期，原草稿保留，请重新预览。",
+      AI_INPUT_CHANGED: "生成依据已有更新，原草稿保留，请重新预览后再生成。",
+      AI_ALREADY_GENERATED: "这次预览已提交，请刷新建议状态，避免重复生成。",
+      AI_REVIEW_REQUIRED: "请先审核日期、计量、资源与限制，再明确采纳。",
+      AI_CONTENT_CONFLICT:
+        "建议仍有未解决的冲突，原草稿保留，请核对后重新生成。",
+      AI_RESULT_NOT_READY: "这条建议当前不能执行该操作，请刷新建议状态。",
       RESOURCE_NOT_FOUND: "内容不存在或已无权访问。",
       RELATIONSHIP_CHANGED: "指导关系已经变化，请从学员名单重新进入。",
       RELATIONSHIP_ENDED:

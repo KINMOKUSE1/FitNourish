@@ -56,6 +56,7 @@ def test_logout_is_idempotent_and_replayed_cookie_is_rejected():
             json={"email": email, "password": "secret", "remember": True},
         )
         cookie = client.cookies.get("fn_session")
+        assert cookie is not None
         response = client.delete("/api/v1/sessions/current")
         assert response.status_code == 204
         assert response.content == b""
@@ -80,6 +81,7 @@ def test_password_change_revokes_all_sessions_and_requires_new_password():
         first.post("/api/v1/sessions", json=credentials)
         second.post("/api/v1/sessions", json=credentials)
         old_cookie = first.cookies.get("fn_session")
+        assert old_cookie is not None
         assert (
             first.put(
                 "/api/v1/me/password",

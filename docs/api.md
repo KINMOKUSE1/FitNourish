@@ -1,6 +1,6 @@
 # HTTP 接口设计
 
-**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48–#61 的账号、管理员维护、指导关系、档案、测量、阶段目标、公共库、草稿模板、交付变更、实绩、反馈与进度接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；另已实现 #62 照片接口，其余接口仍为待实现的设计草案。
+**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48–#61 的账号、管理员维护、指导关系、档案、测量、阶段目标、公共库、草稿模板、交付变更、实绩、反馈与进度接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；另已实现 #62 照片、#63 AI草稿及#67头像接口，其余接口仍为待实现的设计草案。
 
 - [OpenAPI 核心契约](openapi-core.yaml)覆盖 18 个操作，给出字段、类型、鉴权、请求头、响应与错误。表中以 **★** 标明。没有星号的操作仅确定资源、行为和责任，详细载荷留在相应任务实施前评审。
 - 前端按 [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0.html) 的 operationId 和公开字段消费接口。正式实现后以 FastAPI 导出物为唯一机器契约，逐项对照本草案再退役，避免两处独立维护。领域规则见[系统架构](architecture.md)和[数据库约束](database.md)。
@@ -34,6 +34,12 @@
 `GET /students/{studentId}/progress?days=7|30` 返回包含今天的区间、已结束日训练与营养统计、今天及每日明细。北京时间业务日期由服务端决定；无分母时比率为空。训练的计划完成与实际组量分开，营养按确认完整且正目标计算90%—110%达标，保留未舍入精度。
 
 `GET /students/{studentId}/meals` 及已有 workouts 使用实际日期降序游标；workouts 可传 exerciseId 筛选含指定稳定动作标识的训练。旧教练失权，新教练只见历史实绩，不含旧计划目标或分母。当前共88个公开操作，完整证据见 [#61 实施记录](implementation/61-progress.md)。
+
+## 已实现的AI草稿审核
+
+`POST /drafts/{draftId}/ai-previews` 接收所见draftRevision、允许使用的resourceVersionIds、instruction、riskReview及可选replaceVersionId，返回缺项／冲突和实际最小发送内容。有效预览保存10分钟。`POST /ai-previews/{previewId}/generate` 必须显式给出live／sample、fictional／authorized资料授权及幂等键。网络等待不占用数据库事务，同键重试返回原状态。
+
+`GET /ai-reviews/{reviewId}` 返回独立保存的来源、供应商模型、用量、待审内容和最新冲突。`POST /ai-reviews/{reviewId}/decision` 拒绝保持原稿；采纳须提供所见草稿修订和明确的safetyConfirmed，再核对原输入与领域约束，只更新私人草稿。解绑后旧结果失权。当前共97个公开操作，详细证据见 [#63 实施记录](implementation/63-ai-drafts.md)。正式字段以导出契约为准。
 
 ## 已实现的可选头像
 
@@ -120,7 +126,7 @@
 
 | 任务 | 方法及路径 | 输入与结果 |
 | --- | --- | --- |
-| [起草与修改](https://github.com/KINMOKUSE1/FitNourish/issues/63) · AC-5、18、19、22 | POST /students/{id}/ai-previews、POST /students/{id}/ai-runs、GET /ai-runs/{id} | 预览字段、时间范围和模式后请求生成。返回 mode、依据、候选内容、警告和原修订号。超时不改变草稿 |
+| [起草与修改](https://github.com/KINMOKUSE1/FitNourish/issues/63) · AC-5、18、19、22 | POST /drafts/{draftId}/ai-previews、POST /ai-previews/{previewId}/generate、GET /ai-reviews/{reviewId}、POST /ai-reviews/{reviewId}/decision | 预览字段、时间范围和模式后请求生成。返回 mode、依据、候选内容、警告和原修订号。超时不改变草稿 |
 | [阶段复盘](https://github.com/KINMOKUSE1/FitNourish/issues/64) · AC-19、22 | POST /ai-runs/{id}/apply | 仅在教练确认、关系与修订未变时接受差异或生成新草稿。不得执行交付。阶段总结附样本数、日期与缺项 |
 | [集成验收](https://github.com/KINMOKUSE1/FitNourish/issues/65) · AC-20 至 AC-23 | 复用所有公开操作 | 用不同账号直接请求相同对象，检查不可见对象、撤权后缓存、真实模型与样例、重复提交和北京时间跨日。无绕过权限的演示专用接口 |
 

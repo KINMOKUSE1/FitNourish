@@ -26,7 +26,7 @@ from app.plans.delivery_service import (
 )
 from app.plans.models import DeliveryPreview
 from app.plans.nutrition_models import MealSlot, NutritionDay
-from app.plans.preview import preview_state
+from app.plans.preview_service import preview_state
 from app.plans.schedule import planned_workouts
 from app.plans.schemas import (
     CalendarView,
