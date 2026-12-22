@@ -3,12 +3,15 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Header, HTTPException, Query, Security
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.exc import IntegrityError
 
 from app.auth import DB, WRITE, error_responses, session_cookie
 from app.idempotency import Intent
+from app.meals.models import MealLog
+from app.meals.service import calendar_totals as nutrition_calendar_totals
+from app.meals.service import day_view as nutrition_recording_day
 from app.pagination import Cursor, Limit, page
 from app.plans import nutrition, training
 from app.plans.delivery_models import (
@@ -23,7 +26,7 @@ from app.plans.delivery_service import (
     workout_views,
 )
 from app.plans.models import DeliveryPreview
-from app.plans.nutrition_models import NutritionDay
+from app.plans.nutrition_models import MealSlot, NutritionDay
 from app.plans.preview import preview_state
 from app.plans.schemas import (
     CalendarView,
@@ -33,6 +36,8 @@ from app.plans.schemas import (
 )
 from app.plans.service import access
 from app.student_access import subject
+from app.workouts.models import WorkoutLog
+from app.workouts.service import calendar_actuals, calendar_log_summaries
 
 router = APIRouter(prefix="/api/v1", responses=error_responses(401, 403, 404, 409, 422))
 Token = Annotated[str | None, Security(session_cookie)]
@@ -169,13 +174,18 @@ def calendar(
         raise HTTPException(422, "INVALID_CALENDAR_RANGE")
     statement = (
         select(WorkoutSlot)
-        .join(PlanWindow, WorkoutSlot.version_id == PlanWindow.version_id)
+        .outerjoin(PlanWindow, WorkoutSlot.version_id == PlanWindow.version_id)
         .join(PlanVersion, PlanVersion.id == WorkoutSlot.version_id)
         .where(
             WorkoutSlot.student_id == studentId,
             WorkoutSlot.day >= from_date,
             WorkoutSlot.day <= to,
-            PlanWindow.effective_days.contains(WorkoutSlot.day),
+            or_(
+                PlanWindow.effective_days.contains(WorkoutSlot.day),
+                select(WorkoutLog.id)
+                .where(WorkoutLog.slot_id == WorkoutSlot.id)
+                .exists(),
+            ),
         )
         .order_by(WorkoutSlot.day, WorkoutSlot.ordinal)
     )
@@ -183,6 +193,7 @@ def calendar(
         statement = statement.where(PlanVersion.relationship_id == relation.id)
     slots = list(db.scalars(statement))
     details = workout_views(db, slots)
+    actuals = calendar_actuals(db, [slot.id for slot in slots])
     items = {}
     for slot, detail in zip(slots, details, strict=True):
         key = (slot.day, slot.version_id)
@@ -195,15 +206,26 @@ def calendar(
                 "actual": None,
             }
         items[key]["workouts"].append(detail)
+        if slot.id in actuals:
+            items[key]["actual"] = [*(items[key]["actual"] or []), actuals[slot.id]]
     nutrition_query = (
         select(NutritionDay)
-        .join(PlanWindow, NutritionDay.version_id == PlanWindow.version_id)
+        .outerjoin(PlanWindow, NutritionDay.version_id == PlanWindow.version_id)
         .join(PlanVersion, PlanVersion.id == NutritionDay.version_id)
         .where(
             NutritionDay.student_id == studentId,
             NutritionDay.day >= from_date,
             NutritionDay.day <= to,
-            PlanWindow.effective_days.contains(NutritionDay.day),
+            or_(
+                PlanWindow.effective_days.contains(NutritionDay.day),
+                select(MealLog.id)
+                .join(MealSlot, MealLog.meal_slot_id == MealSlot.id)
+                .where(
+                    MealSlot.nutrition_day_id == NutritionDay.id,
+                    MealLog.removed_at.is_(None),
+                )
+                .exists(),
+            ),
         )
         .order_by(NutritionDay.day)
     )
@@ -213,16 +235,50 @@ def calendar(
         )
     days = list(db.scalars(nutrition_query))
     for day, detail in zip(days, nutrition.day_views(db, days), strict=True):
+        recorded = nutrition_recording_day(db, studentId, day.day, relation)
+        window = db.get(PlanWindow, day.version_id)
+        if window is None or not window.effective_days.contains(day.day):
+            retained_ids = set(
+                db.scalars(
+                    select(MealLog.meal_slot_id)
+                    .join(MealSlot, MealLog.meal_slot_id == MealSlot.id)
+                    .where(
+                        MealSlot.nutrition_day_id == day.id,
+                        MealLog.removed_at.is_(None),
+                    )
+                )
+            )
+            detail["meals"] = [
+                meal for meal in detail["meals"] if meal["id"] in retained_ids
+            ]
+            detail["planned"] = {
+                key: sum(meal["planned"][key] for meal in detail["meals"])
+                for key in nutrition.NUTRIENTS
+            }
         items[(day.day, day.version_id)] = {
             "kind": "nutrition",
             "day": day.day,
             "versionId": day.version_id,
             "nutrition": detail,
-            "actual": None,
+            "actual": {
+                "total": recorded["actual"],
+                "recordedMeals": sum(
+                    1 for meal in recorded["plannedMeals"] if meal["record"] is not None
+                )
+                + len(recorded["additionalRecords"]),
+                "missingMeals": len(recorded["missingMealIds"]),
+                "confirmed": recorded["confirmed"],
+            }
+            if recorded["actual"] is not None
+            else None,
         }
     return {
         "studentId": studentId,
         "items": sorted(
             items.values(), key=lambda item: (item["day"], item["kind"] != "training")
         ),
+        "actualWorkouts": calendar_log_summaries(
+            db, studentId, from_date, to, relation
+        ),
+        "actualNutrition": nutrition_calendar_totals(db, studentId, from_date, to),
     }

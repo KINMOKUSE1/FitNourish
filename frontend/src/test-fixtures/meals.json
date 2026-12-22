@@ -1,0 +1,602 @@
+{
+  "student": {
+    "id": "ff5d8e7c-4d6f-465c-8fb7-ec50e328d588",
+    "role": "student",
+    "email": "profile-6e0f1a85-e76a-423f-bc46-86cbab6fe848@example.com",
+    "mustChangePassword": false
+  },
+  "coach": {
+    "id": "9516eac6-c94b-4148-ba64-e157101f1e5a",
+    "role": "coach",
+    "email": "profile-71abbc91-64ff-4d9f-84ba-856f686a3916@example.com",
+    "mustChangePassword": false
+  },
+  "relationship": {
+    "id": "5550c2d8-b621-4580-9e60-846916e69abe",
+    "coachId": "9516eac6-c94b-4148-ba64-e157101f1e5a",
+    "studentId": "ff5d8e7c-4d6f-465c-8fb7-ec50e328d588",
+    "startedAt": "2026-12-21T18:00:15.298495Z",
+    "endedAt": null,
+    "endedBy": null,
+    "coachDisplayName": "教练"
+  },
+  "initial": {
+    "day": "2026-12-22",
+    "targets": {
+      "energyKcal": 300.0,
+      "proteinG": 20.0,
+      "fatG": 10.0,
+      "carbohydrateG": 50.0
+    },
+    "plannedMeals": [
+      {
+        "slot": {
+          "id": "46b69b6e-6da7-457e-b7b5-3c8739748cca",
+          "ordinal": 1,
+          "name": "早餐",
+          "items": [
+            {
+              "id": "5c24c012-1271-437b-8774-d407b9aaa686",
+              "foodId": "56e0708f-b46b-43c5-88d4-052cd2c5deab",
+              "foodVersionId": "c469cfda-fab6-49ae-8808-e8ef84255310",
+              "name": "米饭-4058d3b6-b886-4d9c-a22c-9fd431ffba14",
+              "state": "raw",
+              "source": "自编教学样例，非真实营养建议",
+              "unit": "per_100g",
+              "per100g": {
+                "energyKcal": 120.0,
+                "proteinG": 5.0,
+                "fatG": 4.0,
+                "carbohydrateG": 16.0
+              },
+              "grams": 200.0,
+              "planned": {
+                "energyKcal": 240.0,
+                "proteinG": 10.0,
+                "fatG": 8.0,
+                "carbohydrateG": 32.0
+              }
+            }
+          ],
+          "planned": {
+            "energyKcal": 240.0,
+            "proteinG": 10.0,
+            "fatG": 8.0,
+            "carbohydrateG": 32.0
+          }
+        },
+        "recordId": null,
+        "revision": 0,
+        "record": null
+      }
+    ],
+    "additionalRecords": [],
+    "actual": null,
+    "difference": null,
+    "missingMealIds": [
+      "46b69b6e-6da7-457e-b7b5-3c8739748cca"
+    ],
+    "canConfirm": false,
+    "confirmed": false,
+    "basis": "77e2df0a59e2c2968feb1cdab1822d996f6f3ba610f94ac65b2d23326821a3f3"
+  },
+  "record150": {
+    "id": "944500dd-66e7-4604-bfcd-d2fb7c117dae",
+    "mealSlotId": "46b69b6e-6da7-457e-b7b5-3c8739748cca",
+    "eatenOn": "2026-12-22",
+    "name": "早餐",
+    "status": "recorded",
+    "revision": 1,
+    "items": [
+      {
+        "id": "08569a3f-5b9b-474e-94a9-5e51b1d4ac39",
+        "foodId": "56e0708f-b46b-43c5-88d4-052cd2c5deab",
+        "foodVersionId": "c469cfda-fab6-49ae-8808-e8ef84255310",
+        "name": "米饭-4058d3b6-b886-4d9c-a22c-9fd431ffba14",
+        "state": "raw",
+        "source": "自编教学样例，非真实营养建议",
+        "unit": "per_100g",
+        "grams": 150.0,
+        "per100g": {
+          "energyKcal": 120.0,
+          "proteinG": 5.0,
+          "fatG": 4.0,
+          "carbohydrateG": 16.0
+        },
+        "actual": {
+          "energyKcal": 180.0,
+          "proteinG": 7.5,
+          "fatG": 6.0,
+          "carbohydrateG": 24.0
+        }
+      }
+    ],
+    "actual": {
+      "energyKcal": 180.0,
+      "proteinG": 7.5,
+      "fatG": 6.0,
+      "carbohydrateG": 24.0
+    }
+  },
+  "day150": {
+    "day": "2026-12-22",
+    "targets": {
+      "energyKcal": 300.0,
+      "proteinG": 20.0,
+      "fatG": 10.0,
+      "carbohydrateG": 50.0
+    },
+    "plannedMeals": [
+      {
+        "slot": {
+          "id": "46b69b6e-6da7-457e-b7b5-3c8739748cca",
+          "ordinal": 1,
+          "name": "早餐",
+          "items": [
+            {
+              "id": "5c24c012-1271-437b-8774-d407b9aaa686",
+              "foodId": "56e0708f-b46b-43c5-88d4-052cd2c5deab",
+              "foodVersionId": "c469cfda-fab6-49ae-8808-e8ef84255310",
+              "name": "米饭-4058d3b6-b886-4d9c-a22c-9fd431ffba14",
+              "state": "raw",
+              "source": "自编教学样例，非真实营养建议",
+              "unit": "per_100g",
+              "per100g": {
+                "energyKcal": 120.0,
+                "proteinG": 5.0,
+                "fatG": 4.0,
+                "carbohydrateG": 16.0
+              },
+              "grams": 200.0,
+              "planned": {
+                "energyKcal": 240.0,
+                "proteinG": 10.0,
+                "fatG": 8.0,
+                "carbohydrateG": 32.0
+              }
+            }
+          ],
+          "planned": {
+            "energyKcal": 240.0,
+            "proteinG": 10.0,
+            "fatG": 8.0,
+            "carbohydrateG": 32.0
+          }
+        },
+        "recordId": "944500dd-66e7-4604-bfcd-d2fb7c117dae",
+        "revision": 1,
+        "record": {
+          "id": "944500dd-66e7-4604-bfcd-d2fb7c117dae",
+          "mealSlotId": "46b69b6e-6da7-457e-b7b5-3c8739748cca",
+          "eatenOn": "2026-12-22",
+          "name": "早餐",
+          "status": "recorded",
+          "revision": 1,
+          "items": [
+            {
+              "id": "08569a3f-5b9b-474e-94a9-5e51b1d4ac39",
+              "foodId": "56e0708f-b46b-43c5-88d4-052cd2c5deab",
+              "foodVersionId": "c469cfda-fab6-49ae-8808-e8ef84255310",
+              "name": "米饭-4058d3b6-b886-4d9c-a22c-9fd431ffba14",
+              "state": "raw",
+              "source": "自编教学样例，非真实营养建议",
+              "unit": "per_100g",
+              "grams": 150.0,
+              "per100g": {
+                "energyKcal": 120.0,
+                "proteinG": 5.0,
+                "fatG": 4.0,
+                "carbohydrateG": 16.0
+              },
+              "actual": {
+                "energyKcal": 180.0,
+                "proteinG": 7.5,
+                "fatG": 6.0,
+                "carbohydrateG": 24.0
+              }
+            }
+          ],
+          "actual": {
+            "energyKcal": 180.0,
+            "proteinG": 7.5,
+            "fatG": 6.0,
+            "carbohydrateG": 24.0
+          }
+        }
+      }
+    ],
+    "additionalRecords": [],
+    "actual": {
+      "energyKcal": 180.0,
+      "proteinG": 7.5,
+      "fatG": 6.0,
+      "carbohydrateG": 24.0
+    },
+    "difference": {
+      "energyKcal": -120.0,
+      "proteinG": -12.5,
+      "fatG": -4.0,
+      "carbohydrateG": -26.0
+    },
+    "missingMealIds": [],
+    "canConfirm": true,
+    "confirmed": false,
+    "basis": "253648d9d31969cc07c88fea0a7850c7cb76fcf69c5f74b2479cbc0908c474de"
+  },
+  "record100": {
+    "id": "944500dd-66e7-4604-bfcd-d2fb7c117dae",
+    "mealSlotId": "46b69b6e-6da7-457e-b7b5-3c8739748cca",
+    "eatenOn": "2026-12-22",
+    "name": "早餐",
+    "status": "recorded",
+    "revision": 2,
+    "items": [
+      {
+        "id": "108a1a52-d003-4579-865b-4d428a4a674c",
+        "foodId": "56e0708f-b46b-43c5-88d4-052cd2c5deab",
+        "foodVersionId": "c469cfda-fab6-49ae-8808-e8ef84255310",
+        "name": "米饭-4058d3b6-b886-4d9c-a22c-9fd431ffba14",
+        "state": "raw",
+        "source": "自编教学样例，非真实营养建议",
+        "unit": "per_100g",
+        "grams": 100.0,
+        "per100g": {
+          "energyKcal": 120.0,
+          "proteinG": 5.0,
+          "fatG": 4.0,
+          "carbohydrateG": 16.0
+        },
+        "actual": {
+          "energyKcal": 120.0,
+          "proteinG": 5.0,
+          "fatG": 4.0,
+          "carbohydrateG": 16.0
+        }
+      }
+    ],
+    "actual": {
+      "energyKcal": 120.0,
+      "proteinG": 5.0,
+      "fatG": 4.0,
+      "carbohydrateG": 16.0
+    }
+  },
+  "day100": {
+    "day": "2026-12-22",
+    "targets": {
+      "energyKcal": 300.0,
+      "proteinG": 20.0,
+      "fatG": 10.0,
+      "carbohydrateG": 50.0
+    },
+    "plannedMeals": [
+      {
+        "slot": {
+          "id": "46b69b6e-6da7-457e-b7b5-3c8739748cca",
+          "ordinal": 1,
+          "name": "早餐",
+          "items": [
+            {
+              "id": "5c24c012-1271-437b-8774-d407b9aaa686",
+              "foodId": "56e0708f-b46b-43c5-88d4-052cd2c5deab",
+              "foodVersionId": "c469cfda-fab6-49ae-8808-e8ef84255310",
+              "name": "米饭-4058d3b6-b886-4d9c-a22c-9fd431ffba14",
+              "state": "raw",
+              "source": "自编教学样例，非真实营养建议",
+              "unit": "per_100g",
+              "per100g": {
+                "energyKcal": 120.0,
+                "proteinG": 5.0,
+                "fatG": 4.0,
+                "carbohydrateG": 16.0
+              },
+              "grams": 200.0,
+              "planned": {
+                "energyKcal": 240.0,
+                "proteinG": 10.0,
+                "fatG": 8.0,
+                "carbohydrateG": 32.0
+              }
+            }
+          ],
+          "planned": {
+            "energyKcal": 240.0,
+            "proteinG": 10.0,
+            "fatG": 8.0,
+            "carbohydrateG": 32.0
+          }
+        },
+        "recordId": "944500dd-66e7-4604-bfcd-d2fb7c117dae",
+        "revision": 2,
+        "record": {
+          "id": "944500dd-66e7-4604-bfcd-d2fb7c117dae",
+          "mealSlotId": "46b69b6e-6da7-457e-b7b5-3c8739748cca",
+          "eatenOn": "2026-12-22",
+          "name": "早餐",
+          "status": "recorded",
+          "revision": 2,
+          "items": [
+            {
+              "id": "108a1a52-d003-4579-865b-4d428a4a674c",
+              "foodId": "56e0708f-b46b-43c5-88d4-052cd2c5deab",
+              "foodVersionId": "c469cfda-fab6-49ae-8808-e8ef84255310",
+              "name": "米饭-4058d3b6-b886-4d9c-a22c-9fd431ffba14",
+              "state": "raw",
+              "source": "自编教学样例，非真实营养建议",
+              "unit": "per_100g",
+              "grams": 100.0,
+              "per100g": {
+                "energyKcal": 120.0,
+                "proteinG": 5.0,
+                "fatG": 4.0,
+                "carbohydrateG": 16.0
+              },
+              "actual": {
+                "energyKcal": 120.0,
+                "proteinG": 5.0,
+                "fatG": 4.0,
+                "carbohydrateG": 16.0
+              }
+            }
+          ],
+          "actual": {
+            "energyKcal": 120.0,
+            "proteinG": 5.0,
+            "fatG": 4.0,
+            "carbohydrateG": 16.0
+          }
+        }
+      }
+    ],
+    "additionalRecords": [],
+    "actual": {
+      "energyKcal": 120.0,
+      "proteinG": 5.0,
+      "fatG": 4.0,
+      "carbohydrateG": 16.0
+    },
+    "difference": {
+      "energyKcal": -180.0,
+      "proteinG": -15.0,
+      "fatG": -6.0,
+      "carbohydrateG": -34.0
+    },
+    "missingMealIds": [],
+    "canConfirm": true,
+    "confirmed": false,
+    "basis": "b7dd8ddc8f71902d86c24ce5efc2579ae264482f9eb3d8917fe0bf0c51feeb17"
+  },
+  "confirmed": {
+    "day": "2026-12-22",
+    "targets": {
+      "energyKcal": 300.0,
+      "proteinG": 20.0,
+      "fatG": 10.0,
+      "carbohydrateG": 50.0
+    },
+    "plannedMeals": [
+      {
+        "slot": {
+          "id": "46b69b6e-6da7-457e-b7b5-3c8739748cca",
+          "ordinal": 1,
+          "name": "早餐",
+          "items": [
+            {
+              "id": "5c24c012-1271-437b-8774-d407b9aaa686",
+              "foodId": "56e0708f-b46b-43c5-88d4-052cd2c5deab",
+              "foodVersionId": "c469cfda-fab6-49ae-8808-e8ef84255310",
+              "name": "米饭-4058d3b6-b886-4d9c-a22c-9fd431ffba14",
+              "state": "raw",
+              "source": "自编教学样例，非真实营养建议",
+              "unit": "per_100g",
+              "per100g": {
+                "energyKcal": 120.0,
+                "proteinG": 5.0,
+                "fatG": 4.0,
+                "carbohydrateG": 16.0
+              },
+              "grams": 200.0,
+              "planned": {
+                "energyKcal": 240.0,
+                "proteinG": 10.0,
+                "fatG": 8.0,
+                "carbohydrateG": 32.0
+              }
+            }
+          ],
+          "planned": {
+            "energyKcal": 240.0,
+            "proteinG": 10.0,
+            "fatG": 8.0,
+            "carbohydrateG": 32.0
+          }
+        },
+        "recordId": "944500dd-66e7-4604-bfcd-d2fb7c117dae",
+        "revision": 2,
+        "record": {
+          "id": "944500dd-66e7-4604-bfcd-d2fb7c117dae",
+          "mealSlotId": "46b69b6e-6da7-457e-b7b5-3c8739748cca",
+          "eatenOn": "2026-12-22",
+          "name": "早餐",
+          "status": "recorded",
+          "revision": 2,
+          "items": [
+            {
+              "id": "108a1a52-d003-4579-865b-4d428a4a674c",
+              "foodId": "56e0708f-b46b-43c5-88d4-052cd2c5deab",
+              "foodVersionId": "c469cfda-fab6-49ae-8808-e8ef84255310",
+              "name": "米饭-4058d3b6-b886-4d9c-a22c-9fd431ffba14",
+              "state": "raw",
+              "source": "自编教学样例，非真实营养建议",
+              "unit": "per_100g",
+              "grams": 100.0,
+              "per100g": {
+                "energyKcal": 120.0,
+                "proteinG": 5.0,
+                "fatG": 4.0,
+                "carbohydrateG": 16.0
+              },
+              "actual": {
+                "energyKcal": 120.0,
+                "proteinG": 5.0,
+                "fatG": 4.0,
+                "carbohydrateG": 16.0
+              }
+            }
+          ],
+          "actual": {
+            "energyKcal": 120.0,
+            "proteinG": 5.0,
+            "fatG": 4.0,
+            "carbohydrateG": 16.0
+          }
+        }
+      }
+    ],
+    "additionalRecords": [],
+    "actual": {
+      "energyKcal": 120.0,
+      "proteinG": 5.0,
+      "fatG": 4.0,
+      "carbohydrateG": 16.0
+    },
+    "difference": {
+      "energyKcal": -180.0,
+      "proteinG": -15.0,
+      "fatG": -6.0,
+      "carbohydrateG": -34.0
+    },
+    "missingMealIds": [],
+    "canConfirm": true,
+    "confirmed": true,
+    "basis": "b7dd8ddc8f71902d86c24ce5efc2579ae264482f9eb3d8917fe0bf0c51feeb17"
+  },
+  "foods": {
+    "items": [
+      {
+        "id": "56e0708f-b46b-43c5-88d4-052cd2c5deab",
+        "versionId": "c469cfda-fab6-49ae-8808-e8ef84255310",
+        "revision": 1,
+        "enabled": true,
+        "createdAt": "2026-12-21T18:00:14.856091Z",
+        "name": "米饭-4058d3b6-b886-4d9c-a22c-9fd431ffba14",
+        "category": "主食",
+        "state": "raw",
+        "unit": "per_100g",
+        "energyKcal": 120.0,
+        "proteinG": 5.0,
+        "fatG": 4.0,
+        "carbohydrateG": 16.0,
+        "source": "自编教学样例，非真实营养建议",
+        "isDemo": true
+      }
+    ],
+    "nextCursor": null
+  },
+  "noPlan": {
+    "day": "2026-12-21",
+    "targets": null,
+    "plannedMeals": [],
+    "additionalRecords": [],
+    "actual": null,
+    "difference": null,
+    "missingMealIds": [],
+    "canConfirm": false,
+    "confirmed": false,
+    "basis": "dfd35de64b2f1c33e07c2273688bfcb57b10b5052254dac87b80e960797c9de8"
+  },
+  "extra": {
+    "id": "39dccd85-a5c8-40db-88ba-6c1d22aead46",
+    "mealSlotId": null,
+    "eatenOn": "2026-12-21",
+    "name": "加餐",
+    "status": "recorded",
+    "revision": 1,
+    "items": [
+      {
+        "id": "ab42e742-fcb3-4a19-9793-7b99a4bbbf76",
+        "foodId": "56e0708f-b46b-43c5-88d4-052cd2c5deab",
+        "foodVersionId": "c469cfda-fab6-49ae-8808-e8ef84255310",
+        "name": "米饭-4058d3b6-b886-4d9c-a22c-9fd431ffba14",
+        "state": "raw",
+        "source": "自编教学样例，非真实营养建议",
+        "unit": "per_100g",
+        "grams": 100.0,
+        "per100g": {
+          "energyKcal": 120.0,
+          "proteinG": 5.0,
+          "fatG": 4.0,
+          "carbohydrateG": 16.0
+        },
+        "actual": {
+          "energyKcal": 120.0,
+          "proteinG": 5.0,
+          "fatG": 4.0,
+          "carbohydrateG": 16.0
+        }
+      }
+    ],
+    "actual": {
+      "energyKcal": 120.0,
+      "proteinG": 5.0,
+      "fatG": 4.0,
+      "carbohydrateG": 16.0
+    }
+  },
+  "extraDay": {
+    "day": "2026-12-21",
+    "targets": null,
+    "plannedMeals": [],
+    "additionalRecords": [
+      {
+        "id": "39dccd85-a5c8-40db-88ba-6c1d22aead46",
+        "mealSlotId": null,
+        "eatenOn": "2026-12-21",
+        "name": "加餐",
+        "status": "recorded",
+        "revision": 1,
+        "items": [
+          {
+            "id": "ab42e742-fcb3-4a19-9793-7b99a4bbbf76",
+            "foodId": "56e0708f-b46b-43c5-88d4-052cd2c5deab",
+            "foodVersionId": "c469cfda-fab6-49ae-8808-e8ef84255310",
+            "name": "米饭-4058d3b6-b886-4d9c-a22c-9fd431ffba14",
+            "state": "raw",
+            "source": "自编教学样例，非真实营养建议",
+            "unit": "per_100g",
+            "grams": 100.0,
+            "per100g": {
+              "energyKcal": 120.0,
+              "proteinG": 5.0,
+              "fatG": 4.0,
+              "carbohydrateG": 16.0
+            },
+            "actual": {
+              "energyKcal": 120.0,
+              "proteinG": 5.0,
+              "fatG": 4.0,
+              "carbohydrateG": 16.0
+            }
+          }
+        ],
+        "actual": {
+          "energyKcal": 120.0,
+          "proteinG": 5.0,
+          "fatG": 4.0,
+          "carbohydrateG": 16.0
+        }
+      }
+    ],
+    "actual": {
+      "energyKcal": 120.0,
+      "proteinG": 5.0,
+      "fatG": 4.0,
+      "carbohydrateG": 16.0
+    },
+    "difference": null,
+    "missingMealIds": [],
+    "canConfirm": false,
+    "confirmed": false,
+    "basis": "236a5a38cc66cf2ac8eaa16603f4a6688e89e39b19e91c224af0bc48654788b2"
+  }
+}

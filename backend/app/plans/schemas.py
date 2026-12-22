@@ -354,12 +354,28 @@ class VersionView(
     pass
 
 
+class CalendarWorkoutActual(ProfileFields):
+    id: UUID
+    slotId: UUID
+    status: Literal["in_progress", "completed", "partial", "skipped"]
+    savedSets: int
+    plannedSets: int
+    volumeKg: float
+
+
 class TrainingCalendarDay(ProfileFields):
     kind: Literal["training"]
     day: date
     versionId: UUID
     workouts: list[WorkoutView]
-    actual: None = None
+    actual: list[CalendarWorkoutActual] | None = None
+
+
+class NutritionCalendarActual(ProfileFields):
+    total: NutrientValues
+    recordedMeals: int
+    missingMeals: int
+    confirmed: bool
 
 
 class NutritionCalendarDay(ProfileFields):
@@ -367,7 +383,7 @@ class NutritionCalendarDay(ProfileFields):
     day: date
     versionId: UUID
     nutrition: NutritionDayView
-    actual: None = None
+    actual: NutritionCalendarActual | None = None
 
 
 CalendarDay = Annotated[
@@ -378,6 +394,22 @@ CalendarDay = Annotated[
 class CalendarView(ProfileFields):
     studentId: UUID
     items: list[CalendarDay]
+    actualWorkouts: list["CalendarActualWorkout"] = Field(default_factory=list)
+    actualNutrition: list["CalendarActualNutrition"] = Field(default_factory=list)
+
+
+class CalendarActualWorkout(ProfileFields):
+    id: UUID
+    day: date
+    title: str
+    status: Literal["in_progress", "completed", "partial", "skipped"]
+    savedSets: int
+    volumeKg: float
+
+
+class CalendarActualNutrition(ProfileFields):
+    day: date
+    total: NutrientValues
 
 
 class VersionPage(ProfileFields):

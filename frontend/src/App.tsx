@@ -8,6 +8,9 @@ import {
 } from "./private-queries";
 import { ApiFailure, ErrorNotice } from "./requests";
 import { photosQuery } from "./photos/queries";
+import { workoutQuery, workoutsQuery } from "./workouts/queries";
+import { nutritionDayQuery } from "./meals/queries";
+import { businessToday } from "./plans/types";
 import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -103,6 +106,83 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       return me;
     }
     const routes = [
+      ...(["student", "coach"] as const).map((role) => ({
+        path:
+          role === "student"
+            ? "/student/nutrition"
+            : "/coach/students/:studentId/nutrition",
+        loader: async ({ params, request }: LoaderFunctionArgs) => {
+          const me = await protect(role);
+          const search = new URL(request.url).searchParams;
+          const options = nutritionDayQuery(
+            me.id,
+            params.studentId ?? me.id,
+            search.get("day") ?? businessToday(),
+            search.get("relationshipId") ?? undefined,
+          );
+          await cache.cancelQueries({
+            queryKey: options.queryKey,
+            exact: true,
+          });
+          await cache.fetchQuery(options);
+          return me;
+        },
+        lazy: async () => ({
+          Component: (await import("./meals/NutritionDayPage"))
+            .NutritionDayPage,
+        }),
+        errorElement: <Failure />,
+      })),
+      {
+        path: "/student/workouts/new",
+        loader: () => protect("student"),
+        lazy: async () => ({
+          Component: (await import("./workouts/NewWorkout")).NewWorkout,
+        }),
+        errorElement: <Failure />,
+      },
+      ...(["student", "coach"] as const).map((role) => ({
+        path:
+          role === "student"
+            ? "/student/workouts"
+            : "/coach/students/:studentId/workouts",
+        loader: async ({ params, request }: LoaderFunctionArgs) => {
+          const me = await protect(role);
+          const options = workoutsQuery(
+            me.id,
+            params.studentId ?? me.id,
+            new URL(request.url).searchParams.get("relationshipId") ??
+              undefined,
+          );
+          await cache.cancelQueries({
+            queryKey: options.queryKey,
+            exact: true,
+          });
+          await cache.fetchInfiniteQuery(options);
+          return me;
+        },
+        lazy: async () => ({
+          Component: (await import("./workouts/HistoryPage")).WorkoutHistory,
+        }),
+        errorElement: <Failure />,
+      })),
+      ...(["student", "coach"] as const).map((role) => ({
+        path: `/${role}/workouts/:workoutId`,
+        loader: async ({ params }: LoaderFunctionArgs) => {
+          const me = await protect(role);
+          const options = workoutQuery(me.id, params.workoutId ?? "");
+          await cache.cancelQueries({
+            queryKey: options.queryKey,
+            exact: true,
+          });
+          await cache.fetchQuery(options);
+          return me;
+        },
+        lazy: async () => ({
+          Component: (await import("./workouts/WorkoutPage")).WorkoutPage,
+        }),
+        errorElement: <Failure />,
+      })),
       ...(["student", "coach"] as const).map((role) => ({
         path:
           role === "student"
@@ -583,6 +663,12 @@ function Home({ cache }: { cache: QueryClient }) {
           <Link to="/student/calendar">日历与我的计划</Link>
         )}
         {me.role === "student" && <Link to="/student/photos">进度照片</Link>}
+        {me.role === "student" && (
+          <Link to="/student/nutrition">实际饮食与每日汇总</Link>
+        )}
+        {me.role === "student" && (
+          <Link to="/student/workouts">实际训练与自主记录</Link>
+        )}
         <Link to={`${homes[me.role]}/library/exercises`}>动作库</Link>
         <Link to={`${homes[me.role]}/library/foods`}>食物库</Link>
         <Link to={`${homes[me.role]}/relationships`}>

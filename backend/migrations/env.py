@@ -3,6 +3,7 @@ from sqlalchemy import create_engine
 
 from app.config import Settings
 from app.library import models as library_models  # noqa: F401
+from app.meals import models as meal_models  # noqa: F401
 from app.metrics import models as metric_models  # noqa: F401
 from app.models import Base
 from app.photos import models as photo_models  # noqa: F401
@@ -13,6 +14,7 @@ from app.plans import (
 from app.plans import models as plan_models  # noqa: F401
 from app.profiles import models as profile_models  # noqa: F401
 from app.relations import models  # noqa: F401
+from app.workouts import models as workout_models  # noqa: F401
 
 url = Settings().database_url
 if not url:

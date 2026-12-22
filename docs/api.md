@@ -1,6 +1,6 @@
 # HTTP 接口设计
 
-**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48–#56 的账号、管理员维护、指导关系、档案、测量、阶段目标、公共库、草稿模板与首次交付接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；另已实现 #62 照片接口，其余接口仍为待实现的设计草案。
+**接口设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、游标分页、修订号与事务、契约维护方式。以下字段和示例用于设计评审。所有路径相对同源 `/api/v1`。#48–#58 的账号、管理员维护、指导关系、档案、测量、阶段目标、公共库、草稿模板、首次交付与实绩接口以 [FastAPI 导出的 OpenAPI](../backend/openapi.json) 为机器契约来源；另已实现 #62 照片接口，其余接口仍为待实现的设计草案。
 
 - [OpenAPI 核心契约](openapi-core.yaml)覆盖 18 个操作，给出字段、类型、鉴权、请求头、响应与错误。表中以 **★** 标明。没有星号的操作仅确定资源、行为和责任，详细载荷留在相应任务实施前评审。
 - 前端按 [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.0.html) 的 operationId 和公开字段消费接口。正式实现后以 FastAPI 导出物为唯一机器契约，逐项对照本草案再退役，避免两处独立维护。领域规则见[系统架构](architecture.md)和[数据库约束](database.md)。
@@ -17,7 +17,15 @@
 
 草稿使用 `kind` 判别训练／营养内容；允许缺项保存，所有读写均限原作者及当前指导关系。模板为教练私人资源，`POST /drafts/{draftId}/from-template` 按值复制；`POST /drafts/{draftId}/nutrition-days/copy` 复制营养日并拒绝覆盖已有日期。草稿、模板创建及复制允许 `Idempotency-Key`，浏览器均传稳定键。编辑和丢弃带所见修订号。
 
-`POST /drafts/{draftId}/preview` 检查对应档案缺项、已知风险处理说明、资源、日期和重叠区间；有效预览保留 10 分钟。`deliver` 必传幂等键及 previewId／draftRevision，确认时重新计算全部依据。返回不可变的训练或营养版本；周历查询 `from`、`to` 最多 93 天，当前无 kind 筛选参数，`actual` 明确为空。替换、撤回及实际记录由后续任务实现。错误与精度以生成契约为准；负重最多两位、每日营养目标最多四位小数。详见 [实施记录](implementation/55-56-plans.md)。
+`POST /drafts/{draftId}/preview` 检查对应档案缺项、已知风险处理说明、资源、日期和重叠区间；有效预览保留 10 分钟。`deliver` 必传幂等键及 previewId／draftRevision，确认时重新计算全部依据。返回不可变的训练或营养版本；周历查询 `from`、`to` 最多 93 天，当前无 kind 筛选参数。替换与撤回由 #59 实现。错误与精度以生成契约为准；负重最多两位、每日营养目标最多四位小数。详见 [实施记录](implementation/55-56-plans.md)。
+
+## 已实现的训练与饮食记录
+
+`POST /workouts` 支持计划 slotId 与自主动作列表两种输入。逐组 PUT／DELETE 使用整次记录 revision 和幂等键，状态 PATCH 区分完整、部分、跳过及继续；未提供 notes 时保留原备注。历史按 performedOn、创建时间和稳定标识降序，使用不透明游标。同动作上次表现只引用实际值。
+
+`PUT /meals/{mealId}` 以客户端固定 UUID 整餐覆盖，必传 revision 和幂等键。DELETE 清除实绩并保留恢复标识；按餐读取使用不可变食物版本。`GET /students/{studentId}/nutrition-days/{day}` 返回目标、缺失餐次、实际值、差值和确认依据，`PUT /me/nutrition-days/{day}/confirmation` 要求所见 basis 一致。编辑或删除会使确认失效；无计划仍能记录，不虚构目标。
+
+日历的安排 actual 无记录时为 null，明确未进食为零；actualWorkouts 和 actualNutrition 另按实际日期列出自主及计划记录。当前教练能读历史实绩，原关系结束后旧教练失权，新教练不能看到旧计划目标、标题或关联。以上及照片等已实现操作统一以导出的 77 操作契约为准，详见 [#57–#58 实施记录](implementation/57-58-records.md)。
 
 ## 已实现的照片接口
 

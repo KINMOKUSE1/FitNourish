@@ -854,6 +854,145 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start */
+        post: operations["startWorkout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workouts/{workoutId}/exercises/{exerciseOrder}/sets/{setNo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save Set */
+        put: operations["saveWorkoutSet"];
+        post?: never;
+        /** Clear Set */
+        delete: operations["clearWorkoutSet"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workouts/{workoutId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Workout */
+        get: operations["getWorkout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workouts/{workoutId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Finish */
+        patch: operations["finishWorkout"];
+        trace?: never;
+    };
+    "/api/v1/students/{studentId}/workouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Workouts */
+        get: operations["listWorkouts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meals/{mealId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Meal */
+        get: operations["getMeal"];
+        /** Save */
+        put: operations["saveMeal"];
+        post?: never;
+        /** Delete Meal */
+        delete: operations["deleteMeal"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/nutrition-days/{day}/confirmation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Confirm Day */
+        put: operations["confirmNutritionDay"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/students/{studentId}/nutrition-days/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Day */
+        get: operations["getNutritionRecordingDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -869,6 +1008,17 @@ export interface components {
         AccountStatus: {
             /** Disabled */
             disabled: boolean;
+        };
+        /** ActualSet */
+        ActualSet: {
+            /** Setno */
+            setNo: number;
+            /** Kg */
+            kg: number | null;
+            /** Reps */
+            reps: number | null;
+            /** Seconds */
+            seconds: number | null;
         };
         /** AdminAccount */
         AdminAccount: {
@@ -920,6 +1070,23 @@ export interface components {
             /** Sets */
             sets?: components["schemas"]["SetTarget"][];
         };
+        /** AutonomousWorkoutCreate */
+        AutonomousWorkoutCreate: {
+            /** Slotid */
+            slotId?: null;
+            /**
+             * Performedon
+             * Format: date
+             */
+            performedOn: string;
+            /**
+             * Title
+             * @default 自主训练
+             */
+            title: string;
+            /** Exercises */
+            exercises: components["schemas"]["ExerciseStart"][];
+        };
         /** BasicFields */
         BasicFields: {
             /** Displayname */
@@ -959,6 +1126,56 @@ export interface components {
              */
             angle: "front" | "side" | "back";
         };
+        /** BodyweightActual */
+        BodyweightActual: {
+            /** Revision */
+            revision: number;
+            /**
+             * Exerciseversionid
+             * Format: uuid
+             */
+            exerciseVersionId: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            mode: "bodyweight";
+            /** Reps */
+            reps: number;
+        };
+        /** CalendarActualNutrition */
+        CalendarActualNutrition: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            total: components["schemas"]["NutrientValues"];
+        };
+        /** CalendarActualWorkout */
+        CalendarActualWorkout: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Title */
+            title: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "in_progress" | "completed" | "partial" | "skipped";
+            /** Savedsets */
+            savedSets: number;
+            /** Volumekg */
+            volumeKg: number;
+        };
         /** CalendarView */
         CalendarView: {
             /**
@@ -968,6 +1185,34 @@ export interface components {
             studentId: string;
             /** Items */
             items: (components["schemas"]["TrainingCalendarDay"] | components["schemas"]["NutritionCalendarDay"])[];
+            /** Actualworkouts */
+            actualWorkouts?: components["schemas"]["CalendarActualWorkout"][];
+            /** Actualnutrition */
+            actualNutrition?: components["schemas"]["CalendarActualNutrition"][];
+        };
+        /** CalendarWorkoutActual */
+        CalendarWorkoutActual: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Slotid
+             * Format: uuid
+             */
+            slotId: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "in_progress" | "completed" | "partial" | "skipped";
+            /** Savedsets */
+            savedSets: number;
+            /** Plannedsets */
+            plannedSets: number;
+            /** Volumekg */
+            volumeKg: number;
         };
         /** CoachProfileData */
         CoachProfileData: {
@@ -1003,6 +1248,11 @@ export interface components {
              * @constant
              */
             confirm: true;
+        };
+        /** ConfirmationInput */
+        ConfirmationInput: {
+            /** Basis */
+            basis: string;
         };
         /** DeliverInput */
         DeliverInput: {
@@ -1047,6 +1297,35 @@ export interface components {
         };
         /** DraftView */
         DraftView: components["schemas"]["TrainingDraftView"] | components["schemas"]["NutritionDraftView"];
+        /** ExecutedExercise */
+        ExecutedExercise: {
+            /** Exerciseorder */
+            exerciseOrder: number;
+            /**
+             * Exerciseversionid
+             * Format: uuid
+             */
+            exerciseVersionId: string;
+            /**
+             * Exerciseid
+             * Format: uuid
+             */
+            exerciseId: string;
+            /** Name */
+            name: string;
+            /**
+             * Measurekind
+             * @enum {string}
+             */
+            measureKind: "weighted_reps" | "bodyweight_reps" | "timed";
+            /** Expectedsets */
+            expectedSets: number | null;
+            /** Targetsets */
+            targetSets: components["schemas"]["PrescribedSetView"][] | null;
+            /** Sets */
+            sets: components["schemas"]["ActualSet"][];
+            previous?: components["schemas"]["PreviousPerformance"] | null;
+        };
         /** ExerciseEdit */
         ExerciseEdit: {
             /** Name */
@@ -1099,6 +1378,16 @@ export interface components {
             items: components["schemas"]["ExerciseView"][];
             /** Nextcursor */
             nextCursor: string | null;
+        };
+        /** ExerciseStart */
+        ExerciseStart: {
+            /**
+             * Exerciseversionid
+             * Format: uuid
+             */
+            exerciseVersionId: string;
+            /** Setcount */
+            setCount: number;
         };
         /** ExerciseView */
         ExerciseView: {
@@ -1392,6 +1681,52 @@ export interface components {
             /** Mustchangepassword */
             mustChangePassword: boolean;
         };
+        /** IntakeInput */
+        IntakeInput: {
+            /**
+             * Foodversionid
+             * Format: uuid
+             */
+            foodVersionId: string;
+            /** Grams */
+            grams: number;
+        };
+        /** IntakeView */
+        IntakeView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Foodid
+             * Format: uuid
+             */
+            foodId: string;
+            /**
+             * Foodversionid
+             * Format: uuid
+             */
+            foodVersionId: string;
+            /** Name */
+            name: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "raw" | "cooked" | "ready_to_eat";
+            /** Source */
+            source: string;
+            /**
+             * Unit
+             * @constant
+             */
+            unit: "per_100g";
+            /** Grams */
+            grams: number;
+            per100g: components["schemas"]["NutrientValues"];
+            actual: components["schemas"]["NutrientValues"];
+        };
         /** Invite */
         Invite: {
             /**
@@ -1501,6 +1836,63 @@ export interface components {
             name: string;
             /** Items */
             items?: components["schemas"]["PlannedFood"][];
+        };
+        /** MealInput */
+        MealInput: {
+            /** Revision */
+            revision: number;
+            /** Mealslotid */
+            mealSlotId: string | null;
+            /**
+             * Eatenon
+             * Format: date
+             */
+            eatenOn: string;
+            /** Name */
+            name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "recorded" | "not_eaten";
+            /** Items */
+            items: components["schemas"]["IntakeInput"][];
+        };
+        /** MealRecordView */
+        MealRecordView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Mealslotid */
+            mealSlotId: string | null;
+            /**
+             * Eatenon
+             * Format: date
+             */
+            eatenOn: string;
+            /** Name */
+            name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "recorded" | "not_eaten";
+            /** Revision */
+            revision: number;
+            /** Items */
+            items: components["schemas"]["IntakeView"][];
+            actual: components["schemas"]["NutrientValues"];
+        };
+        /** MealRecordingSlot */
+        MealRecordingSlot: {
+            slot: components["schemas"]["MealView"];
+            /** Recordid */
+            recordId: string | null;
+            /** Revision */
+            revision: number;
+            record: components["schemas"]["MealRecordView"] | null;
         };
         /** MealView */
         MealView: {
@@ -1678,6 +2070,16 @@ export interface components {
             /** Carbohydrateg */
             carbohydrateG: number;
         };
+        /** NutritionCalendarActual */
+        NutritionCalendarActual: {
+            total: components["schemas"]["NutrientValues"];
+            /** Recordedmeals */
+            recordedMeals: number;
+            /** Missingmeals */
+            missingMeals: number;
+            /** Confirmed */
+            confirmed: boolean;
+        };
         /** NutritionCalendarDay */
         NutritionCalendarDay: {
             /**
@@ -1696,8 +2098,7 @@ export interface components {
              */
             versionId: string;
             nutrition: components["schemas"]["NutritionDayView"];
-            /** Actual */
-            actual?: null;
+            actual?: components["schemas"]["NutritionCalendarActual"] | null;
         };
         /** NutritionContent */
         NutritionContent: {
@@ -1844,6 +2245,32 @@ export interface components {
             /** Name */
             name: string;
             planned: components["schemas"]["NutrientValues"] | null;
+        };
+        /** NutritionRecordingDay */
+        NutritionRecordingDay: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            targets: components["schemas"]["NutrientValues"] | null;
+            /** Plannedmeals */
+            plannedMeals: components["schemas"]["MealRecordingSlot"][];
+            /** Additionalrecords */
+            additionalRecords: components["schemas"]["MealRecordView"][];
+            actual: components["schemas"]["NutrientValues"] | null;
+            difference: components["schemas"]["NutrientValues"] | null;
+            /** Missingmealids */
+            missingMealIds: string[];
+            /** Canconfirm */
+            canConfirm: boolean;
+            /**
+             * Confirmed
+             * @default false
+             */
+            confirmed: boolean;
+            /** Basis */
+            basis: string;
         };
         /** NutritionSummary */
         NutritionSummary: {
@@ -2044,6 +2471,19 @@ export interface components {
             grams: number;
             planned: components["schemas"]["NutrientValues"];
         };
+        /** PlannedWorkoutCreate */
+        PlannedWorkoutCreate: {
+            /**
+             * Slotid
+             * Format: uuid
+             */
+            slotId: string;
+            /**
+             * Performedon
+             * Format: date
+             */
+            performedOn: string;
+        };
         /** Preparation */
         Preparation: {
             /** Ready */
@@ -2112,6 +2552,16 @@ export interface components {
             expiresAt: string | null;
             /** Nutritionsummary */
             nutritionSummary?: components["schemas"]["NutritionSummary"][];
+        };
+        /** PreviousPerformance */
+        PreviousPerformance: {
+            /**
+             * Performedon
+             * Format: date
+             */
+            performedOn: string;
+            /** Sets */
+            sets: components["schemas"]["ActualSet"][];
         };
         /** ProfilePatch */
         ProfilePatch: {
@@ -2238,6 +2688,20 @@ export interface components {
              */
             role: "coach" | "student";
         };
+        /** StatusInput */
+        StatusInput: {
+            /** Revision */
+            revision: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "in_progress" | "completed" | "partial" | "skipped";
+            /** Notes */
+            notes?: string | null;
+            /** Performedon */
+            performedOn?: string | null;
+        };
         /** SuggestionCreate */
         SuggestionCreate: {
             /** Body */
@@ -2348,6 +2812,23 @@ export interface components {
             /** Temporarycredential */
             temporaryCredential: string;
         };
+        /** TimedActual */
+        TimedActual: {
+            /** Revision */
+            revision: number;
+            /**
+             * Exerciseversionid
+             * Format: uuid
+             */
+            exerciseVersionId: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            mode: "timed";
+            /** Seconds */
+            seconds: number;
+        };
         /** TrainingCalendarDay */
         TrainingCalendarDay: {
             /**
@@ -2368,7 +2849,7 @@ export interface components {
             /** Workouts */
             workouts: components["schemas"]["WorkoutView"][];
             /** Actual */
-            actual?: null;
+            actual?: components["schemas"]["CalendarWorkoutActual"][] | null;
         };
         /** TrainingContent */
         TrainingContent: {
@@ -2532,6 +3013,25 @@ export interface components {
         };
         /** VersionView */
         VersionView: components["schemas"]["TrainingVersionView"] | components["schemas"]["NutritionVersionView"];
+        /** WeightedActual */
+        WeightedActual: {
+            /** Revision */
+            revision: number;
+            /**
+             * Exerciseversionid
+             * Format: uuid
+             */
+            exerciseVersionId: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            mode: "weighted";
+            /** Kg */
+            kg: number;
+            /** Reps */
+            reps: number;
+        };
         /** WorkoutDraft */
         WorkoutDraft: {
             /**
@@ -2548,6 +3048,64 @@ export interface components {
             title: string;
             /** Exercises */
             exercises?: components["schemas"]["AssignedExercise"][];
+        };
+        /** WorkoutPage */
+        WorkoutPage: {
+            /** Items */
+            items: components["schemas"]["WorkoutRecordView"][];
+            /** Nextcursor */
+            nextCursor: string | null;
+        };
+        /** WorkoutRecordView */
+        WorkoutRecordView: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Slotid */
+            slotId: string | null;
+            /**
+             * Performedon
+             * Format: date
+             */
+            performedOn: string;
+            /** Title */
+            title: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "in_progress" | "completed" | "partial" | "skipped";
+            /** Revision */
+            revision: number;
+            /** Notes */
+            notes: string;
+            /**
+             * Startedat
+             * Format: date-time
+             */
+            startedAt: string;
+            /** Endedat */
+            endedAt: string | null;
+            /** Isbackfill */
+            isBackfill: boolean;
+            /** Exercises */
+            exercises: components["schemas"]["ExecutedExercise"][];
+            summary: components["schemas"]["WorkoutSummary"];
+        };
+        /** WorkoutSummary */
+        WorkoutSummary: {
+            /** Savedsets */
+            savedSets: number;
+            /** Plannedsets */
+            plannedSets: number | null;
+            /** Volumekg */
+            volumeKg: number;
+            /** Totalreps */
+            totalReps: number;
+            /** Totalseconds */
+            totalSeconds: number;
         };
         /** WorkoutView */
         WorkoutView: {
@@ -7191,6 +7749,794 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CalendarView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    startWorkout: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-FitNourish-Request": "web";
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlannedWorkoutCreate"] | components["schemas"]["AutonomousWorkoutCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutRecordView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    saveWorkoutSet: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                workoutId: string;
+                exerciseOrder: number;
+                setNo: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WeightedActual"] | components["schemas"]["BodyweightActual"] | components["schemas"]["TimedActual"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutRecordView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    clearWorkoutSet: {
+        parameters: {
+            query: {
+                revision: number;
+            };
+            header: {
+                "Idempotency-Key": string;
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                workoutId: string;
+                exerciseOrder: number;
+                setNo: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutRecordView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getWorkout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                workoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutRecordView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    finishWorkout: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key"?: string | null;
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                workoutId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutRecordView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listWorkouts: {
+        parameters: {
+            query?: {
+                relationshipId?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getMeal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealRecordView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    saveMeal: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                mealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MealRecordView"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    deleteMeal: {
+        parameters: {
+            query: {
+                revision: number;
+            };
+            header: {
+                "Idempotency-Key": string;
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                mealId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    confirmNutritionDay: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-FitNourish-Request": "web";
+            };
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmationInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NutritionRecordingDay"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getNutritionRecordingDay: {
+        parameters: {
+            query?: {
+                relationshipId?: string | null;
+            };
+            header?: never;
+            path: {
+                studentId: string;
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NutritionRecordingDay"];
                 };
             };
             /** @description Unauthorized */

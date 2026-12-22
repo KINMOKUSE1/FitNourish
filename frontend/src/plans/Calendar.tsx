@@ -1,4 +1,7 @@
 import { NutritionDayDetails } from "./NutritionDetails";
+import { formatted } from "./nutrition-types";
+import { CalendarEntry } from "../workouts/CalendarEntry";
+import { statuses } from "../workouts/status";
 import { useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, useLoaderData } from "react-router";
@@ -111,17 +114,80 @@ export function Calendar({
                 day.workouts.map((workout) => (
                   <section key={workout.id}>
                     <WorkoutDetails workout={workout} />
-                    <p>尚无实际训练记录</p>
+                    <CalendarEntry
+                      slotId={workout.id}
+                      day={day.day}
+                      actual={day.actual?.find(
+                        (item) => item.slotId === workout.id,
+                      )}
+                    />
                   </section>
                 ))
               ) : (
                 <>
                   <NutritionDayDetails day={day.nutrition} />
-                  <p>尚无实际饮食记录</p>
+                  {day.actual ? (
+                    <p>
+                      已记录摄入：{formatted(day.actual.total.energyKcal, true)}{" "}
+                      kcal · 已处理 {day.actual.recordedMeals} 餐 ·{" "}
+                      {day.actual.missingMeals} 餐缺失 ·{" "}
+                      {day.actual.confirmed ? "当日已确认" : "当日尚未确认"}
+                    </p>
+                  ) : (
+                    <p>尚无实际饮食记录</p>
+                  )}
+                  <Link
+                    to={
+                      me.role === "student"
+                        ? `/student/nutrition?day=${day.day}`
+                        : `/coach/students/${studentId}/nutrition?day=${day.day}${relationshipId ? `&relationshipId=${relationshipId}` : ""}`
+                    }
+                  >
+                    {me.role === "student"
+                      ? "登记或查看实际饮食"
+                      : "查看当日实际饮食"}
+                  </Link>
                 </>
               )}
             </article>
           ))}
+          {(query.data.actualWorkouts ?? []).length > 0 && (
+            <section aria-label="按实际日期查看的训练记录">
+              <h2>训练记录（按实际日期）</h2>
+              <ul>
+                {(query.data.actualWorkouts ?? []).map((record) => (
+                  <li key={record.id}>
+                    <Link to={`/${me.role}/workouts/${record.id}`}>
+                      {record.day} · {record.title}
+                    </Link>{" "}
+                    · {statuses[record.status]} · {record.savedSets} 组 ·
+                    实际容量 {record.volumeKg} kg
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {(query.data.actualNutrition ?? []).length > 0 && (
+            <section aria-label="按实际日期查看的饮食记录">
+              <h2>饮食记录（按实际日期）</h2>
+              <ul>
+                {(query.data.actualNutrition ?? []).map((record) => (
+                  <li key={record.day}>
+                    <Link
+                      to={
+                        me.role === "student"
+                          ? `/student/nutrition?day=${record.day}`
+                          : `/coach/students/${studentId}/nutrition?day=${record.day}${relationshipId ? `&relationshipId=${relationshipId}` : ""}`
+                      }
+                    >
+                      {record.day} · 已记录摄入{" "}
+                      {formatted(record.total.energyKcal, true)} kcal
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </>
       )}
     </section>

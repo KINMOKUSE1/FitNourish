@@ -63,6 +63,18 @@ function CoachStudentContent({ studentId }: { studentId: string }) {
             >
               进度照片
             </Link>
+            {" · "}
+            <Link
+              to={`/coach/students/${studentId}/workouts?relationshipId=${query.data.relationshipId}`}
+            >
+              实际训练历史
+            </Link>
+            {" · "}
+            <Link
+              to={`/coach/students/${studentId}/nutrition?relationshipId=${query.data.relationshipId}`}
+            >
+              实际饮食汇总
+            </Link>
           </p>
           <p>
             <Link

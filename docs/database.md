@@ -1,6 +1,6 @@
 # PostgreSQL 数据库设计
 
-**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48–#56 已实现账号、关系、档案、历史测量、阶段目标、公共库、草稿模板、预览与两类交付安排。另实现 #62 的照片和授权表；实绩、沟通、独立头像元数据及 AI 业务表仍为设计草案。实施细节及迁移见 [#52–#54 实施记录](implementation/52-54-foundations.md)。
+**数据模型设计 · 2026-12-20**　已确认[架构决策](architecture.md#已确认的架构决策)中的 UUID、JSONB 草稿与关系型正式记录、不可变计划版本与独立生效区间、修订号与事务。下文是逻辑模型和关键约束示例，字段与[接口清单](api.md)在实施前核对。#48–#58 已实现账号、关系、档案、历史测量、阶段目标、公共库、草稿模板、预览与两类交付安排。另实现 #62 的照片和授权表；训练和饮食实绩见下文，沟通、独立头像元数据及 AI 业务表仍为设计草案。实施细节及迁移见 [#52–#54 实施记录](implementation/52-54-foundations.md)。
 
 ## 建模约定
 
@@ -82,6 +82,7 @@ erDiagram
 | 表 | 关键字段 | 约束 |
 | --- | --- | --- |
 | workout_logs | student_id、relationship_id、slot_id、performed_on、status、started_at、ended_at | 关系与安排可空，自主记录不抵计划。非空 slot_id 唯一，按实际训练日统计。漏练从历史安排和缺失记录推导 |
+| workout_exercises | workout_log_id、ordinal、exercise_version_id、expected_sets | 动作位置是组记录的父键，锁定不可变动作版本；同一动作可在一次训练出现多次 |
 | set_logs | workout_log_id、exercise_version_id、exercise_order、set_no、kg、reps、seconds | 记录内按动作序号与组号唯一。负重记总外加 kg 和次数，徒手只记次数，计时只记秒数 |
 | meal_logs | student_id、relationship_id、meal_slot_id、eaten_on、name、status | 计划外加餐无安排。非空 meal_slot_id 唯一。未记录无实绩，明确未进食不得有食物行 |
 | intake_items | meal_log_id、food_version_id、grams | 克数大于零，从引用版本按每百克换算。纠错用同一条目，不重复累加 |
@@ -92,6 +93,8 @@ erDiagram
 | notifications | recipient_id、event_type、relationship_id、created_at、read_at | 同一事务写入关系通知，仅接收者可读。通知不嵌入私人数据 |
 | ai_runs | relationship_id、requester_id、operation、mode、source_revision、status、result、created_at | 标记真实或样例，记录最小生成依据。读取再次鉴权。不得记入原始凭据、私人备注或聊天内容 |
 | request_receipts | account_id、operation、key、request_digest、resource_id | 按调用者、操作、幂等键唯一。只保存引用，重试时重新鉴权，不能绕过撤权 |
+
+迁移 0020–0022 已实现训练记录、动作位置、逐组实际值、饮食记录、摄入条目与每日确认。set_logs 通过动作位置复合外键引用版本；记录携带 revision，确认携带不透明 basis。饮食误录删除保留 removed_at 占位并清空食物行；训练整次删除和反馈表由 #60 接续实现。进度、沟通及 AI 表仍属于后续设计。详见 [#57–#58 实施记录](implementation/57-58-records.md)。
 
 ## 关键约束与事务
 
