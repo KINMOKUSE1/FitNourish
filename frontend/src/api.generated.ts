@@ -3395,6 +3395,8 @@ export interface components {
             endedBy: string | null;
             /** Coachdisplayname */
             coachDisplayName: string;
+            /** Studentdisplayname */
+            studentDisplayName?: string | null;
         };
         /** RelationshipPage */
         RelationshipPage: {

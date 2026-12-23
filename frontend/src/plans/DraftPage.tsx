@@ -63,7 +63,7 @@ function DraftContent({ draftId }: { draftId: string }) {
   });
   useRefreshOnFocus(query.refetch, !blocked);
   return (
-    <section className="card home">
+    <section className="card home draft-page">
       <h1>
         {query.data?.kind === "nutrition" ? "营养计划草稿" : "训练计划草稿"}
       </h1>

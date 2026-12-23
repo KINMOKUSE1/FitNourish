@@ -1,0 +1,633 @@
+/* Flow-specific grouping based on Trainerize atlas 12, 42, 51, 61, 62 and 67. */
+.header-end > button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  height: 32px;
+  min-height: 32px;
+  padding: 5px 9px;
+  font-size: 12px;
+  border: 1px solid #d8d7e2;
+  background: #eeedf3;
+  color: #3d3b4f;
+}
+.header-end > button svg {
+  width: 15px;
+  height: 15px;
+}
+.header-end > button:hover {
+  background: #dfdde9;
+}
+.agenda-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid #dedde5;
+}
+.agenda-item > time {
+  width: 47px;
+  color: #605e73;
+  font-size: 13px;
+}
+.agenda-item > svg:last-child {
+  margin-left: auto;
+  width: 15px;
+}
+.readiness-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  gap: 12px;
+  border-bottom: 1px solid #dedde5;
+}
+@media (min-width: 1150px) {
+  .page-content .progress-page {
+    display: block;
+  }
+  .progress-page > section[aria-label="历史训练完成情况"],
+  .progress-page > section[aria-label="历史营养比较"] {
+    display: inline-block;
+    width: calc(50% - 11px);
+    vertical-align: top;
+    margin: 12px 0 16px !important;
+  }
+  .progress-page > section[aria-label="历史训练完成情况"] {
+    margin-right: 18px !important;
+  }
+  .progress-page > select {
+    display: inline-block;
+    max-width: 280px;
+  }
+  .progress-page > label {
+    display: inline-block;
+    margin-right: 12px;
+  }
+  .progress-page > button {
+    display: inline-flex;
+    margin-left: 12px;
+  }
+  .progress-page > h2 {
+    margin: 21px 0 6px;
+  }
+  .progress-page
+    > section:not([aria-label="历史训练完成情况"]):not(
+      [aria-label="历史营养比较"]
+    ) {
+    margin: 18px 0 !important;
+  }
+  .progress-page > p {
+    margin: 8px 0 10px;
+  }
+}
+@media (max-width: 800px) {
+  .header-end {
+    gap: 6px;
+  }
+  .header-end .icon-button {
+    height: 30px;
+    width: 28px;
+  }
+  .header-end > button {
+    padding-inline: 7px;
+  }
+  .workspace-header {
+    gap: 6px;
+  }
+  .account-chip {
+    height: 27px;
+    width: 27px;
+  }
+  .today-page > .today-columns {
+    gap: 16px;
+  }
+  .today-page .training-card > p {
+    font-size: 13px;
+    margin: 7px 0;
+  }
+}
+.schedule-calendar {
+  margin: 18px 0 24px;
+  --fc-border-color: #d6d6df;
+  --fc-today-bg-color: transparent;
+  --fc-event-bg-color: #3d3b4f;
+  --fc-event-border-color: #3d3b4f;
+  font-size: 13px;
+}
+.schedule-calendar .fc-daygrid-day {
+  cursor: pointer;
+}
+.schedule-calendar .fc-col-header-cell {
+  padding: 8px;
+}
+.schedule-calendar .fc-event {
+  padding: 5px;
+  border-radius: 4px;
+  white-space: normal;
+  margin: 3px 4px;
+}
+.schedule-calendar .fc .chosen-date {
+  background: #e5e6f0;
+}
+.schedule-calendar .fc .nutrition-event {
+  background: #e9e7f5;
+  border-color: #e9e7f5;
+  color: #3d3b4f;
+}
+.schedule-calendar .fc-daygrid-day-events {
+  min-height: 56px !important;
+}
+.calendar-day {
+  scroll-margin-top: 20px;
+  border: 1px solid #dcdbe4;
+  background: #fff;
+  padding: 18px;
+  border-radius: 10px;
+  margin: 16px 0;
+}
+.calendar-day > h2 {
+  margin-top: 0;
+}
+.calendar-day.selected-day {
+  border-color: #aaa8bc;
+}
+.calendar-day > section {
+  border-top: 1px solid #e0dfe8;
+  padding-top: 12px;
+  margin-top: 14px;
+}
+.calendar-day article {
+  margin: 10px 0;
+}
+.calendar-day h3 {
+  font-size: 18px;
+}
+.calendar-day ul {
+  margin: 10px 0;
+  padding-left: 20px;
+}
+.calendar-day .actions {
+  margin-top: 12px;
+}
+.calendar-day li {
+  padding-block: 3px;
+}
+.training-session {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 18px;
+}
+.training-session > h2,
+.training-session > .step-fields,
+.training-session > .actions {
+  grid-column: 1/-1;
+}
+.training-session > h2 {
+  margin-bottom: 0;
+}
+.training-session > .actions {
+  border-top: 1px solid #e1e0e7;
+  padding-top: 12px;
+}
+.training-session > .step-fields {
+  margin-top: 8px;
+}
+.nutrition-session > fieldset.step-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+.nutrition-session > fieldset.step-fields > legend {
+  grid-column: 1/-1;
+  margin-bottom: 8px;
+  font-size: 16px;
+}
+.nutrition-session > .plan-exercise > .actions {
+  padding-top: 10px;
+}
+.nutrition-session .plan-exercise > .field {
+  max-width: 450px;
+}
+.nutrition-session .plan-exercise .field {
+  min-width: 0;
+}
+.execution-summary {
+  background: #eeeff3;
+  border-radius: 10px;
+  padding: 17px 20px;
+  margin: 20px 0 22px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 15px;
+}
+.execution-summary > h2 {
+  font-size: 24px;
+  margin: 0;
+  grid-column: 1/-1;
+}
+.execution-summary > p {
+  margin: 2px 0;
+  font-size: 13px;
+}
+.execution-summary > p:last-child {
+  grid-column: 1/-1;
+  font-weight: 500;
+  color: #3d3b4f;
+  margin-top: 8px;
+}
+.execution-page > .plan-exercise {
+  background: white;
+}
+.execution-page .plan-exercise > h2 {
+  font-size: 20px;
+}
+.execution-page .plan-exercise > p {
+  font-size: 13px;
+}
+.execution-page .plan-exercise ul {
+  padding: 0;
+  list-style: none;
+}
+.execution-page .plan-exercise li {
+  padding: 10px 12px;
+  border-bottom: 1px solid #dddde6;
+  font-variant-numeric: tabular-nums;
+}
+.execution-page .plan-exercise li:nth-child(odd) {
+  background: #f5f5f8;
+}
+.execution-page > .chat-thread {
+  margin-top: 25px;
+}
+.workout-set fieldset > .field input {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+}
+.workout-set.is-saved fieldset {
+  border-left: 3px solid #217855;
+}
+.workout-set button {
+  min-width: 100px;
+}
+.execution-page > button:first-of-type {
+  background: transparent;
+  color: #555269;
+  border: 1px solid #cccbd6;
+  font-size: 13px;
+}
+.chat-thread ol {
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 18px 0;
+}
+.chat-thread li {
+  padding: 0;
+  display: grid;
+  gap: 3px;
+}
+.chat-thread li p {
+  margin: 0;
+  font-size: 12px;
+}
+.chat-thread li p:last-child {
+  padding: 10px 14px;
+  border-radius: 3px 11px 11px;
+  background: #eeeef4;
+  font-size: 14px;
+  color: #3d3b4f;
+  justify-self: start;
+  max-width: 95%;
+}
+.chat-thread:has(li) form {
+  margin-top: 14px;
+}
+.chat-thread h2 {
+  margin-top: 10px;
+}
+.chat-thread section {
+  margin: 0;
+}
+.inbox-page > section {
+  background: #fff;
+  border: 1px solid #dedde5;
+  border-radius: 10px;
+  padding: 18px;
+}
+.inbox-page > section > h2 {
+  margin-top: 0;
+}
+.inbox-page .list-item {
+  margin: 0;
+  padding: 14px 0;
+}
+.inbox-page .list-item p {
+  margin: 3px 0;
+}
+.inbox-page .list-item h3 a {
+  display: block;
+}
+.inbox-page .list-item h3 a:hover {
+  color: #16815e;
+}
+.progress-page > section {
+  padding: 20px;
+  background: white;
+  border: 1px solid #dedde5;
+  border-radius: 10px;
+}
+.progress-page > section > h2 {
+  margin-top: 0;
+}
+.progress-page [aria-label="历史训练完成情况"] > p:first-of-type,
+.progress-page [aria-label="历史营养比较"] > p:first-of-type {
+  font-size: 19px;
+  font-weight: 600;
+  color: #3d3b4f;
+}
+.progress-page [aria-label="历史营养比较"] > p {
+  margin: 7px 0;
+}
+.progress-page [aria-label="历史营养比较"] > p:last-child {
+  font-size: 12px;
+  max-width: 700px;
+}
+.progress-page [aria-label="每日明细"] > article {
+  padding: 14px 0;
+  border-bottom: 1px solid #dedde5;
+}
+.nutrition-page > section,
+.nutrition-page > article {
+  margin: 18px 0;
+}
+.nutrition-page > .plan-exercise > h2 {
+  margin-top: 0;
+}
+.nutrition-page [aria-label="实际饮食编辑"] {
+  padding: 20px;
+  border: 1px solid #bcbacb;
+  border-radius: 12px;
+  background: white;
+  scroll-margin: 20px;
+}
+.nutrition-page [aria-label="实际饮食编辑"] > h2 {
+  margin-top: 0;
+}
+.nutrition-page [aria-label="实际饮食编辑"] form > section {
+  padding: 14px;
+  background: #f5f5f7;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+.nutrition-page [aria-label="实际饮食编辑"] .actions {
+  margin-top: 10px;
+}
+.nutrition-page form label {
+  font-weight: 500;
+}
+.plan-overview > form > .step-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+}
+.plan-overview > form > .step-fields > legend {
+  margin-bottom: 12px;
+}
+.plan-overview > form > .step-fields > label,
+.plan-overview > form > .step-fields > select,
+.plan-overview > form > .step-fields > .field:nth-last-child(3),
+.plan-overview > form > .step-fields > button {
+  grid-column: 1/-1;
+}
+.draft-page > form {
+  max-width: none;
+}
+.draft-page > nav.actions {
+  padding: 12px;
+  background: #eeeef3;
+  border-radius: 7px;
+}
+.draft-page .plan-session > .field {
+  min-width: 0;
+}
+.draft-page .plan-exercise select {
+  max-width: 100%;
+}
+.library-page > form {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: none;
+  padding: 15px;
+}
+.library-page > form label {
+  flex-basis: 100%;
+}
+.library-page > form input,
+.library-page > form select {
+  width: auto;
+  flex: 1;
+  min-width: 180px;
+}
+.library-page > .list-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.library-page .list-item h2 {
+  font-size: 18px;
+}
+.admin-accounts .account-table {
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #dad9e2;
+}
+.admin-accounts .account-table table {
+  margin: 0;
+}
+.admin-accounts form {
+  max-width: none;
+}
+.profile-prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  background: #eeedf4;
+  border-radius: 8px;
+  margin: 0 0 20px;
+  font-size: 13px;
+}
+.profile-prompt strong {
+  margin-left: auto;
+}
+.training-card > p:has(a),
+.training-card > p {
+  color: #d4d1e3;
+}
+.training-card > p a {
+  color: #e0fbee;
+}
+.training-card > button {
+  width: 100%;
+  background: #28e99f;
+  color: #222037;
+  margin-top: 10px;
+  font-weight: 600;
+}
+.training-card > button:hover {
+  background: #55edb2;
+}
+.sidebar-bottom > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  background: transparent;
+  color: #3d3b4f;
+  padding: 7px 13px;
+  font-weight: 400;
+}
+.sidebar-bottom > button:hover {
+  background: #e0dfe7;
+}
+.dashboard h1 {
+  font-weight: 700;
+}
+@media (min-width: 1150px) {
+  .progress-page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .progress-page > h1,
+  .progress-page > nav,
+  .progress-page > p,
+  .progress-page > [role="alert"],
+  .progress-page > button,
+  .progress-page > .notice,
+  .progress-page > [aria-label="每日明细"] {
+    grid-column: 1/-1;
+  }
+  .progress-page > section {
+    margin: 0 !important;
+  }
+  .progress-page > section > p {
+    font-size: 14px;
+  }
+  .progress-page > section[aria-label="今日情况"] {
+    grid-column: 1/-1;
+  }
+  .execution-page.coach-execution {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    column-gap: 23px;
+    align-items: start;
+  }
+  .execution-page.coach-execution > h1,
+  .execution-page.coach-execution > p,
+  .execution-page.coach-execution > button,
+  .execution-page.coach-execution > .execution-summary {
+    grid-column: 1/-1;
+  }
+  .execution-page.coach-execution > .plan-exercise {
+    grid-column: 1;
+  }
+  .execution-page.coach-execution > .chat-thread,
+  .execution-page.coach-execution > [aria-label="记录讨论"] {
+    grid-column: 2;
+    grid-row: 5 / span 4;
+  }
+  .execution-page.coach-execution > .execution-summary {
+    max-width: none;
+  }
+}
+@media (max-width: 800px) {
+  .training-session {
+    display: block;
+  }
+  .training-session > .field {
+    margin: 12px 0;
+  }
+  .target-row {
+    align-items: end;
+  }
+  .nutrition-session > fieldset.step-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .execution-summary {
+    display: block;
+    padding: 16px;
+  }
+  .execution-summary > p {
+    margin-top: 7px;
+  }
+  .execution-summary h2 {
+    font-size: 25px;
+  }
+  .schedule-calendar {
+    font-size: 11px;
+    margin: 15px -5px 20px;
+  }
+  .schedule-calendar .fc-event {
+    padding: 3px;
+  }
+  .schedule-calendar .fc-col-header-cell {
+    padding: 5px 0;
+  }
+  .schedule-calendar .fc-daygrid-day-events {
+    min-height: 45px !important;
+  }
+  .calendar-day {
+    padding: 14px;
+  }
+  .nutrition-page [aria-label="实际饮食编辑"] {
+    padding: 14px;
+  }
+  .card > form {
+    max-width: 100%;
+  }
+  .plan-overview > form > .step-fields {
+    display: block;
+  }
+  .plan-overview > form > .step-fields > .field {
+    margin: 12px 0;
+  }
+  .plan-overview > form > .step-fields > button {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .chat-thread {
+    padding: 16px;
+  }
+  .profile-readonly {
+    gap: 0;
+  }
+  .record-list li {
+    flex-wrap: wrap;
+  }
+  .photo-comparison {
+    gap: 10px;
+  }
+  .library-page > form input,
+  .library-page > form select {
+    min-width: 0;
+    width: 100%;
+    flex: auto;
+  }
+  .library-page .list-item {
+    display: block;
+  }
+  .private-photo {
+    max-height: 500px;
+  }
+}
+.drawer-scrim{position:fixed;inset:0;background:#25243c70;z-index:50}.navigation-drawer{position:fixed;inset:0 auto 0 0;width:min(84vw,300px);padding:22px 18px;background:#e9e9e9;z-index:51;box-shadow:5px 0 30px #18152c22;outline:none}.drawer-title{display:flex;justify-content:space-between;align-items:center}.drawer-title h2{font-size:23px;margin:0}.navigation-drawer nav{display:grid;gap:7px;margin:25px 0}.navigation-drawer nav a{padding:12px;border-radius:8px;display:flex;gap:10px;align-items:center}.navigation-drawer nav a.active{background:#3d3b4f;color:white}.navigation-drawer>a{display:flex;align-items:center;justify-content:space-between;padding:12px;border-top:1px solid #cccbd7}@media(max-width:800px){.app-sidebar{visibility:hidden;pointer-events:none}}

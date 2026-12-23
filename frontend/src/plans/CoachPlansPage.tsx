@@ -78,7 +78,7 @@ function CoachPlans({
   });
   const hidden = isAccessFailure(error ?? query.error ?? profile.error);
   return (
-    <section className="card home">
+    <section className="card home plan-overview">
       <h1>学员计划</h1>
       <p>
         <Link to="/coach/relationships">返回学员名单</Link> ·{" "}

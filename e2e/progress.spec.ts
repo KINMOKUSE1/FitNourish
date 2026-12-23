@@ -17,9 +17,9 @@ test("无教练学员查看分类型实际进度与饮食历史，切换窗口�
   try {
     await page.goto("/student");
     await expect(
-      page.getByRole("link", { name: "进度比较", exact: true }),
+      page.getByRole("link", { name: "进度（手机）", exact: true }),
     ).toBeVisible({ timeout: 5000 });
-    await page.getByRole("link", { name: "进度比较", exact: true }).click();
+    await page.getByRole("link", { name: "进度（手机）", exact: true }).click();
     await expect(
       page.getByText("已结束日期暂无训练安排。", { exact: true }),
     ).toBeVisible();

@@ -16,7 +16,7 @@ export function InboxPage() {
   useRefreshOnFocus(query.refetch);
   const rows = query.data?.pages.flatMap((page) => page.items) ?? [];
   return (
-    <section className="card home">
+    <section className="card home inbox-page">
       <h1>消息与记录反馈</h1>
       <p>
         <Link to={`/${me.role}`}>返回首页</Link> ·{" "}

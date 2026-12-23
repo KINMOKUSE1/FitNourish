@@ -4,7 +4,11 @@ import { CalendarEntry } from "../workouts/CalendarEntry";
 import { statuses } from "../workouts/status";
 import { useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Link, useLoaderData } from "react-router";
+import { Link, useLoaderData, useSearchParams } from "react-router";
+import FullCalendar from "@fullcalendar/react";
+import dayGrid from "@fullcalendar/daygrid";
+import interaction from "@fullcalendar/interaction";
+import zhCN from "@fullcalendar/core/locales/zh-cn";
 import { api, type Identity } from "../api";
 import { Button, Input } from "../ui";
 import {
@@ -62,7 +66,15 @@ export function Calendar({
   relationshipId?: string;
 }) {
   const me = useLoaderData<Identity>();
-  const [from, setFrom] = useState(weekStart(businessToday()));
+  const [search] = useSearchParams();
+  const candidate = search.get("day") ?? "";
+  const requestedDate =
+    /^\d{4}-\d{2}-\d{2}$/.test(candidate) &&
+    Number.isFinite(new Date(candidate + "T12:00:00Z").getTime())
+      ? candidate
+      : businessToday();
+  const [from, setFrom] = useState(weekStart(requestedDate));
+  const [selected, select] = useState(requestedDate);
   const to = addDays(from, 6);
   const query = useQuery({
     queryKey: ["calendar", me.id, studentId, relationshipId, from, to],
@@ -77,7 +89,6 @@ export function Calendar({
   return (
     <section aria-label="一周安排">
       <h2>一周安排</h2>
-      <p>日期按北京时间。计划内容与实际记录分开显示。</p>
       <Input
         id="calendar-from"
         label="查看周起始日期"
@@ -101,9 +112,61 @@ export function Calendar({
       {query.isPending && <p role="status">正在载入安排…</p>}
       {!isAccessFailure(query.error) && query.data && (
         <>
+          <div className="schedule-calendar">
+            <FullCalendar
+              key={from}
+              plugins={[dayGrid, interaction]}
+              locale={zhCN}
+              firstDay={1}
+              initialView="dayGridWeek"
+              initialDate={from}
+              headerToolbar={false}
+              height="auto"
+              dayCellClassNames={(p) =>
+                p.date.toLocaleDateString("sv-SE") === selected
+                  ? "chosen-date"
+                  : ""
+              }
+              dateClick={(p) => {
+                select(p.dateStr);
+                document
+                  .querySelector('[data-calendar-day="' + p.dateStr + '"]')
+                  ?.scrollIntoView({ block: "start", behavior: "smooth" });
+              }}
+              eventClick={(p) => {
+                const day = p.event.startStr.slice(0, 10);
+                select(day);
+                document
+                  .querySelector('[data-calendar-day="' + day + '"]')
+                  ?.scrollIntoView({ block: "start", behavior: "smooth" });
+              }}
+              events={query.data.items.flatMap((d) =>
+                d.kind === "training"
+                  ? d.workouts.map((w) => ({
+                      id: w.id,
+                      title: w.title,
+                      start: d.day,
+                    }))
+                  : [
+                      {
+                        id: d.nutrition.id,
+                        title: "营养安排",
+                        start: d.day,
+                        className: "nutrition-event",
+                      },
+                    ],
+              )}
+            />
+          </div>
           {query.data.items.length === 0 && <p>这一周暂无训练或营养安排。</p>}
           {query.data.items.map((day) => (
-            <article key={`${day.day}:${day.versionId}`}>
+            <article
+              className={
+                "calendar-day " + (selected === day.day ? "selected-day" : "")
+              }
+              data-calendar-day={day.day}
+              key={`${day.day}:${day.versionId}`}
+            >
               <h2>{day.day}</h2>
               <p>
                 <Link to={`/${me.role}/plan-versions/${day.versionId}`}>

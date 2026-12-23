@@ -37,7 +37,7 @@ export function NutritionContentEditor({
         <p>尚未安排餐次。可先保存不完整草稿，交付前补齐。</p>
       )}
       {value.days.map((date, index) => (
-        <article key={date.id} className="plan-session">
+        <article key={date.id} className="plan-session nutrition-session">
           <h2>营养日 {index + 1}</h2>
           <Input
             id={`nutrition-date-${date.id}`}

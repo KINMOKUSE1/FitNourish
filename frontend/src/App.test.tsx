@@ -12,6 +12,12 @@ const identity = {
   mustChangePassword: false,
 };
 const server = setupServer(
+  http.get("*/api/v1/relationships", () =>
+    HttpResponse.json({ items: [], nextCursor: null }),
+  ),
+  http.get("*/api/v1/conversations", () =>
+    HttpResponse.json({ items: [], nextCursor: null }),
+  ),
   http.get("*/api/v1/me/profile", () => HttpResponse.json(emptyProfile)),
   http.get("*/api/v1/me", () =>
     HttpResponse.json(
