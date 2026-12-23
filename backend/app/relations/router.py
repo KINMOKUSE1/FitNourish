@@ -94,7 +94,11 @@ def invite_data(invitation):
 
 def relation_data(db, relation):
     profile = db.get(CoachProfile, relation.coach_id)
-    student = db.get(StudentProfile, relation.student_id)
+    student = (
+        db.get(StudentProfile, relation.student_id)
+        if relation.ended_at is None
+        else None
+    )
     return {
         "id": relation.id,
         "coachId": relation.coach_id,

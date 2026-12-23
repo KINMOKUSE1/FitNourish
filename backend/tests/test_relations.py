@@ -85,6 +85,22 @@ def test_coach_relationship_list_contains_current_student_name():
     assert result.status_code == 200
     rows = coach.get("/api/v1/relationships").json()["items"]
     assert rows[0]["studentDisplayName"] == "林然"
+    assert (
+        coach.post(
+            f"/api/v1/relationships/{rows[0]['id']}/end", json={"confirm": True}
+        ).status_code
+        == 204
+    )
+    revision = student.get("/api/v1/me/profile").json()["revision"]
+    assert (
+        student.patch(
+            "/api/v1/me/profile",
+            json={"revision": revision, "basic": {"displayName": "结束后的新姓名"}},
+        ).status_code
+        == 200
+    )
+    ended = coach.get("/api/v1/relationships").json()["items"][0]
+    assert ended["studentDisplayName"] is None
 
 
 def test_coach_can_end_relationship_only_after_confirmation_and_student_is_notified():

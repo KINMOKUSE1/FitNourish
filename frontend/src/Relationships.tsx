@@ -332,7 +332,8 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
         <article className="list-item" key={r.id}>
           <h2>
             {me.role === "coach"
-              ? r.studentDisplayName || "尚未填写姓名的学员"
+              ? r.studentDisplayName ||
+                (r.endedAt ? "已结束指导的学员" : "尚未填写姓名的学员")
               : r.coachDisplayName || "教练"}
           </h2>
           {me.role === "student" && !r.endedAt && (
