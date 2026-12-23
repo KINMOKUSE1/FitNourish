@@ -9,9 +9,9 @@ from sqlalchemy.orm import Session
 
 from app.auth import DB, WRITE, current_account, digest, error_responses, session_cookie
 from app.models import Account
-from app.profiles.models import StudentProfile
 from app.pagination import Cursor, Limit, page
 from app.plans.windows import stop_relationship_plans
+from app.profiles.models import StudentProfile
 from app.relations.models import (
     CoachProfile,
     Invitation,

@@ -78,9 +78,10 @@ def test_coach_relationship_list_contains_current_student_name():
     student, _ = user("student")
     invitation = invite(coach)
     accept(student, invitation)
-    result = student.patch("/api/v1/me/profile", json={
-        "revision": 0, "resumeStep": "basic", "basic": {"displayName": "林然"}
-    })
+    result = student.patch(
+        "/api/v1/me/profile",
+        json={"revision": 0, "resumeStep": "basic", "basic": {"displayName": "林然"}},
+    )
     assert result.status_code == 200
     rows = coach.get("/api/v1/relationships").json()["items"]
     assert rows[0]["studentDisplayName"] == "林然"
