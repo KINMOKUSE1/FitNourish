@@ -30,8 +30,8 @@ export default function Chart({
     const hasTarget = points.some((point) => point.target != null);
     chart.setOption({
       animation: false,
-      grid: { left: 58, right: 14, top: 36, bottom: 42 },
-      legend: { show: hasTarget },
+      grid: { left: 58, right: 14, top: 54, bottom: 42 },
+      legend: { show: hasTarget, top: 0 },
       tooltip: { trigger: "axis" },
       xAxis: {
         type: "category",

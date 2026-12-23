@@ -18,6 +18,14 @@ const identity = {
 };
 import avatarFixture from "./test-fixtures/avatars.json";
 const server = setupServer(
+  http.get("*/api/v1/students/:id/calendar", ({ params }) =>
+    HttpResponse.json({
+      studentId: params.id,
+      items: [],
+      actualWorkouts: [],
+      actualNutrition: [],
+    }),
+  ),
   http.get("*/api/v1/accounts/:id/avatar", () =>
     HttpResponse.json(avatarFixture.empty),
   ),

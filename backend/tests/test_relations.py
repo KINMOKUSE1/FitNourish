@@ -73,6 +73,19 @@ def test_student_previews_then_accepts_single_use_invitation():
     assert student.get("/api/v1/relationships").json()["items"] == [accepted.json()]
 
 
+def test_coach_relationship_list_contains_current_student_name():
+    coach, _ = user()
+    student, _ = user("student")
+    invitation = invite(coach)
+    accept(student, invitation)
+    result = student.patch("/api/v1/me/profile", json={
+        "revision": 0, "resumeStep": "basic", "basic": {"displayName": "林然"}
+    })
+    assert result.status_code == 200
+    rows = coach.get("/api/v1/relationships").json()["items"]
+    assert rows[0]["studentDisplayName"] == "林然"
+
+
 def test_coach_can_end_relationship_only_after_confirmation_and_student_is_notified():
     coach, _ = user()
     student, _ = user("student")

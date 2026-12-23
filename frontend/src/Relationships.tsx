@@ -330,17 +330,44 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
       {query.data?.items.length === 0 && <p>暂无指导关系。</p>}
       {query.data?.items.map((r) => (
         <article className="list-item" key={r.id}>
-          <h2>{r.coachDisplayName || "教练"}</h2>
+          <h2>
+            {me.role === "coach"
+              ? r.studentDisplayName || "尚未填写姓名的学员"
+              : r.coachDisplayName || "教练"}
+          </h2>
           {me.role === "student" && !r.endedAt && (
             <Avatar accountId={r.coachId} />
           )}
-          <p>关系编号：{r.id}</p>
-          <p>学员：{r.studentId}</p>
+          <details>
+            <summary>关系详情</summary>
+            <p>关系编号：{r.id}</p>
+            <p>学员编号：{r.studentId}</p>
+          </details>
+
           {me.role === "student" && !r.endedAt && (
             <OpenConversation relationshipId={r.id} />
           )}
           {me.role === "coach" && (
             <div className="actions">
+              {!r.endedAt && (
+                <>
+                  <Link
+                    to={`/coach/students/${r.studentId}/plans?relationshipId=${r.id}`}
+                  >
+                    计划
+                  </Link>
+                  <Link
+                    to={`/coach/students/${r.studentId}/calendar?relationshipId=${r.id}`}
+                  >
+                    执行
+                  </Link>
+                  <Link
+                    to={`/coach/students/${r.studentId}/progress?relationshipId=${r.id}`}
+                  >
+                    进度
+                  </Link>
+                </>
+              )}
               {!r.endedAt && (
                 <Link
                   to={`/coach/students/${r.studentId}/profile?relationshipId=${r.id}`}

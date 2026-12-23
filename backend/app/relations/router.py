@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import DB, WRITE, current_account, digest, error_responses, session_cookie
 from app.models import Account
+from app.profiles.models import StudentProfile
 from app.pagination import Cursor, Limit, page
 from app.plans.windows import stop_relationship_plans
 from app.relations.models import (
@@ -93,6 +94,7 @@ def invite_data(invitation):
 
 def relation_data(db, relation):
     profile = db.get(CoachProfile, relation.coach_id)
+    student = db.get(StudentProfile, relation.student_id)
     return {
         "id": relation.id,
         "coachId": relation.coach_id,
@@ -101,6 +103,7 @@ def relation_data(db, relation):
         "endedAt": relation.ended_at,
         "endedBy": relation.ended_by,
         "coachDisplayName": profile.display_name if profile else "",
+        "studentDisplayName": student.display_name if student else None,
     }
 
 

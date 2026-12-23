@@ -66,6 +66,7 @@ class RelationshipData(BaseModel):
     endedAt: datetime | None
     endedBy: UUID | None
     coachDisplayName: str
+    studentDisplayName: str | None = None
 
 
 class ConfirmEnd(Input):

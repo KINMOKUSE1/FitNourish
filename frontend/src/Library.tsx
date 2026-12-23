@@ -98,7 +98,7 @@ function LibraryContent({ kind }: { kind: Kind }) {
     await cache.invalidateQueries({ queryKey: prefix });
   };
   return (
-    <section className="card home">
+    <section className="card home library-page">
       <h1>
         {admin ? "管理" : "浏览"}
         {kind === "exercises" ? "动作库" : "食物库"}

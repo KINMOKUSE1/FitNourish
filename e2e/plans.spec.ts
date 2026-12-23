@@ -245,8 +245,8 @@ test("教练模板编排与同日两次训练交付，学员日历及旧档案�
       page.getByText("计划已交付。已交付内容保持只读。", { exact: true }),
     ).toBeVisible();
     await learner.goto("/student/calendar");
-    await expect(learner.getByText("上午训练", { exact: true })).toBeVisible();
-    await expect(learner.getByText("下午训练", { exact: true })).toBeVisible();
+    await expect(learner.getByRole("heading", { name:"上午训练", exact: true })).toBeVisible();
+    await expect(learner.getByRole("heading", { name:"下午训练", exact: true })).toBeVisible();
     await expect(
       learner.getByText("尚无实际训练记录", { exact: true }),
     ).toHaveCount(2);

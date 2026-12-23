@@ -49,7 +49,12 @@ export function WorkoutPage() {
     ]);
   };
   return (
-    <section className="card home">
+    <section
+      className={
+        "card home execution-page " +
+        (me.role === "coach" ? "coach-execution" : "")
+      }
+    >
       <h1>训练执行记录</h1>
       <p>
         <Link
@@ -154,22 +159,25 @@ function RecordEditor({
   const [restUntil, setRestUntil] = useState<number>();
   return (
     <>
-      <h2>{record.title}</h2>
-      <p>
-        {record.performedOn}
-        {record.isBackfill ? " · 补录" : ""}
-        {record.slotId
-          ? " · 计划训练"
-          : editable
-            ? " · 自主训练"
-            : " · 个人实绩"}
-      </p>
-      <p>状态：{statuses[record.status]}</p>
-      <p>
-        已保存 {record.summary.savedSets} / {record.summary.plannedSets ?? "—"}{" "}
-        组 · 实际容量 {record.summary.volumeKg} kg · 次数{" "}
-        {record.summary.totalReps} · 时长 {record.summary.totalSeconds} 秒
-      </p>
+      <div className="execution-summary">
+        <h2>{record.title}</h2>
+        <p>
+          {record.performedOn}
+          {record.isBackfill ? " · 补录" : ""}
+          {record.slotId
+            ? " · 计划训练"
+            : editable
+              ? " · 自主训练"
+              : " · 个人实绩"}
+        </p>
+        <p>状态：{statuses[record.status]}</p>
+        <p>
+          已保存 {record.summary.savedSets} /{" "}
+          {record.summary.plannedSets ?? "—"} 组 · 实际容量{" "}
+          {record.summary.volumeKg} kg · 次数 {record.summary.totalReps} · 时长{" "}
+          {record.summary.totalSeconds} 秒
+        </p>
+      </div>
       {restUntil && (
         <RestTimer until={restUntil} skip={() => setRestUntil(undefined)} />
       )}
@@ -288,6 +296,7 @@ function SetEditor({
   const edited = () => setRevision((value) => value ?? record.revision);
   return (
     <form
+      className={"workout-set " + (actual ? "is-saved" : "")}
       onSubmit={handleSubmit(async (values) => {
         setError(undefined);
         try {

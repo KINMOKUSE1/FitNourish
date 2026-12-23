@@ -212,8 +212,10 @@ test("学员日历展示同日两次训练，并明确实际记录尚未产生",
     ),
   );
   render(<App initialEntries={["/student/calendar"]} />);
-  expect(await screen.findByText("上午训练", { exact: true })).toBeVisible();
-  expect(screen.getByText("下午训练", { exact: true })).toBeVisible();
+  expect(
+    await screen.findByRole("heading", { name: "上午训练" }),
+  ).toBeVisible();
+  expect(screen.getByRole("heading", { name: "下午训练" })).toBeVisible();
   expect(screen.getAllByText("尚无实际训练记录", { exact: true })).toHaveLength(
     2,
   );

@@ -11634,7 +11634,7 @@
             "maxLength": 200,
             "minLength": 1,
             "title": "Title",
-            "default": "自主训练"
+            "default": "\u81ea\u4e3b\u8bad\u7ec3"
           },
           "exercises": {
             "items": {
@@ -16812,6 +16812,17 @@
           "coachDisplayName": {
             "type": "string",
             "title": "Coachdisplayname"
+          },
+          "studentDisplayName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Studentdisplayname"
           }
         },
         "type": "object",

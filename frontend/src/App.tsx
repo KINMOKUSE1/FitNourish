@@ -1,3 +1,7 @@
+import { Shell } from "./workspace/Shell";
+import { LibraryHome } from "./workspace/LibraryHome";
+import { StudentOverview } from "./workspace/StudentOverview";
+import { Dashboard, QuickRecord, MySpace } from "./workspace/Dashboard";
 import {
   draftQuery,
   versionQuery,
@@ -39,7 +43,6 @@ import { LibraryPage } from "./Library";
 import {
   CoachStudentProfilePage,
   PrivateNotePage,
-  ProfileSummary,
   StudentProfilePage,
 } from "./Profiles";
 import {
@@ -53,7 +56,6 @@ const writeIntent = {
   params: { header: { "X-FitNourish-Request": "web" as const } },
 };
 const homes = { coach: "/coach", student: "/student", admin: "/admin" };
-const titles = { coach: "教练", student: "学员", admin: "管理员" };
 const messages: Record<string, string> = {
   EMAIL_TAKEN: "该邮箱已注册，请直接登录。",
   INVALID_CREDENTIALS: "邮箱或密码不正确。",
@@ -108,6 +110,38 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       return me;
     }
     const routes = [
+      {
+        path: "/coach/students/:studentId",
+        loader: () => protect("coach"),
+        element: <StudentOverview />,
+        errorElement: <Failure />,
+      },
+      {
+        path: "/coach/students/:studentId/calendar",
+        loader: () => protect("coach"),
+        lazy: async () => ({
+          Component: (await import("./workspace/CalendarPage")).CoachCalendar,
+        }),
+        errorElement: <Failure />,
+      },
+      ...(["coach", "student", "admin"] as const).map((role) => ({
+        path: `/${role}/library`,
+        loader: () => protect(role),
+        element: <LibraryHome />,
+        errorElement: <Failure />,
+      })),
+      {
+        path: "/student/record",
+        loader: () => protect("student"),
+        element: <QuickRecord />,
+        errorElement: <Failure />,
+      },
+      {
+        path: "/student/me",
+        loader: () => protect("student"),
+        element: <MySpace />,
+        errorElement: <Failure />,
+      },
       ...(["student", "coach"] as const).map((role) => ({
         path:
           role === "student"
@@ -520,7 +554,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       ...(["coach", "student", "admin"] as const).map((role) => ({
         path: homes[role],
         loader: () => protect(role),
-        element: <Home cache={cache} />,
+        element: <Dashboard />,
         errorElement: <Failure />,
       })),
       {
@@ -535,8 +569,10 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
     return {
       cache,
       router: initialEntries
-        ? createMemoryRouter(routes, { initialEntries })
-        : createBrowserRouter(routes),
+        ? createMemoryRouter([{ element: <Shell />, children: routes }], {
+            initialEntries,
+          })
+        : createBrowserRouter([{ element: <Shell />, children: routes }]),
     };
   });
   useEffect(() => {
@@ -558,13 +594,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
   }, [state]);
   return (
     <QueryClientProvider client={state.cache}>
-      <header>
-        <strong>FitNourish</strong>
-        <span>训练与营养，循序有据</span>
-      </header>
-      <main>
-        <RouterProvider router={state.router} />
-      </main>
+      <RouterProvider router={state.router} />
     </QueryClientProvider>
   );
 }
@@ -736,61 +766,6 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
     </section>
   );
 }
-function Home({ cache }: { cache: QueryClient }) {
-  const me = useLoaderData<Identity>();
-
-  return (
-    <section className="card home">
-      <span className="role">{titles[me.role]}</span>
-      <h1>{titles[me.role]}首页</h1>
-      <p>{me.email}</p>
-      <p>账号信息与安全设置</p>
-      {me.role === "student" && <ProfileSummary />}
-
-      <nav className="actions" aria-label="业务导航">
-        {me.role === "coach" && <Link to="/coach/templates">私人训练模板</Link>}
-        {me.role === "student" && (
-          <Link to="/student/calendar">日历与我的计划</Link>
-        )}
-        {me.role === "student" && <Link to="/student/photos">进度照片</Link>}
-        {me.role === "student" && <Link to="/student/progress">进度比较</Link>}
-        {me.role === "student" && (
-          <Link to="/student/nutrition">实际饮食与每日汇总</Link>
-        )}
-        {me.role === "student" && (
-          <Link to="/student/workouts">实际训练与自主记录</Link>
-        )}
-        <Link to={`${homes[me.role]}/library/exercises`}>动作库</Link>
-        <Link to={`${homes[me.role]}/library/foods`}>食物库</Link>
-        <Link to={`${homes[me.role]}/relationships`}>
-          {me.role === "coach"
-            ? "学员名单"
-            : me.role === "admin"
-              ? "关系状态"
-              : "我的教练"}
-        </Link>
-        {me.role === "coach" && (
-          <>
-            <Link to="/coach/invitations">邀请管理</Link>
-            <Link to="/coach/profile">教练公开资料</Link>
-          </>
-        )}
-        {me.role !== "admin" && (
-          <Link to={`${homes[me.role]}/messages`}>消息与记录反馈</Link>
-        )}
-        {me.role !== "admin" && (
-          <Link to={`${homes[me.role]}/notifications`}>关系通知</Link>
-        )}
-      </nav>
-      <div className="actions">
-        {me.role === "admin" && <Link to="/admin/accounts">账号管理</Link>}
-        <Link to="/password">修改密码</Link>
-        <Logout cache={cache} />
-      </div>
-    </section>
-  );
-}
-
 const passwordSchema = z
   .object({
     currentPassword: z.string().min(1, "请输入当前密码"),

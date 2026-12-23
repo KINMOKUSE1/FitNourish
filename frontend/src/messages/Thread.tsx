@@ -78,6 +78,7 @@ export function Thread({ conversationId }: { conversationId: string }) {
   }, [conversationId, lastSeen, hidden, cache, me.id, readNonce]);
   return (
     <section
+      className="chat-thread"
       aria-label={conversation?.kind === "feedback" ? "记录反馈" : "私聊会话"}
     >
       <ErrorNotice error={query.error ?? error ?? readError} />

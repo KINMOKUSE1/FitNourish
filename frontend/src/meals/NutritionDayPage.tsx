@@ -148,7 +148,7 @@ function DayContent({
         )?.revision
       : 0;
   return (
-    <section className="card home">
+    <section className="card home nutrition-page">
       <h1>实际饮食与每日汇总</h1>
       <p>
         <Link

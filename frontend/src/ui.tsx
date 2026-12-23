@@ -1,6 +1,7 @@
 import * as Label from "@radix-ui/react-label";
 import type { InputHTMLAttributes, ButtonHTMLAttributes } from "react";
 import { forwardRef } from "react";
+import { Button as PrimitiveButton } from "./components/ui/button";
 export const Input = forwardRef<
   HTMLInputElement,
   InputHTMLAttributes<HTMLInputElement> & { label: string }
@@ -11,5 +12,10 @@ export const Input = forwardRef<
   </div>
 ));
 export function Button(props: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button {...props} />;
+  return (
+    <PrimitiveButton
+      variant={props.type === "button" ? "outline" : "default"}
+      {...props}
+    />
+  );
 }

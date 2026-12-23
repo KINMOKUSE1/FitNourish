@@ -11,10 +11,12 @@ export function CalendarEntry({
   slotId,
   day,
   actual,
+  compact = false,
 }: {
   slotId: string;
   day: string;
   actual?: Actual;
+  compact?: boolean;
 }) {
   const me = useLoaderData<Identity>();
   const navigate = useNavigate();
@@ -33,14 +35,16 @@ export function CalendarEntry({
     );
   return (
     <>
-      <p>尚无实际训练记录</p>
-      <p>
-        {day < businessToday()
-          ? "状态：漏练（尚未开始，可补录）"
-          : day === businessToday()
-            ? "状态：尚未开始"
-            : "状态：尚未到训练日期"}
-      </p>
+      {!compact && <p>尚无实际训练记录</p>}
+      {!compact && (
+        <p>
+          {day < businessToday()
+            ? "状态：漏练（尚未开始，可补录）"
+            : day === businessToday()
+              ? "状态：尚未开始"
+              : "状态：尚未到训练日期"}
+        </p>
+      )}
       <ErrorNotice error={error} />
       {me.role === "student" && (
         <Button

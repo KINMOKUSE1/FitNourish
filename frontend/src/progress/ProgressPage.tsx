@@ -66,7 +66,7 @@ export function ProgressPage() {
       ? `/student/${page}`
       : `/coach/students/${studentId}/${page}${suffix}`;
   return (
-    <section className="card home">
+    <section className="card home progress-page">
       <h1>训练与营养进度</h1>
       <nav className="actions">
         <Link
