@@ -15,6 +15,7 @@
 ## 2. 状态机（人工先画，Agent 按表实现）
 
 - **邀请**：`PENDING → ACCEPTED / EXPIRED / REVOKED`；非 `PENDING` 一律拒绝接受。
+- **指导关系（方案 A，2026-12-28 裁决）**：一学员同时最多 1 条 `ACTIVE`；`ACTIVE → ENDED / REPLACED`，接受新邀请时旧关系同事务置 `REPLACED`。旧教练仅只读查历史数据、不可看新数据与照片；新教练只读查全部历史、仅可写新关系生效后的数据；管理员演示入口作 BP-02 豁免保留；并发唯一性由 T19 spike / ADR-002 定实现。细则见 `spec/mvp2-scope.md` 第 4 节。
 - **计划 / 饮食建议**：`draft → published → (superseded | withdrawn)`；`published` 快照不可原地修改，撤回只写 `withdrawn_at`。
 - **照片授权**：`GRANTED → REVOKED`；逐张独立，撤销一张不影响其他照片。
 
