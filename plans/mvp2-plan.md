@@ -11,10 +11,10 @@
 | T11 | #80 | `docs/architecture/mvp2-migration-plan.md`（迁移四项验收） | 数据库增量迁移：新增 11 张表、4 张既有表加可空列；交付 `migrations/002_mvp2.sql` 与 `002_mvp2_rollback.sql` | 无（先于业务） | KINMOKUSE1 | `feature/issue-80-migration` |
 | T12 | #81 | AC-INV-01 / 02 | 一次性邀请与指导关系建立、换教练后历史数据权限 | T11 | BrainLeech198 | `feature/issue-81-invitation` |
 | T13 | #82 | AC-PRO-01 / 02 | 引导填档、身体测量与阶段目标 | T12 | BrainLeech198 | `feature/issue-82-profile-goals` |
-| T14 | #83 | AC-VER-01 / 02 | 计划替换、撤回与历史版本不可变（人工定幂等键与状态机） | T11 | HaibaraKaguya | `feature/issue-83-plan-versioning` |
+| T14 | #83 | AC-VER-01 / 02 | 计划替换、撤回与历史版本不可变（幂等键已定，见边界文档第 3 节） | T11 | HaibaraKaguya | `feature/issue-83-plan-versioning` |
 | T15 | #84 | AC-LIB-01 / 02 | 管理员维护动作库/食物库与教练模板编排 | T11 | HaibaraKaguya | `feature/issue-84-libraries-templates` |
 | T16 | #85 | AC-PLAN-01 / 02 | 两类计划交付与 AI 模拟草稿转人工 | T15 | yuforever88 | `feature/issue-85-plan-delivery` |
-| T17 | #86 | AC-REC-01 / 02 | 逐组执行、按餐记录与定时扫描幂等（人工定幂等键） | T11、T16 | yuforever88 | `feature/issue-86-records-idempotency` |
+| T17 | #86 | AC-REC-01 / 02 | 逐组执行、按餐记录与定时扫描幂等（幂等键已定，见边界文档第 3 节） | T11、T16 | yuforever88 | `feature/issue-86-records-idempotency` |
 | T18 | #87 | AC-COM-01 / 02 | 记录提问、教练回复与一对一私聊未读 | T17 | BrainLeech198 | `feature/issue-87-feedback-chat` |
 | T19 | #88 | AC-PHOTO-01 / 02 | 进度照片单张授权、对比与并发控制（先 spike / ADR-002） | T12、T17 | KINMOKUSE1 | `spike/issue-88-photo-concurrency` → `feature/issue-88-photos` |
 | T20 | #89 | AC-AI-01、AC-REG-01 | 两类 AI 草稿约束、单元测试与 MVP1 全量回归 | T12–T19 | yuforever88 | `test/issue-89-regression` |
