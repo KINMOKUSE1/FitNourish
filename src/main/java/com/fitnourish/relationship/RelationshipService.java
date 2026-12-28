@@ -18,6 +18,7 @@ import java.util.Map;
 public class RelationshipService {
     public static final String ACTIVE = "ACTIVE";
     public static final String ENDED = "ENDED";
+    public static final String REPLACED = "REPLACED";
 
     private final RelationshipRepository relationships;
     private final AccountRepository accounts;
@@ -53,6 +54,7 @@ public class RelationshipService {
         relation.coachId = coachId;
         relation.studentId = studentId;
         relation.status = ACTIVE;
+        relation.activeStudent = studentId;
         relation.createdAt = LocalDateTime.now();
         relationships.save(relation);
         return view(relation);
@@ -70,6 +72,7 @@ public class RelationshipService {
             throw new ApiException(409, "CONFLICT", "指导关系已结束");
         }
         relation.status = ENDED;
+        relation.activeStudent = null;
         relation.endedAt = LocalDateTime.now();
         relationships.save(relation);
         return view(relation);
@@ -78,9 +81,14 @@ public class RelationshipService {
     public List<Map<String, Object>> studentsOf(Account coach) {
         Access.requireRole(coach, Roles.COACH);
         return relationships.findByCoachIdAndStatusOrderByCreatedAtAsc(coach.id, ACTIVE).stream()
-                .map(r -> accounts.findById(r.studentId).orElse(null))
-                .filter(a -> a != null)
-                .map(RelationshipService::accountSummary)
+                .map(r -> {
+                    Account account = accounts.findById(r.studentId).orElse(null);
+                    if (account == null) return null;
+                    Map<String, Object> summary = accountSummary(account);
+                    summary.put("relationshipId", r.id);
+                    return summary;
+                })
+                .filter(java.util.Objects::nonNull)
                 .toList();
     }
 
@@ -124,6 +132,18 @@ public class RelationshipService {
         }
     }
 
+    /** 方案 A：新教练只读全部历史、旧教练只读关系结束前历史；写操作仍须 ACTIVE 关系。 */
+    public boolean canReadHistoryOf(String coachId, String studentId) {
+        return isActiveCoachOf(coachId, studentId) || wasCoachOf(coachId, studentId);
+    }
+
+    public void requireHistoryReader(Account account, String studentId) {
+        Access.requireRole(account, Roles.COACH);
+        if (!canReadHistoryOf(account.id, studentId)) {
+            throw new ApiException(403, "FORBIDDEN", "权限不足");
+        }
+    }
+
     public void requireActiveRelationshipOrThrow(String coachId, String studentId) {
         if (!isActiveCoachOf(coachId, studentId)) {
             throw new ApiException(409, "RELATION_ENDED", "指导关系已结束");
@@ -138,6 +158,8 @@ public class RelationshipService {
         body.put("status", relation.status);
         body.put("createdAt", relation.createdAt);
         body.put("endedAt", relation.endedAt);
+        body.put("invitationId", relation.invitationId);
+        body.put("replaceReason", relation.replaceReason);
         return body;
     }
 
