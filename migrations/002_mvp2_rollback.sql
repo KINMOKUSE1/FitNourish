@@ -10,6 +10,8 @@ ALTER TABLE nutrition_advice DROP COLUMN IF EXISTS superseded_by;
 ALTER TABLE training_plans DROP COLUMN IF EXISTS withdrawn_at;
 ALTER TABLE training_plans DROP COLUMN IF EXISTS superseded_by;
 
+DROP INDEX IF EXISTS uq_coaching_active_student;
+ALTER TABLE coaching_relationships DROP COLUMN IF EXISTS active_student;
 ALTER TABLE coaching_relationships DROP COLUMN IF EXISTS replace_reason;
 ALTER TABLE coaching_relationships DROP COLUMN IF EXISTS invitation_id;
 

@@ -16,7 +16,7 @@
 | T16 | #85 | AC-PLAN-01 / 02 | 两类计划交付与 AI 模拟草稿转人工 | T15 | yuforever88 | `feature/issue-85-plan-delivery` |
 | T17 | #86 | AC-REC-01 / 02 | 逐组执行、按餐记录与定时扫描幂等（幂等键已定，见边界文档第 3 节） | T11、T16 | yuforever88 | `feature/issue-86-records-idempotency` |
 | T18 | #87 | AC-COM-01 / 02 | 记录提问、教练回复与一对一私聊未读 | T17 | BrainLeech198 | `feature/issue-87-feedback-chat` |
-| T19 | #88 | AC-PHOTO-01 / 02 | 进度照片单张授权、对比与并发控制（先 spike / ADR-002） | T12、T17 | KINMOKUSE1 | `spike/issue-88-photo-concurrency` → `feature/issue-88-photos` |
+| T19 | #88 | AC-PHOTO-01 / 02 | 进度照片单张授权、对比与并发控制（按 ADR-002 方案 A 实现） | T12、T17 | KINMOKUSE1 | `spike/issue-88-photo-concurrency` → `feature/issue-88-photos` |
 | T20 | #89 | AC-AI-01、AC-REG-01 | 两类 AI 草稿约束、单元测试与 MVP1 全量回归 | T12–T19 | yuforever88 | `test/issue-89-regression` |
 
 ### 分工依据与人均负载
@@ -35,7 +35,7 @@
 - **一个任务 = 一个可评审 PR**；一个任务绑 1–2 条 AC，超过 3 条必须拆。
 - **T11 单独前置**：本质是数据库增量迁移，不是业务逻辑；未过 MVP1 回归门禁不得启动 T12–T19 业务开发。
 - **关键路径**：`T11 → T12 → T14 / T15 / T17 → T18 → T20`。
-- **T19 先 spike 后实现**：并发授权 / 邀请方案未定前不得硬写。
+- **T19 按 ADR-002 实现**：并发方案已于 2026-12-28 定案（方案 A：唯一约束 + 事务守卫，H2 双线程 spike PASS），详见 `docs/architecture/adr-002-mvp2-concurrency.md`；实现不得自行改用应用层锁或放松唯一约束。
 
 ## 3. 分支规划表与看板
 

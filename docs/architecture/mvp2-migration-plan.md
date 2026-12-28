@@ -10,7 +10,7 @@
 
 | 表 | 用途 | 关键列 |
 | --- | --- | --- |
-| `invitations` | 一次性邀请 | `id`, `coach_id`, `student_username`, `token_hash`, `status`, `expires_at`, `accepted_at` |
+| `invitations` | 一次性邀请 | `id`, `coach_id`, `student_username`, `token_hash`, `status`, `active_student`, `expires_at`, `accepted_at`；`UNIQUE(active_student)`、`UNIQUE(token_hash)` |
 | `body_measurements` | 身体测量历史 | `id`, `student_id`, `measured_date`, `weight_kg`, `height_cm`, `body_fat_pct`, `note` |
 | `stage_goals` | 阶段目标 | `id`, `student_id`, `goal_text`, `target_date`, `status` |
 | `exercise_library` | 公共动作库 | `id`, `name`, `category`, `default_sets`, `default_reps`, `enabled` |
@@ -18,7 +18,7 @@
 | `plan_templates` | 教练计划模板 | `id`, `coach_id`, `type`, `title`, `body_json`, `status` |
 | `meal_items` | 按餐条目 | `id`, `advice_id`, `meal_time`, `food_name`, `amount`, `kcal` |
 | `progress_photos` | 进度照片元数据 | `id`, `student_id`, `record_date`, `storage_key` |
-| `photo_grants` | 单张照片授权 | `id`, `photo_id`, `granted_to_id`, `status`, `granted_at`, `revoked_at` |
+| `photo_grants` | 单张照片授权 | `id`, `photo_id`, `granted_to_id`, `status`, `granted_at`, `revoked_at`；`UNIQUE(photo_id, granted_to_id)` |
 | `private_messages` | 一对一私聊 | `id`, `student_id`, `coach_id`, `sender_id`, `content`, `created_at` |
 | `unread_markers` | 未读标记 | `id`, `account_id`, `message_id`, `read_at` |
 
@@ -26,7 +26,7 @@
 
 | 表 | 新增列 | 默认值 | 兼容说明 |
 | --- | --- | --- | --- |
-| `coaching_relationships` | `invitation_id VARCHAR(64)`、`replace_reason VARCHAR(255)` | NULL | 旧关系可读，不影响 `ACTIVE / ENDED` 判定 |
+| `coaching_relationships` | `invitation_id VARCHAR(64)`、`replace_reason VARCHAR(255)`、`active_student VARCHAR(64)` | NULL | 旧关系可读，不影响 `ACTIVE / ENDED` 判定；新增 `UNIQUE INDEX uq_coaching_active_student(active_student)`，H2 允许多个 NULL，终态置 NULL 即释放活动唯一性（见 ADR-002） |
 | `training_plans` | `superseded_by VARCHAR(64)`、`withdrawn_at TIMESTAMP` | NULL | 旧 `published` 计划内容不变 |
 | `nutrition_advice` | `superseded_by VARCHAR(64)`、`withdrawn_at TIMESTAMP` | NULL | 与训练计划对称 |
 | `execution_records` | `photo_id VARCHAR(64)` | NULL | 旧记录无照片仍可查、仍计入进度 |
@@ -37,7 +37,8 @@
 
 - 迁移脚本：`migrations/002_mvp2.sql`
 - 回滚脚本：`migrations/002_mvp2_rollback.sql`
-- 脚本使用 `CREATE TABLE IF NOT EXISTS` / `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`，可重复执行；回滚使用 `DROP TABLE IF EXISTS` / `ALTER TABLE ... DROP COLUMN IF EXISTS`。
+- 脚本使用 `CREATE TABLE IF NOT EXISTS` / `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`，可重复执行；回滚使用 `DROP TABLE IF EXISTS` / `ALTER TABLE ... DROP COLUMN IF EXISTS` / `DROP INDEX IF EXISTS`。
+- 活动态唯一约束按 `docs/architecture/adr-002-mvp2-concurrency.md`（方案 A）落地；ADR-002 定案后已补入本迁移脚本并重跑兼容、回滚与并发 spike 验证，详见 `docs/review/t11-migration-execution.md` 第 7 节。
 
 > 与课件的差异：课件示例为 sqlite3 `db.sqlite` + `002_mvp2.sql`；本项目实际数据库是 H2 文件库，脚本语法按 H2 2.x 落地，执行与验证步骤见 `docs/review/t11-migration-execution.md`。
 

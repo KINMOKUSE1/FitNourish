@@ -15,18 +15,18 @@
 ## 2. 状态机（人工先画，Agent 按表实现）
 
 - **邀请**：`PENDING → ACCEPTED / EXPIRED / REVOKED`；非 `PENDING` 一律拒绝接受。
-- **指导关系（方案 A，2026-12-28 裁决）**：一学员同时最多 1 条 `ACTIVE`；`ACTIVE → ENDED / REPLACED`，接受新邀请时旧关系同事务置 `REPLACED`。旧教练仅只读查历史数据、不可看新数据与照片；新教练只读查全部历史、仅可写新关系生效后的数据；管理员演示入口作 BP-02 豁免保留；并发唯一性由 T19 spike / ADR-002 定实现。细则见 `spec/mvp2-scope.md` 第 4 节。
+- **指导关系（方案 A，2026-12-28 裁决）**：一学员同时最多 1 条 `ACTIVE`；`ACTIVE → ENDED / REPLACED`，接受新邀请时旧关系同事务置 `REPLACED`。旧教练仅只读查历史数据、不可看新数据与照片；新教练只读查全部历史、仅可写新关系生效后的数据；管理员演示入口作 BP-02 豁免保留；并发唯一性按 ADR-002 方案 A（唯一约束 + 事务守卫）。细则见 `spec/mvp2-scope.md` 第 4 节。
 - **计划 / 饮食建议**：`draft → published → (superseded | withdrawn)`；`published` 快照不可原地修改，撤回只写 `withdrawn_at`。
 - **照片授权**：`GRANTED → REVOKED`；逐张独立，撤销一张不影响其他照片。
 
-## 3. 幂等键清单（T14 / T17 已于 2026-12-28 人工确认；T19 待 spike / ADR-002）
+## 3. 幂等键清单（T14 / T17 / T19 均已于 2026-12-28 人工确认）
 
 | 任务 | 幂等键 / 守卫 | 重复执行预期 |
 | --- | --- | --- |
 | T14 | `plan_id` + `published` 状态守卫 | 已 `WITHDRAWN` / `SUPERSEDED` 跳过，不生成新版本 |
 | T17 定时扫描 | `plan_id + scan_date` 或 `UNIQUE(plan_id, scan_date)` | 同日重复扫描不重复改状态 |
 | T17 执行记录 | `student_id + record_date + plan_id` + 先查当日记录 | 返回既有记录，不重复累加 |
-| T19 并发 | 按 spike / ADR-002 结论 | 同一资源仅 1 次生效，不越权泄露 |
+| T19 并发 | ADR-002 方案 A：`invitations.active_student`、`coaching_relationships.active_student`、`photo_grants(photo_id, granted_to_id)` 唯一约束 + 事务守卫 | 同一资源仅 1 次生效，另一请求 409，不越权泄露 |
 
 ## 4. 拆法示例（T17 定时与幂等，参照课件 P17）
 
@@ -38,7 +38,7 @@
 ## 5. 红线
 
 - T11 未跑 MVP1 回归不得启动 T12 / T15 / T17。
-- T14 / T17 幂等键已于 2026-12-28 确认（见第 3 节），可按确认值实现；T19 spike / ADR-002 结论未定不得硬写。
+- T14 / T17 幂等键与 T19 并发方案（ADR-002 方案 A）均已于 2026-12-28 确认（见第 3 节），可按确认值实现；T19 不得自行改用应用层锁或放松唯一约束。
 - 不得越界改任务白名单外 MVP1 受保护文件且不说明；确需修改须显式授权 + 说明影响 + 附回归证据。
 
 ## 附录：第 12 周复盘资产回写检查（课件 P11 四条）

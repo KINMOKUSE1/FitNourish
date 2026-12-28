@@ -105,3 +105,17 @@ cp t11verify.mv.db.bak.mvp1 t11verify.mv.db
 1. 本结论不覆盖真实演示库 `data/fitnourish.mv.db` 的现场迁移——正式执行前需备份该文件并重跑第 2–4 节。
 2. 本结论不覆盖 MVP2 业务 AC；T12–T20 仍须按各自分支跑测试与回归证据。
 3. T11 的正式 PR 与人工 Reviewer 签字尚未产生（见跳过清单）。
+
+## 7. ADR-002 唯一约束补入后的复测（2026-12-28）
+
+T19 并发方案 ADR-002 定案（方案 A：数据库唯一约束 + 事务守卫）后，`migrations/002_mvp2.sql` 与回滚脚本补入活动态唯一守卫，故对变更后的脚本重新实测：
+
+- 新增守卫：`invitations.active_student` + `UNIQUE(active_student)`、`invitations.token_hash` 唯一、`coaching_relationships.active_student` + `UNIQUE INDEX uq_coaching_active_student`、`photo_grants` 的 `UNIQUE(photo_id, granted_to_id)`；终态置 `NULL` 释放活动唯一性（H2 允许多个 NULL）。
+- 隔离验证库：`jdbc:h2:file:.../t19spike`（由 MVP1 基线快照 `t11verify.mv.db.bak.mvp1` 恢复）。
+- 迁移连续执行两次均 `EXIT=0`（幂等成立）。
+- 兼容检查：8 张 MVP1 表旧数据可读（`R-001 ACTIVE null P-001 1 null 3 null`），11 张新表建成，`mvp2_columns` 新增可空列均为 `NULL`。
+- 双线程并发 spike（`ConcurrencySpike.java`）：并发接受邀请、并发建立 `ACTIVE` 关系、并发照片授权三组均为 **1 成功 + 1 唯一约束冲突 + 0 其他异常**；终态置 NULL 后换教练与撤销后重新授权各成功 1 条 → `SPIKE_RESULT=PASS`。
+- 脚本回滚 `002_mvp2_rollback.sql` 执行 `EXIT=0`（含 `DROP INDEX IF EXISTS uq_coaching_active_student`），`mvp2_tables = 0`、`mvp2_columns = 0`、旧数据完整。
+- MVP1 回归复跑：`mvnw.cmd -B test` → **87 项通过，0 失败 / 0 错误 / 0 跳过，`BUILD SUCCESS`**。
+
+结论：ADR-002 唯一约束补入后，T11 验证库门禁仍为**通过（验证库与 MVP1 基线范围）**，并同步解除 T19 的"未定不得硬写"限制；真实演示库 `data/fitnourish.mv.db` 仍未现场迁移。
