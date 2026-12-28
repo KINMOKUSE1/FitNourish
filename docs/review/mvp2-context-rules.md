@@ -36,9 +36,12 @@
 约束：只允许修改 src/main/java/com/fitnourish/invitation/**、
       src/test/java/com/fitnourish/invitation/**；
       不得修改 src/borrow 等价的 MVP1 受保护文件（auth/、plan/、record/、relationship/、progress/）；
-      不得修改迁移脚本、不得新增依赖。
+      不得修改迁移脚本、不得新增依赖；
+      邀请与换教练按「方案 A：一对一负责 + 历史只读归档」（spec/mvp2-scope.md 第 4 节），
+      并发守卫按 ADR-002 方案 A（docs/architecture/adr-002-mvp2-concurrency.md，
+      唯一约束 + 事务守卫，冲突映射 409），不得自行改用应用层锁。
 
-先确认 T11 迁移已执行且 MVP1 回归门禁通过（t11-migration-execution.md 第 6 节）；
+先确认 T11 迁移已执行且 MVP1 回归门禁通过（t11-migration-execution.md 第 6/7 节）；
 先生成测试再实现；完成后列出改动文件与越界自查结果。
 ```
 
