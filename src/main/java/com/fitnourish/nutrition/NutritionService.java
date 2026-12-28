@@ -158,6 +158,8 @@ public class NutritionService {
         body.put("confirmedBy", item.confirmedBy);
         body.put("confirmedAt", item.confirmedAt);
         body.put("createdAt", item.createdAt);
+        body.put("supersededBy", item.supersededBy);
+        body.put("withdrawnAt", item.withdrawnAt);
         body.put("realGeneration", AI_REAL.equals(item.source));
         return body;
     }
