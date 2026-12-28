@@ -23,5 +23,9 @@ public class NutritionAdvice {
     public LocalDateTime confirmedAt;
     public LocalDateTime createdAt = LocalDateTime.now();
 
+    // MVP2 版本链增量列（migrations/002_mvp2.sql）
+    public String supersededBy;
+    public LocalDateTime withdrawnAt;
+
     public NutritionAdvice() {}
 }

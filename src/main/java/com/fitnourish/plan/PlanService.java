@@ -259,6 +259,8 @@ public class PlanService {
         body.put("confirmedBy", plan.confirmedBy);
         body.put("confirmedAt", plan.confirmedAt);
         body.put("createdAt", plan.createdAt);
+        body.put("supersededBy", plan.supersededBy);
+        body.put("withdrawnAt", plan.withdrawnAt);
         body.put("realGeneration", AI_REAL.equals(plan.source));
         body.put("items", itemViews);
         return body;
