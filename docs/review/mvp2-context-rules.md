@@ -31,7 +31,7 @@
 @spec/mvp2-scope.md @CLAUDE.md @docs/architecture/mvp2-migration-plan.md @plans/mvp2-plan.md
 
 任务 T12：一次性邀请与指导关系建立，对应 AC-INV-01 / AC-INV-02。
-当前分支：feature/mvp2-12-invitation（Issue 号待建后补）。
+当前分支：feature/issue-81-invitation（Issue #81，负责人 BrainLeech198）。
 
 约束：只允许修改 src/main/java/com/fitnourish/invitation/**、
       src/test/java/com/fitnourish/invitation/**；

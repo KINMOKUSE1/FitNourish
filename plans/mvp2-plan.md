@@ -2,22 +2,33 @@
 
 > 依据：第 13 周课件 P5 / P12 / P14 / P15 / P19–P20；Spec 依据 `spec/mvp2-scope.md`，迁移依据 `docs/architecture/mvp2-migration-plan.md`，人工边界依据 `docs/review/mvp2-task-boundaries.md`。
 > 编号延续 MVP1 的 T1–T10；沿用第 9 周任务表格式，本周只写增量。
-> **跳过项**：任务负责人与 GitHub Issue 编号需团队认领后确定，本计划统一标"待认领"，不预占编号、不擅自指派。
+> **分工与编号口径（2026-12-28 定版）**：按仓库 4 位协作者（KINMOKUSE1 / BrainLeech198 / HaibaraKaguya / yuforever88）全覆盖分配，每人 2–3 项；延续第 10 周专业分工并兼顾依赖接力。GitHub Issue 与 PR 共用编号序列，当前最大 Issue #67、最大 PR #79，故顺排规划为 **#80–#89**（#68–#79 已由 PR 占用）。**此为规划编号，GitHub Issue 实体尚未创建**，不写成已建单或已指派。
 
 ## 1. 任务表（10 个任务，每任务绑 1–2 条 AC）
 
-| 任务 | 对应 spec / AC | 任务描述 | 依赖 | 负责人 | 分支规划 |
-| --- | --- | --- | --- | --- | --- |
-| T11 | `docs/architecture/mvp2-migration-plan.md`（迁移四项验收） | 数据库增量迁移：新增 11 张表、4 张既有表加可空列；交付 `migrations/002_mvp2.sql` 与 `002_mvp2_rollback.sql` | 无（先于业务） | 待认领 | `feature/mvp2-11-migration`（Issue 号待建） |
-| T12 | AC-INV-01 / 02 | 一次性邀请与指导关系建立、换教练后历史数据权限 | T11 | 待认领 | `feature/mvp2-12-invitation` |
-| T13 | AC-PRO-01 / 02 | 引导填档、身体测量与阶段目标 | T12 | 待认领 | `feature/mvp2-13-profile-goals` |
-| T14 | AC-VER-01 / 02 | 计划替换、撤回与历史版本不可变（人工定幂等键与状态机） | T11 | 待认领 | `feature/mvp2-14-plan-versioning` |
-| T15 | AC-LIB-01 / 02 | 管理员维护动作库/食物库与教练模板编排 | T11 | 待认领 | `feature/mvp2-15-libraries-templates` |
-| T16 | AC-PLAN-01 / 02 | 两类计划交付与 AI 模拟草稿转人工 | T15 | 待认领 | `feature/mvp2-16-plan-delivery` |
-| T17 | AC-REC-01 / 02 | 逐组执行、按餐记录与定时扫描幂等（人工定幂等键） | T11、T16 | 待认领 | `feature/mvp2-17-records-idempotency` |
-| T18 | AC-COM-01 / 02 | 记录提问、教练回复与一对一私聊未读 | T17 | 待认领 | `feature/mvp2-18-feedback-chat` |
-| T19 | AC-PHOTO-01 / 02 | 进度照片单张授权、对比与并发控制（先 spike / ADR-002） | T12、T17 | 待认领 | `spike/mvp2-19-photo-concurrency` → `feature/mvp2-19-photos` |
-| T20 | AC-AI-01、AC-REG-01 | 两类 AI 草稿约束、单元测试与 MVP1 全量回归 | T12–T19 | 待认领 | `test/mvp2-20-regression` |
+| 任务 | Issue（规划） | 对应 spec / AC | 任务描述 | 依赖 | 负责人 | 分支规划 |
+| --- | --- | --- | --- | --- | --- | --- |
+| T11 | #80 | `docs/architecture/mvp2-migration-plan.md`（迁移四项验收） | 数据库增量迁移：新增 11 张表、4 张既有表加可空列；交付 `migrations/002_mvp2.sql` 与 `002_mvp2_rollback.sql` | 无（先于业务） | KINMOKUSE1 | `feature/issue-80-migration` |
+| T12 | #81 | AC-INV-01 / 02 | 一次性邀请与指导关系建立、换教练后历史数据权限 | T11 | BrainLeech198 | `feature/issue-81-invitation` |
+| T13 | #82 | AC-PRO-01 / 02 | 引导填档、身体测量与阶段目标 | T12 | BrainLeech198 | `feature/issue-82-profile-goals` |
+| T14 | #83 | AC-VER-01 / 02 | 计划替换、撤回与历史版本不可变（人工定幂等键与状态机） | T11 | HaibaraKaguya | `feature/issue-83-plan-versioning` |
+| T15 | #84 | AC-LIB-01 / 02 | 管理员维护动作库/食物库与教练模板编排 | T11 | HaibaraKaguya | `feature/issue-84-libraries-templates` |
+| T16 | #85 | AC-PLAN-01 / 02 | 两类计划交付与 AI 模拟草稿转人工 | T15 | yuforever88 | `feature/issue-85-plan-delivery` |
+| T17 | #86 | AC-REC-01 / 02 | 逐组执行、按餐记录与定时扫描幂等（人工定幂等键） | T11、T16 | yuforever88 | `feature/issue-86-records-idempotency` |
+| T18 | #87 | AC-COM-01 / 02 | 记录提问、教练回复与一对一私聊未读 | T17 | BrainLeech198 | `feature/issue-87-feedback-chat` |
+| T19 | #88 | AC-PHOTO-01 / 02 | 进度照片单张授权、对比与并发控制（先 spike / ADR-002） | T12、T17 | KINMOKUSE1 | `spike/issue-88-photo-concurrency` → `feature/issue-88-photos` |
+| T20 | #89 | AC-AI-01、AC-REG-01 | 两类 AI 草稿约束、单元测试与 MVP1 全量回归 | T12–T19 | yuforever88 | `test/issue-89-regression` |
+
+### 分工依据与人均负载
+
+| 负责人 | 任务 | 数量 | 分配依据 |
+| --- | --- | --- | --- |
+| KINMOKUSE1 | T11、T19 | 2 | 仓库管理员；承接高权限迁移与并发 spike / ADR-002（延续第 10 周 T02/T04/T11 架构与契约职责） |
+| BrainLeech198 | T12、T13、T18 | 3 | 延续第 10 周 T01/T03 登录、档案与关系侧职责，邀请→填档→沟通串成一条线 |
+| HaibaraKaguya | T14、T15 | 2 | 延续第 10 周 T05/T06/T07 训练草稿、发布与版本侧职责 |
+| yuforever88 | T16、T17、T20 | 3 | 延续第 10 周 T08/T09/T10/T12 计划交付、执行记录与进度回归职责，收尾 T20 全量回归 |
+
+**跨模块依赖接口**：T11（KINMOKUSE1）解锁 T12（BrainLeech198）、T15（HaibaraKaguya）、T17（yuforever88）；T15 → T16（HaibaraKaguya → yuforever88）；T17 → T18（yuforever88 → BrainLeech198）；T12 + T17 → T19（跨两条线）；T12–T19 → T20（yuforever88 汇总回归）。依赖跨人交接处必须按 `docs/review/pr-mvp2-crossmodule.md` 做增量检查。
 
 ## 2. 颗粒度与依赖
 
@@ -28,14 +39,14 @@
 
 ## 3. 分支规划表与看板
 
-| 分支类型 | 命名 | 说明 |
-| --- | --- | --- |
-| 迁移 | `feature/mvp2-11-migration` | T11 迁移脚本、回滚脚本、兼容与回归记录 |
-| 业务 | `feature/mvp2-<编号>-<slug>` | T12–T18，每条分支对应一条 PR |
-| spike | `spike/mvp2-19-photo-concurrency` | T19 并发验证与 ADR-002 |
-| 测试 | `test/mvp2-20-regression` | T20 全量回归证据与 AI 草稿约束检查 |
+| 分支类型 | 命名 | 对应 Issue | 说明 |
+| --- | --- | --- | --- |
+| 迁移 | `feature/issue-80-migration` | #80 | T11 迁移脚本、回滚脚本、兼容与回归记录 |
+| 业务 | `feature/issue-<编号>-<slug>` | #81–#87 | T12–T18，每条分支对应一条 PR |
+| spike | `spike/issue-88-photo-concurrency` → `feature/issue-88-photos` | #88 | T19 并发验证与 ADR-002，结论落地后再开实现分支 |
+| 测试 | `test/issue-89-regression` | #89 | T20 全量回归证据与 AI 草稿约束检查 |
 
-**看板状态**：未执行。GitHub Projects v2 写入此前因权限 `FORBIDDEN` 未能完成，且当前 GitHub 令牌失效；需管理员授权或代操作后再把 T11–T20 录入看板、This Week 放本周启动任务（T11、T12、T15）。此项已跳过，不写成已完成。
+**看板状态**：未执行。GitHub Projects v2 写入此前因权限 `FORBIDDEN` 未能完成；当前账号非仓库管理员（仓库 Settings 不可访问），需管理员授权或代操作后再把 T11–T20 录入看板、This Week 放本周启动任务（T11、T12、T15）。此项已跳过，不写成已完成。
 
 ## 4. 与第 14 周开发的接口
 
