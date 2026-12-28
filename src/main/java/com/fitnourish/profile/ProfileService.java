@@ -67,7 +67,8 @@ public class ProfileService {
         if (Roles.STUDENT.equals(me.role)) {
             Access.requireSelf(me, studentId);
         } else if (Roles.COACH.equals(me.role)) {
-            relationships.requireActiveCoach(me, studentId);
+            // 方案 A：新教练只读全部历史、旧教练只读历史；档案写操作仅限学员本人
+            relationships.requireHistoryReader(me, studentId);
         } else {
             throw new ApiException(403, "FORBIDDEN", "管理员无权访问学员档案");
         }
