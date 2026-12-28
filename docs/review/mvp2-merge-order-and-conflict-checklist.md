@@ -3,7 +3,7 @@
 - 生成日期：2026-12-28
 - 依据：`plans/mvp2-plan.md` 依赖关系、`spec/mvp2-scope.md` 18 条 AC、`docs/architecture/adr-002-mvp2-concurrency.md`、`docs/review/mvp2-task-boundaries.md` 与 PR #79、#90–#96 实测记录
 - 基线：`main` @ `254413a`（PR #35 可运行 MVP1）
-- 当前状态：**#79、#90–#96 已合并入 `main`（远端 `2792199a`）；T19 / T20 尚未创建 PR**
+- 当前状态：**#79、#90–#99 全部已合并入 `main`；T19 / T20 已完成，MVP2 全量回归 116 项全绿**
 
 > 与第 10 周旧清单的区别：旧清单 `docs/review/merge-order-and-conflict-checklist.md` 记录 T01–T12（Issue #9–#20、PR #21–#32），已于 2026-12-10 被 PR #35 替代并全部关闭；本文件只覆盖 MVP2 增量，避免沿用已失效的"12 条 PR 全部 open"口径。
 
@@ -26,8 +26,8 @@
 | 6 | T16 两类计划交付与草稿转人工 | #85 / #94（已合并） | `feature/issue-85-plan-delivery` | T15、T14 | 依赖 T15 模板启用项与 T14 版本链；`ai-stub` 草稿不得直接发布 | ✅ 102 项全绿 |
 | 7 | T17 执行记录与定时扫描 | #86 / #95（已合并） | `feature/issue-86-records-idempotency` | T11、T16 | `requiredSets` 服务端汇总口径不变；`photo_id` 与 T19 共享 | ✅ 105 项全绿；新增 `003_t17_due_scans.sql`，未改 `002_mvp2.sql` |
 | 8 | T18 记录提问/回复与私聊未读 | #87 / #96（已合并） | `feature/issue-87-feedback-chat` | T17 | 复用 T12 关系判定；管理员不可见与 BP-02 演示入口区分 | ✅ 109 项全绿 |
-| 9 | T19 进度照片单张授权与并发 | #88 / 未建 | `spike/issue-88-photo-concurrency` → `feature/issue-88-photos` | T12、T17 | 唯一约束已在 #79 迁移脚本落地；不得改约束或改用应用层锁 | ⏳ 待实现（spike PASS） |
-| 10 | T20 AI 草稿约束与全量回归 | #89 / 未建 | `test/issue-89-regression` | T12–T19 | 汇总型任务，只补测试与证据，不改业务实现 | ⏳ 待 T19 后最终复跑 |
+| 9 | T19 进度照片单张授权与并发 | #88 / #98（已合并） | `feature/issue-88-photos` | T12、T17 | 唯一约束已在 #79 迁移脚本落地；不得改约束或改用应用层锁 | ✅ 113 项全绿；JPA 实体唯一约束与迁移脚本一致，双线程 1 成功 + 1 个 409 |
+| 10 | T20 AI 草稿约束与全量回归 | #89 / #99（已合并） | `test/issue-89-regression` | T12–T19 | 汇总型任务，只补测试与证据，不改业务实现 | ✅ 116 项全绿；两类 AI 草稿约束与三角色权限回归通过 |
 
 > 关键路径：`#79 → T11 → T12 → T14 / T15 → T16 → T17 → T18 / T19 → T20`。实际执行中 T12–T18 严格按上表顺序逐条 PR 合并，每条均跑全量回归，**未发生需人工解冲突的合并冲突**。
 
@@ -47,6 +47,6 @@
 
 1. 附 `docs/review/mvp2-regression-evidence.md` 摘要 + 本任务新增 AC 测试结果；无回归证据不进入实质评审。✅ #90–#96 全部满足
 2. PR 描述含 `docs/review/pr-mvp2-crossmodule.md` 第 3 节三栏：跨模块影响 / 回归证据 / 幂等并发。✅ #90–#96 全部满足
-3. 幂等键、状态守卫与 ADR-002 结论在代码中可追溯（T14 / T17 / T19 必查）。✅ T14 / T17 已落；T19 待实现
-4. `./mvnw.cmd -B test` 全绿；冲突解决后重跑一次。✅ 91 → 94 → 98 → 100 → 102 → 105 → 109
+3. 幂等键、状态守卫与 ADR-002 结论在代码中可追溯（T14 / T17 / T19 必查）。✅ T14 / T17 / T19 全部落地
+4. `./mvnw.cmd -B test` 全绿；冲突解决后重跑一次。✅ 91 → 94 → 98 → 100 → 102 → 105 → 109 → 113 → 116
 5. 跨模块人工评审签字与 Projects 看板状态由管理员/Reviewer 登记，Agent 不代签。⏳ 外部待办

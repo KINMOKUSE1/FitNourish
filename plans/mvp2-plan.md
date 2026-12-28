@@ -2,7 +2,7 @@
 
 > 依据：第 13 周课件 P5 / P12 / P14 / P15 / P19–P20；Spec 依据 `spec/mvp2-scope.md`，迁移依据 `docs/architecture/mvp2-migration-plan.md`，人工边界依据 `docs/review/mvp2-task-boundaries.md`。
 > 编号延续 MVP1 的 T1–T10；沿用第 9 周任务表格式，本周只写增量。
-> **分工与编号口径（2026-12-28 定版并建单）**：按仓库 4 位协作者（KINMOKUSE1 / BrainLeech198 / HaibaraKaguya / yuforever88）全覆盖分配，每人 2–3 项；延续第 10 周专业分工并兼顾依赖接力。GitHub Issue 与 PR 共用编号序列，当前最大 Issue #67、最大 PR #79，故顺排为 **#80–#89**（#68–#79 已由 PR 占用）。**#80–#89 Issue 实体已于 2026-12-28 创建并按上表指派负责人**；T12–T18 业务代码与 PR #90–#96 已合入 `main`，T19 / T20 尚未实现。
+> **分工与编号口径（2026-12-28 定版并建单）**：按仓库 4 位协作者（KINMOKUSE1 / BrainLeech198 / HaibaraKaguya / yuforever88）全覆盖分配，每人 2–3 项；延续第 10 周专业分工并兼顾依赖接力。GitHub Issue 与 PR 共用编号序列，当前最大 Issue #67、最大 PR #79，故顺排为 **#80–#89**（#68–#79 已由 PR 占用）。**#80–#89 Issue 实体已于 2026-12-28 创建并按上表指派负责人**；T12–T20 全部业务与回归 PR（#90–#96、#98、#99）已合入 `main`，全量回归 116 项全绿。
 
 ## 1. 任务表（10 个任务，每任务绑 1–2 条 AC）
 
@@ -43,8 +43,8 @@
 | --- | --- | --- | --- |
 | 迁移 | `feature/issue-80-migration` | #80 | T11 迁移脚本、回滚脚本、兼容与回归记录；当前已随 PR #79 分支 `docs/week13-14-mvp2-deliverables` 先行落地，如需单任务单 PR 再拆出 |
 | 业务 | `feature/issue-<编号>-<slug>` | #81–#87 | T12–T18 已逐条建 PR 并合并：`feature/issue-81-invitation`→#90、`feature/issue-82-profile-goals`→#91、`feature/issue-83-plan-versioning`→#92、`feature/issue-84-libraries-templates`→#93、`feature/issue-85-plan-delivery`→#94、`feature/issue-86-records-idempotency`→#95、`feature/issue-87-feedback-chat`→#96 |
-| spike | `spike/issue-88-photo-concurrency` → `feature/issue-88-photos` | #88 | T19 并发 spike 与 ADR-002 已随 PR #79 完成并 Accepted；后续按 ADR 开实现分支 |
-| 测试 | `test/issue-89-regression` | #89 | T20 全量回归证据与 AI 草稿约束检查 |
+| spike | `spike/issue-88-photo-concurrency` → `feature/issue-88-photos` | #88 | T19 并发 spike 与 ADR-002 已随 PR #79 完成并 Accepted；实现分支 `feature/issue-88-photos` → PR #98 已合并（双线程 1 成功 + 1 个 409） |
+| 测试 | `test/issue-89-regression` | #89 | T20 两类 AI 草稿约束与三角色权限回归 → PR #99 已合并，全量 116 项全绿 |
 
 **看板状态**：Issue #80–#89 已建单并指派负责人；GitHub Projects v2 看板录入未执行——此前写入因权限 `FORBIDDEN` 失败，当前账号 `yuforever88` 为 push/triage、非 admin（仓库 Settings 不可访问），需管理员授权或代操作后再把 T11–T20 录入看板、This Week 放本周启动任务（T11、T12、T15）。此项已跳过，不写成已完成。
 

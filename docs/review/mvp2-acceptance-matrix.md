@@ -8,7 +8,7 @@
 > **① 已验证（限定范围）**＝隔离 H2 验证库、MVP1 基线或 T12–T18 自动化测试实测通过；
 > **② 标准已定、待实现**＝AC / 幂等键 / 裁决已确定，但业务代码与测试尚未产生；
 > **③ 未覆盖 / 外部待办**＝本轮范围外或需外部权限。
-> T12–T18 已实现并合入 `main`（PR #90–#96，109 项全绿）；T19 / T20 仍为 ②，故不宣称 18 条 AC 全部通过。
+> T12–T20 已全部实现并合入 `main`（PR #90–#99，116 项全绿）；MVP1 87 项与 MVP2 18 条增量 AC 均已实测通过，结论限定于自动化测试与隔离 H2 验证库范围。
 
 ## 一、总览
 
@@ -22,8 +22,8 @@
 | T16 计划交付 | #85 / #94 | yuforever88 | AC-PLAN-01 / 02 | ① 已验证（`DeliveryTest` 2 项） | `com.fitnourish.delivery`、BP-01 / D-06 |
 | T17 记录与扫描 | #86 / #95 | yuforever88 | AC-REC-01 / 02 | ① 已验证（`RecordIdempotencyTest` 3 项） | `com.fitnourish.mvp2record`、`migrations/003_t17_due_scans.sql`、D-04 |
 | T18 沟通与私聊 | #87 / #96 | BrainLeech198 | AC-COM-01 / 02 | ① 已验证（`ChatTest` 4 项） | `com.fitnourish.chat`、BP-07 |
-| T19 照片与并发 | #88 / 未建 PR | KINMOKUSE1 | AC-PHOTO-01 / 02 | ② 标准已定、待实现（spike 已 PASS） | ADR-002（Accepted）、`docs/review/t11-migration-execution.md` 第 7 节 |
-| T20 AI 约束与回归 | #89 / 未建 PR | yuforever88 | AC-AI-01、AC-REG-01 | ② 标准已定、待最终复跑（MVP1 基线 87 项 + 当前 109 项已通过） | `docs/review/mvp2-regression-evidence.md` 第 3/4/5 节 |
+| T19 照片与并发 | #88 / #98 | KINMOKUSE1 | AC-PHOTO-01 / 02 | ① 已验证（`PhotoGrantTest` 4 项，双线程 1 成功 + 1 个 409） | `com.fitnourish.photo`、ADR-002、`docs/review/t11-migration-execution.md` 第 7 节 |
+| T20 AI 约束与回归 | #89 / #99 | yuforever88 | AC-AI-01、AC-REG-01 | ① 已验证（`AiDraftConstraintRegressionTest` 3 项 + 全量 116 项） | `docs/review/mvp2-regression-evidence.md` 第 3/4/5 节 |
 
 ## 二、T11 迁移四项验收
 
@@ -32,7 +32,7 @@
 | 可执行与幂等 | H2 `RunScript` 连续执行 `002_mvp2.sql` 两次 | 两次 `EXIT=0`；11 张新表建成、4 张既有表加可空列、ADR-002 唯一守卫生效 | ① 通过（隔离验证库） |
 | 旧数据兼容 | 8 张 MVP1 基线表代表行 + `check-compat.sql` | 旧数据全部可读；`invitation_id` / `withdrawn_at` / `photo_id` 等新增列均为 `NULL` | ① 通过（隔离验证库） |
 | 回滚可执行 | `002_mvp2_rollback.sql` 与快照恢复两条路径 | 均 `EXIT=0`；`mvp2_tables = 0`、`mvp2_columns = 0`、旧数据完整 | ① 通过（隔离验证库） |
-| MVP1 回归门禁 | `./mvnw.cmd -B test` | 基线 87 项；T12–T18 合入后 109 项，`Failures: 0, Errors: 0, Skipped: 0`，`BUILD SUCCESS` | ① 通过（当前工作树） |
+| MVP1 回归门禁 | `./mvnw.cmd -B test` | 基线 87 项；T12–T20 合入后 116 项，`Failures: 0, Errors: 0, Skipped: 0`，`BUILD SUCCESS` | ① 通过（当前工作树） |
 | T19 并发 spike（ADR-002 补入后复测） | H2 双线程 `ConcurrencySpike.java` | 并发接受邀请 / ACTIVE 关系 / 照片授权三组均 1 成功 + 1 唯一冲突 + 0 其他异常；`SPIKE_RESULT=PASS` | ① 通过（双线程隔离库） |
 
 > 限定：以上不覆盖真实演示库 `data/fitnourish.mv.db` 的现场迁移。
@@ -55,10 +55,10 @@
 | AC-REC-02 | T17 / #86 | 同日同计划重复提交幂等；定时扫描不重复改状态 | `student_id + record_date + plan_id`；`plan_id + scan_date` | ① 通过（PR #95） | 补充脚本 `003_t17_due_scans.sql` |
 | AC-COM-01 | T18 / #87 | 记录提问、教练回复与一对一私聊未读计数正确 | 越权回复 → 403；已读标记幂等 | ① 通过（PR #96） | BP-07 响应结构 `threads[].feedbacks[]` |
 | AC-COM-02 | T18 / #87 | 交流内容仅学员与负责教练可见，管理员不可见 | 管理员 / 非负责教练读取 → 403 | ① 通过（PR #96） | 与 BP-02 演示豁免区分 |
-| AC-PHOTO-01 | T19 / #88 | 进度照片逐张授权，仅被授权者可对比查看 | 未授权读取 → 403 | ② 待实现 | 约束已在迁移脚本落地 |
-| AC-PHOTO-02 | T19 / #88 | 并发授权/撤回仅一次生效，不越权泄露 | ADR-002 方案 A 唯一约束 + 事务守卫；冲突 → 409 | ② 待实现（spike PASS） | 实现须复现双线程 1 成功 + 1 个 409 |
-| AC-AI-01 | T20 / #89 | 两类 AI 草稿明确标注模拟，不写"真实生成成功" | 模拟草稿直接发布 → 409 | ② 待最终汇总复核 | 现有实现已保持 `realGeneration=false`；D-06 暂缓真实 AI |
-| AC-REG-01 | T20 / #89 | MVP1 回归 AC-1～AC-5 与三角色权限回归全部通过 | 任一失败 → 门禁阻塞 | ② 待 T19 后最终复跑 | 当前 109 项全绿（含 MVP1 87 项） |
+| AC-PHOTO-01 | T19 / #88 | 进度照片逐张授权，仅被授权者可对比查看 | 未授权读取 → 403 | ① 通过（PR #98） | 约束已在迁移脚本与 JPA 实体同步落地；负责教练亦须逐张授权 |
+| AC-PHOTO-02 | T19 / #88 | 并发授权/撤回仅一次生效，不越权泄露 | ADR-002 方案 A 唯一约束 + 事务守卫；冲突 → 409 | ① 通过（PR #98） | `PhotoGrantTest` 双线程断言 1 成功 + 1 个 409 `PHOTO_GRANT_CONFLICT` 与终态释放重建 |
+| AC-AI-01 | T20 / #89 | 两类 AI 草稿明确标注模拟，不写"真实生成成功" | 模拟草稿直接发布 → 409 | ① 通过（PR #99） | `source=ai-stub`、`realGeneration=false`，须 `adopt-as-manual` + `confirmed=true`；D-06 暂缓真实 AI |
+| AC-REG-01 | T20 / #89 | MVP1 回归 AC-1～AC-5 与三角色权限回归全部通过 | 任一失败 → 门禁阻塞 | ① 通过（PR #99） | 全量 116 项全绿（含 MVP1 87 项与三角色权限回归） |
 
 ## 四、人工裁决对照（6 项全部有结论）
 
@@ -77,4 +77,4 @@
 2. 跨模块人工评审签字与合并后复核（PR #79、#90–#96 已合并，Agent 核查不等于人工签字）。
 3. 第 12 周交叉验收签字、验收结论与 P0/P1/P2 补丁复查。
 4. 真实演示库 `data/fitnourish.mv.db` 备份与现场迁移（含 `003_t17_due_scans.sql`）。
-5. T19（#88 照片并发）与 T20（#89 AI 约束与最终回归）业务实现。
+5. 真实 AI 服务接入与生产多实例部署方案（当前结论限定于单进程 H2 与自动化回归）。
