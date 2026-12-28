@@ -1,0 +1,11 @@
+# MVP2 上下文控制：忽略备份、日志、构建产物与归档
+target/
+data/
+*.mv.db
+*.trace.db
+*.bak
+*.bak.mvp1
+*.log
+coverage/
+.slidep/
+.workbuddy/
