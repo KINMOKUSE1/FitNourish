@@ -19,4 +19,4 @@
 | GitHub Projects 看板录入 T11–T20 | Issue #80–#89 已建单并指派，但 Projects v2 看板录入未执行：账号 `yuforever88` 为 push/triage，非 admin，Projects v2 写入此前 `FORBIDDEN` | 仓库管理员或授权后代操作 |
 | PR #79、#90–#99 人工评审签字 | 已合并入 `main`，Agent 完成跨模块五项核查；无人工 Reviewer 签字，不代签 | 项目负责人 / Reviewer |
 | 第 12 周交叉验收签字与 P0/P1/P2 补丁复查 | 未代填 | 各验收组 |
-| 真实演示库 `data/fitnourish.mv.db` 现场迁移 | 未执行；正式迁移前须备份并重跑迁移/兼容/回归 | T11 负责人 |
+| 真实演示库 `data/fitnourish.mv.db` 现场迁移 | ✅ 2026-12-29 经用户确认后执行：备份 `data/fitnourish.mv.db.bak.mvp1`、迁移 `002_mvp2.sql` + `003_t17_due_scans.sql`、兼容/回滚/116 项回归/三角色冒烟全部通过；证据见 `docs/review/mvp2-live-migration.md` | T11 负责人 |
