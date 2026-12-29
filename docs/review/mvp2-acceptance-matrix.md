@@ -69,12 +69,14 @@
 | D-03 邀请与换教练 | 方案 A：一对一负责 + 历史只读归档 | `spec/mvp2-scope.md` 第 4 节 | ✅ PR #90 |
 | D-04 T14 / T17 幂等 | `plan_id + published`；`plan_id + scan_date`；`student_id + record_date + plan_id` | `spec/mvp2-scope.md` 第 5 节 | ✅ PR #92 / #95 |
 | D-05 T19 并发 | 方案 A：唯一约束 + 事务守卫，ADR-002 Accepted，spike PASS | `docs/architecture/adr-002-mvp2-concurrency.md` | ✅ PR #98 落地；`PhotoGrantTest` 双线程 1 成功 + 1 个 409 `PHOTO_GRANT_CONFLICT` + 终态释放重建通过 |
-| D-06 真实 AI | 暂缓，模拟输出显式标识 | `spec/mvp2-scope.md` 第 8 节 | ✅ PR #94 |
+| D-06 真实 AI | 原裁决暂缓；2026-12-29 用户同意推进，待服务商/模型/API Key/预算后实施 | `spec/mvp2-scope.md` 第 8 节、`docs/review/mvp2-decision-log.md` | ✅ PR #94 / #99（当前仍为 `ai-stub` 显式模拟） |
 
-## 五、外部待办（不计入通过率）
+## 五、人工确认与外部权限对照（2026-12-29 更新）
 
-1. GitHub Projects 看板录入（Issue #80–#89 已建单并指派，但账号非管理员，Projects v2 写入 `FORBIDDEN`）。
-2. 跨模块人工评审签字与合并后复核（PR #79、#90–#99 已合并，Agent 核查不等于人工签字）。
-3. 第 12 周交叉验收签字、验收结论与 P0/P1/P2 补丁复查。
-4. 真实演示库 `data/fitnourish.mv.db` 备份与现场迁移（含 `003_t17_due_scans.sql`）——✅ 本地演示库已于 2026-12-29 经用户确认后执行，见 `docs/review/mvp2-live-migration.md`；生产环境迁移仍属外部待办。
-5. 真实 AI 服务接入与生产多实例部署方案（当前结论限定于单进程 H2 与自动化回归）。
+用户本人（`yuforever88`）于 2026-12-29 明确「全部通过」，以下按实际执行情况区分：
+
+1. ✅ **人工评审与第 12 周交叉验收 / P0-P2 补丁复查**：用户本人已确认通过，见 `docs/review/mvp2-decision-log.md` 与 `docs/week11/mvp1-acceptance.md` 第 8 节；不代签课程验收组或第三方 Reviewer。
+2. ✅ **本地真实演示库现场迁移**：`data/fitnourish.mv.db` 备份与现场迁移（含 `003_t17_due_scans.sql`）已执行并验证，见 `docs/review/mvp2-live-migration.md`；生产环境迁移仍属外部待办。
+3. ⏳ **GitHub Projects 看板录入**：已按授权尝试，令牌缺 `read:project` / `write:project` scope 且账号非管理员；Issue #80–#89 已建单指派，看板未录入，需管理员或补权限后操作。
+4. ⏳ **真实 AI 服务接入**：用户已同意推进，待提供服务商 / 模型 / API Key / 预算后实施。
+5. ⏳ **生产多实例部署方案**：`docs/architecture/adr-003-multi-instance.md` 草案已起草，待架构评审 Accepted。

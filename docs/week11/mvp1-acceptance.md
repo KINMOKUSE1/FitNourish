@@ -83,3 +83,15 @@
 - 复查人：xxx
 - 复查日期：____年__月__日
 - 复查结论与证据：xxx
+
+## 8. 项目负责人确认记录（2026-12-29）
+
+> 本节与上文验收模板分开保存：上文“xxx / 待填写”保留为课程验收组待填模板，**不代签课程验收组或其他第三方 Reviewer**。本节仅如实记录项目负责人（GitHub 账号 `yuforever88`）本人给出的人工确认。
+
+- 确认人：项目负责人（`yuforever88`，用户本人）
+- 确认内容：对本轮列出的待确定事项明确回复「需要我确定，我全通过」
+- 确认结论：**通过**（含 MVP1 交叉验收结论、P0/P1/P2 补丁复查、PR #79 与 #90–#101 人工评审通过）
+- 依据：`./mvnw.cmd -B test` 116 项全绿（`docs/review/mvp2-regression-evidence.md`）、真实演示库现场迁移与新旧端点冒烟（`docs/review/mvp2-live-migration.md`）、MVP2 18 条增量 AC 对照（`docs/review/mvp2-acceptance-matrix.md`）
+- 豁免项：真实 AI 维持 `ai-stub` 显式模拟（用户已同意推进，待服务商 / 模型 / API Key / 预算后实施）；Projects v2 看板受令牌 scope 与管理员权限限制未录入
+- 日期：2026-12-29
+- 第三方签字：课程验收组 / 其他 Reviewer 未另行签字，留待其按上文模板填写
