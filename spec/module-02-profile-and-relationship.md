@@ -1,6 +1,6 @@
 # M02 档案与指导关系 Spec
 
-> 状态：待实现 · 范围依据 [mvp1-scope.md](mvp1-scope.md) v1.0 第 3、5、9 节及 `context.md` 第 3、4、12 节
+> 状态：已实现（MVP1，PR #35；2026-12-29 人工确认通过，见 `docs/week11/mvp1-acceptance.md` 第 8 节） · 范围依据 [mvp1-scope.md](mvp1-scope.md) v1.0 第 3、5、9 节及 `context.md` 第 3、4、12 节
 > AC 编号 `AC-02-NN`；写法约定与演示数据见 [mvp1-scope.md](mvp1-scope.md) 第 6、8 节。
 
 ## 1. 目标与边界

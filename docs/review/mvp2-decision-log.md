@@ -12,11 +12,23 @@
 | D-05 | T19 并发授权 / 邀请控制 | **方案 A：数据库唯一约束 + 事务守卫**（否决 B 悲观锁、C 乐观锁）；`invitations.active_student` / `token_hash`、`coaching_relationships.active_student`、`photo_grants(photo_id, granted_to_id)` 唯一约束；终态置 `NULL` 释放活动唯一性；冲突映射 409 | `docs/architecture/adr-002-mvp2-concurrency.md`（Accepted）、`migrations/002_mvp2.sql`、`002_mvp2_rollback.sql` | ✅ PR #98 落地；spike 三组 1 成功 + 1 唯一冲突，`PhotoGrantTest` 双线程 409 `PHOTO_GRANT_CONFLICT` + 终态释放重建通过 |
 | D-06 | 真实 AI 服务接入 | **暂缓**（沿用第 11 周 #13/#17 口径）；训练/营养两类 AI 草稿均为明确标识的模拟输出，须 `adopt-as-manual` 才可发布，不写"真实生成成功" | `spec/mvp2-scope.md` 第 8 节第 3 项、`CLAUDE.md` H-14/H-15 | ✅ PR #99 落地两类草稿约束与三角色回归；真实服务未接入 |
 
-## 未完成 / 需外部权限
+## 人工确认记录（2026-12-29）
 
-| 项 | 状态 | 责任方 |
+> 用户本人（GitHub 账号 `yuforever88`）对本轮列出的待确认事项明确回复「需要我确定，我全通过」。本节如实记录**用户本人给出的人工确认**，不代签课程验收组、仓库管理员或其他第三方 Reviewer；需外部权限或凭据的项目仍按实际执行结果标注。
+
+| 项 | 用户确认 | 实际执行与状态 |
 | --- | --- | --- |
-| GitHub Projects 看板录入 T11–T20 | Issue #80–#89 已建单并指派，但 Projects v2 看板录入未执行：账号 `yuforever88` 为 push/triage，非 admin，Projects v2 写入此前 `FORBIDDEN` | 仓库管理员或授权后代操作 |
-| PR #79、#90–#99 人工评审签字 | 已合并入 `main`，Agent 完成跨模块五项核查；无人工 Reviewer 签字，不代签 | 项目负责人 / Reviewer |
-| 第 12 周交叉验收签字与 P0/P1/P2 补丁复查 | 未代填 | 各验收组 |
-| 真实演示库 `data/fitnourish.mv.db` 现场迁移 | ✅ 2026-12-29 经用户确认后执行：备份 `data/fitnourish.mv.db.bak.mvp1`、迁移 `002_mvp2.sql` + `003_t17_due_scans.sql`、兼容/回滚/116 项回归/三角色冒烟全部通过；证据见 `docs/review/mvp2-live-migration.md` | T11 负责人 |
+| PR #79、#90–#101 人工评审 | ✅ 通过（用户本人确认） | 已合并入 `main`；Agent 跨模块五项核查 + 116 项全绿 + 现场库冒烟作为确认依据；不代替第三方 Reviewer 另行签字 |
+| 第 12 周交叉验收与 P0/P1/P2 补丁复查 | ✅ 通过（用户本人确认） | 见 `docs/week11/mvp1-acceptance.md` 第 8 节「项目负责人确认记录」与原模板区分 |
+| 历史 Spec 状态行同步 | ✅ 授权 | 同步 `spec/mvp1-scope.md` 与 9 份 `module-*.md` 状态行，不动验收结论 |
+| 真实 AI 与生产多实例 | ✅ 同意推进 | 真实 AI 按授权可接入，但需服务商/模型/API Key/预算后方可实施（当前仍为 `ai-stub`）；生产多实例起草 `docs/architecture/adr-003-multi-instance.md`（草案，待架构评审） |
+| 真实演示库现场迁移 | ✅ 已执行 | 备份 `data/fitnourish.mv.db.bak.mvp1`、迁移 `002_mvp2.sql` + `003_t17_due_scans.sql`、兼容/回滚/116 项回归/三角色冒烟全部通过；证据见 `docs/review/mvp2-live-migration.md` |
+
+## 仍需外部权限 / 凭据（未代做、未写成完成）
+
+| 项 | 状态 | 责任方 / 解锁条件 |
+| --- | --- | --- |
+| GitHub Projects 看板录入 T11–T20 | 已按用户授权尝试：GraphQL 返回 `INSUFFICIENT_SCOPES`（令牌仅 `repo`，缺 `read:project` / `write:project`），且账号 `yuforever88` 非 admin；Issue #80–#89 已建单指派，看板未录入 | 为令牌补充 `read:project` + `write:project` 权限，或由仓库管理员代操作 |
+| 真实 AI 服务接入 | 用户已同意推进，但无服务商/模型/API Key/预算，未实施；当前维持 `ai-stub` 显式模拟 | 用户提供 AI 配置与预算后实施并复跑 AC-AI-01 |
+| 生产多实例部署方案 | `docs/architecture/adr-003-multi-instance.md` 为草案，未 Accepted | 架构评审确认 |
+| 课程验收组 / 第三方 Reviewer 签字 | 用户本人已通过；课程验收组或第三方 Reviewer 未另行签字，不代签 | 各验收组 / Reviewer |
