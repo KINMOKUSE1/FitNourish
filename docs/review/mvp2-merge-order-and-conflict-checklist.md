@@ -1,7 +1,7 @@
 # T11–T20 合并顺序与冲突处理清单（MVP2）
 
 - 生成日期：2026-12-28
-- 依据：`plans/mvp2-plan.md` 依赖关系、`spec/mvp2-scope.md` 18 条 AC、`docs/architecture/adr-002-mvp2-concurrency.md`、`docs/review/mvp2-task-boundaries.md` 与 PR #79、#90–#96 实测记录
+- 依据：`plans/mvp2-plan.md` 依赖关系、`spec/mvp2-scope.md` 18 条 AC、`docs/architecture/adr-002-mvp2-concurrency.md`、`docs/review/mvp2-task-boundaries.md` 与 PR #79、#90–#99 实测记录
 - 基线：`main` @ `254413a`（PR #35 可运行 MVP1）
 - 当前状态：**#79、#90–#99 全部已合并入 `main`；T19 / T20 已完成，MVP2 全量回归 116 项全绿**
 
@@ -45,8 +45,8 @@
 
 ## 四、合并门禁（每条 PR 必过）
 
-1. 附 `docs/review/mvp2-regression-evidence.md` 摘要 + 本任务新增 AC 测试结果；无回归证据不进入实质评审。✅ #90–#96 全部满足
-2. PR 描述含 `docs/review/pr-mvp2-crossmodule.md` 第 3 节三栏：跨模块影响 / 回归证据 / 幂等并发。✅ #90–#96 全部满足
+1. 附 `docs/review/mvp2-regression-evidence.md` 摘要 + 本任务新增 AC 测试结果；无回归证据不进入实质评审。✅ #90–#99 全部满足
+2. PR 描述含 `docs/review/pr-mvp2-crossmodule.md` 第 3 节三栏：跨模块影响 / 回归证据 / 幂等并发。✅ #90–#99 全部满足
 3. 幂等键、状态守卫与 ADR-002 结论在代码中可追溯（T14 / T17 / T19 必查）。✅ T14 / T17 / T19 全部落地
 4. `./mvnw.cmd -B test` 全绿；冲突解决后重跑一次。✅ 91 → 94 → 98 → 100 → 102 → 105 → 109 → 113 → 116
 5. 跨模块人工评审签字与 Projects 看板状态由管理员/Reviewer 登记，Agent 不代签。⏳ 外部待办
