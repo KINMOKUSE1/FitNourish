@@ -8,7 +8,7 @@
 - 演示账号 t001（学员）、c001（教练）、a001（管理员），密码均为 demo1234。
 - 后端自动化测试执行 backend-test.cmd，详细覆盖和结果见 [测试说明](docs/test/mvp1-tests.md)。
 - 数据位于项目 data/，管理员页面可重置虚构演示数据。
-- AI 当前使用明确标记的模拟输出，教练转人工审阅后可发布。指导关系暂采用管理员建立、教练结束的演示规则，待团队确认。
+- AI 当前使用明确标记的模拟输出（`source=ai-stub`、`realGeneration=false`），教练转人工审阅后才可发布；真实 AI 服务按 D-06 暂缓。指导关系按 D-03 方案 A（一对一负责 + 历史只读归档）执行：同一学员同一时刻最多 1 条 `ACTIVE` 关系，可通过一次性邀请建立，接受新邀请时旧关系置 `REPLACED`，旧教练仅只读查历史；管理员建立/结束关系的演示入口保留为 BP-02 显式豁免。详见 [spec/mvp2-scope.md](spec/mvp2-scope.md) 第 4 节与 [docs/review/mvp2-decision-log.md](docs/review/mvp2-decision-log.md)。
 - [交叉验收记录](docs/week11/mvp1-acceptance.md)及三份复盘整改文档位于 docs/week11/。
 
 下文保留早期文档与课程阶段记录，其“待实现”“无启动入口”等阶段说明以本节和实际源码为准。
@@ -36,7 +36,7 @@ MVP1 的最小范围已锁定在 [spec/mvp1-scope.md](spec/mvp1-scope.md)（基�
 - [FitNourish 功能树](context.md#52-fitnourish-功能树)：展开训练、AI 训练构建、AI 营养指导、反馈、学员管理与基础管理。
 - [角色与模块对应](context.md#53-角色与模块的对应关系)：说明学员、教练、管理员分别参与哪些操作。
 
-以上均为待实现的 MVP1 范围；指导关系的具体建立方式和餐食照片上传仍待确认，见 [spec/mvp1-scope.md](spec/mvp1-scope.md) 第 9 节。
+以上为 MVP1 历史范围描述（已由 PR #35 实现）；指导关系的建立规则与进度照片逐张授权已按 MVP2 裁决落地，见 [spec/mvp2-scope.md](spec/mvp2-scope.md) 第 4/6 节。
 
 ## 当前阶段
 
