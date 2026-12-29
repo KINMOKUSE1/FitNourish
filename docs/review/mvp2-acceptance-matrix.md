@@ -35,7 +35,7 @@
 | MVP1 回归门禁 | `./mvnw.cmd -B test` | 基线 87 项；T12–T20 合入后 116 项，`Failures: 0, Errors: 0, Skipped: 0`，`BUILD SUCCESS` | ① 通过（当前工作树） |
 | T19 并发 spike（ADR-002 补入后复测） | H2 双线程 `ConcurrencySpike.java` | 并发接受邀请 / ACTIVE 关系 / 照片授权三组均 1 成功 + 1 唯一冲突 + 0 其他异常；`SPIKE_RESULT=PASS` | ① 通过（双线程隔离库） |
 
-> 限定：以上不覆盖真实演示库 `data/fitnourish.mv.db` 的现场迁移。
+> 真实演示库 `data/fitnourish.mv.db` 的现场迁移已于 2026-12-29 经用户确认后执行，兼容、回滚、回归与新旧端点冒烟全部通过，证据见 [docs/review/mvp2-live-migration.md](mvp2-live-migration.md)；结论仍限定于本地单进程 H2 演示库。
 
 ## 三、18 条增量 AC 逐条对照
 
@@ -76,5 +76,5 @@
 1. GitHub Projects 看板录入（Issue #80–#89 已建单并指派，但账号非管理员，Projects v2 写入 `FORBIDDEN`）。
 2. 跨模块人工评审签字与合并后复核（PR #79、#90–#99 已合并，Agent 核查不等于人工签字）。
 3. 第 12 周交叉验收签字、验收结论与 P0/P1/P2 补丁复查。
-4. 真实演示库 `data/fitnourish.mv.db` 备份与现场迁移（含 `003_t17_due_scans.sql`）。
+4. 真实演示库 `data/fitnourish.mv.db` 备份与现场迁移（含 `003_t17_due_scans.sql`）——✅ 本地演示库已于 2026-12-29 经用户确认后执行，见 `docs/review/mvp2-live-migration.md`；生产环境迁移仍属外部待办。
 5. 真实 AI 服务接入与生产多实例部署方案（当前结论限定于单进程 H2 与自动化回归）。
