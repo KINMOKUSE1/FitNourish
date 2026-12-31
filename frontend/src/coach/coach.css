@@ -1506,3 +1506,34 @@ body::-webkit-scrollbar,
     color: #242422;
   }
 }
+
+@layer components {
+  .desk.note-sheet {
+    --primary: #bb3d21;
+    --primary-foreground: white;
+    --ring: #bb3d21;
+  }
+  .note-sheet #private-note {
+    padding-top: 12px;
+  }
+  .note-sheet form,
+  .note-sheet .field {
+    display: grid;
+    gap: 12px;
+  }
+  .note-sheet form {
+    gap: 20px;
+  }
+  .note-sheet label {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .note-sheet form > button {
+    justify-self: end;
+  }
+  .note-sheet [role="alert"],
+  .note-sheet [role="status"] {
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+}

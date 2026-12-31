@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams } from "react-router";
 import { useForm } from "react-hook-form";
@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { api, type Identity } from "../api";
 import type { components } from "../api.generated";
+import { Textarea } from "../../preview/ui/textarea";
 import { Button } from "../ui";
 import { checked, ErrorNotice, useRefreshOnFocus } from "../requests";
 
@@ -26,9 +27,13 @@ export function PrivateNotePage() {
   );
 }
 export function PrivateNoteEditor({
+  compact = false,
+  onDirtyChange,
   relationshipId,
 }: {
   relationshipId: string;
+  compact?: boolean;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const me = useLoaderData<Identity>();
   const query = useQuery({
@@ -43,13 +48,12 @@ export function PrivateNoteEditor({
   useRefreshOnFocus(query.refetch);
   return (
     <section id="private-note" aria-label="教练私人备注">
-      <h2>教练私人备注</h2>
-      <p>
-        仅你可读写，学员和其他教练均不可见。备注归属这段指导关系，更换或重新绑定不会带入新关系。
-      </p>
+      {!compact && <h2>教练私人备注</h2>}
       <ErrorNotice error={query.error} />
       {!query.error && query.data && (
         <PrivateNoteForm
+          compact={compact}
+          onDirtyChange={onDirtyChange}
           note={query.data}
           relationshipId={relationshipId}
           reload={query.refetch}
@@ -59,10 +63,14 @@ export function PrivateNoteEditor({
   );
 }
 function PrivateNoteForm({
+  compact = false,
+  onDirtyChange,
   note,
   relationshipId,
   reload,
 }: {
+  compact?: boolean;
+  onDirtyChange?: (dirty: boolean) => void;
   note: components["schemas"]["NoteView"];
   relationshipId: string;
   reload: () => Promise<{ data?: components["schemas"]["NoteView"] }>;
@@ -81,6 +89,9 @@ function PrivateNoteForm({
     resolver: zodResolver(z.object({ body: z.string().max(8000) })),
     defaultValues: { body: note.body },
   });
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
   return (
     <>
       <ErrorNotice error={error} />
@@ -119,7 +130,8 @@ function PrivateNoteForm({
       >
         <div className="field">
           <label htmlFor="coach-private-note">我的私人备注</label>
-          <textarea
+          <Textarea
+            className={compact ? "min-h-72 resize-y bg-white" : undefined}
             id="coach-private-note"
             maxLength={8000}
             disabled={isSubmitting}
@@ -128,25 +140,27 @@ function PrivateNoteForm({
         </div>
         <Button disabled={isSubmitting}>保存私人备注</Button>
       </form>
-      <Button
-        type="button"
-        onClick={async () => {
-          if (
-            isDirty &&
-            !window.confirm("重新载入会替换当前未保存备注，确定继续？")
-          )
-            return;
-          const result = await reload();
-          if (result.data) {
-            setRevision(result.data.revision);
-            reset({ body: result.data.body });
-            setError(undefined);
-            setSaved(false);
-          }
-        }}
-      >
-        重新载入私人备注
-      </Button>
+      {(!compact || !!error || note.revision !== revision) && (
+        <Button
+          type="button"
+          onClick={async () => {
+            if (
+              isDirty &&
+              !window.confirm("重新载入会替换当前未保存备注，确定继续？")
+            )
+              return;
+            const result = await reload();
+            if (result.data) {
+              setRevision(result.data.revision);
+              reset({ body: result.data.body });
+              setError(undefined);
+              setSaved(false);
+            }
+          }}
+        >
+          重新载入私人备注
+        </Button>
+      )}
     </>
   );
 }

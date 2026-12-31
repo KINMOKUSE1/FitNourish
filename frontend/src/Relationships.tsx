@@ -1,3 +1,4 @@
+import { NoteSheet } from "./coach/NoteSheet";
 import { useEffect, useState } from "react";
 import {
   useQuery,
@@ -324,6 +325,7 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
   const action = useAction();
   const [cursor, setCursor] = useState<string | undefined>();
   const [ending, setEnding] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const query = useQuery({
     queryKey: ["relationships", me.id, cursor],
     queryFn: async () =>
@@ -414,7 +416,15 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
                   查看学员档案
                 </Link>
               )}
-              <Link to={`/coach/relationships/${r.id}/note`}>我的私人备注</Link>
+              <Link
+                to={`/coach/relationships/${r.id}/note`}
+                onClick={(event) => {
+                  event.preventDefault();
+                  setNote(r.id);
+                }}
+              >
+                我的私人备注
+              </Link>
             </div>
           )}
           {me.role === "coach" ? (
@@ -502,6 +512,9 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
       )}
       {cursor && (
         <Button onClick={() => setCursor(undefined)}>返回第一页</Button>
+      )}
+      {me.role === "coach" && (
+        <NoteSheet relationshipId={note} close={() => setNote(null)} />
       )}
     </section>
   );
