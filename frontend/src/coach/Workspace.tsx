@@ -14,7 +14,6 @@ import {
   CircleUserRound,
   Dumbbell,
   Files,
-  GalleryVerticalEnd,
   LayoutDashboard,
   Link2,
   MessageSquareText,
@@ -78,12 +77,16 @@ const details: Record<string, string> = {
 };
 function Brand() {
   return (
-    <div className="flex items-center gap-2.5">
-      <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-        <GalleryVerticalEnd aria-hidden="true" size={18} />
-      </span>
-      <span className="text-lg font-semibold tracking-tight">FitNourish</span>
-    </div>
+    <span className="brand-lockup">
+      <img
+        src="/brand/fitnourish.png"
+        width="158"
+        height="51"
+        alt=""
+        aria-hidden="true"
+      />
+      <span className="sr-only">FitNourish</span>
+    </span>
   );
 }
 function StudentNav({
@@ -162,7 +165,9 @@ export function Workspace({ logout }: { logout: ReactNode }) {
     return (
       <div className="legacy">
         <header>
-          <strong>FitNourish</strong>
+          <Link to="/" aria-label="FitNourish 首页">
+            <Brand />
+          </Link>
           <span>训练与营养，循序有据</span>
         </header>
         <main>
@@ -189,10 +194,11 @@ export function Workspace({ logout }: { logout: ReactNode }) {
     <Modern.Provider value>
       <div
         className={
-          "desk flex min-h-screen text-sm " + (collapsed ? "compact" : "")
+          "desk coach-workspace flex min-h-screen text-sm " +
+          (collapsed ? "compact" : "")
         }
       >
-        <aside className="rail sticky top-0 flex h-dvh shrink-0 flex-col border-r bg-surface">
+        <aside className="rail sticky top-0 flex h-dvh shrink-0 flex-col border-r">
           <Link
             to="/coach"
             aria-label="FitNourish 首页"
@@ -269,7 +275,7 @@ export function Workspace({ logout }: { logout: ReactNode }) {
           </div>
         </aside>
         <div className="min-w-0 flex-1">
-          <header className="flex h-14 items-center gap-3 border-b px-5 lg:px-8">
+          <header className="workspace-bar flex h-14 items-center gap-3 border-b px-5 lg:px-8">
             <Button
               variant="ghost"
               size="icon-sm"
@@ -282,7 +288,7 @@ export function Workspace({ logout }: { logout: ReactNode }) {
             <span className="h-4 border-l" />
             <Link
               to="/coach"
-              className="text-muted-foreground hover:text-black"
+              className="text-muted-foreground hover:text-white"
             >
               教练端
             </Link>

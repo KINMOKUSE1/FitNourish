@@ -1,4 +1,3 @@
-import "@fontsource-variable/noto-serif-sc";
 import { useState } from "react";
 import { Link } from "react-router";
 import {

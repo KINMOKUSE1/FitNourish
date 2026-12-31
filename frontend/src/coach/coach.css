@@ -989,12 +989,6 @@
     --primary: #bc432b;
     --primary-foreground: white;
   }
-  .desk .coach-plans h1 {
-    font-family: "Noto Serif SC Variable", "Noto Serif SC", serif;
-    font-weight: 650;
-    font-size: 28px;
-    letter-spacing: 0.02em;
-  }
   .desk .coach-plans .plan-title [data-slot="button"]:focus-visible {
     outline: 2px solid #bc432b;
     outline-offset: 3px;
@@ -1003,4 +997,135 @@
     outline: 2px solid #bc432b;
     outline-offset: 2px;
   }
+}
+
+@layer components {
+  .brand-lockup {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    background: #182130;
+  }
+  .brand-lockup img {
+    display: block;
+    width: 158px;
+    height: 51px;
+    max-width: none;
+  }
+  .coach-workspace {
+    --primary: #bb3d21;
+    --primary-foreground: #fff;
+    --ring: #bb3d21;
+    background: #fbfcff;
+  }
+  .coach-workspace .rail {
+    background: #182130;
+    --background: #182130;
+    --foreground: #f7f8fa;
+    --muted-foreground: #a5afbd;
+    --border: #354157;
+    --input: #596478;
+    --accent: #293549;
+    --accent-foreground: #fff;
+    color: #f7f8fa;
+    border-color: #303b4d;
+  }
+  .coach-workspace .rail > a:first-child {
+    height: 80px;
+    padding-inline: 24px;
+  }
+  .coach-workspace .rail nav > div > p {
+    color: #a5afbd;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+  .coach-workspace .rail-link {
+    color: #d6dce5;
+    border-radius: 4px;
+  }
+  .coach-workspace .rail-link:hover {
+    background: #233047;
+    color: white;
+  }
+  .coach-workspace .rail-link[aria-current="page"] {
+    background: #293549;
+    color: white;
+    box-shadow: inset 3px 0 #f14b24;
+  }
+  .coach-workspace .rail-account {
+    border-color: #354157;
+  }
+  .coach-workspace .rail-account .text-muted-foreground {
+    color: #a5afbd;
+  }
+  .coach-workspace .rail-account [data-slot="avatar-fallback"] {
+    background: #293549;
+    color: #fff;
+    border-color: #435069;
+  }
+  .coach-workspace .rail-account button {
+    border-color: #596478;
+    color: #f7f8fa;
+    background: transparent;
+  }
+  .coach-workspace .rail-account button:hover {
+    background: #293549;
+  }
+  .coach-workspace .workspace-bar {
+    background: #010205;
+    color: #f7f8fa;
+    border-color: #26303f;
+  }
+  .coach-workspace .workspace-bar .text-muted-foreground {
+    color: #adb5c3;
+  }
+  .coach-workspace .workspace-bar [data-slot="button"]:hover {
+    background: #26303f;
+    color: white;
+  }
+  .coach-workspace .workspace-bar a:hover {
+    color: white;
+  }
+  .coach-workspace.compact .rail > a:first-child {
+    padding-inline: 10px;
+  }
+  .coach-workspace.compact .brand-lockup {
+    display: block;
+    width: 40px;
+    overflow: hidden;
+  }
+  .coach-workspace.compact .brand-lockup img {
+    transform: translateX(-8px);
+  }
+  .desk.auth {
+    background: #010205;
+  }
+  .desk.auth > .brand-lockup {
+    padding: 0 12px;
+  }
+  .desk.auth .card {
+    border-radius: 8px;
+  }
+  .desk.auth .card h1 {
+    font-weight: 700;
+  }
+  .desk .coach-plans h1 {
+    font-family: var(--font-sans);
+    font-weight: 750;
+    font-size: 28px;
+    letter-spacing: -0.025em;
+  }
+  .desk .coach-plans {
+    --plan-brand: #bb3d21;
+    --primary: #bb3d21;
+  }
+}
+
+.legacy > header {
+  background: #182130;
+  color: #d6dce5;
+  border-bottom: 1px solid #354157;
+}
+.legacy > header .brand-lockup {
+  vertical-align: middle;
 }

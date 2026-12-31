@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-sc": "6.0.1",
-    "@fontsource-variable/noto-serif-sc": "^6.0.1",
     "@hookform/resolvers": "^5",
     "@radix-ui/react-label": "^2",
     "@tailwindcss/vite": "^4",
