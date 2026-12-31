@@ -9,14 +9,18 @@ import {
   isAccessFailure,
   useRefreshOnFocus,
 } from "../requests";
+import { UserRound, RotateCcw, Upload } from "lucide-react";
+import { buttonVariants } from "../../preview/ui/button";
 import { Button } from "../ui";
 
 export function Avatar({
   accountId,
   editable = false,
+  compact = false,
 }: {
   accountId: string;
   editable?: boolean;
+  compact?: boolean;
 }) {
   const me = useLoaderData<Identity>();
   const query = useQuery({
@@ -39,7 +43,10 @@ export function Avatar({
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
   return (
-    <section aria-label="头像">
+    <section
+      aria-label="头像"
+      className={compact ? "profile-avatar" : undefined}
+    >
       <h2>{editable ? "可选头像" : "头像"}</h2>
       <ErrorNotice error={query.error} />
       {!isAccessFailure(query.error) &&
@@ -48,12 +55,18 @@ export function Avatar({
         !query.isFetching &&
         (query.data.id ? (
           <AvatarPicture key={query.data.id} id={query.data.id} />
+        ) : compact ? (
+          <div className="avatar-placeholder">
+            <UserRound size={32} aria-hidden="true" />
+            <span className="sr-only">暂无头像</span>
+          </div>
         ) : (
           <p>暂无头像</p>
         ))}
       {query.isFetching && <p role="status">正在核对头像…</p>}
       {editable && me.id === accountId && (
         <AvatarEditor
+          compact={compact}
           currentId={query.data?.id ?? null}
           unavailable={!query.data || isAccessFailure(query.error)}
           refresh={async () => {
@@ -72,10 +85,12 @@ type Pending = {
   file?: File;
 };
 function AvatarEditor({
+  compact = false,
   currentId,
   unavailable,
   refresh,
 }: {
+  compact?: boolean;
   currentId: string | null;
   unavailable: boolean;
   refresh: () => Promise<void>;
@@ -140,16 +155,37 @@ function AvatarEditor({
         void mutate("upload");
       }}
     >
-      <p>
-        选填，不计档案完成度。静态 JPEG、PNG 或 WebP，最多10
-        MiB、2400万像素。头像随档案或有效邀请展示，与进度照片授权分开。
-      </p>
+      {compact ? (
+        <p className="avatar-formats">JPG、PNG、WebP · 最大 10 MB</p>
+      ) : (
+        <p>
+          选填，不计档案完成度。静态 JPEG、PNG 或 WebP，最多10
+          MiB、2400万像素。头像随档案或有效邀请展示，与进度照片授权分开。
+        </p>
+      )}
       <ErrorNotice error={error} />
       {notice && <p role="status">{notice}</p>}
       <fieldset disabled={busy || unavailable}>
-        <label htmlFor={inputId}>头像文件</label>
+        <label
+          htmlFor={inputId}
+          className={
+            compact
+              ? buttonVariants({ variant: "outline", size: "sm" })
+              : undefined
+          }
+        >
+          {compact ? (
+            <>
+              <Upload size={14} aria-hidden="true" />
+              选择头像<span className="sr-only">头像文件</span>
+            </>
+          ) : (
+            "头像文件"
+          )}
+        </label>
         <input
           id={inputId}
+          className={compact ? "sr-only" : undefined}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={(event) => {
@@ -158,7 +194,9 @@ function AvatarEditor({
             setNotice("");
           }}
         />
-        <Button disabled={!file}>{busy ? "正在保存…" : "保存头像"}</Button>
+        {(!compact || file) && (
+          <Button disabled={!file}>{busy ? "正在保存…" : "保存头像"}</Button>
+        )}
         {currentId && (
           <Button type="button" onClick={() => void mutate("clear")}>
             清除头像
@@ -167,6 +205,8 @@ function AvatarEditor({
       </fieldset>
       <Button
         type="button"
+        aria-label={compact ? "重新核对头像" : undefined}
+        title={compact ? "重新核对头像" : undefined}
         disabled={busy}
         onClick={async () => {
           pending.current = undefined;
@@ -174,7 +214,14 @@ function AvatarEditor({
           await refresh();
         }}
       >
-        重新核对头像
+        {compact ? (
+          <>
+            <RotateCcw size={14} aria-hidden="true" />
+            <span className="sr-only">重新核对头像</span>
+          </>
+        ) : (
+          "重新核对头像"
+        )}
       </Button>
     </form>
   );

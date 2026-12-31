@@ -7,6 +7,7 @@ import {
 import { Link, useLoaderData, useLocation, useNavigate } from "react-router";
 import { api, type Identity, type ApiError } from "./api";
 import type { components } from "./api.generated";
+import { Textarea } from "../preview/ui/textarea";
 import { Input, Button } from "./ui";
 import { OpenConversation } from "./messages/Entry";
 import { profileQuery } from "./private-queries";
@@ -467,16 +468,15 @@ function CoachProfileContent() {
     queryFn: async () => checked(await api.GET("/api/v1/me/coach-profile")),
   });
   return (
-    <section className="card">
+    <section className="coach-profile">
       <h1>教练公开资料</h1>
-      <Avatar accountId={me.id} editable />
-      <Back />
-      <p>邀请预览会向学员展示这些资料；资质为本人自述。</p>
+      <Avatar accountId={me.id} editable compact />
       <Notice error={q.error} />
       <Notice error={action.error} />
       {saved && <p role="status">公开资料已保存。</p>}
       {q.data && (
         <form
+          className="public-profile-form"
           key={q.data.displayName + q.data.introduction}
           onSubmit={(e) => {
             e.preventDefault();
@@ -498,18 +498,23 @@ function CoachProfileContent() {
         >
           <Input
             id="displayName"
+            className="bg-white"
             name="displayName"
             label="公开姓名"
             defaultValue={q.data.displayName}
             required
             maxLength={100}
           />
-          <label htmlFor="introduction">教练介绍</label>
-          <textarea
+          <label htmlFor="introduction" className="profile-label">
+            教练介绍
+          </label>
+          <Textarea
+            className="min-h-36 bg-white"
             id="introduction"
             name="introduction"
             defaultValue={q.data.introduction}
             maxLength={4000}
+            rows={5}
           />
           <Button disabled={action.busy}>保存公开资料</Button>
         </form>
