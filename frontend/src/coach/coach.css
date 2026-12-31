@@ -1924,3 +1924,16 @@ body::-webkit-scrollbar,
  .plan-version-dates{font-size:10px;font-weight:400;color:#91887a}
  .plan-list-empty{padding:20px 0;font-size:12px}
 }
+
+@layer components{
+ .desk .card .preparation-status{display:flex;flex-wrap:wrap;align-items:start;gap:16px 32px;padding:16px 20px;border-radius:14px;min-height:0}
+ .preparation-status>div{flex:1;min-width:200px}
+ .preparation-status p{display:flex;gap:8px;align-items:center;font-size:12px;line-height:1.5}
+ .preparation-status svg{color:#999181;flex-shrink:0}
+ .preparation-status details{margin-top:8px;font-size:11px;color:#8b8273}
+ .preparation-status ul{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+ .preparation-status li{border:0;background:#f4f1ea;padding:4px 8px;border-radius:5px;font-size:11px}
+ .desk .coach-plans .split .version-row>a,.desk .coach-plans .split .draft-row>a{flex:initial;text-align:left;justify-items:start}
+ .desk .coach-plans .split .version-row,.desk .coach-plans .split .draft-row{justify-content:flex-start;flex-wrap:nowrap}
+ .desk .coach-plans .split>.panel{padding:18px 20px}
+}
