@@ -1,3 +1,4 @@
+import {CoachBody} from "./coach/Body";
 import { measurementsQuery, goalsQuery } from "./private-queries";
 import { lazy, Suspense, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
@@ -59,6 +60,7 @@ function BodyContent({ studentId }: { studentId: string }) {
     await cache.invalidateQueries({ queryKey: prefix });
     await cache.invalidateQueries({ queryKey: ["student-profile", me.id] });
   };
+  if(!editable)return <CoachBody items={isAccessFailure(error)?[]:items} page={isAccessFailure(error)?undefined:page} history={isAccessFailure(error)?[]:goals.data?.pages.flatMap(p=>p.items)||[]} metric={metric} onMetric={setMetric} error={error} pending={measurements.isPending||goals.isPending} more={!!measurements.hasNextPage} onMore={()=>{void measurements.fetchNextPage()}} moreGoals={!!goals.hasNextPage} onMoreGoals={()=>{void goals.fetchNextPage()}} studentId={studentId} relationshipId={relationshipId}/>;
   return (
     <section className="card home">
       <h1>身体测量与阶段目标{!editable && "（只读）"}</h1>
