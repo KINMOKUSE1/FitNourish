@@ -1,3 +1,4 @@
+import { PlanWeek } from "../coach/PlanWeek";
 import { NutritionDayDetails } from "./NutritionDetails";
 import { formatted } from "./nutrition-types";
 import { CalendarEntry } from "../workouts/CalendarEntry";
@@ -74,25 +75,45 @@ export function Calendar({
       ),
   });
   useRefreshOnFocus(query.refetch);
+  if (me.role === "coach")
+    return (
+      <section aria-label="一周安排" className="coach-week">
+        <ErrorNotice error={query.error} />
+        {query.error && (
+          <Button onClick={() => void query.refetch()}>重试载入日历</Button>
+        )}
+        {query.isPending && <p role="status">正在载入安排…</p>}
+        <PlanWeek
+          key={from}
+          data={isAccessFailure(query.error) ? undefined : query.data}
+          from={from}
+          setFrom={setFrom}
+          studentId={studentId}
+          relationshipId={relationshipId}
+        />
+      </section>
+    );
   return (
     <section aria-label="一周安排">
       <h2>一周安排</h2>
       <p>日期按北京时间。计划内容与实际记录分开显示。</p>
-      <Input
-        id="calendar-from"
-        label="查看周起始日期"
-        type="date"
-        value={from}
-        onChange={(e) => {
-          if (e.target.value) setFrom(e.target.value);
-        }}
-      />
-      <div className="actions">
-        <Button onClick={() => setFrom(addDays(from, -7))}>上一周</Button>
-        <Button onClick={() => setFrom(weekStart(businessToday()))}>
-          回到本周
-        </Button>
-        <Button onClick={() => setFrom(addDays(from, 7))}>下一周</Button>
+      <div className="form-line">
+        <Input
+          id="calendar-from"
+          label="查看周起始日期"
+          type="date"
+          value={from}
+          onChange={(e) => {
+            if (e.target.value) setFrom(e.target.value);
+          }}
+        />
+        <div className="actions">
+          <Button onClick={() => setFrom(addDays(from, -7))}>上一周</Button>
+          <Button onClick={() => setFrom(weekStart(businessToday()))}>
+            回到本周
+          </Button>
+          <Button onClick={() => setFrom(addDays(from, 7))}>下一周</Button>
+        </div>
       </div>
       <ErrorNotice error={query.error} />
       {query.error && (
@@ -102,55 +123,69 @@ export function Calendar({
       {!isAccessFailure(query.error) && query.data && (
         <>
           {query.data.items.length === 0 && <p>这一周暂无训练或营养安排。</p>}
-          {query.data.items.map((day) => (
-            <article key={`${day.day}:${day.versionId}`}>
-              <h2>{day.day}</h2>
-              <p>
-                <Link to={`/${me.role}/plan-versions/${day.versionId}`}>
-                  查看完整计划与交付时档案
-                </Link>
-              </p>
-              {day.kind === "training" ? (
-                day.workouts.map((workout) => (
-                  <section key={workout.id}>
-                    <WorkoutDetails workout={workout} />
-                    <CalendarEntry
-                      slotId={workout.id}
-                      day={day.day}
-                      actual={day.actual?.find(
-                        (item) => item.slotId === workout.id,
-                      )}
-                    />
-                  </section>
-                ))
-              ) : (
-                <>
-                  <NutritionDayDetails day={day.nutrition} />
-                  {day.actual ? (
-                    <p>
-                      已记录摄入：{formatted(day.actual.total.energyKcal, true)}{" "}
-                      kcal · 已处理 {day.actual.recordedMeals} 餐 ·{" "}
-                      {day.actual.missingMeals} 餐缺失 ·{" "}
-                      {day.actual.confirmed ? "当日已确认" : "当日尚未确认"}
-                    </p>
+          <div className="week-list">
+            {[...query.data.items]
+              .sort(
+                (a, b) =>
+                  a.day.localeCompare(b.day) || b.kind.localeCompare(a.kind),
+              )
+              .map((day, i, days) => (
+                <article
+                  id={
+                    days[i - 1]?.day !== day.day ? "date-" + day.day : undefined
+                  }
+                  className="scroll-mt-6"
+                  key={`${day.day}:${day.versionId}`}
+                >
+                  <h2>{day.day}</h2>
+                  <p>
+                    <Link to={`/${me.role}/plan-versions/${day.versionId}`}>
+                      查看完整计划与交付时档案
+                    </Link>
+                  </p>
+                  {day.kind === "training" ? (
+                    day.workouts.map((workout) => (
+                      <section key={workout.id}>
+                        <WorkoutDetails workout={workout} />
+                        <CalendarEntry
+                          slotId={workout.id}
+                          day={day.day}
+                          actual={day.actual?.find(
+                            (item) => item.slotId === workout.id,
+                          )}
+                        />
+                      </section>
+                    ))
                   ) : (
-                    <p>尚无实际饮食记录</p>
+                    <>
+                      <NutritionDayDetails day={day.nutrition} />
+                      {day.actual ? (
+                        <p>
+                          已记录摄入：
+                          {formatted(day.actual.total.energyKcal, true)} kcal ·
+                          已处理 {day.actual.recordedMeals} 餐 ·{" "}
+                          {day.actual.missingMeals} 餐缺失 ·{" "}
+                          {day.actual.confirmed ? "当日已确认" : "当日尚未确认"}
+                        </p>
+                      ) : (
+                        <p>尚无实际饮食记录</p>
+                      )}
+                      <Link
+                        to={
+                          me.role === "student"
+                            ? `/student/nutrition?day=${day.day}`
+                            : `/coach/students/${studentId}/nutrition?day=${day.day}${relationshipId ? `&relationshipId=${relationshipId}` : ""}`
+                        }
+                      >
+                        {me.role === "student"
+                          ? "登记或查看实际饮食"
+                          : "查看当日实际饮食"}
+                      </Link>
+                    </>
                   )}
-                  <Link
-                    to={
-                      me.role === "student"
-                        ? `/student/nutrition?day=${day.day}`
-                        : `/coach/students/${studentId}/nutrition?day=${day.day}${relationshipId ? `&relationshipId=${relationshipId}` : ""}`
-                    }
-                  >
-                    {me.role === "student"
-                      ? "登记或查看实际饮食"
-                      : "查看当日实际饮食"}
-                  </Link>
-                </>
-              )}
-            </article>
-          ))}
+                </article>
+              ))}
+          </div>
           {(query.data.actualWorkouts ?? []).length > 0 && (
             <section aria-label="按实际日期查看的训练记录">
               <h2>训练记录（按实际日期）</h2>
@@ -217,14 +252,30 @@ export function VersionList({
   });
   useRefreshOnFocus(query.refetch);
   return (
-    <section>
-      <h2>我的计划版本</h2>
+    <section className={me.role === "coach" ? "panel" : undefined}>
+      <h2>{me.role === "coach" ? "计划版本" : "我的计划版本"}</h2>
+      {me.role === "coach" &&
+        query.data?.pages.every((p) => !p.items.length) && (
+          <p>暂无已交付版本。</p>
+        )}
       <ErrorNotice error={query.error} />
       {!isAccessFailure(query.error) &&
         query.data?.pages
           .flatMap((p) => p.items)
           .map((v) => (
-            <p key={v.id}>
+            <p key={v.id} className="version-row">
+              {me.role === "coach" && (
+                <span className="rounded-md bg-muted px-2 py-1 text-xs">
+                  {v.kind === "training" ? "训练" : "营养"} ·{" "}
+                  {!v.effectiveFrom || !v.effectiveTo
+                    ? "已撤回"
+                    : v.effectiveTo < businessToday()
+                      ? "历史"
+                      : v.effectiveFrom > businessToday()
+                        ? "待生效"
+                        : "生效中"}
+                </span>
+              )}
               <Link to={`/${me.role}/plan-versions/${v.id}`}>
                 {v.name} · {v.start}—{v.end}
               </Link>
