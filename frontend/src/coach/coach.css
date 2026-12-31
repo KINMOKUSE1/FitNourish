@@ -1561,3 +1561,11 @@ body::-webkit-scrollbar,
  .invitation-page table th{background:transparent;font-size:12px;font-weight:400}
  .invitation-page>button{margin-top:24px}
 }
+
+@layer components{
+ .coach-workspace .account-area .account-trigger{border-radius:12px;background:#30302d}
+ .coach-workspace .account-area .account-trigger:hover,.coach-workspace .account-area .account-trigger[data-state=open]{background:#3b3b36}
+ .coach-workspace .account-trigger .account-avatar [data-slot=avatar-fallback]{background:#f5f4ef;color:#34342f;font-size:11px}
+ .coach-workspace .account-trigger>.account-caption:last-child{width:14px;height:14px;opacity:.6}
+ .account-menu [role=menuitem]{border-radius:8px;padding:10px 8px}
+}
