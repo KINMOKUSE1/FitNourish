@@ -1,9 +1,6 @@
-const focusEditor = (node: HTMLElement | null) => {
-  node?.focus();
-};
 import { useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useLoaderData } from "react-router";
+import { useLoaderData } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -16,7 +13,8 @@ import {
   useRefreshOnFocus,
   useRequestKey,
 } from "../requests";
-import { Exercises } from "./Exercises";
+import {TemplateWorkbench} from "./TemplateWorkbench";
+import {Dialog,DialogContent,DialogTitle,DialogDescription} from "../../preview/ui/dialog";
 import { entries, type Entry, type Template } from "./types";
 const schema = z.object({ name: z.string().trim().min(1).max(200) });
 export function TemplatesPage() {
@@ -53,11 +51,9 @@ function TemplateContent() {
     if (isAccessFailure(reason)) setEditing(false);
   };
   return (
-    <section className="card home">
+    <section className="card home templates-page">
       <h1>私人训练模板</h1>
-      <p>
-        <Link to="/coach">返回教练首页</Link>
-      </p>
+
       <ErrorNotice error={error ?? query.error} />
       {notice && <p role="status">{notice}</p>}
       {!isAccessFailure(error ?? query.error) && (
@@ -153,9 +149,9 @@ function TemplateContent() {
               更多私人模板
             </Button>
           )}
+          <Dialog open={editing} onOpenChange={setEditing}><DialogContent className="desk template-editor-dialog w-[94vw] max-h-[92dvh] overflow-y-auto sm:max-w-6xl"><DialogTitle className="sr-only">{selected?"编辑训练模板":"新建训练模板"}</DialogTitle><DialogDescription className="sr-only">从动作库选择并编排组目标</DialogDescription>
           {editing && (
             <>
-              <Button onClick={() => setEditing(false)}>关闭模板编辑</Button>
               <TemplateEditor
                 key={selected?.id ?? "new"}
                 item={fresh}
@@ -167,7 +163,7 @@ function TemplateContent() {
                 }}
               />
             </>
-          )}
+          )}</DialogContent></Dialog>
         </>
       )}
     </section>
@@ -206,7 +202,7 @@ function TemplateEditor({
     setError(undefined);
   };
   return (
-    <article tabIndex={-1} ref={focusEditor}>
+    <article className="template-editor">
       <h2>{item ? "编辑私人模板" : "新建私人模板"}</h2>
       <ErrorNotice error={error} />
       {item && baseline?.revision !== item.revision && (
@@ -251,7 +247,7 @@ function TemplateEditor({
             maxLength={200}
             {...register("name")}
           />
-          <Exercises
+          <TemplateWorkbench
             value={value}
             onChange={setValue}
             references={references}
@@ -260,7 +256,7 @@ function TemplateEditor({
           <Button>保存模板</Button>
         </fieldset>
       </form>
-      {baseline && (
+      {baseline && !!error && (
         <Button
           onClick={async () => {
             if (!window.confirm("重新载入会替换未保存的模板输入，确定继续？"))
