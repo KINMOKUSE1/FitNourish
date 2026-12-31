@@ -1,3 +1,4 @@
+import {CoachProgress} from "../coach/Progress";
 import { lazy, Suspense, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams, useSearchParams } from "react-router";
@@ -65,6 +66,7 @@ export function ProgressPage() {
     me.role === "student"
       ? `/student/${page}`
       : `/coach/students/${studentId}/${page}${suffix}`;
+  if(me.role==="coach") return <CoachProgress key={studentId+days+(relationshipId||"")} data={isAccessFailure(query.error)?undefined:data} error={query.error} studentId={studentId} relationshipId={relationshipId} days={days} onDays={d=>{const next=new URLSearchParams(params);next.set("days",String(d));setParams(next)}} reload={()=>{void query.refetch()}}/>;
   return (
     <section className="card home">
       <h1>训练与营养进度</h1>

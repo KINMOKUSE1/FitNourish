@@ -1608,3 +1608,24 @@ body::-webkit-scrollbar,
  .chat-thread fieldset>button{justify-self:end}
  @media(max-width:1100px){.message-workspace{grid-template-columns:280px minmax(0,1fr)}}
 }
+
+@layer components {
+ .progress-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:16px}
+ .progress-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+ .progress-panel{background:white;border:1px solid #e3e2db;border-radius:10px;padding:24px;min-width:0}
+ .progress-panel>h2{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500}
+ .progress-metric{display:flex;align-items:baseline;gap:16px;margin-top:24px}
+ .progress-metric strong{font-size:36px;font-weight:600;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+ .progress-metric span,.progress-context{font-size:12px;color:#77766d}
+ .progress-context{display:flex;flex-wrap:wrap;gap:16px;margin-top:8px}
+ .progress-chart-label{display:flex;justify-content:space-between;font-size:12px;color:#77766d;margin-top:28px}
+ .today-strip{display:flex;gap:32px;align-items:center;padding:20px 0;border-bottom:1px solid #deddd7;font-size:13px;margin-top:20px;flex-wrap:wrap}
+ .today-strip>span,.today-strip>a{display:flex;align-items:center;gap:8px}
+ .today-strip>a{margin-left:auto;color:#69685e}
+ .coach-progress table th{font-size:12px;font-weight:400;background:transparent}
+ .coach-progress table td{font-size:13px}
+ .stage-workspace{border-top:1px solid #deddd7;padding-top:32px;margin-top:40px}
+ .stage-workspace>section{display:grid;gap:16px}
+ .stage-workspace form{display:grid;gap:16px;max-width:720px}
+ .stage-workspace textarea{border:1px solid var(--border);border-radius:6px;background:white;min-height:100px;padding:12px}
+}
