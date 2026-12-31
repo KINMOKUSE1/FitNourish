@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
+import { chinese } from "../language"
 import {
   useTable,
+  type ReactTable,
   type ColumnDef,
   type ColumnFiltersState,
   type ColumnVisibilityState,
@@ -26,11 +28,15 @@ import { DataTableToolbar } from "./data-table-toolbar"
 interface DataTableProps<TData extends RowData> {
   columns: ColumnDef<TasksTableFeatures, TData>[]
   data: TData[]
+  toolbar?: (table: ReactTable<TasksTableFeatures, TData>) => React.ReactNode
+  rowId?: (row: TData) => string
 }
 
 export function DataTable<TData extends RowData>({
   columns,
   data,
+  toolbar,
+  rowId,
 }: DataTableProps<TData>) {
   const [rowSelection, setRowSelection] = React.useState({})
   const [columnVisibility, setColumnVisibility] =
@@ -42,6 +48,7 @@ export function DataTable<TData extends RowData>({
 
   const table = useTable({
     features,
+    ...(rowId && { getRowId: rowId }),
     data,
     columns,
     state: {
@@ -65,7 +72,7 @@ export function DataTable<TData extends RowData>({
 
   return (
     <div className="flex flex-col gap-4">
-      <DataTableToolbar table={table} />
+      {toolbar ? toolbar(table) : <DataTableToolbar table={table} />}
       <div className="overflow-hidden rounded-md border">
         <Table>
           <TableHeader>
@@ -103,7 +110,11 @@ export function DataTable<TData extends RowData>({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No results.
+                  {chinese
+                    ? data.length
+                      ? "没有符合条件的学员"
+                      : "暂无指导中的学员"
+                    : "No results."}
                 </TableCell>
               </TableRow>
             )}

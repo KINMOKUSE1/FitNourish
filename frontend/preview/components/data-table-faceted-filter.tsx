@@ -1,4 +1,5 @@
 import * as React from "react"
+import { chinese } from "../language"
 import { type Column, type RowData } from "@tanstack/react-table"
 import { cn } from "cn"
 import { Check, PlusCircle } from "lucide-react"
@@ -14,11 +15,7 @@ import {
   CommandList,
   CommandSeparator,
 } from "../ui/command"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "../ui/popover"
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Separator } from "../ui/separator"
 
 import { type TasksTableFeatures } from "./data-table-features"
@@ -86,7 +83,9 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
         <Command>
           <CommandInput placeholder={title} />
           <CommandList>
-            <CommandEmpty>No results found.</CommandEmpty>
+            <CommandEmpty>
+              {chinese ? "未找到选项" : "No results found."}
+            </CommandEmpty>
             <CommandGroup>
               {options.map((option) => {
                 const isSelected = selectedValues.has(option.value)
@@ -136,7 +135,7 @@ export function DataTableFacetedFilter<TData extends RowData, TValue>({
                     onSelect={() => column?.setFilterValue(undefined)}
                     className="justify-center text-center"
                   >
-                    Clear filters
+                    {chinese ? "清除筛选" : "Clear filters"}
                   </CommandItem>
                 </CommandGroup>
               </>

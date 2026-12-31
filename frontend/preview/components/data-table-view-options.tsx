@@ -1,5 +1,6 @@
 "use client"
 
+import { chinese } from "../language"
 import { type ReactTable, type RowData } from "@tanstack/react-table"
 import { Settings2 } from "lucide-react"
 
@@ -29,11 +30,13 @@ export function DataTableViewOptions<TData extends RowData>({
           className="ml-auto hidden h-8 lg:flex"
         >
           <Settings2 />
-          View
+          {chinese ? "视图" : "View"}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-[150px]">
-        <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+        <DropdownMenuLabel>
+          {chinese ? "显示列" : "Toggle columns"}
+        </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {table
           .getAllColumns()

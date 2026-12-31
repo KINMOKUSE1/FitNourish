@@ -19,7 +19,8 @@
 @theme inline {
   --breakpoint-3xl: 1600px;
   --breakpoint-4xl: 2000px;
-  --font-sans: Geist, "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-sans:
+    Geist, "Noto Sans SC Variable", "Microsoft YaHei", "PingFang SC", sans-serif;
   --font-mono: "Geist Mono", monospace;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);

@@ -1,3 +1,4 @@
+import { chinese } from "../language"
 import { type Column, type RowData } from "@tanstack/react-table"
 import { cn } from "cn"
 import { ArrowDown, ArrowUp, ChevronsUpDown, EyeOff } from "lucide-react"
@@ -13,8 +14,10 @@ import {
 
 import { type TasksTableFeatures } from "./data-table-features"
 
-interface DataTableColumnHeaderProps<TData extends RowData, TValue>
-  extends React.HTMLAttributes<HTMLDivElement> {
+interface DataTableColumnHeaderProps<
+  TData extends RowData,
+  TValue,
+> extends React.HTMLAttributes<HTMLDivElement> {
   column: Column<TasksTableFeatures, TData, TValue>
   title: string
 }
@@ -50,16 +53,16 @@ export function DataTableColumnHeader<TData extends RowData, TValue>({
         <DropdownMenuContent align="start">
           <DropdownMenuItem onClick={() => column.toggleSorting(false)}>
             <ArrowUp />
-            Asc
+            {chinese ? "升序" : "Asc"}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => column.toggleSorting(true)}>
             <ArrowDown />
-            Desc
+            {chinese ? "降序" : "Desc"}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => column.toggleVisibility(false)}>
             <EyeOff />
-            Hide
+            {chinese ? "隐藏此列" : "Hide"}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
