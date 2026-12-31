@@ -67,7 +67,9 @@ function PhotosContent({
   const [busy, setBusy] = useState(false);
   const requestKey = useRequestKey();
   const items = query.data?.pages.flatMap((page) => page.items) ?? [];
-  const dates = [...new Set(items.map((p) => p.takenOn))].sort();
+  const dates = [
+    ...new Set(items.filter((p) => p.angle === angle).map((p) => p.takenOn)),
+  ].sort();
   const first =
     left ||
     (dates.length > 1 ? dates[0] : addDays(dates[0] ?? businessToday(), -7));
@@ -89,7 +91,7 @@ function PhotosContent({
     }
   };
   return (
-    <section className="card home">
+    <section className="card home gallery">
       <h1>进度照片</h1>
       <p>
         <Link
@@ -102,18 +104,45 @@ function PhotosContent({
           返回{editable ? "首页" : "学员档案"}
         </Link>
       </p>
+      <nav className="local-index" aria-label="照片分区">
+        {editable && <a href="#upload">上传照片</a>}
+        <a href="#comparison">对比变化</a>
+        <a href="#collection">{editable ? "管理照片" : "已分享照片"}</a>
+      </nav>
       <p>
-        按拍摄日期和正、侧、背面比较，可只上传一张。只有你和获准的当前教练能查看。
+        {editable
+          ? "可按拍摄日和角度对比。只有你和获准的当前教练能查看。"
+          : "仅显示当前指导关系中学员授权的照片。"}
       </p>
       <ErrorNotice error={query.error ?? error} />
-      <Button disabled={query.isFetching} onClick={() => void query.refetch()}>
+      <Button
+        className="secondary"
+        disabled={query.isFetching}
+        onClick={() => void query.refetch()}
+      >
         刷新照片
       </Button>
       {editable && <UploadPhoto studentId={studentId} saved={refresh} />}
       {!isAccessFailure(query.error) && query.data && (
         <>
           {items.length === 0 && <p>暂无可查看的进度照片。</p>}
-          <h2>两日同角度对比</h2>
+          <h2 id="comparison">两日同角度对比</h2>
+          <p>
+            已载入 {dates.length} 个拍摄日的{angles[angle]}照片。
+            {dates.length > 1 && (
+              <Button
+                type="button"
+                className="quiet"
+                onClick={() => {
+                  setLeft("");
+                  setRight("");
+                  setOriginal(undefined);
+                }}
+              >
+                比较最早与最近
+              </Button>
+            )}
+          </p>
           <label htmlFor="compare-angle">比较角度</label>
           <select
             id="compare-angle"
@@ -187,7 +216,7 @@ function PhotosContent({
               />
             </section>
           )}
-          <h2>照片管理</h2>
+          <h2 id="collection">照片管理</h2>
           {!relation && editable && (
             <p>当前没有教练，照片由你保管。绑定后历史照片需逐张授权。</p>
           )}
@@ -254,6 +283,7 @@ function PhotosContent({
                         </Button>
                       )}
                       <Button
+                        className="danger"
                         disabled={busy}
                         onClick={() => {
                           if (
@@ -283,6 +313,7 @@ function PhotosContent({
           </ul>
           {query.hasNextPage && (
             <Button
+              className="secondary"
               disabled={query.isFetchingNextPage}
               onClick={() => void query.fetchNextPage()}
             >
@@ -353,10 +384,13 @@ function UploadPhoto({
         }
       }}
     >
-      <h2>上传进度照片</h2>
+      <h2 id="upload">上传进度照片</h2>
       <p>
         JPEG、PNG 或 WebP，最多 10 MiB、2400
-        万像素，限静态图片。去除拍摄元数据并保存完整分辨率副本。早于当前关系的照片补录后仍只对自己可见。
+        万像素，限静态图片。去除拍摄元数据并保存完整分辨率副本。
+      </p>
+      <p className="privacy">
+        如有当前教练，拍摄日期在本次指导开始当天或之后的照片会自动向该教练开放。更早的照片默认仅自己可见。可逐张撤回授权。
       </p>
       <ErrorNotice error={error} />
       {notice && <p role="status">{notice}</p>}
@@ -370,18 +404,20 @@ function UploadPhoto({
           value={day}
           onChange={(e) => setDay(e.target.value)}
         />
-        <label htmlFor="photo-angle">拍摄角度</label>
-        <select
-          id="photo-angle"
-          value={angle}
-          onChange={(e) => setAngle(e.target.value as Angle)}
-        >
-          {Object.entries(angles).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <div className="field">
+          <label htmlFor="photo-angle">拍摄角度</label>
+          <select
+            id="photo-angle"
+            value={angle}
+            onChange={(e) => setAngle(e.target.value as Angle)}
+          >
+            {Object.entries(angles).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
         <Input
           id="photo-file"
           label="照片文件"

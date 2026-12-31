@@ -84,6 +84,7 @@ test("教练与独立学员会话完成邀请注册、显式接受、撤销与�
     await student.getByRole("button", { name: "解除指导关系" }).click();
     await student.getByRole("button", { name: "取消解除" }).click();
     await expect(student.getByText(/状态：指导中/)).toBeVisible();
+    await page.getByRole("button", { name: "更多操作" }).click();
     await page.getByRole("button", { name: "解除指导关系" }).click();
     await page.getByRole("button", { name: "确认解除" }).click();
     await expect(page.getByText(/状态：已结束/)).toBeVisible();

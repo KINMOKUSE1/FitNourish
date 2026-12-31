@@ -1,3 +1,4 @@
+import { PlanLine } from "./PlanLine";
 import { useId, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useLoaderData } from "react-router";
@@ -18,54 +19,97 @@ const kinds = {
   timed: "计时",
 };
 export function Exercises({
+  compact = false,
   value,
   onChange,
   references,
   disabled = false,
 }: {
+  compact?: boolean;
   value: Entry[];
   onChange: (value: Entry[]) => void;
   references: Exercise[];
   disabled?: boolean;
 }) {
+  const [chosen, remember] = useState<Record<string, Exercise>>({});
   return (
     <fieldset disabled={disabled} className="step-fields">
       <legend>动作与每组目标</legend>
       {value.length === 0 && <p>尚未添加动作，可以先保存草稿。</p>}
-      {value.map((entry, index) => (
-        <section key={entry.id} className="plan-exercise">
-          <h3>动作 {index + 1}</h3>
-          <ExerciseBlock
-            value={entry}
-            references={references}
-            onChange={(changed) =>
-              onChange(value.map((e, i) => (i === index ? changed : e)))
+      {value.map((entry, index) => {
+        const ex =
+          entry.exerciseVersionId &&
+          (chosen[entry.exerciseVersionId] ??
+            references.find((e) => e.versionId === entry.exerciseVersionId));
+        const rests = [...new Set(entry.sets.map((t) => t.restSeconds))];
+        return (
+          <PlanLine
+            key={entry.id}
+            initiallyOpen={!compact || !ex || !entry.sets.length}
+            name={
+              (index + 1).toString().padStart(2, "0") +
+              "　" +
+              (ex ? ex.name : "选择动作")
             }
-          />
-          <div className="actions">
-            <Button
-              type="button"
-              disabled={index === 0}
-              onClick={() => onChange(move(value, index, -1))}
-            >
-              动作上移
-            </Button>
-            <Button
-              type="button"
-              disabled={index === value.length - 1}
-              onClick={() => onChange(move(value, index, 1))}
-            >
-              动作下移
-            </Button>
-            <Button
-              type="button"
-              onClick={() => onChange(value.filter((_, i) => i !== index))}
-            >
-              移除动作
-            </Button>
-          </div>
-        </section>
-      ))}
+            label={"编辑动作 " + (index + 1)}
+            summary={
+              <>
+                <span className="set-sequence">
+                  {entry.sets.map((t, i) => (
+                    <span key={i}>
+                      {t.seconds != null
+                        ? t.seconds + " 秒"
+                        : (t.kg == null ? "" : t.kg + " kg × ") +
+                          (t.reps ?? "待填") +
+                          " 次"}
+                    </span>
+                  ))}
+                </span>
+                <small>
+                  {entry.sets.length} 组 ·{" "}
+                  {rests.length === 1 ? "休 " + rests[0] + " s" : "逐组休息"}
+                </small>
+              </>
+            }
+          >
+            <ExerciseBlock
+              remember={(e) =>
+                remember((prev) => ({ ...prev, [e.versionId]: e }))
+              }
+              value={entry}
+              references={ex ? [ex, ...references] : references}
+              onChange={(changed) =>
+                onChange(value.map((e, i) => (i === index ? changed : e)))
+              }
+            />
+            <div className="actions">
+              <Button
+                className="secondary"
+                type="button"
+                disabled={index === 0}
+                onClick={() => onChange(move(value, index, -1))}
+              >
+                动作上移
+              </Button>
+              <Button
+                className="secondary"
+                type="button"
+                disabled={index === value.length - 1}
+                onClick={() => onChange(move(value, index, 1))}
+              >
+                动作下移
+              </Button>
+              <Button
+                className="danger"
+                type="button"
+                onClick={() => onChange(value.filter((_, i) => i !== index))}
+              >
+                移除动作
+              </Button>
+            </div>
+          </PlanLine>
+        );
+      })}
       <Button
         type="button"
         disabled={value.length >= 30}
@@ -77,10 +121,12 @@ export function Exercises({
   );
 }
 function ExerciseBlock({
+  remember,
   value,
   onChange,
   references,
 }: {
+  remember: (e: Exercise) => void;
   value: Entry;
   onChange: (value: Entry) => void;
   references: Exercise[];
@@ -111,67 +157,94 @@ function ExerciseBlock({
     });
   return (
     <>
-      <label htmlFor={`${id}-search`}>搜索可选动作</label>
-      <div className="actions">
-        <input
-          id={`${id}-search`}
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          maxLength={200}
-        />
-        <Button type="button" onClick={() => setSearch(input)}>
-          搜索动作
-        </Button>
-      </div>
-      <ErrorNotice error={query.error} />
-      <label htmlFor={`${id}-choice`}>选择动作</label>
-      <select
-        id={`${id}-choice`}
-        value={value.exerciseVersionId ?? ""}
-        onChange={(event) => {
-          const exercise = choices.find(
-            (e) => e.versionId === event.target.value,
-          );
-          onChange({
-            ...value,
-            exerciseVersionId: exercise?.versionId ?? null,
-            sets: value.sets.map((s) => ({
-              ...s,
-              kg: exercise?.measureKind === "weighted_reps" ? s.kg : null,
-              reps: exercise?.measureKind !== "timed" ? s.reps : null,
-              seconds: exercise?.measureKind === "timed" ? s.seconds : null,
-            })),
-          });
-        }}
-      >
-        <option value="">暂未选择</option>
-        {value.exerciseVersionId &&
-          !choices.some((e) => e.versionId === value.exerciseVersionId) && (
-            <option value={value.exerciseVersionId}>
-              {selected?.name ?? "原动作版本"}（当前不在可选列表，请搜索或替换）
-            </option>
+      <details className="resource-picker" open={!value.exerciseVersionId}>
+        <summary>
+          {value.exerciseVersionId ? "更换动作" : "选择动作"}
+          {selected && (
+            <span>
+              {" "}
+              · {selected.name} · {selected.equipment}
+            </span>
           )}
-        {choices.map((e) => (
-          <option key={e.versionId} value={e.versionId}>
-            {e.name} · {kinds[e.measureKind]} · {e.equipment}
-          </option>
-        ))}
-      </select>
-      {query.hasNextPage && (
-        <Button
-          type="button"
-          disabled={query.isFetchingNextPage}
-          onClick={() => void query.fetchNextPage()}
-        >
-          更多可选动作
-        </Button>
-      )}
-      {selected && (
-        <p>
-          {selected.bodyPart} · {kinds[selected.measureKind]} ·{" "}
-          {selected.instructions}
-        </p>
-      )}
+        </summary>
+        <div className="choice-row">
+          <div>
+            <label htmlFor={`${id}-search`}>搜索可选动作</label>
+            <div className="actions">
+              <input
+                id={`${id}-search`}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                maxLength={200}
+              />
+              <Button
+                className="secondary"
+                type="button"
+                onClick={() => setSearch(input)}
+              >
+                搜索动作
+              </Button>
+            </div>
+            <ErrorNotice error={query.error} />
+          </div>
+          <div>
+            <label htmlFor={`${id}-choice`}>选择动作</label>
+            <select
+              id={`${id}-choice`}
+              value={value.exerciseVersionId ?? ""}
+              onChange={(event) => {
+                const exercise = choices.find(
+                  (e) => e.versionId === event.target.value,
+                );
+                if (exercise) remember(exercise);
+                onChange({
+                  ...value,
+                  exerciseVersionId: exercise?.versionId ?? null,
+                  sets: value.sets.map((s) => ({
+                    ...s,
+                    kg: exercise?.measureKind === "weighted_reps" ? s.kg : null,
+                    reps: exercise?.measureKind !== "timed" ? s.reps : null,
+                    seconds:
+                      exercise?.measureKind === "timed" ? s.seconds : null,
+                  })),
+                });
+              }}
+            >
+              <option value="">暂未选择</option>
+              {value.exerciseVersionId &&
+                !choices.some(
+                  (e) => e.versionId === value.exerciseVersionId,
+                ) && (
+                  <option value={value.exerciseVersionId}>
+                    {selected?.name ?? "原动作版本"}
+                    （当前不在可选列表，请搜索或替换）
+                  </option>
+                )}
+              {choices.map((e) => (
+                <option key={e.versionId} value={e.versionId}>
+                  {e.name} · {kinds[e.measureKind]} · {e.equipment}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        {query.hasNextPage && (
+          <Button
+            className="secondary"
+            type="button"
+            disabled={query.isFetchingNextPage}
+            onClick={() => void query.fetchNextPage()}
+          >
+            更多可选动作
+          </Button>
+        )}
+        {selected && (
+          <p>
+            {selected.bodyPart} · {kinds[selected.measureKind]} ·{" "}
+            {selected.instructions}
+          </p>
+        )}
+      </details>
       {value.sets.map((target, index) => (
         <fieldset key={index} className="target-row">
           <legend>第 {index + 1} 组</legend>
@@ -209,6 +282,7 @@ function ExerciseBlock({
             }
           />
           <Button
+            className="danger"
             type="button"
             onClick={() =>
               onChange({

@@ -146,6 +146,7 @@ export function ExerciseEditor({
       </form>
       {item && (
         <Button
+          className="secondary"
           onClick={() => {
             reset(item);
             setRevision(item.revision);

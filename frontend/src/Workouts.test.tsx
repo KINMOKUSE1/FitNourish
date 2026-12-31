@@ -183,3 +183,68 @@ test("手机逐组保存后刷新续练，部分结束显示2/3和760kg，目标
   ).toBeVisible();
   expect(keys.every(Boolean)).toBe(true);
 });
+test("按目标完成只写选中的一组，保存后显示休息与下一组", async () => {
+  let body: unknown;
+  server.use(
+    http.get("*/api/v1/workouts/:id", () => HttpResponse.json(fixture.initial)),
+    http.put(
+      "*/api/v1/workouts/:id/exercises/1/sets/1",
+      async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(fixture.first);
+      },
+    ),
+  );
+  const user = userEvent.setup();
+  render(<App initialEntries={[`/student/workouts/${fixture.initial.id}`]} />);
+  const group = within(await screen.findByRole("group", { name: "第 1 组" }));
+  expect(group.getByLabelText("实际次数")).toHaveValue(null);
+  await user.click(group.getByRole("button", { name: "按目标完成" }));
+  expect(await group.findByText("已保存：40 kg × 10 次")).toBeVisible();
+  expect(body).toMatchObject({
+    revision: fixture.initial.revision,
+    kg: 40,
+    reps: 10,
+    mode: "weighted",
+  });
+  expect(screen.getByRole("region", { name: "组间休息" })).toBeVisible();
+  expect(screen.getByRole("button", { name: /下一组.*第 2 组/ })).toBeVisible();
+  expect(
+    within(screen.getByRole("group", { name: "第 2 组" })).getByLabelText(
+      "实际次数",
+    ),
+  ).toHaveValue(null);
+});
+test("批量确认跳过手填组，按返回修订继续，结束后不启动计时", async () => {
+  const writes: number[] = [];
+  const latest = structuredClone(fixture.initial);
+  server.use(
+    http.get("*/api/v1/workouts/:id", () => HttpResponse.json(latest)),
+    http.put(
+      "*/api/v1/workouts/:id/exercises/1/sets/:n",
+      async ({ request, params }) => {
+        const body = (await request.json()) as { revision: number };
+        expect(body.revision).toBe(latest.revision);
+        writes.push(Number(params.n));
+        latest.revision++;
+        latest.summary.savedSets++;
+        Object.assign(latest.exercises[0].sets, {
+          [writes.length - 1]: { setNo: Number(params.n), ...body },
+        });
+        return HttpResponse.json(latest);
+      },
+    ),
+  );
+  const user = userEvent.setup();
+  render(<App initialEntries={["/student/workouts/" + latest.id]} />);
+  const group = within(await screen.findByRole("group", { name: "第 2 组" }));
+  await user.type(group.getByLabelText("实际次数"), "6");
+  await user.click(screen.getByRole("button", { name: "批量确认" }));
+  await user.click(screen.getByRole("button", { name: "按目标保存 2 组" }));
+  await waitFor(() => expect(writes).toEqual([1, 3]));
+  expect(group.getByLabelText("实际次数")).toHaveValue(6);
+  expect(screen.queryByRole("region", { name: "组间休息" })).toBeNull();
+  await user.type(group.getByLabelText("实际重量（kg）"), "42");
+  await user.click(group.getByRole("button", { name: "保存本组" }));
+  await waitFor(() => expect(writes).toEqual([1, 3, 2]));
+});

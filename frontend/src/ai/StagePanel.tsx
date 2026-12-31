@@ -214,7 +214,11 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
               正在生成阶段复盘…离开后可通过本页链接恢复，勿重复新建请求。
             </p>
           )}
-          <Button disabled={busy} onClick={() => void query.refetch()}>
+          <Button
+            className="secondary"
+            disabled={busy}
+            onClick={() => void query.refetch()}
+          >
             刷新复盘状态
           </Button>
           {review.problem && (

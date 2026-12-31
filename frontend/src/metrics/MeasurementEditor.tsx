@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { api } from "../api";
 import { Button, Input } from "../ui";
-import { checked, ErrorNotice } from "../requests";
+import { checked, ErrorNotice, isAccessFailure } from "../requests";
 import { localTime, metrics, type Measurement, type Metric } from "./fields";
 const schema = z.object({
   metric: z.enum([
@@ -32,6 +32,7 @@ export function MeasurementEditor({
   cancel: () => void;
   reload: () => Promise<Measurement | undefined>;
 }) {
+  const [multiple, setMultiple] = useState(false);
   const [error, setError] = useState<unknown>();
   const [notice, setNotice] = useState("");
   const [revision, setRevision] = useState(item?.revision);
@@ -49,8 +50,24 @@ export function MeasurementEditor({
       measuredAt: localTime(item?.measuredAt),
     },
   });
+  if (multiple && !item)
+    return (
+      <CombinedMeasurements
+        studentId={studentId}
+        saved={saved}
+        close={() => setMultiple(false)}
+      />
+    );
   return (
     <article>
+      {!item && (
+        <button
+          className="quiet measure-jump"
+          onClick={() => setMultiple(true)}
+        >
+          同时记录多项
+        </button>
+      )}
       <h2>{item ? "更正测量" : "记录测量"}</h2>
       <p>
         时间按设备本地时区填写。补录按测量时间归位，更正保留同一记录并校验版本。
@@ -154,6 +171,7 @@ export function MeasurementEditor({
       {item && (
         <>
           <Button
+            className="secondary"
             onClick={async () => {
               const latest = await reload();
               if (latest) {
@@ -174,5 +192,124 @@ export function MeasurementEditor({
         </>
       )}
     </article>
+  );
+}
+type MultiProps = Pick<
+  Parameters<typeof MeasurementEditor>[0],
+  "studentId" | "saved"
+> & { close: () => void };
+function CombinedMeasurements({ studentId, saved, close }: MultiProps) {
+  const [time, setTime] = useState(() => localTime());
+  const [fields, setFields] = useState<Partial<Record<Metric, string>>>({});
+  const [done, setDone] = useState<Metric[]>([]);
+  const [error, setError] = useState<unknown>();
+  const [busy, setBusy] = useState(false);
+  const attempts = useRef(new Map<Metric, { key: string; value: string }>());
+  const keys = Object.keys(metrics) as Metric[];
+  const pending = keys.filter((m) => fields[m] && !done.includes(m));
+  return (
+    <form
+      className="combined"
+      aria-label="同次测量"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setError(undefined);
+        try {
+          const measuredAt = new Date(time).toISOString();
+          for (const metric of pending) {
+            const value = fields[metric]!;
+            const previous = attempts.current.get(metric);
+            const key =
+              previous?.value === value ? previous.key : crypto.randomUUID();
+            attempts.current.set(metric, { key, value });
+            try {
+              checked(
+                await api.POST("/api/v1/students/{studentId}/measurements", {
+                  params: {
+                    path: { studentId },
+                    header: {
+                      "X-FitNourish-Request": "web",
+                      "Idempotency-Key": key,
+                    },
+                  },
+                  body: { metric, measuredAt, value: Number(value) },
+                }),
+              );
+              setDone((list) => [...list, metric]);
+            } catch (reason) {
+              setError(reason);
+              if (isAccessFailure(reason)) break;
+            }
+          }
+          await saved();
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <h2>同时记录多项</h2>
+      <p className="hint">
+        只填写本次测量的项目。共用同一个本地时间，逐项保存。
+      </p>
+      <fieldset disabled={busy}>
+        <Input
+          id="combined-time"
+          label="测量时间"
+          type="datetime-local"
+          step="1"
+          required
+          value={time}
+          disabled={done.length > 0}
+          onChange={(e) => {
+            setTime(e.target.value);
+            attempts.current.clear();
+          }}
+        />
+        <div className="measure-grid">
+          {keys.map((m) => (
+            <div key={m}>
+              <Input
+                id={"combined-" + m}
+                label={metrics[m]}
+                type="number"
+                inputMode="decimal"
+                step=".01"
+                min="0"
+                max="500"
+                disabled={done.includes(m)}
+                value={fields[m] ?? ""}
+                onChange={(e) => setFields({ ...fields, [m]: e.target.value })}
+              />
+              {done.includes(m) && <small>✓ 已保存</small>}
+            </div>
+          ))}
+        </div>
+        <ErrorNotice error={error} />
+        {done.length > 0 && (
+          <p role="status">
+            已保存 {done.length} 项
+            {pending.length ? "，其余输入已保留。" : "。"}
+          </p>
+        )}
+        {(!done.length || pending.length > 0) && (
+          <Button disabled={!pending.length}>
+            {busy
+              ? "保存中…"
+              : (error ? "重试 " : "保存 ") + pending.length + " 项"}
+          </Button>
+        )}
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            if (!pending.length || window.confirm("放弃未保存的输入并返回？"))
+              close();
+          }}
+        >
+          返回单项记录
+        </button>
+      </fieldset>
+    </form>
   );
 }

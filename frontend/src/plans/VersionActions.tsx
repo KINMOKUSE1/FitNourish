@@ -96,7 +96,7 @@ export function VersionActions({
           <p>
             日期整体平移，生成独立草稿。原版本和实绩保持不变；编辑后仍需预览和确认交付。
           </p>
-          <Button>复制为新草稿</Button>
+          <Button className="secondary">复制为新草稿</Button>
         </fieldset>
       </form>
       {version.effectiveFrom &&
@@ -144,6 +144,7 @@ export function VersionActions({
                   的本版本安排。实绩和原版本保留，旧版本不会恢复。当天此类别已开始时最早次日起停止。
                 </p>
                 <Button
+                  className="danger"
                   disabled={busy}
                   onClick={async () => {
                     setBusy(true);
@@ -183,7 +184,11 @@ export function VersionActions({
                 >
                   确认停止后续安排
                 </Button>
-                <Button disabled={busy} onClick={() => setPreview(undefined)}>
+                <Button
+                  className="secondary"
+                  disabled={busy}
+                  onClick={() => setPreview(undefined)}
+                >
                   取消停止
                 </Button>
               </section>

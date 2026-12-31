@@ -49,11 +49,11 @@ function StudentProfileContent() {
       ? (candidate as Step)
       : (query.data?.resumeStep ?? "basic");
   return (
-    <section className="card home">
+    <section className="card home questionnaire">
       <h1>学员档案</h1>
-      <Avatar accountId={me.id} editable />
+
       <p>
-        <Link to="/student">返回首页</Link>
+        <Link to="/student">返回首页</Link> · <a href="#my-avatar">头像设置</a>
       </p>
       <p>
         每步点击保存后可中断并继续。必填缺项不会阻止保存，未保存的输入不会保留。
@@ -84,6 +84,9 @@ function StudentProfileContent() {
         )
       )}
       {!query.error && query.data && <ProfileAdvice />}
+      <div id="my-avatar">
+        <Avatar accountId={me.id} editable />
+      </div>
     </section>
   );
 }
@@ -214,7 +217,7 @@ function ProfileForm({
           }
         })}
       >
-        <fieldset disabled={isSubmitting} className="step-fields">
+        <fieldset disabled={isSubmitting} className="step-fields questions">
           {fields[step]
             .filter(
               (field) =>
@@ -281,6 +284,7 @@ function ProfileForm({
         <Button disabled={isSubmitting}>保存本步</Button>
       </form>
       <Button
+        className="secondary"
         type="button"
         onClick={async () => {
           if (

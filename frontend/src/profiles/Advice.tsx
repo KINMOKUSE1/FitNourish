@@ -11,6 +11,7 @@ import {
   checked,
   ErrorNotice,
   ApiFailure,
+  isAccessFailure,
   useRefreshOnFocus,
 } from "../requests";
 
@@ -50,6 +51,7 @@ export function ProfileAdvice({
           ),
   });
   useRefreshOnFocus(query.refetch);
+  if (studentId && isAccessFailure(query.error)) throw query.error;
   return (
     <section id="suggestions" aria-label="档案修改建议">
       <h2>档案修改建议</h2>
@@ -74,6 +76,7 @@ export function ProfileAdvice({
       {query.data?.items.length === 0 && <p>暂无档案建议。</p>}
       {query.data?.nextCursor && (
         <Button
+          className="secondary"
           type="button"
           onClick={() => setCursor(query.data!.nextCursor!)}
         >
@@ -81,7 +84,11 @@ export function ProfileAdvice({
         </Button>
       )}
       {cursor && (
-        <Button type="button" onClick={() => setCursor(undefined)}>
+        <Button
+          className="secondary"
+          type="button"
+          onClick={() => setCursor(undefined)}
+        >
           返回建议第一页
         </Button>
       )}

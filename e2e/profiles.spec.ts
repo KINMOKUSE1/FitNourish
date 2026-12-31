@@ -186,6 +186,7 @@ test("独立教练学员会话验证只读档案、建议和换教练私人备�
     expect(seeded.status()).toBe(200);
     await page.goto("/coach/relationships");
     await page.getByRole("link", { name: "查看学员档案" }).click();
+    await expect(page.getByRole("heading", { name: "学员档案（只读）" })).toBeVisible();
     await expect(page.getByText("本人自述昵称", { exact: true })).toBeVisible();
     await expect(page.getByLabel("昵称", { exact: true })).toHaveCount(0);
     await page
@@ -243,6 +244,7 @@ test("独立教练学员会话验证只读档案、建议和换教练私人备�
     await bind(next, student);
     await next.goto("/coach/relationships");
     await next.getByRole("link", { name: "查看学员档案" }).click();
+    await expect(next.getByRole("heading", { name: "学员档案（只读）" })).toBeVisible();
     await expect(next.getByLabel("我的私人备注", { exact: true })).toHaveValue(
       "",
     );

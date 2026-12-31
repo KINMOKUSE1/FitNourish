@@ -136,6 +136,7 @@ export function GoalEditor({
         </fieldset>
       </form>
       <Button
+        className="secondary"
         onClick={() => {
           reset(defaults(current));
           setExpected(current?.id ?? null);

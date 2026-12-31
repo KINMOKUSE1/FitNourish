@@ -36,7 +36,11 @@ export function AIPanel(props: Props) {
   return (
     <details
       open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
+      onToggle={(event) => {
+        const panel = event.currentTarget;
+        setOpen(panel.open);
+        if (panel.open) panel.scrollIntoView?.({ block: "start" });
+      }}
     >
       <summary>AI 辅助起草与修改</summary>
       {open && <AIContent {...props} />}
@@ -258,7 +262,11 @@ function AIContent({
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
         />
-        <Button type="button" onClick={() => setSearch(searchInput.trim())}>
+        <Button
+          className="secondary"
+          type="button"
+          onClick={() => setSearch(searchInput.trim())}
+        >
           搜索可用资源
         </Button>
         <ErrorNotice error={catalogue.error} />
@@ -290,6 +298,7 @@ function AIContent({
           ))}
         {catalogue.hasNextPage && (
           <Button
+            className="secondary"
             type="button"
             disabled={catalogue.isFetchingNextPage}
             onClick={() => void catalogue.fetchNextPage()}
@@ -491,6 +500,7 @@ function AIContent({
             </>
           )}
           <Button
+            className="secondary"
             type="button"
             disabled={busy}
             onClick={() => void query.refetch()}

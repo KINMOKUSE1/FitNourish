@@ -174,6 +174,7 @@ export function FoodEditor({
       </form>
       {item && (
         <Button
+          className="secondary"
           onClick={() => {
             reset(item);
             setRevision(item.revision);

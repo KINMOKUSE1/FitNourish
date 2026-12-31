@@ -132,10 +132,57 @@ test("计划不会算实绩，明确登记150g为180kcal，再改100g仅计120kc
   const corrected = screen.getByLabelText("实际克数（g）");
   await user.clear(corrected);
   await user.type(corrected, "100");
+  expect(screen.getByText(/预计全天/).parentElement).toHaveTextContent(
+    "120 kcal",
+  );
   await user.click(screen.getByRole("button", { name: "保存实际饮食" }));
   expect(
     await screen.findByText("已记录摄入：120 kcal", { exact: true }),
   ).toBeVisible();
   await waitFor(() => expect(identifiers).toHaveLength(2));
   expect(identifiers[1]).toBe(identifiers[0]);
+});
+test("追加食物时搜索其他名称不会提交或丢失先前的项目和估算", async () => {
+  const chosen = fixture.foods.items[0];
+  let writes = 0;
+  server.use(
+    http.get("*/api/v1/students/:id/nutrition-days/:day", () =>
+      HttpResponse.json(fixture.noPlan),
+    ),
+    http.get("*/api/v1/library/foods", ({ request }) =>
+      HttpResponse.json(
+        new URL(request.url).searchParams.has("search")
+          ? { items: [], nextCursor: null }
+          : fixture.foods,
+      ),
+    ),
+    http.put("*/api/v1/meals/:id", () => {
+      writes++;
+      return HttpResponse.error();
+    }),
+  );
+  const user = userEvent.setup();
+  render(
+    <App initialEntries={[`/student/nutrition?day=${fixture.noPlan.day}`]} />,
+  );
+  await user.click(await screen.findByRole("button", { name: "记录加餐" }));
+  await screen.findByRole("option", { name: new RegExp(chosen.name) });
+  await user.selectOptions(
+    screen.getByLabelText("选择实际食物"),
+    chosen.versionId,
+  );
+  await user.click(screen.getByRole("button", { name: "添加这种食物" }));
+  await user.type(screen.getByLabelText("实际克数（g）"), "100");
+  await user.click(screen.getByRole("button", { name: /追加食物/ }));
+  await user.type(screen.getByLabelText("搜索食物名称"), "其他{Enter}");
+  await waitFor(() =>
+    expect(
+      screen.queryByRole("option", { name: new RegExp(chosen.name) }),
+    ).not.toBeInTheDocument(),
+  );
+  expect(
+    screen.getByRole("heading", { name: new RegExp(chosen.name) }),
+  ).toBeVisible();
+  expect(screen.getByText("120 kcal")).toBeVisible();
+  expect(writes).toBe(0);
 });

@@ -28,7 +28,8 @@ export function AdminAccountsPage({ cache }: { cache: QueryClient }) {
 
 function AdminAccounts({ me, cache }: { me: Identity; cache: QueryClient }) {
   const navigate = useNavigate();
-  const [draft, setDraft] = useState<Filters>({ q: "", role: "", status: "" });
+  const blank: Filters = { q: "", role: "", status: "" };
+  const [draft, setDraft] = useState<Filters>(blank);
   const [filters, setFilters] = useState(draft);
   const [cursor, setCursor] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -229,7 +230,7 @@ function AdminAccounts({ me, cache }: { me: Identity; cache: QueryClient }) {
             <option value="disabled">已禁用</option>
           </select>
         </div>
-        <Button>查询账号</Button>
+        <Button className="secondary">查询账号</Button>
       </form>
       {accounts.isPending && <p role="status">正在加载账号…</p>}
       {accounts.isError && (
@@ -240,6 +241,27 @@ function AdminAccounts({ me, cache }: { me: Identity; cache: QueryClient }) {
       )}
       {accounts.data && (
         <>
+          <div className="line results">
+            <span>
+              本页 {accounts.data.items.length} 个账号
+              {filters.q && " · " + filters.q}
+              {filters.role && " · " + roles[filters.role]}
+              {filters.status &&
+                (filters.status === "active" ? " · 正常" : " · 已禁用")}
+            </span>
+            {(filters.q || filters.role || filters.status) && (
+              <Button
+                className="quiet"
+                onClick={() => {
+                  setCursor(undefined);
+                  setFilters(blank);
+                  setDraft(blank);
+                }}
+              >
+                清空筛选
+              </Button>
+            )}
+          </div>
           {accounts.data.items.length === 0 ? (
             <p>没有符合条件的账号。</p>
           ) : (
@@ -260,19 +282,33 @@ function AdminAccounts({ me, cache }: { me: Identity; cache: QueryClient }) {
                     <tr key={account.id}>
                       <td>{account.email}</td>
                       <td>{roles[account.role]}</td>
-                      <td>{account.disabledAt ? "已禁用" : "正常"}</td>
+                      <td>
+                        <span
+                          className={
+                            account.disabledAt
+                              ? "disabled-state"
+                              : "active-state"
+                          }
+                        >
+                          {account.disabledAt ? "已禁用" : "正常"}
+                        </span>
+                      </td>
                       <td>
                         {account.mustChangePassword ? "待改密" : "正常凭据"}
                       </td>
                       <td>
                         <Button
                           disabled={busy || account.id === me.id}
+                          className={
+                            account.disabledAt ? "secondary" : "danger"
+                          }
                           onClick={() => void changeStatus(account)}
                         >
                           {account.disabledAt ? "恢复" : "禁用"}
                         </Button>{" "}
                         <Button
                           disabled={busy || account.id === me.id}
+                          className="secondary"
                           onClick={() => void resetCredential(account)}
                         >
                           重置凭据
@@ -286,10 +322,16 @@ function AdminAccounts({ me, cache }: { me: Identity; cache: QueryClient }) {
           )}
           <div className="actions">
             {cursor && (
-              <Button onClick={() => setCursor(undefined)}>返回第一页</Button>
+              <Button
+                className="secondary"
+                onClick={() => setCursor(undefined)}
+              >
+                返回第一页
+              </Button>
             )}
             {accounts.data.nextCursor && (
               <Button
+                className="secondary"
                 onClick={() => setCursor(accounts.data.nextCursor ?? undefined)}
               >
                 下一页

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { within, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
 import { http, HttpResponse } from "msw";
@@ -83,4 +83,37 @@ test("教练只读页面在重新聚焦且关系解除后隐藏旧测量和目�
   window.dispatchEvent(new Event("focus"));
   expect(await screen.findByRole("alert")).toHaveTextContent("已无权访问");
   expect(screen.queryByText("40%")).not.toBeInTheDocument();
+});
+test("同次测量共用时间，部分失败后仅重试失败指标", async () => {
+  const sent: { metric: string; measuredAt: string }[] = [];
+  server.use(
+    http.post("*/api/v1/students/:id/measurements", async ({ request }) => {
+      const body = (await request.json()) as {
+        metric: string;
+        measuredAt: string;
+      };
+      sent.push(body);
+      return sent.length === 2
+        ? HttpResponse.error()
+        : HttpResponse.json(fixture.measurements.items[0]);
+    }),
+  );
+  const user = userEvent.setup();
+  render(<App initialEntries={["/student/body"]} />);
+  await user.click(await screen.findByRole("button", { name: "同时记录多项" }));
+  const form = screen.getByRole("form", { name: "同次测量" });
+  await user.type(within(form).getByLabelText("体重（kg）"), "71");
+  await user.type(within(form).getByLabelText("腰围（cm）"), "83");
+  await user.click(within(form).getByRole("button", { name: "保存 2 项" }));
+  await user.click(
+    await within(form).findByRole("button", { name: "重试 1 项" }),
+  );
+  await waitFor(() =>
+    expect(sent.map((x) => x.metric)).toEqual([
+      "weight_kg",
+      "waist_cm",
+      "waist_cm",
+    ]),
+  );
+  expect(new Set(sent.map((x) => x.measuredAt)).size).toBe(1);
 });

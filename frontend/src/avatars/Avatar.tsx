@@ -1,3 +1,5 @@
+import { Upload, RefreshCw } from "lucide-react";
+import { Initial } from "../Studio";
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLoaderData } from "react-router";
@@ -14,9 +16,11 @@ import { Button } from "../ui";
 export function Avatar({
   accountId,
   editable = false,
+  initials,
 }: {
   accountId: string;
   editable?: boolean;
+  initials?: string;
 }) {
   const me = useLoaderData<Identity>();
   const query = useQuery({
@@ -38,9 +42,16 @@ export function Avatar({
     document.addEventListener("visibilitychange", update);
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
+  if (
+    me.role === "coach" &&
+    accountId !== me.id &&
+    isAccessFailure(query.error)
+  )
+    throw query.error;
   return (
-    <section aria-label="头像">
-      <h2>{editable ? "可选头像" : "头像"}</h2>
+    <section aria-label="头像" className={initials ? "fn-avatar" : undefined}>
+      {!initials && <h2>{editable ? "可选头像" : "头像"}</h2>}
+      {initials && <Initial name={initials} />}
       <ErrorNotice error={query.error} />
       {!isAccessFailure(query.error) &&
         query.data &&
@@ -48,12 +59,13 @@ export function Avatar({
         !query.isFetching &&
         (query.data.id ? (
           <AvatarPicture key={query.data.id} id={query.data.id} />
-        ) : (
+        ) : initials ? null : (
           <p>暂无头像</p>
         ))}
-      {query.isFetching && <p role="status">正在核对头像…</p>}
+      {!initials && query.isFetching && <p role="status">正在核对头像…</p>}
       {editable && me.id === accountId && (
         <AvatarEditor
+          studio={!!initials}
           currentId={query.data?.id ?? null}
           unavailable={!query.data || isAccessFailure(query.error)}
           refresh={async () => {
@@ -72,10 +84,12 @@ type Pending = {
   file?: File;
 };
 function AvatarEditor({
+  studio,
   currentId,
   unavailable,
   refresh,
 }: {
+  studio: boolean;
   currentId: string | null;
   unavailable: boolean;
   refresh: () => Promise<void>;
@@ -126,6 +140,7 @@ function AvatarEditor({
         throw new ApiFailure((await response.json()) as ApiError);
       pending.current = undefined;
       setNotice(action === "upload" ? "头像已保存。" : "头像已清除。");
+      if (studio) setFile(undefined);
       await refresh();
     } catch (reason) {
       setError(reason);
@@ -140,32 +155,62 @@ function AvatarEditor({
         void mutate("upload");
       }}
     >
-      <p>
-        选填，不计档案完成度。静态 JPEG、PNG 或 WebP，最多10
-        MiB、2400万像素。头像随档案或有效邀请展示，与进度照片授权分开。
-      </p>
+      {studio ? (
+        <>
+          <h2>可选头像</h2>
+          <small>
+            静态 JPG、PNG 或 WebP · 最大 10 MiB
+            <br />
+            不超过 2400 万像素，头像与资料分开保存
+          </small>
+        </>
+      ) : (
+        <p>
+          选填，不计档案完成度。静态 JPEG、PNG 或 WebP，最多10
+          MiB、2400万像素。头像随档案或有效邀请展示，与进度照片授权分开。
+        </p>
+      )}
       <ErrorNotice error={error} />
       {notice && <p role="status">{notice}</p>}
       <fieldset disabled={busy || unavailable}>
-        <label htmlFor={inputId}>头像文件</label>
+        {studio ? (
+          <label className="fn-upload" htmlFor={inputId}>
+            <Upload />
+            {file?.name || "选择头像"}
+          </label>
+        ) : (
+          <label htmlFor={inputId}>头像文件</label>
+        )}
         <input
           id={inputId}
           type="file"
+          aria-label="头像文件"
+          className={studio ? "fn-sr" : undefined}
           accept="image/jpeg,image/png,image/webp"
           onChange={(event) => {
             setFile(event.target.files?.[0]);
+            if (studio) event.target.value = "";
             pending.current = undefined;
             setNotice("");
           }}
         />
-        <Button disabled={!file}>{busy ? "正在保存…" : "保存头像"}</Button>
+        {(!studio || file) && (
+          <Button disabled={!file}>{busy ? "正在保存…" : "保存头像"}</Button>
+        )}
         {currentId && (
-          <Button type="button" onClick={() => void mutate("clear")}>
+          <Button
+            className="danger"
+            type="button"
+            onClick={() => void mutate("clear")}
+          >
             清除头像
           </Button>
         )}
       </fieldset>
       <Button
+        aria-label="重新核对头像"
+        title="重新核对头像"
+        className={studio ? "fn-link" : "secondary"}
         type="button"
         disabled={busy}
         onClick={async () => {
@@ -174,7 +219,7 @@ function AvatarEditor({
           await refresh();
         }}
       >
-        重新核对头像
+        {studio ? <RefreshCw /> : "重新核对头像"}
       </Button>
     </form>
   );

@@ -5,7 +5,11 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { App } from "./App";
 import fixture from "./test-fixtures/progress.json";
+import metrics from "./test-fixtures/metrics.json";
 const server = setupServer(
+  http.get("*/api/v1/students/:id/goals", () =>
+    HttpResponse.json(metrics.goals),
+  ),
   http.get("*/api/v1/me", () => HttpResponse.json(fixture.student)),
 );
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
@@ -34,6 +38,9 @@ test("进度页显示66.7%且达标1/1与记录齐全1/2分别统计，窗口重
   expect(
     screen.getByRole("region", { name: "历史营养比较" }),
   ).toHaveTextContent(/能量.*达标 1\/1/);
+  expect(await screen.findByLabelText("阶段体重变化")).toHaveTextContent(
+    "-4 kg",
+  );
   await user.selectOptions(screen.getByLabelText("统计区间"), "30");
   await screen.findByText("近 30 日（今天单列）", { exact: true });
   expect(requests).toContain("30");

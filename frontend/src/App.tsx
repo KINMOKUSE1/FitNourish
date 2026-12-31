@@ -39,7 +39,6 @@ import { LibraryPage } from "./Library";
 import {
   CoachStudentProfilePage,
   PrivateNotePage,
-  ProfileSummary,
   StudentProfilePage,
 } from "./Profiles";
 import {
@@ -49,11 +48,13 @@ import {
   InvitationsPage,
   NotificationsPage,
 } from "./Relationships";
+import { Frame, Brand } from "./Frame";
+import { CoachDesk, StudentDay, AdminDesk } from "./Dashboards";
+import { LogOut, Eye, EyeOff } from "lucide-react";
 const writeIntent = {
   params: { header: { "X-FitNourish-Request": "web" as const } },
 };
 const homes = { coach: "/coach", student: "/student", admin: "/admin" };
-const titles = { coach: "教练", student: "学员", admin: "管理员" };
 const messages: Record<string, string> = {
   EMAIL_TAKEN: "该邮箱已注册，请直接登录。",
   INVALID_CREDENTIALS: "邮箱或密码不正确。",
@@ -520,7 +521,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       ...(["coach", "student", "admin"] as const).map((role) => ({
         path: homes[role],
         loader: () => protect(role),
-        element: <Home cache={cache} />,
+        element: <Home />,
         errorElement: <Failure />,
       })),
       {
@@ -532,11 +533,17 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
         errorElement: <Failure />,
       },
     ];
+    const framed = [
+      {
+        element: <Frame logout={<Logout cache={cache} />} />,
+        children: routes,
+      },
+    ];
     return {
       cache,
       router: initialEntries
-        ? createMemoryRouter(routes, { initialEntries })
-        : createBrowserRouter(routes),
+        ? createMemoryRouter(framed, { initialEntries })
+        : createBrowserRouter(framed),
     };
   });
   useEffect(() => {
@@ -558,13 +565,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
   }, [state]);
   return (
     <QueryClientProvider client={state.cache}>
-      <header>
-        <strong>FitNourish</strong>
-        <span>训练与营养，循序有据</span>
-      </header>
-      <main>
-        <RouterProvider router={state.router} />
-      </main>
+      <RouterProvider router={state.router} />
     </QueryClientProvider>
   );
 }
@@ -597,6 +598,7 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const location = useLocation();
+  const [show, setShow] = useState(false);
   const inviteHash = params.get("returnTo") === "/invite" ? location.hash : "";
   const inviteReturn = inviteHash ? "?returnTo=%2Finvite" + inviteHash : "";
   const [message, setMessage] = useState("");
@@ -670,124 +672,121 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
     }
   });
   return (
-    <section className="card">
-      <h1>{register ? "创建账号" : "欢迎回来"}</h1>
-      <p>
-        {register ? "选择身份后将固定使用该角色。" : "登录后继续你的健康计划。"}
-      </p>
-      {!register &&
-        (params.has("registered") || params.has("passwordChanged")) && (
-          <p role="status">
-            {params.has("registered")
-              ? "注册成功，请登录。"
-              : "密码已修改，请重新登录。"}
-          </p>
-        )}
-      <FormErrors messages={[message]} />
-      <form onSubmit={submit} noValidate>
-        <Input
-          id="email"
-          label="邮箱"
-          type="email"
-          autoComplete="email"
-          {...field("email")}
-        />
-        <Input
-          id="password"
-          label="密码"
-          type="password"
-          autoComplete={register ? "new-password" : "current-password"}
-          {...field("password")}
-        />
-        {register ? (
-          <>
-            <Input
-              id="confirm"
-              label="确认密码"
-              type="password"
-              autoComplete="new-password"
-              {...field("confirm")}
+    <div className="auth">
+      <div className="poster">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 640 820"
+          preserveAspectRatio="xMidYMid slice"
+        >
+          {Array.from({ length: 24 }, (_, i) => (
+            <path
+              key={i}
+              d={`M-200 ${245 + i * 12} H120 Q${300 + i * 7} ${245 + i * 12} ${390 + i * 7} ${85 + i * 12} L900 -590`}
+              stroke="currentColor"
+              strokeWidth={i % 6 === 0 ? 8 : 2}
+              fill="none"
             />
-            <div className="field">
-              <label htmlFor="role">注册身份</label>
-              <select id="role" {...field("role")}>
-                <option value="student">学员</option>
-                <option value="coach">教练</option>
-              </select>
-            </div>
-          </>
-        ) : (
-          <label className="check">
-            <input type="checkbox" {...field("remember")} />
-            记住登录
-          </label>
-        )}
-        <FormErrors messages={Object.values(errors).map((e) => e.message)} />
-        <Button disabled={isSubmitting}>
-          {register ? "注册账号" : "登录"}
-        </Button>
-      </form>
-      <p>
-        {register ? "已有账号？" : "还没有账号？"}{" "}
-        <Link to={(register ? "/login" : "/register") + inviteReturn}>
-          {register ? "前往登录" : "创建账号"}
-        </Link>
-      </p>
-    </section>
+          ))}
+        </svg>
+        <Brand />
+        <div>
+          <div className="strap">TRAINING & NUTRITION</div>
+          <strong>
+            训练有迹
+            <br />
+            营养有据
+          </strong>
+        </div>
+      </div>
+      <section className="sign">
+        <Brand />
+        <h1>{register ? "创建账号" : "欢迎回来"}</h1>
+        <p>
+          {register
+            ? "选择身份后将固定使用该角色。"
+            : "登录后继续你的健康计划。"}
+        </p>
+        {!register &&
+          (params.has("registered") || params.has("passwordChanged")) && (
+            <p role="status">
+              {params.has("registered")
+                ? "注册成功，请登录。"
+                : "密码已修改，请重新登录。"}
+            </p>
+          )}
+        <FormErrors messages={[message]} />
+        <form onSubmit={submit} noValidate>
+          <Input
+            id="email"
+            label="邮箱"
+            type="email"
+            autoComplete="email"
+            {...field("email")}
+          />
+          <div className="secret">
+            <Input
+              id="password"
+              label="密码"
+              type={show ? "text" : "password"}
+              autoComplete={register ? "new-password" : "current-password"}
+              {...field("password")}
+            />
+            <button
+              className="icon"
+              type="button"
+              aria-label={show ? "隐藏输入内容" : "显示输入内容"}
+              onClick={() => setShow(!show)}
+            >
+              {show ? <EyeOff /> : <Eye />}
+            </button>
+          </div>
+          {register ? (
+            <>
+              <Input
+                id="confirm"
+                label="确认密码"
+                type="password"
+                autoComplete="new-password"
+                {...field("confirm")}
+              />
+              <div className="field">
+                <label htmlFor="role">注册身份</label>
+                <select id="role" {...field("role")}>
+                  <option value="student">学员</option>
+                  <option value="coach">教练</option>
+                </select>
+              </div>
+            </>
+          ) : (
+            <label className="check">
+              <input type="checkbox" {...field("remember")} />
+              记住登录
+            </label>
+          )}
+          <FormErrors messages={Object.values(errors).map((e) => e.message)} />
+          <Button type="submit" disabled={isSubmitting}>
+            {register ? "注册账号" : "登录"}
+          </Button>
+        </form>
+        <p>
+          {register ? "已有账号？" : "还没有账号？"}{" "}
+          <Link to={(register ? "/login" : "/register") + inviteReturn}>
+            {register ? "前往登录" : "创建账号"}
+          </Link>
+        </p>
+      </section>
+    </div>
   );
 }
-function Home({ cache }: { cache: QueryClient }) {
+function Home() {
   const me = useLoaderData<Identity>();
-
-  return (
-    <section className="card home">
-      <span className="role">{titles[me.role]}</span>
-      <h1>{titles[me.role]}首页</h1>
-      <p>{me.email}</p>
-      <p>账号信息与安全设置</p>
-      {me.role === "student" && <ProfileSummary />}
-
-      <nav className="actions" aria-label="业务导航">
-        {me.role === "coach" && <Link to="/coach/templates">私人训练模板</Link>}
-        {me.role === "student" && (
-          <Link to="/student/calendar">日历与我的计划</Link>
-        )}
-        {me.role === "student" && <Link to="/student/photos">进度照片</Link>}
-        {me.role === "student" && <Link to="/student/progress">进度比较</Link>}
-        {me.role === "student" && (
-          <Link to="/student/nutrition">实际饮食与每日汇总</Link>
-        )}
-        {me.role === "student" && (
-          <Link to="/student/workouts">实际训练与自主记录</Link>
-        )}
-        <Link to={`${homes[me.role]}/library/exercises`}>动作库</Link>
-        <Link to={`${homes[me.role]}/library/foods`}>食物库</Link>
-        <Link to={`${homes[me.role]}/relationships`}>
-          {me.role === "coach"
-            ? "学员名单"
-            : me.role === "admin"
-              ? "关系状态"
-              : "我的教练"}
-        </Link>
-        {me.role === "coach" && (
-          <>
-            <Link to="/coach/invitations">邀请管理</Link>
-            <Link to="/coach/profile">教练公开资料</Link>
-          </>
-        )}
-        {me.role !== "admin" && (
-          <Link to={`${homes[me.role]}/messages`}>消息与记录反馈</Link>
-        )}
-        {me.role !== "admin" && (
-          <Link to={`${homes[me.role]}/notifications`}>关系通知</Link>
-        )}
-      </nav>
-      <div className="actions">
-        {me.role === "admin" && <Link to="/admin/accounts">账号管理</Link>}
-        <Link to="/password">修改密码</Link>
-        <Logout cache={cache} />
-      </div>
-    </section>
+  return me.role === "student" ? (
+    <StudentDay key={me.id} />
+  ) : me.role === "coach" ? (
+    <CoachDesk key={me.id} />
+  ) : (
+    <AdminDesk />
   );
 }
 
@@ -811,7 +810,8 @@ function Password({ cache }: { cache: QueryClient }) {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(passwordSchema) });
   return (
-    <section className="card">
+    <section className="card credentials">
+      <Brand />
       <h1>修改密码</h1>
       <p>
         {me.mustChangePassword
@@ -888,6 +888,7 @@ function Logout({ cache }: { cache: QueryClient }) {
     <>
       {error && <p role="alert">{error}</p>}{" "}
       <Button
+        className="quiet"
         disabled={busy}
         onClick={async () => {
           setBusy(true);
@@ -906,6 +907,7 @@ function Logout({ cache }: { cache: QueryClient }) {
           }
         }}
       >
+        <LogOut />
         退出登录
       </Button>
     </>

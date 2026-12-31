@@ -72,6 +72,15 @@ test("管理员禁用恢复及重置凭据贯通独立学员会话", async ({
     await expect(learner).toHaveURL(/\/login(?:\?.*)?$/);
     await login(learner, student);
     await expect(learner).toHaveURL(/\/student$/);
+    // Let the three home queries finish before testing revocation on navigation.
+    // Otherwise a pending response can already redirect the learner to login.
+    await expect(
+      learner.getByRole("heading", { name: "没有计划训练" }),
+    ).toBeVisible();
+    await expect(
+      learner.getByRole("heading", { name: "饮食摄入" }),
+    ).toBeVisible();
+    await expect(learner.getByText(/档案完成度/).first()).toBeVisible();
     await confirm(
       page,
       row.getByRole("button", { name: "重置凭据", exact: true }),

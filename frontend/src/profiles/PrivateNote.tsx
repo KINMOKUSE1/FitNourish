@@ -13,9 +13,10 @@ export function PrivateNotePage() {
   const me = useLoaderData<Identity>();
   const { relationshipId = "" } = useParams();
   return (
-    <section className="card home">
+    <section className="card home note-pad">
       <h1>我的私人备注</h1>
       <p>
+        关系编号 · {relationshipId.slice(-8)}{" "}
         <Link to="/coach/relationships">返回学员名单</Link>
       </p>
       <PrivateNoteEditor
@@ -129,6 +130,7 @@ function PrivateNoteForm({
         <Button disabled={isSubmitting}>保存私人备注</Button>
       </form>
       <Button
+        className="secondary"
         type="button"
         onClick={async () => {
           if (

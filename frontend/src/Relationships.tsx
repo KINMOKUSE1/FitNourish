@@ -1,5 +1,9 @@
+import { Ellipsis, NotebookPen, FileUser, Eye, UserRound } from "lucide-react";
+import { Initial, InviteLink, NameSearch, Track } from "./Studio";
+import { profileQuery } from "./private-queries";
 import { useEffect, useState } from "react";
 import {
+  useQueries,
   useQuery,
   useQueryClient,
   type QueryClient,
@@ -173,6 +177,13 @@ function InviteContent({ cache }: { cache: QueryClient }) {
   return (
     <section className="card home">
       <h1>邀请确认</h1>
+      {!success && (
+        <p>
+          <Link to="/student/relationships">返回我的教练</Link>
+          <br />
+          先查看教练介绍，再决定是否加入。
+        </p>
+      )}
       {success ? (
         <>
           <p role="status">已加入指导关系。</p>
@@ -211,7 +222,9 @@ function InviteContent({ cache }: { cache: QueryClient }) {
               }}
               required
             />
-            <Button disabled={action.busy}>查看教练介绍</Button>
+            <Button className="secondary" disabled={action.busy}>
+              查看教练介绍
+            </Button>
           </form>
           {query.isFetching && <p role="status">正在查看邀请…</p>}
           <Notice error={query.error} />
@@ -294,6 +307,7 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
   const me = useLoaderData<Identity>();
   const action = useAction();
   const [cursor, setCursor] = useState<string | undefined>();
+  const [status, setStatus] = useState("全部");
   const [ending, setEnding] = useState<string | null>(null);
   const query = useQuery({
     queryKey: ["relationships", me.id, cursor],
@@ -308,101 +322,346 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
             }),
       ),
   });
+  const confirmation = (r: { id: string }) => (
+    <div role="group" aria-label="解除确认">
+      <h3>确认解除指导关系？</h3>
+      <p>{impact}</p>
+      <p>对方会收到关系通知。</p>
+      <Button
+        className="danger"
+        disabled={action.busy}
+        onClick={() =>
+          void action.run(async () => {
+            checked(
+              await api.POST("/api/v1/relationships/{relationshipId}/end", {
+                params: {
+                  path: { relationshipId: r.id },
+                  header: { "X-FitNourish-Request": "web" },
+                },
+                body: { confirm: true },
+              }),
+            );
+            cache.removeQueries({
+              predicate: (q) => q.queryKey[0] !== "identity",
+            });
+            setEnding(null);
+            await query.refetch();
+          })
+        }
+      >
+        确认解除
+      </Button>{" "}
+      <Button className="secondary" onClick={() => setEnding(null)}>
+        取消解除
+      </Button>
+    </div>
+  );
+  const [term, search] = useState("");
+  const [more, showMore] = useState<string>();
+  const rows = query.data?.items ?? [];
+  const active = me.role === "coach" ? rows.filter((r) => !r.endedAt) : [];
+  const profiles = useQueries({
+    queries: active.map((r) => profileQuery(me.id, r.studentId, r.id)),
+  });
+  if (me.role === "coach") {
+    const paged = !!(cursor || query.data?.nextCursor);
+    const byId = new Map(
+      active.map((r, i) => [
+        r.id,
+        profiles[i].error ? undefined : profiles[i].data,
+      ]),
+    );
+    const visible = rows
+      .map((r) => ({
+        r,
+        name:
+          byId.get(r.id)?.basic.displayName ||
+          "学员 " + r.studentId.slice(0, 6),
+        goal: byId.get(r.id)?.goal.primaryGoal,
+      }))
+      .filter(
+        ({ r, name, goal }) =>
+          (status === "全部" || !!r.endedAt === (status === "已结束")) &&
+          [name, goal, r.studentId].some((t) =>
+            t?.toLowerCase().includes(term.trim().toLowerCase()),
+          ),
+      );
+    return (
+      <section className="fn-page">
+        <header className="fn-heading">
+          <h1>学员名单</h1>
+          <InviteLink />
+        </header>
+        <Notice error={query.error} />
+        <Notice error={action.error} />
+        <div className="fn-panel">
+          <div className="fn-tools">
+            <div className="fn-tabs" role="group" aria-label="本页指导状态">
+              {["全部", "指导中", "已结束"].map((label, i) => (
+                <button
+                  key={label}
+                  aria-pressed={status === label}
+                  onClick={() => {
+                    setEnding(null);
+                    showMore(undefined);
+                    setStatus(label);
+                  }}
+                >
+                  {label}
+                  <span>
+                    {
+                      [rows.length, active.length, rows.length - active.length][
+                        i
+                      ]
+                    }
+                  </span>
+                </button>
+              ))}
+            </div>
+            <NameSearch
+              placeholder={paged ? "搜索本页姓名或目标" : "搜索姓名或目标"}
+              value={term}
+              onChange={search}
+            />
+          </div>
+          <div className="fn-roster fn-th">
+            <span>学员</span>
+            <span>主要目标</span>
+            <span>开始指导</span>
+            <span>指导状态</span>
+            <span>操作</span>
+          </div>
+          {query.isPending ? (
+            <p className="fn-empty" role="status">
+              正在加载…
+            </p>
+          ) : (
+            !visible.length &&
+            !query.error && (
+              <p className="fn-empty" role="status">
+                {rows.length ? "没有符合条件的学员" : "暂无指导关系。"}
+                {term && (
+                  <button className="fn-link" onClick={() => search("")}>
+                    清空搜索
+                  </button>
+                )}
+              </p>
+            )
+          )}
+          {visible.map(({ r, name, goal }) => {
+            const url = `/coach/students/${r.studentId}/profile?relationshipId=${r.id}`;
+            const who = (
+              <>
+                <Initial name={name} />
+                <strong>{name}</strong>
+              </>
+            );
+            return (
+              <article className="fn-entry" key={r.id}>
+                <div className="fn-roster">
+                  {r.endedAt ? (
+                    <div className="fn-name">{who}</div>
+                  ) : (
+                    <Link className="fn-name" to={url}>
+                      {who}
+                    </Link>
+                  )}
+                  <span className="fn-goal" title={goal || undefined}>
+                    {goal || (r.endedAt ? "—" : "暂无目标")}
+                  </span>
+                  <time title={new Date(r.startedAt).toLocaleString()}>
+                    {new Date(r.startedAt).toLocaleDateString("sv-SE")}
+                  </time>
+                  <span className={"fn-state" + (r.endedAt ? " ended" : "")}>
+                    <span className="fn-sr">状态：</span>
+                    {r.endedAt ? "已结束" : "指导中"}
+                  </span>
+                  <div className="fn-actions">
+                    {!r.endedAt && (
+                      <Link aria-label="查看学员档案" to={url}>
+                        <FileUser />
+                        档案
+                      </Link>
+                    )}
+                    <Link to={`/coach/relationships/${r.id}/note`}>
+                      <NotebookPen />
+                      <span className="fn-sr">我的私人备注</span>
+                      <span aria-hidden="true">备注</span>
+                    </Link>
+                    <button
+                      className="fn-link"
+                      aria-label="更多操作"
+                      aria-expanded={more === r.id}
+                      onClick={() => {
+                        setEnding(null);
+                        showMore(more === r.id ? undefined : r.id);
+                      }}
+                    >
+                      <Ellipsis />
+                    </button>
+                  </div>
+                </div>
+                {more === r.id && (
+                  <div className="fn-more">
+                    <div>
+                      关系编号 {r.id}
+                      <br />
+                      学员编号 {r.studentId}
+                      {r.endedAt && (
+                        <p>结束于 {new Date(r.endedAt).toLocaleString()}</p>
+                      )}
+                    </div>
+                    {!r.endedAt &&
+                      (ending === r.id ? (
+                        confirmation(r)
+                      ) : (
+                        <Button
+                          className="danger"
+                          onClick={() => setEnding(r.id)}
+                        >
+                          解除指导关系
+                        </Button>
+                      ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+          {paged && (
+            <div className="fn-more">
+              本页共 {rows.length} 人
+              {cursor && (
+                <Button
+                  className="secondary"
+                  onClick={() => {
+                    search("");
+                    setCursor(undefined);
+                  }}
+                >
+                  返回第一页
+                </Button>
+              )}
+              {query.data?.nextCursor && (
+                <Button
+                  onClick={() => {
+                    search("");
+                    setCursor(query.data?.nextCursor ?? undefined);
+                  }}
+                >
+                  下一页
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="card home">
-      <h1>
-        {me.role === "coach"
-          ? "学员名单"
-          : me.role === "admin"
-            ? "关系状态"
-            : "我的教练"}
-      </h1>
+      <h1>{me.role === "admin" ? "关系状态" : "我的教练"}</h1>
       <Back />
       {me.role === "student" && (
         <p>
           <Link to="/invite">输入邀请码加入指导</Link>
         </p>
       )}
-      {me.role === "coach" && <Link to="/coach/invitations">邀请学员</Link>}
+
       <Notice error={query.error} />
       <Notice error={action.error} />
       {query.isPending && <p role="status">正在加载…</p>}
       {query.data?.items.length === 0 && <p>暂无指导关系。</p>}
-      {query.data?.items.map((r) => (
-        <article className="list-item" key={r.id}>
-          <h2>{r.coachDisplayName || "教练"}</h2>
-          {me.role === "student" && !r.endedAt && (
-            <Avatar accountId={r.coachId} />
-          )}
-          <p>关系编号：{r.id}</p>
-          <p>学员：{r.studentId}</p>
-          {me.role === "student" && !r.endedAt && (
-            <OpenConversation relationshipId={r.id} />
-          )}
-          {me.role === "coach" && (
-            <div className="actions">
-              {!r.endedAt && (
-                <Link
-                  to={`/coach/students/${r.studentId}/profile?relationshipId=${r.id}`}
-                >
-                  查看学员档案
-                </Link>
+      {query.data && query.data.items.length > 1 && (
+        <div className="list-switch" role="group" aria-label="本页指导状态">
+          {["全部", "指导中", "已结束"].map((label) => (
+            <Button
+              key={label}
+              className="quiet"
+              aria-pressed={label === status}
+              onClick={() => {
+                setEnding(null);
+                setStatus(label);
+              }}
+            >
+              {label} ·{" "}
+              {
+                query.data.items.filter(
+                  (r) =>
+                    label === "全部" || !!r.endedAt === (label === "已结束"),
+                ).length
+              }
+            </Button>
+          ))}
+          <small>当前页</small>
+        </div>
+      )}
+      {query.data &&
+        query.data.items.length > 1 &&
+        status !== "全部" &&
+        !query.data.items.some(
+          (r) => !!r.endedAt === (status === "已结束"),
+        ) && <p role="status">本页没有{status}的指导关系。</p>}
+      <div className="relations">
+        {query.data?.items
+          .filter(
+            (r) =>
+              query.data.items.length <= 1 ||
+              status === "全部" ||
+              !!r.endedAt === (status === "已结束"),
+          )
+          .map((r) => (
+            <article className="list-item" key={r.id}>
+              <h2>
+                {me.role === "admin" ? (
+                  <>
+                    {r.coachDisplayName || "教练"}
+                    <small>学员 {r.studentId.slice(0, 8)}</small>
+                  </>
+                ) : (
+                  r.coachDisplayName || "教练"
+                )}
+              </h2>
+              {me.role === "student" && !r.endedAt && (
+                <Avatar accountId={r.coachId} />
               )}
-              <Link to={`/coach/relationships/${r.id}/note`}>我的私人备注</Link>
-            </div>
-          )}
-          <p>
-            状态：{r.endedAt ? "已结束" : "指导中"} · 开始：
-            {new Date(r.startedAt).toLocaleString()}
-          </p>
-          {r.endedAt && <p>结束：{new Date(r.endedAt).toLocaleString()}</p>}
-          {!r.endedAt &&
-            me.role !== "admin" &&
-            (ending === r.id ? (
-              <div role="group" aria-label="解除确认">
-                <h3>确认解除指导关系？</h3>
-                <p>{impact}</p>
-                <p>对方会收到关系通知。</p>
-                <Button
-                  disabled={action.busy}
-                  onClick={() =>
-                    void action.run(async () => {
-                      checked(
-                        await api.POST(
-                          "/api/v1/relationships/{relationshipId}/end",
-                          {
-                            params: {
-                              path: { relationshipId: r.id },
-                              header: { "X-FitNourish-Request": "web" },
-                            },
-                            body: { confirm: true },
-                          },
-                        ),
-                      );
-                      cache.removeQueries({
-                        predicate: (q) => q.queryKey[0] !== "identity",
-                      });
-                      setEnding(null);
-                      await query.refetch();
-                    })
-                  }
-                >
-                  确认解除
-                </Button>{" "}
-                <Button onClick={() => setEnding(null)}>取消解除</Button>
-              </div>
-            ) : (
-              <Button onClick={() => setEnding(r.id)}>解除指导关系</Button>
-            ))}
-        </article>
-      ))}
+              <details>
+                <summary>查看编号</summary>
+                <p>关系编号：{r.id}</p>
+                <p>学员：{r.studentId}</p>
+              </details>
+              {me.role === "student" && !r.endedAt && (
+                <OpenConversation relationshipId={r.id} />
+              )}
+
+              <p>
+                状态：{r.endedAt ? "已结束" : "指导中"} · 开始：
+                {new Date(r.startedAt).toLocaleString()}
+              </p>
+              {r.endedAt && <p>结束：{new Date(r.endedAt).toLocaleString()}</p>}
+              {!r.endedAt &&
+                me.role !== "admin" &&
+                (ending === r.id ? (
+                  confirmation(r)
+                ) : (
+                  <Button className="danger" onClick={() => setEnding(r.id)}>
+                    解除指导关系
+                  </Button>
+                ))}
+            </article>
+          ))}
+      </div>
       {query.data?.nextCursor && (
-        <Button onClick={() => setCursor(query.data!.nextCursor!)}>
+        <Button
+          className="secondary"
+          onClick={() => setCursor(query.data!.nextCursor!)}
+        >
           下一页
         </Button>
       )}
       {cursor && (
-        <Button onClick={() => setCursor(undefined)}>返回第一页</Button>
+        <Button className="secondary" onClick={() => setCursor(undefined)}>
+          返回第一页
+        </Button>
       )}
     </section>
   );
@@ -419,55 +678,139 @@ function CoachProfileContent() {
     queryKey: ["coach-profile", me.id],
     queryFn: async () => checked(await api.GET("/api/v1/me/coach-profile")),
   });
+  const [draft, update] = useState<{
+    displayName: string;
+    introduction: string;
+  }>();
+  const preview = draft ?? q.data;
   return (
-    <section className="card">
-      <h1>教练公开资料</h1>
-      <Avatar accountId={me.id} editable />
-      <Back />
-      <p>邀请预览会向学员展示这些资料；资质为本人自述。</p>
+    <section className="fn-page">
+      <header className="fn-heading">
+        <h1>教练公开资料</h1>
+      </header>
       <Notice error={q.error} />
-      <Notice error={action.error} />
-      {saved && <p role="status">公开资料已保存。</p>}
-      {q.data && (
-        <form
-          key={q.data.displayName + q.data.introduction}
-          onSubmit={(e) => {
-            e.preventDefault();
-            const data = new FormData(e.currentTarget);
-            void action.run(async () => {
-              checked(
-                await api.PUT("/api/v1/me/coach-profile", {
-                  ...write,
-                  body: {
-                    displayName: String(data.get("displayName")),
-                    introduction: String(data.get("introduction")),
-                  },
-                }),
-              );
-              setSaved(true);
-              await q.refetch();
-            });
-          }}
-        >
-          <Input
-            id="displayName"
-            name="displayName"
-            label="公开姓名"
-            defaultValue={q.data.displayName}
-            required
-            maxLength={100}
-          />
-          <label htmlFor="introduction">教练介绍</label>
-          <textarea
-            id="introduction"
-            name="introduction"
-            defaultValue={q.data.introduction}
-            maxLength={4000}
-          />
-          <Button disabled={action.busy}>保存公开资料</Button>
-        </form>
-      )}
+      <div className="fn-public">
+        {q.data && (
+          <form
+            className="fn-panel fn-edit"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const data = new FormData(e.currentTarget);
+              void action.run(async () => {
+                checked(
+                  await api.PUT("/api/v1/me/coach-profile", {
+                    ...write,
+                    body: {
+                      displayName: String(data.get("displayName")),
+                      introduction: String(data.get("introduction")),
+                    },
+                  }),
+                );
+                await q.refetch();
+                update(undefined);
+                setSaved(true);
+              });
+            }}
+          >
+            <h2>
+              <UserRound />
+              个人信息
+            </h2>
+            <fieldset disabled={action.busy}>
+              <Input
+                id="displayName"
+                name="displayName"
+                label="公开姓名"
+                required
+                maxLength={100}
+                value={preview?.displayName ?? ""}
+                onChange={(e) => {
+                  setSaved(false);
+                  update({
+                    displayName: e.target.value,
+                    introduction: preview?.introduction ?? "",
+                  });
+                }}
+              />
+              <div className="field">
+                <label htmlFor="introduction">教练介绍</label>
+                <textarea
+                  id="introduction"
+                  name="introduction"
+                  value={preview?.introduction ?? ""}
+                  maxLength={4000}
+                  placeholder="介绍你的擅长领域、带训经验和指导方式"
+                  onChange={(e) => {
+                    setSaved(false);
+                    update({
+                      displayName: preview?.displayName ?? "",
+                      introduction: e.target.value,
+                    });
+                  }}
+                />
+                <small>{preview?.introduction?.length ?? 0} / 4000</small>
+              </div>
+            </fieldset>
+            <Notice error={action.error} />
+            <div className="fn-line">
+              <Button disabled={action.busy}>
+                {action.busy ? "保存中…" : "保存公开资料"}
+              </Button>
+              {saved ? (
+                <span role="status">公开资料已保存。</span>
+              ) : (
+                draft && <small>尚未保存</small>
+              )}
+            </div>
+          </form>
+        )}
+        <aside>
+          <h2>
+            <Eye />
+            学员邀请预览
+          </h2>
+          <div className="fn-panel fn-preview">
+            <Track />
+            <Avatar
+              accountId={me.id}
+              editable
+              initials={preview?.displayName || "教"}
+            />
+            <div className="fn-copy">
+              <h2>{preview?.displayName?.trim() || "教练姓名"}</h2>
+              <p>{preview?.introduction?.trim() || "还没有填写介绍"}</p>
+              <small>教练资质由本人自述</small>
+            </div>
+          </div>
+        </aside>
+      </div>
     </section>
+  );
+}
+function CopyInvite({ code }: { code: string }) {
+  const [note, setNote] = useState("");
+  return (
+    <div className="actions">
+      <Button
+        className="secondary"
+        type="button"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(
+              window.location.origin +
+                "/invite#code=" +
+                encodeURIComponent(code),
+            );
+            setNote("链接已复制");
+          } catch {
+            setNote("请选中上方链接手动复制");
+          }
+        }}
+      >
+        复制邀请链接
+      </Button>
+      <small aria-live="polite">{note}</small>
+    </div>
   );
 }
 export function InvitationsPage() {
@@ -489,7 +832,7 @@ function InvitationsContent() {
       ),
   });
   return (
-    <section className="card home">
+    <section className="card home invitations">
       <h1>邀请管理</h1>
       <Back />
       <Link to="/coach/profile">维护教练公开资料</Link>
@@ -544,12 +887,14 @@ function InvitationsContent() {
               encodeURIComponent(created.code)
             }
           />
+          <CopyInvite key={created.id} code={created.code} />
         </div>
       )}
+      <h2>发出的邀请</h2>
       {q.data?.items.length === 0 && <p>暂无邀请。</p>}
       {q.data?.items.map((i) => (
         <article className="list-item" key={i.id}>
-          <p>{i.id}</p>
+          <small>邀请 · {i.id.slice(-8)}</small>
           <p>
             到期：{new Date(i.expiresAt).toLocaleString()} ·{" "}
             {i.consumedAt
@@ -564,6 +909,7 @@ function InvitationsContent() {
             !i.consumedAt &&
             new Date(i.expiresAt) > new Date() && (
               <Button
+                className="danger"
                 disabled={action.busy}
                 onClick={() =>
                   void action.run(async () => {
@@ -586,10 +932,17 @@ function InvitationsContent() {
         </article>
       ))}
       {q.data?.nextCursor && (
-        <Button onClick={() => setCursor(q.data!.nextCursor!)}>下一页</Button>
+        <Button
+          className="secondary"
+          onClick={() => setCursor(q.data!.nextCursor!)}
+        >
+          下一页
+        </Button>
       )}
       {cursor && (
-        <Button onClick={() => setCursor(undefined)}>返回第一页</Button>
+        <Button className="secondary" onClick={() => setCursor(undefined)}>
+          返回第一页
+        </Button>
       )}
     </section>
   );
@@ -608,14 +961,14 @@ export function NotificationsPage() {
       ),
   });
   return (
-    <section className="card home">
+    <section className="card home notices">
       <h1>关系通知</h1>
       <Back />
       <Notice error={q.error} />
       <Notice error={action.error} />
       {q.data?.items.length === 0 && <p>暂无通知。</p>}
       {q.data?.items.map((n) => (
-        <article className="list-item" key={n.id}>
+        <article data-unread={!n.readAt} className="list-item" key={n.id}>
           <h2>
             {n.kind === "relationship_started"
               ? "指导关系已建立"
@@ -623,9 +976,13 @@ export function NotificationsPage() {
                 ? "档案修改建议"
                 : "指导关系已结束"}
           </h2>
-          <p>
-            关系：{n.relationshipId} · {new Date(n.createdAt).toLocaleString()}
-          </p>
+          <time dateTime={n.createdAt}>
+            {new Date(n.createdAt).toLocaleString()}
+          </time>
+          <details>
+            <summary>关系编号 · {n.relationshipId.slice(-8)}</summary>
+            <p>{n.relationshipId}</p>
+          </details>
           {n.kind === "profile_suggestion" && (
             <p>
               <Link to="/student/profile#suggestions">查看档案建议</Link>
@@ -659,10 +1016,17 @@ export function NotificationsPage() {
         </article>
       ))}
       {q.data?.nextCursor && (
-        <Button onClick={() => setCursor(q.data!.nextCursor!)}>下一页</Button>
+        <Button
+          className="secondary"
+          onClick={() => setCursor(q.data!.nextCursor!)}
+        >
+          下一页
+        </Button>
       )}
       {cursor && (
-        <Button onClick={() => setCursor(undefined)}>返回第一页</Button>
+        <Button className="secondary" onClick={() => setCursor(undefined)}>
+          返回第一页
+        </Button>
       )}
     </section>
   );

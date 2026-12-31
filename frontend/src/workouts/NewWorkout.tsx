@@ -83,7 +83,7 @@ export function NewWorkout() {
           }
         }}
       >
-        <fieldset disabled={busy}>
+        <fieldset disabled={busy} className="own-workout">
           <Input
             id="new-workout-title"
             label="训练名称"
@@ -101,21 +101,24 @@ export function NewWorkout() {
             value={day}
             onChange={(e) => setDay(e.target.value)}
           />
-          <Input
-            id="new-workout-search"
-            label="搜索动作名称"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <Button
-            type="button"
-            onClick={() => {
-              setFilter(search.trim());
-              setSelected("");
-            }}
-          >
-            查询动作
-          </Button>
+          <div className="food-search">
+            <Input
+              id="new-workout-search"
+              label="搜索动作名称"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            <Button
+              className="secondary"
+              type="button"
+              onClick={() => {
+                setFilter(search.trim());
+                setSelected("");
+              }}
+            >
+              查询动作
+            </Button>
+          </div>
           <label htmlFor="new-workout-exercise">选择训练动作</label>
           <select
             id="new-workout-exercise"
@@ -131,6 +134,7 @@ export function NewWorkout() {
           </select>
           {query.hasNextPage && (
             <Button
+              className="secondary"
               type="button"
               disabled={query.isFetchingNextPage}
               onClick={() => void query.fetchNextPage()}
@@ -140,6 +144,7 @@ export function NewWorkout() {
           )}
           <Button
             type="button"
+            className="secondary"
             disabled={!selected || entries.length >= 30}
             onClick={() => {
               const exercise = resources.find(
@@ -181,6 +186,7 @@ export function NewWorkout() {
                 }
               />
               <Button
+                className="danger"
                 type="button"
                 onClick={() =>
                   setEntries(entries.filter((item) => item.key !== entry.key))

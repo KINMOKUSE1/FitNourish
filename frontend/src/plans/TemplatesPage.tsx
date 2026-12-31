@@ -98,6 +98,7 @@ function TemplateContent() {
                     编辑模板
                   </Button>
                   <Button
+                    className="danger"
                     disabled={busy}
                     onClick={async () => {
                       if (
@@ -135,6 +136,7 @@ function TemplateContent() {
             ))}
           {query.hasNextPage && (
             <Button
+              className="secondary"
               disabled={query.isFetchingNextPage}
               onClick={() => void query.fetchNextPage()}
             >
@@ -143,7 +145,9 @@ function TemplateContent() {
           )}
           {editing && (
             <>
-              <Button onClick={() => setEditing(false)}>关闭模板编辑</Button>
+              <Button className="secondary" onClick={() => setEditing(false)}>
+                关闭模板编辑
+              </Button>
               <TemplateEditor
                 key={selected?.id ?? "new"}
                 item={fresh}
@@ -250,6 +254,7 @@ function TemplateEditor({
       </form>
       {baseline && (
         <Button
+          className="secondary"
           onClick={async () => {
             if (!window.confirm("重新载入会替换未保存的模板输入，确定继续？"))
               return;

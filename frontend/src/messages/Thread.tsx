@@ -81,7 +81,12 @@ export function Thread({ conversationId }: { conversationId: string }) {
       aria-label={conversation?.kind === "feedback" ? "记录反馈" : "私聊会话"}
     >
       <ErrorNotice error={query.error ?? error ?? readError} />
-      <Button onClick={() => void query.refetch()}>刷新消息</Button>
+      <Button
+        className="quiet refresh-thread"
+        onClick={() => void query.refetch()}
+      >
+        刷新消息
+      </Button>
       {Boolean(readError) && (
         <Button
           onClick={() => {
@@ -116,7 +121,10 @@ export function Thread({ conversationId }: { conversationId: string }) {
           {messages.length === 0 && <p>还没有消息。</p>}
           <ol aria-label="消息记录">
             {messages.map((message) => (
-              <li key={message.id}>
+              <li
+                key={message.id}
+                className={message.authorRole === me.role ? "mine" : undefined}
+              >
                 <p>
                   {message.authorRole === "coach" ? "教练" : "学员"} ·{" "}
                   {new Date(message.createdAt).toLocaleString("zh-CN", {
@@ -131,6 +139,7 @@ export function Thread({ conversationId }: { conversationId: string }) {
           </ol>
           {query.hasNextPage && (
             <Button
+              className="secondary"
               disabled={query.isFetchingNextPage}
               onClick={() => void query.fetchNextPage()}
             >
@@ -138,6 +147,7 @@ export function Thread({ conversationId }: { conversationId: string }) {
             </Button>
           )}
           <form
+            className="compose"
             onSubmit={async (event) => {
               event.preventDefault();
               const body = text.trim();
@@ -180,6 +190,18 @@ export function Thread({ conversationId }: { conversationId: string }) {
             <fieldset disabled={busy || !conversation.writable || blocked}>
               <label htmlFor={fieldId}>消息内容</label>
               <textarea
+                onKeyDown={(event) => {
+                  if (
+                    (event.ctrlKey || event.metaKey) &&
+                    event.key === "Enter" &&
+                    !event.nativeEvent.isComposing &&
+                    text.trim() &&
+                    !busy
+                  ) {
+                    event.preventDefault();
+                    event.currentTarget.form?.requestSubmit();
+                  }
+                }}
                 id={fieldId}
                 maxLength={4000}
                 value={text}

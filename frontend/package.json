@@ -12,11 +12,13 @@
     "generate:api": "openapi-typescript ../backend/openapi.json -o src/api.generated.ts"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource-variable/noto-sans-sc": "^6.0.1",
     "@hookform/resolvers": "^5",
     "@radix-ui/react-label": "^2",
     "@tailwindcss/vite": "^4",
     "@tanstack/react-query": "^5",
-    "echarts": "^6.1.0",
+    "lucide-react": "^1.96.0",
     "openapi-fetch": "^0.15",
     "react": "^19",
     "react-dom": "^19",

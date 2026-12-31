@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useLoaderData } from "react-router";
 import { api, type Identity } from "../api";
@@ -7,7 +7,21 @@ import { ApiFailure, checked, ErrorNotice, useRequestKey } from "../requests";
 import { foodStates, formatted } from "../plans/nutrition-types";
 import type { FoodRef, MealEditorState } from "./types";
 
+type Entry = { key: string; food: FoodRef; grams: string };
+function fromSnapshot(
+  item:
+    | NonNullable<MealEditorState["record"]>["items"][number]
+    | NonNullable<MealEditorState["slot"]>["slot"]["items"][number],
+): Entry {
+  return {
+    key: item.id,
+    food: { ...item, versionId: item.foodVersionId },
+    grams: String(item.grams),
+  };
+}
 export function MealEditor({
+  total,
+  target,
   initial,
   day,
   saved,
@@ -16,12 +30,18 @@ export function MealEditor({
   latestRevision,
 }: {
   initial: MealEditorState;
+  total: number;
+  target?: number | null;
   day: string;
   saved: () => Promise<void>;
   reload: () => Promise<unknown>;
   cancel: () => void;
   latestRevision?: number;
 }) {
+  const root = useRef<HTMLElement>(null);
+  useEffect(() => {
+    root.current?.scrollIntoView?.({ block: "start" });
+  }, []);
   const me = useLoaderData<Identity>();
   const [id] = useState(
     () => initial.record?.id ?? initial.slot?.recordId ?? crypto.randomUUID(),
@@ -32,14 +52,11 @@ export function MealEditor({
   const [name, setName] = useState(
     initial.record?.name ?? initial.slot?.slot.name ?? "加餐",
   );
-  const [entries, setEntries] = useState(
-    () =>
-      initial.record?.items.map((item) => ({
-        key: item.id,
-        foodVersionId: item.foodVersionId,
-        grams: String(item.grams),
-      })) ?? [],
+  const [entries, setEntries] = useState<Entry[]>(
+    () => initial.record?.items.map(fromSnapshot) ?? [],
   );
+  const [basket, setBasket] = useState<FoodRef[]>([]);
+  const [adding, setAdding] = useState(false);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
   const [state, setState] = useState<FoodRef["state"] | "">("");
@@ -79,21 +96,35 @@ export function MealEditor({
         carbohydrateG: food.carbohydrateG,
       },
     });
-  for (const item of [
-    ...(initial.slot?.slot.items ?? []),
-    ...(initial.record?.items ?? []),
-  ])
-    references.set(item.foodVersionId, {
-      versionId: item.foodVersionId,
-      name: item.name,
-      state: item.state,
-      source: item.source,
-      per100g: item.per100g,
-    });
+  const draftEnergy = entries.reduce(
+    (sum, e) => sum + (Number(e.grams) * e.food.per100g.energyKcal) / 100,
+    0,
+  );
+  const projected =
+    total - (initial.record?.actual.energyKcal ?? 0) + draftEnergy;
+  const lookup = () => {
+    setFilter(search.trim());
+    setSelected("");
+  };
   return (
-    <section aria-label="实际饮食编辑">
+    <section ref={root} aria-label="实际饮食编辑" className="meal-form">
       <h2>登记实际饮食</h2>
-      <p>表单内容尚未计入摄入；明确保存后才记账。实际食物可以不同于计划。</p>
+      <p>
+        {day} · {name}
+      </p>
+      {initial.slot && (
+        <div className="recipe">
+          <b>教练建议</b>
+          {initial.slot.slot.items.map((i) => (
+            <div className="line" key={i.id}>
+              <span>
+                {i.name} · {foodStates[i.state]}
+              </span>
+              <span>{i.grams} g</span>
+            </div>
+          ))}
+        </div>
+      )}
       <ErrorNotice error={error ?? foods.error} />
       {latestRevision != null && latestRevision !== revision && (
         <p role="alert">
@@ -114,7 +145,7 @@ export function MealEditor({
               name,
               status: "recorded" as const,
               items: entries.map((entry) => ({
-                foodVersionId: entry.foodVersionId,
+                foodVersionId: entry.food.versionId,
                 grams: Number(entry.grams),
               })),
             };
@@ -155,6 +186,7 @@ export function MealEditor({
           />
           {initial.slot && (
             <Button
+              className="secondary"
               type="button"
               onClick={() => {
                 if (
@@ -162,138 +194,274 @@ export function MealEditor({
                   !window.confirm("按计划填写会替换当前未保存的食物，继续？")
                 )
                   return;
-                setEntries(
-                  initial.slot!.slot.items.map((item) => ({
-                    key: crypto.randomUUID(),
-                    foodVersionId: item.foodVersionId,
-                    grams: String(item.grams),
-                  })),
-                );
+                setBasket([]);
+                setEntries(initial.slot!.slot.items.map(fromSnapshot));
+                setAdding(false);
               }}
             >
               按计划填写
             </Button>
           )}
-          <Input
-            id="meal-food-search"
-            label="搜索食物名称"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <Button
-            type="button"
-            onClick={() => {
-              setFilter(search.trim());
-              setSelected("");
-            }}
-          >
-            查询食物
-          </Button>
-          <label htmlFor="meal-food-state">生熟状态</label>
-          <select
-            id="meal-food-state"
-            value={state}
-            onChange={(e) => {
-              setState(e.target.value as FoodRef["state"] | "");
-              setSelected("");
-            }}
-          >
-            <option value="">全部状态</option>
-            {Object.entries(foodStates).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-          <label htmlFor="meal-food">选择实际食物</label>
-          <select
-            id="meal-food"
-            value={selected}
-            onChange={(e) => setSelected(e.target.value)}
-          >
-            <option value="">请选择</option>
-            {choices.map((food) => (
-              <option key={food.versionId} value={food.versionId}>
-                {food.name}（{foodStates[food.state]}）
-              </option>
-            ))}
-          </select>
-          {foods.hasNextPage && (
+          {entries.length > 0 && (
             <Button
               type="button"
-              disabled={foods.isFetchingNextPage}
-              onClick={() => void foods.fetchNextPage()}
+              className="secondary"
+              disabled={basket.length > 0}
+              aria-expanded={adding}
+              onClick={() => setAdding(!adding)}
             >
-              载入更多食物
+              {adding ? "收起食物库" : "＋ 追加食物"}
             </Button>
           )}
-          <Button
-            type="button"
-            disabled={!selected || entries.length >= 50}
-            onClick={() => {
-              setEntries([
-                ...entries,
-                {
-                  key: crypto.randomUUID(),
-                  foodVersionId: selected,
-                  grams: "",
-                },
-              ]);
-              setSelected("");
-            }}
-          >
-            添加这种食物
-          </Button>
+          {(!entries.length || adding) && (
+            <>
+              <div className="food-search">
+                <Input
+                  id="meal-food-search"
+                  label="搜索食物名称"
+                  enterKeyHint="search"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      lookup();
+                    }
+                  }}
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+                <Button className="secondary" type="button" onClick={lookup}>
+                  查询食物
+                </Button>
+              </div>
+              <label htmlFor="meal-food-state">生熟状态</label>
+              <select
+                id="meal-food-state"
+                value={state}
+                onChange={(e) => {
+                  setState(e.target.value as FoodRef["state"] | "");
+                  setSelected("");
+                }}
+              >
+                <option value="">全部状态</option>
+                {Object.entries(foodStates).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <div className="basket">
+                {basket.length > 0 && (
+                  <div className="actions">
+                    {basket.map((f) => (
+                      <button
+                        className="secondary"
+                        key={f.versionId}
+                        type="button"
+                        onClick={() => setBasket(basket.filter((v) => v !== f))}
+                      >
+                        {f.name} ×
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEntries([
+                          ...entries,
+                          ...basket.map((food) => ({
+                            food,
+                            key: crypto.randomUUID(),
+                            grams: "",
+                          })),
+                        ]);
+                        setSelected("");
+                        setBasket([]);
+                        setAdding(false);
+                      }}
+                    >
+                      添加已选 {basket.length} 项
+                    </button>
+                  </div>
+                )}
+              </div>
+              <label htmlFor="meal-food">选择实际食物</label>
+              <select
+                id="meal-food"
+                value={selected}
+                onChange={(e) => setSelected(e.target.value)}
+              >
+                <option value="">请选择</option>
+                {choices.map((food) => (
+                  <option key={food.versionId} value={food.versionId}>
+                    {food.name}（{foodStates[food.state]}） · {food.energyKcal}{" "}
+                    kcal / 100 g
+                  </option>
+                ))}
+              </select>
+              {foods.hasNextPage && (
+                <Button
+                  className="secondary"
+                  type="button"
+                  disabled={foods.isFetchingNextPage}
+                  onClick={() => void foods.fetchNextPage()}
+                >
+                  载入更多食物
+                </Button>
+              )}
+              <button
+                type="button"
+                className="secondary"
+                disabled={
+                  !references.has(selected) ||
+                  basket.length + entries.length >= 50 ||
+                  basket.some((f) => f.versionId === selected) ||
+                  entries.some((e) => e.food.versionId === selected)
+                }
+                onClick={() => {
+                  const food = references.get(selected);
+                  if (food) setBasket([...basket, food]);
+                  setSelected("");
+                }}
+              >
+                选中并继续找
+              </button>
+              <Button
+                type="button"
+                disabled={
+                  !references.has(selected) ||
+                  basket.length > 0 ||
+                  entries.some((e) => e.food.versionId === selected) ||
+                  entries.length >= 50
+                }
+                onClick={() => {
+                  const food = references.get(selected);
+                  if (!food) return;
+                  setEntries([
+                    ...entries,
+                    { key: crypto.randomUUID(), food, grams: "" },
+                  ]);
+                  setSelected("");
+                  setAdding(false);
+                }}
+              >
+                添加这种食物
+              </Button>
+            </>
+          )}
           {entries.map((entry, index) => {
-            const food = references.get(entry.foodVersionId);
+            const food = entry.food;
             return (
               <section key={entry.key}>
                 <h3>
-                  {index + 1}. {food?.name ?? "食物版本"}
-                  {food ? `（${foodStates[food.state]}）` : ""}
+                  {index + 1}. {food.name}（{foodStates[food.state]}）
                 </h3>
-                {food && (
-                  <p>
-                    每 100 g：{formatted(food.per100g.energyKcal, true)}{" "}
-                    kcal；来源：{food.source}
-                  </p>
-                )}
-                <Input
-                  id={`grams-${entry.key}`}
-                  label="实际克数（g）"
-                  required
-                  type="number"
-                  min="0.01"
-                  max={10000}
-                  step="0.01"
-                  value={entry.grams}
-                  onChange={(e) =>
-                    setEntries(
-                      entries.map((item) =>
-                        item.key === entry.key
-                          ? { ...item, grams: e.target.value }
-                          : item,
-                      ),
-                    )
-                  }
-                />
-                <Button
-                  type="button"
-                  onClick={() =>
-                    setEntries(entries.filter((item) => item.key !== entry.key))
-                  }
-                >
-                  移除此食物
-                </Button>
+                <p>
+                  每 100 g：{formatted(food.per100g.energyKcal, true)}{" "}
+                  kcal；来源：{food.source}
+                </p>
+                <div className="portion">
+                  <Input
+                    inputMode="decimal"
+                    id={`grams-${entry.key}`}
+                    label="实际克数（g）"
+                    required
+                    type="number"
+                    min="0.01"
+                    max={10000}
+                    step="0.01"
+                    value={entry.grams}
+                    onChange={(e) =>
+                      setEntries(
+                        entries.map((item) =>
+                          item.key === entry.key
+                            ? { ...item, grams: e.target.value }
+                            : item,
+                        ),
+                      )
+                    }
+                  />
+                  <Button
+                    className="danger"
+                    type="button"
+                    onClick={() =>
+                      setEntries(
+                        entries.filter((item) => item.key !== entry.key),
+                      )
+                    }
+                  >
+                    移除此食物
+                  </Button>
+                </div>
               </section>
             );
           })}
-          <Button disabled={entries.length === 0}>
-            {busy ? "正在保存…" : "保存实际饮食"}
-          </Button>
-          <Button type="button" onClick={cancel}>
-            取消编辑
-          </Button>
+          {entries.length > 0 && entries.every((e) => Number(e.grams) > 0) && (
+            <div className="estimate" aria-live="polite">
+              <div className="line">
+                本次填写合计{" "}
+                <strong>{formatted(draftEnergy, true)} kcal</strong>
+              </div>
+              <div className="line">
+                {(["proteinG", "carbohydrateG", "fatG"] as const).map(
+                  (k, i) => (
+                    <small key={k}>
+                      {["蛋白质", "碳水", "脂肪"][i]}{" "}
+                      {formatted(
+                        entries.reduce(
+                          (sum, e) =>
+                            sum + (Number(e.grams) * e.food.per100g[k]) / 100,
+                          0,
+                        ),
+                      )}{" "}
+                      g
+                    </small>
+                  ),
+                )}
+              </div>
+              {latestRevision === revision && (
+                <div className="line projected">
+                  <span>预计全天{initial.record ? "（替换原餐）" : ""}</span>
+                  <strong>
+                    {formatted(projected, true)} <span>kcal</span>
+                  </strong>
+                </div>
+              )}
+              {latestRevision === revision && target != null && (
+                <div className="meal-goal">
+                  <div className="meter">
+                    <i
+                      style={{
+                        width:
+                          (target > 0
+                            ? Math.max(
+                                0,
+                                Math.min(100, (100 * projected) / target),
+                              )
+                            : 0) + "%",
+                      }}
+                    />
+                  </div>
+                  <div className="line">
+                    <small>全天目标 {formatted(target, true)} kcal</small>
+                    <b>
+                      {Math.round(Math.abs(target - projected)) === 0
+                        ? "已达到目标"
+                        : (projected > target ? "超出约 " : "还差约 ") +
+                          formatted(Math.abs(target - projected), true) +
+                          " kcal"}
+                    </b>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          <div className="meal-commit">
+            <Button disabled={entries.length === 0 || basket.length > 0}>
+              {busy ? "正在保存…" : "保存实际饮食"}
+            </Button>
+            <Button type="button" className="secondary" onClick={cancel}>
+              取消编辑
+            </Button>
+          </div>
         </fieldset>
       </form>
     </section>

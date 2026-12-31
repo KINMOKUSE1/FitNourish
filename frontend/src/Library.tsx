@@ -13,6 +13,9 @@ import { ExerciseEditor } from "./library/ExerciseEditor";
 import { FoodEditor } from "./library/FoodEditor";
 import { kinds, states, type Item, type Kind } from "./library/types";
 type Page = { items: Item[]; nextCursor: string | null };
+function focusEditor(element: HTMLDivElement | null) {
+  element?.scrollIntoView?.({ block: "start" });
+}
 function Details({ item }: { item: Item }) {
   return (
     <>
@@ -26,14 +29,27 @@ function Details({ item }: { item: Item }) {
       ) : (
         <>
           <p>
-            {item.category} · {states[item.state]} · 每 100 g：{item.energyKcal}{" "}
-            kcal / 蛋白质 {item.proteinG} g / 脂肪 {item.fatG} g / 碳水{" "}
-            {item.carbohydrateG} g
+            {item.category} · {states[item.state]} · 每 100 g
           </p>
+          <dl className="food-values">
+            {[
+              ["热量", item.energyKcal, "kcal"],
+              ["蛋白质", item.proteinG, "g"],
+              ["脂肪", item.fatG, "g"],
+              ["碳水", item.carbohydrateG, "g"],
+            ].map(([key, val, unit]) => (
+              <div key={key}>
+                <dt>{key}</dt>
+                <dd>
+                  {val} <small>{unit}</small>
+                </dd>
+              </div>
+            ))}
+          </dl>
           <p>来源：{item.source}</p>
         </>
       )}
-      {item.isDemo && <p className="notice">自编教学示例</p>}
+      {item.isDemo && <small className="example-note">自编教学示例</small>}
     </>
   );
 }
@@ -118,6 +134,7 @@ function LibraryContent({ kind }: { kind: Kind }) {
       </p>
       <form
         className="library-filters"
+        onReset={() => setFilters({ search: "", first: "", second: "" })}
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -160,7 +177,10 @@ function LibraryContent({ kind }: { kind: Kind }) {
             </select>
           </div>
         )}
-        <Button>搜索与筛选</Button>
+        <Button className="secondary">搜索与筛选</Button>
+        <Button type="reset" className="quiet">
+          清空筛选
+        </Button>
       </form>
       <ErrorNotice error={query.error} />
       {query.error && (
@@ -187,33 +207,50 @@ function LibraryContent({ kind }: { kind: Kind }) {
           {query.data.pages.every((page) => page.items.length === 0) && (
             <p>没有符合条件的条目。</p>
           )}
-          {query.data.pages
-            .flatMap((page) => page.items)
-            .map((item) => (
-              <article key={item.id}>
-                <h2>{item.name}</h2>
-                <p>
-                  当前版本 {item.revision} ·{" "}
-                  {item.enabled ? "可用于新选择" : "已停用"}
-                </p>
-                <Details item={item} />
-                <div className="actions">
-                  {admin && (
+          <p aria-live="polite" className="catalog-results">
+            已载入 {query.data.pages.reduce((n, p) => n + p.items.length, 0)} 项
+            {query.hasNextPage && " · 下方可继续载入"}
+            {Object.values(filters)
+              .filter(Boolean)
+              .map((v, i) => (
+                <b key={i}> · {v}</b>
+              ))}
+          </p>
+          <div className={"catalog " + kind}>
+            {query.data.pages
+              .flatMap((page) => page.items)
+              .map((item) => (
+                <article key={item.id}>
+                  <h2>{item.name}</h2>
+                  <p>
+                    当前版本 {item.revision} ·{" "}
+                    {item.enabled ? "可用于新选择" : "已停用"}
+                  </p>
+                  <Details item={item} />
+                  <div className="actions">
+                    {admin && (
+                      <Button
+                        onClick={() => {
+                          setEditing(item);
+                          setEditor(true);
+                        }}
+                      >
+                        编辑
+                      </Button>
+                    )}
                     <Button
-                      onClick={() => {
-                        setEditing(item);
-                        setEditor(true);
-                      }}
+                      className="secondary"
+                      onClick={() => setHistory(item)}
                     >
-                      编辑
+                      版本历史
                     </Button>
-                  )}
-                  <Button onClick={() => setHistory(item)}>版本历史</Button>
-                </div>
-              </article>
-            ))}
+                  </div>
+                </article>
+              ))}
+          </div>
           {query.hasNextPage && (
             <Button
+              className="secondary"
               disabled={query.isFetchingNextPage}
               onClick={() => void query.fetchNextPage()}
             >
@@ -221,8 +258,10 @@ function LibraryContent({ kind }: { kind: Kind }) {
             </Button>
           )}
           {editor && admin && (
-            <>
-              <Button onClick={() => setEditor(false)}>关闭编辑</Button>
+            <div className="resource-editor" ref={focusEditor}>
+              <Button className="secondary" onClick={() => setEditor(false)}>
+                关闭编辑
+              </Button>
               {kind === "exercises" ? (
                 <ExerciseEditor
                   key={editing?.id ?? "new"}
@@ -244,15 +283,17 @@ function LibraryContent({ kind }: { kind: Kind }) {
                   saved={refresh}
                 />
               )}
-            </>
+            </div>
           )}
           {history && (
-            <History
-              key={history.id}
-              item={history}
-              kind={kind}
-              close={() => setHistory(undefined)}
-            />
+            <div className="resource-editor" ref={focusEditor}>
+              <History
+                key={history.id}
+                item={history}
+                kind={kind}
+                close={() => setHistory(undefined)}
+              />
+            </div>
           )}
         </>
       )}
@@ -312,13 +353,16 @@ function History({
           ))}
       {query.hasNextPage && (
         <Button
+          className="secondary"
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
           更多历史版本
         </Button>
       )}
-      <Button onClick={close}>关闭历史</Button>
+      <Button className="secondary" onClick={close}>
+        关闭历史
+      </Button>
     </aside>
   );
 }

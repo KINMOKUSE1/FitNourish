@@ -18,7 +18,7 @@ export function VersionPage() {
   });
   useRefreshOnFocus(query.refetch);
   return (
-    <section className="card home">
+    <section className="card home version">
       <h1>已交付计划版本</h1>
       <ErrorNotice error={actionError ?? query.error} />
       {(actionError || query.error) && (
@@ -57,13 +57,27 @@ export function VersionPage() {
               ? `当前生效范围：${query.data.effectiveFrom}—${query.data.effectiveTo}`
               : "当前没有生效安排。"}
           </p>
+          <nav className="local-index" aria-label="版本日期目录">
+            {(query.data.kind === "training"
+              ? query.data.workouts
+              : query.data.days
+            ).map((item) => (
+              <a key={item.id} href={"#plan-" + item.id}>
+                {item.day.slice(5).replace("-", "/")}
+                {"ordinal" in item ? " · 第 " + item.ordinal + " 次" : ""}
+              </a>
+            ))}
+            {me.role === "coach" && <a href="#revision">调整计划</a>}
+          </nav>
           {me.role === "coach" && (
-            <VersionActions
-              key={query.data.id}
-              version={query.data}
-              reload={query.refetch}
-              denied={setActionError}
-            />
+            <div id="revision">
+              <VersionActions
+                key={query.data.id}
+                version={query.data}
+                reload={query.refetch}
+                denied={setActionError}
+              />
+            </div>
           )}
           <h2>交付时档案摘要</h2>
           <p>
@@ -71,21 +85,23 @@ export function VersionPage() {
             体重：{query.data.profileSnapshot.basic.weightKg ?? "暂无"} kg ·
             目标：{query.data.profileSnapshot.goal.primaryGoal ?? "暂无"}
           </p>
-          {query.data.kind === "training"
-            ? query.data.workouts.map((workout) => (
-                <section key={workout.id}>
-                  <h2>
-                    {workout.day} · 第 {workout.ordinal} 次训练
-                  </h2>
-                  <WorkoutDetails workout={workout} />
-                </section>
-              ))
-            : query.data.days.map((day) => (
-                <section key={day.id}>
-                  <h2>{day.day}</h2>
-                  <NutritionDayDetails day={day} />
-                </section>
-              ))}
+          <div className="published">
+            {query.data.kind === "training"
+              ? query.data.workouts.map((workout) => (
+                  <section id={"plan-" + workout.id} key={workout.id}>
+                    <h2>
+                      {workout.day} · 第 {workout.ordinal} 次训练
+                    </h2>
+                    <WorkoutDetails workout={workout} />
+                  </section>
+                ))
+              : query.data.days.map((day) => (
+                  <section id={"plan-" + day.id} key={day.id}>
+                    <h2>{day.day}</h2>
+                    <NutritionDayDetails day={day} />
+                  </section>
+                ))}
+          </div>
         </>
       )}
     </section>
