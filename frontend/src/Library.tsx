@@ -1,3 +1,4 @@
+import {LibraryBrowse} from "./library/LibraryBrowse";
 import { useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLoaderData } from "react-router";
@@ -97,6 +98,7 @@ function LibraryContent({ kind }: { kind: Kind }) {
   const refresh = async () => {
     await cache.invalidateQueries({ queryKey: prefix });
   };
+  if(me.role==="coach")return <><ErrorNotice error={query.error}/><LibraryBrowse kind={kind} items={isAccessFailure(query.error)?[]:query.data?.pages.flatMap(p=>p.items)||[]} pending={query.isPending} more={!!query.hasNextPage} onMore={()=>{void query.fetchNextPage()}} onSearch={setFilters}/></>;
   return (
     <section className="card home">
       <h1>

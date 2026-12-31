@@ -1,0 +1,143 @@
+[
+  {
+    "key": "oats",
+    "kind": "food",
+    "match": [
+      "燕麦粥"
+    ],
+    "images": [
+      "/library-media/oats.jpg"
+    ],
+    "title": "Elovena oatmeal porridge.jpg",
+    "author": "JIP",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Elovena_oatmeal_porridge.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Elovena_oatmeal_porridge.jpg",
+    "note": "Original image retained; displayed with CSS object-fit. A reference photo, not a portion measurement."
+  },
+  {
+    "key": "rice",
+    "kind": "food",
+    "match": [
+      "糙米饭"
+    ],
+    "images": [
+      "/library-media/rice.jpg"
+    ],
+    "title": "Bowl of Cooked Brown Rice.jpg",
+    "author": "Ceeseven",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bowl_of_Cooked_Brown_Rice.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Bowl_of_Cooked_Brown_Rice.jpg",
+    "note": "Original image retained; displayed with CSS object-fit. A reference photo, not a portion measurement."
+  },
+  {
+    "key": "broccoli",
+    "kind": "food",
+    "match": [
+      "西兰花"
+    ],
+    "images": [
+      "/library-media/broccoli.jpg"
+    ],
+    "title": "Liat Portal for Foodie Disorder - Steamed Broccoli.jpg",
+    "author": "HaJunkiyada",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Steamed_Broccoli.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/29/Liat_Portal_for_Foodie_Disorder_-_Steamed_Broccoli.jpg",
+    "note": "Original image retained; displayed with CSS object-fit. A reference photo, not a portion measurement."
+  },
+  {
+    "key": "chicken",
+    "kind": "food",
+    "match": [
+      "鸡胸肉"
+    ],
+    "images": [
+      "/library-media/chicken.jpg"
+    ],
+    "title": "Grilled Chicken Breast with Sauteed Vegetables.jpg",
+    "author": "Sarkar Sayantan",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Grilled_Chicken_Breast_with_Sauteed_Vegetables.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/Grilled_Chicken_Breast_with_Sauteed_Vegetables.jpg",
+    "note": "Original image retained; displayed with CSS object-fit. A reference photo, not a portion measurement."
+  },
+  {
+    "key": "dumbbell-bench",
+    "kind": "exercise",
+    "match": [
+      "哑铃卧推"
+    ],
+    "images": [
+      "/library-media/dumbbell-bench-1.png",
+      "/library-media/dumbbell-bench-2.png"
+    ],
+    "title": "Dumbbell-bench-press-1",
+    "author": "Everkinetic",
+    "license": "CC-BY-SA 3",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "source": "https://wger.de/en/exercise/75/view/",
+    "originalUrl": "https://wger.de/media/exercise-images/97/Dumbbell-bench-press-1.png",
+    "note": "Original two-position exercise illustration by Everkinetic, via wger. No image modifications."
+  },
+  {
+    "key": "dumbbell-press",
+    "kind": "exercise",
+    "match": [
+      "哑铃肩推"
+    ],
+    "images": [
+      "/library-media/dumbbell-press-1.png",
+      "/library-media/dumbbell-press-2.png"
+    ],
+    "title": "dumbbell-shoulder-press-large-1",
+    "author": "Everkinetic",
+    "license": "CC-BY-SA 3",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "source": "https://wger.de/en/exercise/567/view/",
+    "originalUrl": "https://wger.de/media/exercise-images/123/dumbbell-shoulder-press-large-1.png",
+    "note": "Original two-position exercise illustration by Everkinetic, via wger. No image modifications."
+  },
+  {
+    "key": "seated-row",
+    "kind": "exercise",
+    "match": [
+      "坐姿划船"
+    ],
+    "images": [
+      "/library-media/seated-row-1.png",
+      "/library-media/seated-row-2.png"
+    ],
+    "title": "Cable-seated-rows-1",
+    "author": "Everkinetic",
+    "license": "CC-BY-SA 3",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "source": "https://wger.de/en/exercise/394/view/",
+    "originalUrl": "https://wger.de/media/exercise-images/143/Cable-seated-rows-1.png",
+    "note": "Original two-position exercise illustration by Everkinetic, via wger. No image modifications."
+  },
+  {
+    "key": "biceps-curl",
+    "kind": "exercise",
+    "match": [
+      "站姿弯举",
+      "杠铃弯举"
+    ],
+    "images": [
+      "/library-media/biceps-curl-1.png",
+      "/library-media/biceps-curl-2.png"
+    ],
+    "title": "Standing-biceps-curl-1",
+    "author": "Everkinetic",
+    "license": "CC-BY-SA 3",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "source": "https://wger.de/en/exercise/95/view/",
+    "originalUrl": "https://wger.de/media/exercise-images/129/Standing-biceps-curl-1.png",
+    "note": "Original two-position exercise illustration by Everkinetic, via wger. No image modifications."
+  }
+]
