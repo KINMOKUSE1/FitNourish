@@ -1682,3 +1682,26 @@ body::-webkit-scrollbar,
  .photos-empty h2{font-size:16px;color:#4f4d43}
  .photo-original .private-photo{width:100%;max-height:72dvh;object-fit:contain;background:#eeece6}
 }
+
+@layer components{
+ .meal-summary-list{display:grid;gap:24px;clear:both}
+ .meal-summary{border:1px solid #e2e0d8;border-radius:10px;background:white;padding:24px;min-width:0}
+ .meal-summary>header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+ .meal-summary h2{font-size:16px;font-weight:600}
+ .meal-summary>header button{font-size:12px;height:32px}
+ .meal-numbers{display:flex;align-items:center;gap:40px;padding:24px 0}
+ .meal-numbers>div:not(.meal-macros){display:grid;gap:6px}
+ .meal-numbers>div>span{font-size:12px;color:#77766d}
+ .meal-numbers strong{font-size:24px;line-height:1.25;font-weight:600;font-variant-numeric:tabular-nums}
+ .meal-numbers small{font-size:11px;font-weight:400;color:#77766d;margin-left:6px}
+ .meal-macros{display:flex;gap:24px;margin-left:auto;font-size:12px}
+ .meal-macros span{display:grid;gap:8px;color:#77766d}
+ .meal-macros b{font-size:14px;font-weight:500;color:#34332e}
+ .meal-summary table th{font-size:12px;font-weight:400;background:transparent}
+ .meal-summary table td{font-size:13px}
+ .meal-summary table :is(th,td):not(:first-child){font-variant-numeric:tabular-nums}
+ .meal-no-items{display:flex;align-items:center;justify-content:center;gap:8px;border-top:1px solid #eeece5;padding:24px;font-size:12px;color:#8a877b}
+ .feedback-sheet{--primary:#bb3d21;--primary-foreground:#fff}
+ .feedback-sheet>.chat-thread{flex:1;min-height:0}
+ .feedback-sheet .chat-thread>h2{font-size:14px}
+}

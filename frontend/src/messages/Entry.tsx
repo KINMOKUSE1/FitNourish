@@ -1,3 +1,5 @@
+import {MessageSquareText} from "lucide-react";
+import {Sheet,SheetContent,SheetHeader,SheetTitle,SheetDescription} from "../../preview/ui/sheet";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLoaderData, useNavigate, useSearchParams } from "react-router";
@@ -79,6 +81,16 @@ export function RecordDiscussion({
       ),
   });
   useRefreshOnFocus(query.refetch, open);
+  if(me.role==="coach")return <>
+   <Button variant="ghost" aria-label="记录反馈" onClick={()=>setOpen(true)}><MessageSquareText size={15} aria-hidden="true"/>反馈</Button>
+   <Sheet open={open} onOpenChange={setOpen}><SheetContent className="desk feedback-sheet w-full sm:max-w-xl">
+    <SheetHeader><SheetTitle>{kind==="meal"?"饮食反馈":"训练反馈"}</SheetTitle><SheetDescription className="sr-only">围绕当前记录交流</SheetDescription></SheetHeader>
+    <ErrorNotice error={query.error}/>
+    {query.isPending&&open&&<p role="status" className="px-6 text-sm text-muted-foreground">正在载入反馈…</p>}
+    {query.error&&<Button onClick={()=>void query.refetch()}>重试</Button>}
+    {!isAccessFailure(query.error)&&query.data&&<Thread key={query.data.id} conversationId={query.data.id} embedded/>}
+   </SheetContent></Sheet>
+  </>;
   return (
     <section>
       <Button onClick={() => setOpen((value) => !value)}>

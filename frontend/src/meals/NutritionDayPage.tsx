@@ -1,3 +1,4 @@
+import {MealSummary} from "../coach/MealSummary";
 import {Utensils} from "lucide-react";
 import {Progress} from "../../preview/ui/progress";
 import { useState, useRef } from "react";
@@ -304,12 +305,12 @@ function DayContent({
               确认当日记录齐全
             </Button>
           )}
-          {query.data.plannedMeals.map((slot) => (
+          {!editable?<div className="meal-summary-list">{query.data.plannedMeals.map(slot=><MealSummary key={slot.slot.id} slot={slot.slot} record={slot.record}/>)}</div>:query.data.plannedMeals.map((slot) => (
             <article className="plan-exercise" key={slot.slot.id}>
               <h2>{slot.slot.name}</h2>
               <p>
                 本餐计划：{formatted(slot.slot.planned.energyKcal, true)}{" "}
-                kcal（不计为实际）
+                kcal
               </p>
               {slot.record ? (
                 <ActualMeal record={slot.record} />
@@ -386,8 +387,8 @@ function DayContent({
               )}
             </article>
           ))}
-          <h2>其他实际饮食</h2>
-          {query.data.additionalRecords.map((record) => (
+          {(editable||query.data.additionalRecords.length>0)&&<h2>其他实际饮食</h2>}
+          {!editable?<div className="meal-summary-list">{query.data.additionalRecords.map(record=><MealSummary key={record.id} record={record}/>)}</div>:query.data.additionalRecords.map((record) => (
             <article key={record.id}>
               <h3>{record.name}</h3>
               <ActualMeal record={record} />
