@@ -1537,3 +1537,15 @@ body::-webkit-scrollbar,
     margin-bottom: 16px;
   }
 }
+
+@layer components {
+ .account-dialog-brand{padding:0;margin:0;justify-content:flex-start}
+ .account-dialog-brand .brand-symbol{width:30px;height:28px}
+ .account-dialog-brand .brand-wordmark{font-size:20px}
+ .account-dialog>.card{gap:12px}
+ .account-dialog>.card>p{margin:0 0 4px}
+ .account-dialog>.card form{gap:16px}
+ .account-dialog>.card .field{gap:8px}
+ .account-dialog>.coach-profile>h1{margin-bottom:24px}
+ .coach-workspace .account-area .account-trigger{border-radius:4px}
+}

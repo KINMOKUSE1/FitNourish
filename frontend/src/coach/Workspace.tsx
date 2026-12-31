@@ -246,7 +246,7 @@ export function Workspace({
               </div>
             ))}
           </nav>
-          <div className="account-area border-t p-2">
+          <div className="account-area border-t px-3 py-4">
             {me && (
               <AccountMenu
                 me={me}

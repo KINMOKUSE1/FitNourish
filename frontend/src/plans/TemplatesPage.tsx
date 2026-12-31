@@ -58,7 +58,6 @@ function TemplateContent() {
       <p>
         <Link to="/coach">返回教练首页</Link>
       </p>
-      <p>仅你可见。复制到学员草稿后独立维护，模板修改或删除不会追改副本。</p>
       <ErrorNotice error={error ?? query.error} />
       {notice && <p role="status">{notice}</p>}
       {!isAccessFailure(error ?? query.error) && (

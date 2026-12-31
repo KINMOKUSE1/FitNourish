@@ -1,8 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { ChevronsUpDown, UserRound, KeyRound } from "lucide-react";
+import { ChevronsUpDown, UserRound, KeyRound, CircleUserRound } from "lucide-react";
 import type { Identity } from "../api";
 import { Button } from "../../preview/ui/button";
-import { Avatar, AvatarFallback } from "../../preview/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -37,19 +36,10 @@ export function AccountMenu({
           <Button
             aria-label="账号菜单"
             variant="ghost"
-            className="account-trigger h-auto w-full justify-start gap-2 px-2 py-3"
+            className="account-trigger h-11 w-full justify-start gap-3 px-2.5"
           >
-            <Avatar className="size-8">
-              <AvatarFallback>
-                {me.email.slice(0, 1).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-            <span className="account-caption min-w-0 flex-1 text-left">
-              <strong className="block text-sm font-medium">教练账号</strong>
-              <span className="block truncate text-xs opacity-70">
-                {me.email}
-              </span>
-            </span>
+            <CircleUserRound className="size-4 shrink-0" aria-hidden="true"/>
+            <span className="account-caption min-w-0 flex-1 text-left text-sm font-medium">我的账号</span>
             <ChevronsUpDown
               aria-hidden="true"
               className="account-caption size-4"
