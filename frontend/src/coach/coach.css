@@ -1576,3 +1576,35 @@ body::-webkit-scrollbar,
  .coach-workspace .account-trigger .account-avatar [data-slot=avatar-fallback]{font-size:10px}
  .coach-workspace .account-trigger>.account-caption:last-child{width:20px;height:20px}
 }
+
+@layer components{
+ .message-page-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+ .message-workspace{display:grid;grid-template-columns:320px minmax(0,1fr);height:calc(100dvh - 200px);min-height:480px;border:1px solid #deddd7;border-radius:10px;overflow:hidden;background:white}
+ .conversation-list{display:flex;flex-direction:column;min-height:0;border-right:1px solid #e5e4de}
+ .conversation-tools{padding:16px;display:grid;gap:12px;border-bottom:1px solid #e5e4de}
+ .conversation-rows{overflow-y:auto;flex:1;min-height:0}
+ .conversation-row{display:flex;align-items:center;gap:12px;padding:18px 16px;border-bottom:1px solid #eeede8}
+ .conversation-row:hover{background:#f8f7f3}
+ .conversation-row[aria-current=page]{background:#f1f0ea;box-shadow:inset 3px 0 #bb3d21}
+ .conversation-avatar{display:grid;place-items:center;flex-shrink:0;width:32px;height:32px;background:#efeee8;border:1px solid #e1dfd8;border-radius:50%;font-size:12px;color:#64635c}
+ .conversation-current{min-width:0;min-height:0}
+ .conversation-welcome{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px}
+ .conversation-welcome h2{font-size:18px}
+ .conversation-welcome p{font-size:13px;color:#77766e}
+ .welcome-symbol{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:#f4f3ee;color:#98968b;margin-bottom:8px}
+ .conversation-empty{display:grid;justify-items:center;gap:12px;padding:40px 16px;color:#77766e;font-size:13px}
+ .chat-thread{display:flex;flex-direction:column;height:100%;gap:16px;padding:24px;min-height:0}
+ .chat-thread>h2{font-size:16px;padding-bottom:16px;border-bottom:1px solid #e5e4de}
+ .chat-thread>p{font-size:12px;color:#77766e}
+ .chat-thread>ol{display:flex;flex-direction:column;gap:20px;flex:1;min-height:120px;overflow-y:auto;padding-right:4px}
+ .chat-thread>ol>li{max-width:80%;align-self:start}
+ .chat-thread>ol>li[data-author=coach]{align-self:end}
+ .chat-thread>ol>li>p:first-child{font-size:11px;color:#77766e;margin-bottom:6px}
+ .chat-thread>ol>li>p:last-child{font-size:14px;line-height:1.7;padding:12px 16px;border-radius:12px;background:#f1f0eb;overflow-wrap:anywhere}
+ .chat-thread>ol>li[data-author=coach]>p:last-child{background:#343431;color:#fff}
+ .chat-thread>form{margin-top:auto;border-top:1px solid #e5e4de;padding-top:16px}
+ .chat-thread fieldset{display:grid;gap:12px}
+ .chat-thread fieldset>label{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+ .chat-thread fieldset>button{justify-self:end}
+ @media(max-width:1100px){.message-workspace{grid-template-columns:280px minmax(0,1fr)}}
+}

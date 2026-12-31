@@ -9,11 +9,12 @@ import {
   isAccessFailure,
   useRefreshOnFocus,
 } from "../requests";
+import {Textarea} from "../../preview/ui/textarea";
 import { Button } from "../ui";
 import { messagesQuery, pollWhenVisible } from "./queries";
 import { conversationDestination } from "./links";
 
-export function Thread({ conversationId }: { conversationId: string }) {
+export function Thread({ conversationId,embedded=false }: { conversationId: string,embedded?:boolean }) {
   const me = useLoaderData<Identity>(),
     cache = useQueryClient(),
     fieldId = useId();
@@ -78,10 +79,11 @@ export function Thread({ conversationId }: { conversationId: string }) {
   }, [conversationId, lastSeen, hidden, cache, me.id, readNonce]);
   return (
     <section
+      className={embedded?"chat-thread":undefined}
       aria-label={conversation?.kind === "feedback" ? "记录反馈" : "私聊会话"}
     >
       <ErrorNotice error={query.error ?? error ?? readError} />
-      <Button onClick={() => void query.refetch()}>刷新消息</Button>
+      {(!embedded||!!query.error)&&<Button onClick={() => void query.refetch()}>刷新消息</Button>}
       {Boolean(readError) && (
         <Button
           onClick={() => {
@@ -103,9 +105,7 @@ export function Thread({ conversationId }: { conversationId: string }) {
           {(!conversation.writable || blocked) && (
             <p>关系已结束，此会话只读。</p>
           )}
-          <p>
-            <Link to={`/${me.role}/messages`}>返回消息收件箱</Link>
-          </p>
+          {!embedded&&<p><Link to={`/${me.role}/messages`}>返回消息收件箱</Link></p>}
           {conversation.kind === "feedback" && !conversation.recordRemoved && (
             <p>
               <Link to={conversationDestination(me.role, conversation)}>
@@ -179,7 +179,7 @@ export function Thread({ conversationId }: { conversationId: string }) {
           >
             <fieldset disabled={busy || !conversation.writable || blocked}>
               <label htmlFor={fieldId}>消息内容</label>
-              <textarea
+              <Textarea className={embedded?"min-h-20 resize-none":undefined}
                 id={fieldId}
                 maxLength={4000}
                 value={text}

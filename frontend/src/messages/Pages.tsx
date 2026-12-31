@@ -1,3 +1,4 @@
+import {CoachMessages} from "../coach/Messages";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams } from "react-router";
 import type { Identity } from "../api";
@@ -7,6 +8,10 @@ import { inboxQuery, pollWhenVisible } from "./queries";
 import { Thread } from "./Thread";
 import { conversationDestination } from "./links";
 export function InboxPage() {
+ const actor=useLoaderData<Identity>();
+ return actor.role==="coach"?<CoachMessages/>:<LegacyInbox/>;
+}
+function LegacyInbox(){
   const me = useLoaderData<Identity>();
   const query = useInfiniteQuery({
     ...inboxQuery(me.id),
@@ -104,6 +109,8 @@ export function InboxPage() {
 }
 export function ConversationPage() {
   const { conversationId = "" } = useParams();
+  const me=useLoaderData<Identity>();
+  if(me.role==="coach")return <CoachMessages conversationId={conversationId}/>;
   return (
     <section className="card home">
       <h1>会话</h1>
