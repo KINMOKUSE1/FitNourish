@@ -4,10 +4,14 @@ import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { App } from "./App";
+import { emptyProfile } from "./test-fixtures/profile";
 import fixture from "./test-fixtures/ai.json";
 
 const server = setupServer(
   http.get("*/api/v1/me", () => HttpResponse.json(fixture.coach)),
+  http.get("*/api/v1/students/:id/profile", () =>
+    HttpResponse.json(emptyProfile),
+  ),
   http.get("*/api/v1/drafts/:id", () => HttpResponse.json(fixture.draft)),
   http.get("*/api/v1/students/:id/plan-versions", () =>
     HttpResponse.json({ items: [], nextCursor: null }),

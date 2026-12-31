@@ -49,7 +49,9 @@ export default function Chart({
           showAllSymbol: true,
           connectNulls: false,
           data: points.map((point) => point.actual),
-          itemStyle: { color: "#23694e" },
+          itemStyle: {
+            color: host.current.closest(".desk") ? "#171717" : "#23694e",
+          },
         },
         ...(hasTarget
           ? [
@@ -60,7 +62,9 @@ export default function Chart({
                 connectNulls: false,
                 data: points.map((point) => point.target ?? null),
                 lineStyle: { type: "dashed" },
-                itemStyle: { color: "#ac6b24" },
+                itemStyle: {
+                  color: host.current.closest(".desk") ? "#999" : "#ac6b24",
+                },
               },
             ]
           : []),

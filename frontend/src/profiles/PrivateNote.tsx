@@ -42,7 +42,7 @@ export function PrivateNoteEditor({
   });
   useRefreshOnFocus(query.refetch);
   return (
-    <section aria-label="教练私人备注">
+    <section id="private-note" aria-label="教练私人备注">
       <h2>教练私人备注</h2>
       <p>
         仅你可读写，学员和其他教练均不可见。备注归属这段指导关系，更换或重新绑定不会带入新关系。

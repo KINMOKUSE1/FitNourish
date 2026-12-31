@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLoaderData } from "react-router";
 import { useForm } from "react-hook-form";
@@ -11,6 +11,7 @@ import {
   checked,
   ErrorNotice,
   ApiFailure,
+  isAccessFailure,
   useRefreshOnFocus,
 } from "../requests";
 
@@ -50,6 +51,13 @@ export function ProfileAdvice({
           ),
   });
   useRefreshOnFocus(query.refetch);
+  // 关系撤销后，由档案页统一清除私有内容并报告错误。
+  const accessError =
+    onUnavailable && isAccessFailure(query.error) ? query.error : null;
+  useEffect(() => {
+    if (accessError) onUnavailable?.(accessError);
+  }, [accessError, onUnavailable]);
+  if (accessError) return null;
   return (
     <section id="suggestions" aria-label="档案修改建议">
       <h2>档案修改建议</h2>
@@ -57,7 +65,7 @@ export function ProfileAdvice({
       <ErrorNotice error={query.error} />
       {!query.error &&
         query.data?.items.map((item) => (
-          <article className="list-item" key={item.id}>
+          <article className="message-row" key={item.id}>
             <p>
               {item.coachDisplayName} ·{" "}
               {new Date(item.createdAt).toLocaleString()}

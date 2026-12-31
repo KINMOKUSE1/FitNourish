@@ -27,7 +27,11 @@ export function TrainingContentEditor({
     <fieldset disabled={disabled} className="step-fields">
       <legend>按日编排训练</legend>
       {value.sessions.map((session, index) => (
-        <article key={session.id} className="plan-session">
+        <article
+          key={session.id}
+          id={"entry-" + session.id}
+          className="plan-session scroll-mt-16"
+        >
           <h2>训练 {index + 1}</h2>
           <Input
             id={`session-title-${session.id}`}

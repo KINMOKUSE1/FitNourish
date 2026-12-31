@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { createColumnHelper, type ReactTable } from "@tanstack/react-table";
 import { CheckCircle, Circle, MoreHorizontal, X } from "lucide-react";
 import { Badge } from "./ui/badge";
@@ -57,14 +58,18 @@ function Actions({ student: s }: { student: Student }) {
   );
 }
 
-function preparation(key: "training" | "nutrition", title: string) {
+function preparation(
+  key: "training" | "nutrition",
+  title: string,
+  app: boolean,
+) {
   return helper.accessor((s) => (s[key].ready ? "ready" : "missing"), {
     id: title,
     header: ({ column }) => (
       <DataTableColumnHeader
         column={column}
         title={title}
-        className={key === "nutrition" ? "w-[77px]" : undefined}
+        className={!app && key === "nutrition" ? "w-[77px]" : undefined}
       />
     ),
     cell: ({ row }) => {
@@ -89,76 +94,105 @@ function preparation(key: "training" | "nutrition", title: string) {
   });
 }
 
-export const columns = helper.columns([
-  helper.display({
-    id: "select",
-    header: ({ table }) => (
-      <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && "indeterminate")
-        }
-        onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
-        aria-label="全选本页"
-        className="translate-y-[2px]"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(v) => row.toggleSelected(!!v)}
-        aria-label={"选择" + row.original.name}
-        className="translate-y-[2px]"
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  }),
-  helper.accessor("name", {
-    header: "学员",
-    cell: ({ row }) => (
-      <a
-        className="block w-[80px] truncate hover:underline"
-        href={studentURL(row.original, "profile")}
-        title={row.original.name}
-      >
-        {row.original.name}
-      </a>
-    ),
-    enableSorting: false,
-    enableHiding: false,
-    filterFn: (row, _id, search: string) =>
-      [row.original.name, row.original.goal].some((text) =>
-        text.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+export const makeColumns = (
+  app = false,
+  summary?: (s: Student) => React.ReactNode,
+) =>
+  helper.columns([
+    helper.display({
+      id: "select",
+      header: ({ table }) => (
+        <Checkbox
+          checked={
+            table.getIsAllPageRowsSelected() ||
+            (table.getIsSomePageRowsSelected() && "indeterminate")
+          }
+          onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
+          aria-label="全选本页"
+          className="translate-y-[2px]"
+        />
       ),
-  }),
-  helper.accessor("goal", {
-    id: "经验与目标",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="训练经验与主要目标" />
-    ),
-    cell: ({ row: { original: s } }) => (
-      <div className="flex w-[612px] gap-2">
-        {s.experience && (
-          <Badge variant="outline" title="训练经验">
-            {s.experience}
-          </Badge>
-        )}
-        <span className="max-w-[500px] truncate font-medium" title={s.goal}>
-          {s.goal}
-        </span>
-      </div>
-    ),
-    sortFn: (a, b) => a.original.goal.localeCompare(b.original.goal, "zh-CN"),
-  }),
-  preparation("training", "训练资料"),
-  preparation("nutrition", "营养资料"),
-  helper.display({
-    id: "actions",
-    cell: ({ row }) => <Actions student={row.original} />,
-  }),
-]);
+      cell: ({ row }) => (
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(v) => row.toggleSelected(!!v)}
+          aria-label={"选择" + row.original.name}
+          className="translate-y-[2px]"
+        />
+      ),
+      enableSorting: false,
+      enableHiding: false,
+    }),
+    helper.accessor("name", {
+      header: "学员",
+      cell: ({ row }) =>
+        app ? (
+          <Link
+            className="font-medium hover:underline block truncate max-w-32"
+            to={studentURL(row.original, "overview")}
+            title={row.original.name}
+          >
+            {row.original.name}
+          </Link>
+        ) : (
+          <a
+            className="block w-[80px] truncate hover:underline"
+            href={studentURL(row.original, "profile")}
+            title={row.original.name}
+          >
+            {row.original.name}
+          </a>
+        ),
+      enableSorting: false,
+      enableHiding: false,
+      filterFn: (row, _id, search: string) =>
+        [row.original.name, row.original.goal].some((text) =>
+          text.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+        ),
+    }),
+    helper.accessor("goal", {
+      id: "经验与目标",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="训练经验与主要目标" />
+      ),
+      cell: ({ row: { original: s } }) => (
+        <div
+          className={
+            app
+              ? "flex gap-2 max-w-[clamp(14rem,29vw,34rem)]"
+              : "flex w-[612px] gap-2"
+          }
+        >
+          {s.experience && (
+            <Badge variant="outline" title="训练经验">
+              {s.experience}
+            </Badge>
+          )}
+          <span className="max-w-[500px] truncate font-medium" title={s.goal}>
+            {s.goal}
+          </span>
+        </div>
+      ),
+      sortFn: (a, b) => a.original.goal.localeCompare(b.original.goal, "zh-CN"),
+    }),
+    preparation("training", "训练资料", app),
+    preparation("nutrition", "营养资料", app),
+    ...(summary
+      ? [
+          helper.display({
+            id: "执行摘要",
+            header: "执行摘要",
+            cell: ({ row }) => summary(row.original),
+          }),
+        ]
+      : []),
+    helper.display({
+      id: "actions",
+      cell: ({ row }) => <Actions student={row.original} />,
+    }),
+  ]);
 
+export const columns = makeColumns();
 export function toolbar(table: ReactTable<TasksTableFeatures, Student>) {
   const name = table.getColumn("name");
   return (

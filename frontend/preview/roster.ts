@@ -37,7 +37,12 @@ export type Student = Awaited<ReturnType<typeof student>>;
 // There is no bulk profile endpoint. Bound concurrent requests on a wide list.
 export async function roster(signal: AbortSignal) {
   const me = checked(await api.GET("/api/v1/me", { signal }));
-  if (me.mustChangePassword || me.role !== "coach") return { me };
+  if (me.mustChangePassword || me.role !== "coach")
+    return { me, students: undefined, coachName: undefined };
+  return { me, ...(await loadRoster(me.id, signal)) };
+}
+
+export async function loadRoster(coachId: string, signal: AbortSignal) {
   let cursor: string | undefined;
   const active: Relation[] = [];
   do {
@@ -47,7 +52,9 @@ export async function roster(signal: AbortSignal) {
         params: { query: { cursor } },
       }),
     );
-    active.push(...page.items.filter((r) => !r.endedAt && r.coachId === me.id));
+    active.push(
+      ...page.items.filter((r) => !r.endedAt && r.coachId === coachId),
+    );
     cursor = page.nextCursor ?? undefined;
   } while (cursor);
 
@@ -59,5 +66,5 @@ export async function roster(signal: AbortSignal) {
       )),
     );
   }
-  return { me, students, coachName: active[0]?.coachDisplayName || "教练" };
+  return { students, coachName: active[0]?.coachDisplayName || "教练" };
 }

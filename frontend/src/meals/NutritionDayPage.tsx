@@ -193,40 +193,68 @@ function DayContent({
       </Button>
       {!isAccessFailure(query.error) && query.data && (
         <>
-          {query.data.targets ? (
-            <section>
-              <h2>当日营养目标</h2>
-              <p>目标：{formatted(query.data.targets.energyKcal, true)} kcal</p>
-              <Amounts values={query.data.targets} />
-            </section>
-          ) : (
-            <p>此日期没有可见的营养目标，仍可记录个人饮食。</p>
-          )}
-          <h2>已记录的实际摄入</h2>
-          {query.data.actual ? (
-            <>
-              <p>
-                已记录摄入：{formatted(query.data.actual.energyKcal, true)} kcal
-              </p>
-              <Amounts values={query.data.actual} />
-            </>
-          ) : (
-            <p>尚无实际摄入记录，不能按零计算。</p>
-          )}
-          {query.data.difference && (
-            <div>
+          {!editable ? (
+            <div className="nutrient-grid">
               {(Object.keys(nutrientLabels) as (keyof Nutrients)[]).map(
-                (key) => (
-                  <p key={key}>
-                    {nutrientLabels[key]}实际减目标：
-                    {formatted(
-                      query.data!.difference![key],
-                      key === "energyKcal",
-                    )}
-                  </p>
-                ),
+                (key) => {
+                  const { actual, targets, difference } = query.data!;
+                  const energy = key === "energyKcal";
+                  const amount = (v?: Nutrients | null) =>
+                    v
+                      ? formatted(v[key], energy) + (energy ? " kcal" : " g")
+                      : "—";
+                  return (
+                    <section className="panel" key={key}>
+                      <h3>{nutrientLabels[key]}</h3>
+                      <strong>{actual ? amount(actual) : "未记录"}</strong>
+                      <p>目标 {amount(targets)}</p>
+                      <p>实际减目标 {amount(difference)}</p>
+                    </section>
+                  );
+                },
               )}
             </div>
+          ) : (
+            <>
+              {query.data.targets ? (
+                <section>
+                  <h2>当日营养目标</h2>
+                  <p>
+                    目标：{formatted(query.data.targets.energyKcal, true)} kcal
+                  </p>
+                  <Amounts values={query.data.targets} />
+                </section>
+              ) : (
+                <p>此日期没有可见的营养目标，仍可记录个人饮食。</p>
+              )}
+              <h2>已记录的实际摄入</h2>
+              {query.data.actual ? (
+                <>
+                  <p>
+                    已记录摄入：{formatted(query.data.actual.energyKcal, true)}{" "}
+                    kcal
+                  </p>
+                  <Amounts values={query.data.actual} />
+                </>
+              ) : (
+                <p>尚无实际摄入记录，不能按零计算。</p>
+              )}
+              {query.data.difference && (
+                <div>
+                  {(Object.keys(nutrientLabels) as (keyof Nutrients)[]).map(
+                    (key) => (
+                      <p key={key}>
+                        {nutrientLabels[key]}实际减目标：
+                        {formatted(
+                          query.data!.difference![key],
+                          key === "energyKcal",
+                        )}
+                      </p>
+                    ),
+                  )}
+                </div>
+              )}
+            </>
           )}
           <p>
             {query.data.confirmed
@@ -234,7 +262,9 @@ function DayContent({
               : query.data.missingMealIds.length
                 ? `仍有 ${query.data.missingMealIds.length} 个计划餐次未记录。`
                 : query.data.canConfirm
-                  ? "所有计划餐次已处理，请确认当天记录。"
+                  ? editable
+                    ? "所有计划餐次已处理，请确认当天记录。"
+                    : "所有计划餐次已处理，等待学员确认。"
                   : "没有应记录餐次，不计算记录完整率。"}
           </p>
           {editable && query.data.canConfirm && !query.data.confirmed && (

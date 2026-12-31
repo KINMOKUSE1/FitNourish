@@ -113,7 +113,7 @@ test("返回已缓存草稿前重新鉴权，不在等待期间显示旧私人�
   denied = true;
   await user.click(
     await screen.findByRole("link", {
-      name: new RegExp(fixture.draft.name + " · 未交付草稿"),
+      name: new RegExp(fixture.draft.name),
     }),
   );
   try {

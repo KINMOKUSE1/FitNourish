@@ -1,3 +1,5 @@
+import { Workspace } from "./coach/Workspace";
+import { Dashboard, Students, Overview } from "./coach/Pages";
 import {
   draftQuery,
   versionQuery,
@@ -107,7 +109,19 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       if (role && me.role !== role) throw redirect(homes[me.role]);
       return me;
     }
-    const routes = [
+    const pages = [
+      {
+        path: "/coach/students",
+        loader: () => protect("coach"),
+        element: <Students />,
+        errorElement: <Failure />,
+      },
+      {
+        path: "/coach/students/:studentId/overview",
+        loader: () => protect("coach"),
+        element: <Overview />,
+        errorElement: <Failure />,
+      },
       ...(["student", "coach"] as const).map((role) => ({
         path:
           role === "student"
@@ -532,6 +546,12 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
         errorElement: <Failure />,
       },
     ];
+    const routes = [
+      {
+        element: <Workspace logout={<Logout cache={cache} />} />,
+        children: pages,
+      },
+    ];
     return {
       cache,
       router: initialEntries
@@ -558,13 +578,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
   }, [state]);
   return (
     <QueryClientProvider client={state.cache}>
-      <header>
-        <strong>FitNourish</strong>
-        <span>训练与营养，循序有据</span>
-      </header>
-      <main>
-        <RouterProvider router={state.router} />
-      </main>
+      <RouterProvider router={state.router} />
     </QueryClientProvider>
   );
 }
@@ -738,6 +752,11 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
 }
 function Home({ cache }: { cache: QueryClient }) {
   const me = useLoaderData<Identity>();
+  if (me.role === "coach") return <Dashboard />;
+  return <PersonalHome cache={cache} />;
+}
+function PersonalHome({ cache }: { cache: QueryClient }) {
+  const me = useLoaderData<Identity>();
 
   return (
     <section className="card home">
@@ -748,7 +767,6 @@ function Home({ cache }: { cache: QueryClient }) {
       {me.role === "student" && <ProfileSummary />}
 
       <nav className="actions" aria-label="业务导航">
-        {me.role === "coach" && <Link to="/coach/templates">私人训练模板</Link>}
         {me.role === "student" && (
           <Link to="/student/calendar">日历与我的计划</Link>
         )}
@@ -763,18 +781,8 @@ function Home({ cache }: { cache: QueryClient }) {
         <Link to={`${homes[me.role]}/library/exercises`}>动作库</Link>
         <Link to={`${homes[me.role]}/library/foods`}>食物库</Link>
         <Link to={`${homes[me.role]}/relationships`}>
-          {me.role === "coach"
-            ? "学员名单"
-            : me.role === "admin"
-              ? "关系状态"
-              : "我的教练"}
+          {me.role === "admin" ? "关系状态" : "我的教练"}
         </Link>
-        {me.role === "coach" && (
-          <>
-            <Link to="/coach/invitations">邀请管理</Link>
-            <Link to="/coach/profile">教练公开资料</Link>
-          </>
-        )}
         {me.role !== "admin" && (
           <Link to={`${homes[me.role]}/messages`}>消息与记录反馈</Link>
         )}
@@ -888,6 +896,7 @@ function Logout({ cache }: { cache: QueryClient }) {
     <>
       {error && <p role="alert">{error}</p>}{" "}
       <Button
+        aria-label="退出登录"
         disabled={busy}
         onClick={async () => {
           setBusy(true);

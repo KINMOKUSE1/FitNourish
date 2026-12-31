@@ -68,21 +68,23 @@ export function ProgressPage() {
   return (
     <section className="card home">
       <h1>训练与营养进度</h1>
-      <nav className="actions">
-        <Link
-          to={
-            me.role === "student"
-              ? "/student"
-              : `/coach/students/${studentId}/profile${suffix}`
-          }
-        >
-          返回{me.role === "student" ? "首页" : "学员档案"}
-        </Link>
-        <Link to={path("body")}>身体测量与阶段目标</Link>
-        <Link to={path("photos")}>进度照片</Link>
-        <Link to={path("workouts")}>训练历史</Link>
-        <Link to={path("meals")}>饮食历史</Link>
-      </nav>
+      {me.role === "student" && (
+        <nav className="actions">
+          <Link
+            to={
+              me.role === "student"
+                ? "/student"
+                : `/coach/students/${studentId}/profile${suffix}`
+            }
+          >
+            返回{me.role === "student" ? "首页" : "学员档案"}
+          </Link>
+          <Link to={path("body")}>身体测量与阶段目标</Link>
+          <Link to={path("photos")}>进度照片</Link>
+          <Link to={path("workouts")}>训练历史</Link>
+          <Link to={path("meals")}>饮食历史</Link>
+        </nav>
+      )}
       <label htmlFor="progress-window">统计区间</label>
       <select
         id="progress-window"
@@ -106,65 +108,68 @@ export function ProgressPage() {
             {data.period.start}—{data.period.end}，按北京时间。历史比率统计到{" "}
             {data.period.endedThrough}。
           </p>
-          <section aria-label="历史训练完成情况">
-            <h2>已结束日期的训练</h2>
-            {data.training.ended.plan.completionRate == null ? (
-              <p>已结束日期暂无训练安排。</p>
-            ) : (
-              <p>
-                完整训练 {data.training.ended.plan.completed}/
-                {data.training.ended.plan.scheduled} · 完成率{" "}
-                {data.training.ended.plan.completionRate}%
-              </p>
-            )}
-            <p>
-              部分 {data.training.ended.plan.partial} · 跳过{" "}
-              {data.training.ended.plan.skipped} · 漏练{" "}
-              {data.training.ended.plan.missed} · 未结束{" "}
-              {data.training.ended.plan.unfinished}
-            </p>
-            <p>
-              区间末尾连续完成 {data.training.ended.plan.streak}{" "}
-              个应练日，休息日不打断。
-            </p>
-            <ActualTraining
-              actual={data.training.ended.actual}
-              label="历史实际训练"
-            />
-          </section>
-          <section aria-label="历史营养比较">
-            <h2>已结束日期的营养</h2>
-            {data.nutrition.ended.recordCompleteness.scheduledDays === 0 ? (
-              <p>已结束日期暂无营养安排。</p>
-            ) : (
-              <p>
-                记录齐全 {data.nutrition.ended.recordCompleteness.completeDays}/
-                {data.nutrition.ended.recordCompleteness.scheduledDays} ·{" "}
-                {data.nutrition.ended.recordCompleteness.rate}%
-              </p>
-            )}
-            <p>
-              未记录 {data.nutrition.ended.recordCompleteness.missingDays} 天 ·
-              部分 {data.nutrition.ended.recordCompleteness.partialDays} 天 ·
-              待确认 {data.nutrition.ended.recordCompleteness.unconfirmedDays}{" "}
-              天
-            </p>
-            {Object.entries(nutrientLabels).map(([key, label]) => {
-              const rate = data.nutrition.ended.nutrients[key];
-              return (
-                <p key={key}>
-                  {label}：
-                  {rate.rate == null
-                    ? "暂无可比较的完整记录"
-                    : `达标 ${rate.inRangeDays}/${rate.eligibleDays} · ${rate.rate}%`}{" "}
-                  · 零目标 {rate.zeroTargetDays} 天
+          <div className="split">
+            <section className="panel" aria-label="历史训练完成情况">
+              <h2>已结束日期的训练</h2>
+              {data.training.ended.plan.completionRate == null ? (
+                <p>已结束日期暂无训练安排。</p>
+              ) : (
+                <p>
+                  完整训练 {data.training.ended.plan.completed}/
+                  {data.training.ended.plan.scheduled} · 完成率{" "}
+                  {data.training.ended.plan.completionRate}%
                 </p>
-              );
-            })}
-            <p>
-              达标按完整记录及正目标计算，含90%与110%边界；按未舍入实际值判断。记录齐全需明确确认，修改后重新核对。自主记录计入实际，不抵计划任务。
-            </p>
-          </section>
+              )}
+              <p>
+                部分 {data.training.ended.plan.partial} · 跳过{" "}
+                {data.training.ended.plan.skipped} · 漏练{" "}
+                {data.training.ended.plan.missed} · 未结束{" "}
+                {data.training.ended.plan.unfinished}
+              </p>
+              <p>
+                区间末尾连续完成 {data.training.ended.plan.streak}{" "}
+                个应练日，休息日不打断。
+              </p>
+              <ActualTraining
+                actual={data.training.ended.actual}
+                label="历史实际训练"
+              />
+            </section>
+            <section className="panel" aria-label="历史营养比较">
+              <h2>已结束日期的营养</h2>
+              {data.nutrition.ended.recordCompleteness.scheduledDays === 0 ? (
+                <p>已结束日期暂无营养安排。</p>
+              ) : (
+                <p>
+                  记录齐全{" "}
+                  {data.nutrition.ended.recordCompleteness.completeDays}/
+                  {data.nutrition.ended.recordCompleteness.scheduledDays} ·{" "}
+                  {data.nutrition.ended.recordCompleteness.rate}%
+                </p>
+              )}
+              <p>
+                未记录 {data.nutrition.ended.recordCompleteness.missingDays} 天
+                · 部分 {data.nutrition.ended.recordCompleteness.partialDays} 天
+                · 待确认{" "}
+                {data.nutrition.ended.recordCompleteness.unconfirmedDays} 天
+              </p>
+              {Object.entries(nutrientLabels).map(([key, label]) => {
+                const rate = data.nutrition.ended.nutrients[key];
+                return (
+                  <p key={key}>
+                    {label}：
+                    {rate.rate == null
+                      ? "暂无可比较的完整记录"
+                      : `达标 ${rate.inRangeDays}/${rate.eligibleDays} · ${rate.rate}%`}{" "}
+                    · 零目标 {rate.zeroTargetDays} 天
+                  </p>
+                );
+              })}
+              <p>
+                达标按完整记录及正目标计算，含90%与110%边界；按未舍入实际值判断。记录齐全需明确确认，修改后重新核对。自主记录计入实际，不抵计划任务。
+              </p>
+            </section>
+          </div>
           <section aria-label="今日情况">
             <h2>今天 · {data.period.end}</h2>
             <p>
@@ -191,18 +196,24 @@ export function ProgressPage() {
           </Button>
           {charts && (
             <Suspense fallback={<p role="status">正在载入趋势图…</p>}>
-              <h2>实际负重容量</h2>
-              <Chart
-                points={trainingPoints}
-                label="每日实际负重容量"
-                unit="kg"
-              />
-              <h2>能量实际与目标</h2>
-              <Chart
-                points={nutritionPoints}
-                label="每日能量实际与目标"
-                unit="kcal"
-              />
+              <div className="split">
+                <section className="panel">
+                  <h2>实际负重容量</h2>
+                  <Chart
+                    points={trainingPoints}
+                    label="每日实际负重容量"
+                    unit="kg"
+                  />
+                </section>
+                <section className="panel">
+                  <h2>能量实际与目标</h2>
+                  <Chart
+                    points={nutritionPoints}
+                    label="每日能量实际与目标"
+                    unit="kcal"
+                  />
+                </section>
+              </div>
               <p>没有有效负重组或未记录饮食的日期留空，明确未进食才计零。</p>
             </Suspense>
           )}
@@ -245,6 +256,18 @@ export function ProgressPage() {
                     {training.actual.bodyweightReps} 次 · 计时{" "}
                     {training.actual.timedSeconds} 秒
                   </p>
+                  {me.role === "coach" && (
+                    <Link
+                      to={
+                        path("nutrition") +
+                        (relationshipId ? "&" : "?") +
+                        "day=" +
+                        training.day
+                      }
+                    >
+                      核对当天饮食 →
+                    </Link>
+                  )}
                   {Object.entries(nutrientLabels).map(([key, label]) => {
                     const item = nutrition.nutrients[key];
                     return (

@@ -37,7 +37,11 @@ export function NutritionContentEditor({
         <p>尚未安排餐次。可先保存不完整草稿，交付前补齐。</p>
       )}
       {value.days.map((date, index) => (
-        <article key={date.id} className="plan-session">
+        <article
+          key={date.id}
+          id={"entry-" + date.id}
+          className="plan-session scroll-mt-16"
+        >
           <h2>营养日 {index + 1}</h2>
           <Input
             id={`nutrition-date-${date.id}`}
@@ -225,51 +229,58 @@ function FoodPicker({
     references.find((f) => f.versionId === value.foodVersionId);
   return (
     <>
-      <label htmlFor={`${id}-search`}>搜索可选食物</label>
-      <input
-        id={`${id}-search`}
-        value={input}
-        maxLength={200}
-        onChange={(e) => setInput(e.target.value)}
-      />
+      <div className="field">
+        <label htmlFor={`${id}-search`}>搜索可选食物</label>
+        <input
+          id={`${id}-search`}
+          value={input}
+          maxLength={200}
+          onChange={(e) => setInput(e.target.value)}
+        />
+      </div>
       <Button type="button" onClick={() => setSearch(input)}>
         搜索食物
       </Button>
-      <label htmlFor={`${id}-state`}>筛选生熟状态</label>
-      <select
-        id={`${id}-state`}
-        value={state}
-        onChange={(e) => setState(e.target.value)}
-      >
-        <option value="">全部状态</option>
-        {Object.entries(foodStates).map(([key, text]) => (
-          <option key={key} value={key}>
-            {text}
-          </option>
-        ))}
-      </select>
-      <ErrorNotice error={query.error} />
-      <label htmlFor={`${id}-food`}>选择食物</label>
-      <select
-        id={`${id}-food`}
-        value={value.foodVersionId ?? ""}
-        onChange={(e) =>
-          onChange({ ...value, foodVersionId: e.target.value || null })
-        }
-      >
-        <option value="">暂未选择</option>
-        {value.foodVersionId &&
-          !choices.some((f) => f.versionId === value.foodVersionId) && (
-            <option value={value.foodVersionId}>
-              {selected?.name ?? "原食物版本"}（当前不在可选列表，请搜索或替换）
+      <div className="field">
+        <label htmlFor={`${id}-state`}>筛选生熟状态</label>
+        <select
+          id={`${id}-state`}
+          value={state}
+          onChange={(e) => setState(e.target.value)}
+        >
+          <option value="">全部状态</option>
+          {Object.entries(foodStates).map(([key, text]) => (
+            <option key={key} value={key}>
+              {text}
             </option>
-          )}
-        {choices.map((f) => (
-          <option key={f.versionId} value={f.versionId}>
-            {f.name} · {foodStates[f.state]}
-          </option>
-        ))}
-      </select>
+          ))}
+        </select>
+      </div>
+      <ErrorNotice error={query.error} />
+      <div className="field">
+        <label htmlFor={`${id}-food`}>选择食物</label>
+        <select
+          id={`${id}-food`}
+          value={value.foodVersionId ?? ""}
+          onChange={(e) =>
+            onChange({ ...value, foodVersionId: e.target.value || null })
+          }
+        >
+          <option value="">暂未选择</option>
+          {value.foodVersionId &&
+            !choices.some((f) => f.versionId === value.foodVersionId) && (
+              <option value={value.foodVersionId}>
+                {selected?.name ?? "原食物版本"}
+                （当前不在可选列表，请搜索或替换）
+              </option>
+            )}
+          {choices.map((f) => (
+            <option key={f.versionId} value={f.versionId}>
+              {f.name} · {foodStates[f.state]}
+            </option>
+          ))}
+        </select>
+      </div>
       {query.hasNextPage && (
         <Button
           type="button"

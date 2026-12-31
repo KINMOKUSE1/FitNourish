@@ -213,13 +213,47 @@ function RecordEditor({
               />
             ))
           ) : (
-            <ul>
-              {exercise.sets.map((set) => (
-                <li key={set.setNo}>
-                  第 {set.setNo} 组：{describe(set)}
-                </li>
-              ))}
-            </ul>
+            <div className="mt-4 overflow-auto rounded-md border">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-muted">
+                  <tr>
+                    <th>组次</th>
+                    {!!exercise.targetSets?.length && <th>计划目标</th>}
+                    <th>本次实绩</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {Array.from(
+                    new Set(
+                      [...(exercise.targetSets ?? []), ...exercise.sets].map(
+                        (s) => s.setNo,
+                      ),
+                    ),
+                  )
+                    .sort((a, b) => a - b)
+                    .map((n) => {
+                      const target = exercise.targetSets?.find(
+                        (s) => s.setNo === n,
+                      );
+                      const actual = exercise.sets.find((s) => s.setNo === n);
+                      return (
+                        <tr key={n} className="border-t">
+                          <td>第 {n} 组</td>
+                          {!!exercise.targetSets?.length && (
+                            <td>{target ? describe(target) : "—"}</td>
+                          )}
+                          <td className="font-medium">
+                            {actual ? describe(actual) : "未记录"}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+              {!exercise.sets.length && !exercise.targetSets?.length && (
+                <p className="p-4">暂无组次实绩</p>
+              )}
+            </div>
           )}
         </section>
       ))}

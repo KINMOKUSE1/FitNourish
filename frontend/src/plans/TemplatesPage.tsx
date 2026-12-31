@@ -1,3 +1,6 @@
+const focusEditor = (node: HTMLElement | null) => {
+  node?.focus();
+};
 import { useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLoaderData } from "react-router";
@@ -61,6 +64,7 @@ function TemplateContent() {
       {!isAccessFailure(error ?? query.error) && (
         <>
           <Button
+            variant="default"
             onClick={() => {
               setSelected(undefined);
               setEditing(true);
@@ -72,67 +76,76 @@ function TemplateContent() {
           </Button>
           {query.isPending && <p role="status">正在载入模板…</p>}
           {query.data?.pages.every((p) => p.items.length === 0) && (
-            <p>还没有私人模板。</p>
+            <div className="rounded-xl border border-dashed px-5 py-16 text-center">
+              <h2>还没有私人模板。</h2>
+              <p>
+                把常用动作、组次和休息时间存为模板，编排训练时可以按日期添加。
+              </p>
+            </div>
           )}
-          {query.data?.pages
-            .flatMap((p) => p.items)
-            .map((template) => (
-              <article key={template.id}>
-                <h2>{template.name}</h2>
-                <p>
-                  {template.content?.exercises?.length ?? 0} 个动作 · 修订{" "}
-                  {template.revision}
-                </p>
-                {template.resourceWarnings.length > 0 && (
-                  <p role="alert">包含停用或已更新的动作，复用时需要替换。</p>
-                )}
-                <div className="actions">
-                  <Button
-                    onClick={() => {
-                      setSelected(template);
-                      setEditing(true);
-                      setError(undefined);
-                      setNotice("");
-                    }}
-                  >
-                    编辑模板
-                  </Button>
-                  <Button
-                    disabled={busy}
-                    onClick={async () => {
-                      if (
-                        !window.confirm("删除此私人模板？已复制的安排将保留。")
-                      )
-                        return;
-                      setBusy(true);
-                      try {
-                        checked(
-                          await api.DELETE(
-                            "/api/v1/workout-templates/{templateId}",
-                            {
-                              params: {
-                                path: { templateId: template.id },
-                                query: { revision: template.revision },
-                                header: { "X-FitNourish-Request": "web" },
+          <div className="library-results">
+            {query.data?.pages
+              .flatMap((p) => p.items)
+              .map((template) => (
+                <article className="panel" key={template.id}>
+                  <h2>{template.name}</h2>
+                  <p>
+                    {template.content?.exercises?.length ?? 0} 个动作 · 修订{" "}
+                    {template.revision}
+                  </p>
+                  {template.resourceWarnings.length > 0 && (
+                    <p role="alert">包含停用或已更新的动作，复用时需要替换。</p>
+                  )}
+                  <div className="actions">
+                    <Button
+                      onClick={() => {
+                        setSelected(template);
+                        setEditing(true);
+                        setError(undefined);
+                        setNotice("");
+                      }}
+                    >
+                      编辑模板
+                    </Button>
+                    <Button
+                      disabled={busy}
+                      onClick={async () => {
+                        if (
+                          !window.confirm(
+                            "删除此私人模板？已复制的安排将保留。",
+                          )
+                        )
+                          return;
+                        setBusy(true);
+                        try {
+                          checked(
+                            await api.DELETE(
+                              "/api/v1/workout-templates/{templateId}",
+                              {
+                                params: {
+                                  path: { templateId: template.id },
+                                  query: { revision: template.revision },
+                                  header: { "X-FitNourish-Request": "web" },
+                                },
                               },
-                            },
-                          ),
-                        );
-                        if (selected?.id === template.id) setEditing(false);
-                        await cache.invalidateQueries({ queryKey: prefix });
-                        setNotice("模板已删除，已复制的安排保留。");
-                      } catch (reason) {
-                        failed(reason);
-                      } finally {
-                        setBusy(false);
-                      }
-                    }}
-                  >
-                    删除模板
-                  </Button>
-                </div>
-              </article>
-            ))}
+                            ),
+                          );
+                          if (selected?.id === template.id) setEditing(false);
+                          await cache.invalidateQueries({ queryKey: prefix });
+                          setNotice("模板已删除，已复制的安排保留。");
+                        } catch (reason) {
+                          failed(reason);
+                        } finally {
+                          setBusy(false);
+                        }
+                      }}
+                    >
+                      删除模板
+                    </Button>
+                  </div>
+                </article>
+              ))}
+          </div>
           {query.hasNextPage && (
             <Button
               disabled={query.isFetchingNextPage}
@@ -194,7 +207,7 @@ function TemplateEditor({
     setError(undefined);
   };
   return (
-    <article>
+    <article tabIndex={-1} ref={focusEditor}>
       <h2>{item ? "编辑私人模板" : "新建私人模板"}</h2>
       <ErrorNotice error={error} />
       {item && baseline?.revision !== item.revision && (

@@ -9,6 +9,8 @@ import { api, type Identity, type ApiError } from "./api";
 import type { components } from "./api.generated";
 import { Input, Button } from "./ui";
 import { OpenConversation } from "./messages/Entry";
+import { profileQuery } from "./private-queries";
+import { Badge } from "../preview/ui/badge";
 import { Avatar, InviteAvatar } from "./avatars/Avatar";
 const write = {
   params: { header: { "X-FitNourish-Request": "web" as const } },
@@ -82,6 +84,7 @@ function Notice({ error }: { error: unknown }) {
 }
 function Back() {
   const me = useLoaderData<Identity>();
+  if (me.role === "coach") return null;
   return (
     <p>
       <Link to={home(me)}>返回首页</Link>
@@ -286,6 +289,28 @@ function InviteContent({ cache }: { cache: QueryClient }) {
     </section>
   );
 }
+function RelationshipName({
+  r,
+}: {
+  r: components["schemas"]["RelationshipData"];
+}) {
+  const me = useLoaderData<Identity>();
+  const q = useQuery({
+    ...profileQuery(me.id, r.studentId, r.id),
+    gcTime: 0,
+    enabled: !r.endedAt,
+  });
+  if (r.endedAt) return <h2 title={r.id}>已结束的指导</h2>;
+  return (
+    <h2>
+      {q.isError
+        ? "档案不可用"
+        : q.isPending
+          ? "读取中…"
+          : q.data.basic.displayName || "未填姓名"}
+    </h2>
+  );
+}
 export function RelationsPage({ cache }: { cache: QueryClient }) {
   const me = useLoaderData<Identity>();
   return <RelationsContent key={me.id} cache={cache} />;
@@ -312,7 +337,7 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
     <section className="card home">
       <h1>
         {me.role === "coach"
-          ? "学员名单"
+          ? "指导关系"
           : me.role === "admin"
             ? "关系状态"
             : "我的教练"}
@@ -329,13 +354,29 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
       {query.isPending && <p role="status">正在加载…</p>}
       {query.data?.items.length === 0 && <p>暂无指导关系。</p>}
       {query.data?.items.map((r) => (
-        <article className="list-item" key={r.id}>
-          <h2>{r.coachDisplayName || "教练"}</h2>
+        <article
+          className={
+            me.role === "coach" ? "management-row relation" : "list-item"
+          }
+          key={r.id}
+        >
+          {me.role === "coach" ? (
+            <div>
+              <RelationshipName r={r} />
+              <p title={r.id}>关系编号 · {r.id.slice(0, 8)}</p>
+            </div>
+          ) : (
+            <h2>{r.coachDisplayName || "教练"}</h2>
+          )}
           {me.role === "student" && !r.endedAt && (
             <Avatar accountId={r.coachId} />
           )}
-          <p>关系编号：{r.id}</p>
-          <p>学员：{r.studentId}</p>
+          {me.role !== "coach" && (
+            <>
+              <p>关系编号：{r.id}</p>
+              <p>学员：{r.studentId}</p>
+            </>
+          )}
           {me.role === "student" && !r.endedAt && (
             <OpenConversation relationshipId={r.id} />
           )}
@@ -392,7 +433,13 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
                 <Button onClick={() => setEnding(null)}>取消解除</Button>
               </div>
             ) : (
-              <Button onClick={() => setEnding(r.id)}>解除指导关系</Button>
+              <Button
+                variant="ghost"
+                className="text-destructive"
+                onClick={() => setEnding(r.id)}
+              >
+                解除指导关系
+              </Button>
             ))}
         </article>
       ))}
@@ -474,6 +521,23 @@ export function InvitationsPage() {
   const me = useLoaderData<Identity>();
   return <InvitationsContent key={me.id} />;
 }
+function CopyInvite({ value, label }: { value: string; label: string }) {
+  const [state, set] = useState("");
+  return (
+    <Button
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          set("已复制");
+        } catch {
+          set("请手动复制");
+        }
+      }}
+    >
+      {state || "复制" + label}
+    </Button>
+  );
+}
 function InvitationsContent() {
   const me = useLoaderData<Identity>();
   const action = useAction();
@@ -492,7 +556,10 @@ function InvitationsContent() {
     <section className="card home">
       <h1>邀请管理</h1>
       <Back />
-      <Link to="/coach/profile">维护教练公开资料</Link>
+      <p>
+        每份邀请仅限一名学员使用。
+        <Link to="/coach/profile">维护教练公开资料 →</Link>
+      </p>
       <Notice error={action.error} />
       <Notice error={q.error} />
       <form
@@ -526,14 +593,18 @@ function InvitationsContent() {
         <Button disabled={action.busy}>生成一次性邀请</Button>
       </form>
       {created && (
-        <div className="notice">
-          <p>邀请码仅此次显示，请现在复制保存。</p>
+        <div
+          className="notice grid items-end gap-3 sm:grid-cols-[1fr_auto]"
+          key={created.id}
+        >
+          <p className="col-span-full">邀请码仅此次显示，请现在复制保存。</p>
           <Input
             id="created-code"
             label="新邀请码"
             readOnly
             value={created.code}
           />
+          <CopyInvite label="邀请码" value={created.code} />
           <Input
             id="created-link"
             label="邀请链接"
@@ -544,14 +615,25 @@ function InvitationsContent() {
               encodeURIComponent(created.code)
             }
           />
+          <CopyInvite
+            label="链接"
+            value={
+              window.location.origin +
+              "/invite#code=" +
+              encodeURIComponent(created.code)
+            }
+          />
         </div>
       )}
+      <h2>邀请记录</h2>
       {q.data?.items.length === 0 && <p>暂无邀请。</p>}
       {q.data?.items.map((i) => (
-        <article className="list-item" key={i.id}>
-          <p>{i.id}</p>
-          <p>
-            到期：{new Date(i.expiresAt).toLocaleString()} ·{" "}
+        <article className="management-row invitation" key={i.id}>
+          <span title={i.id}>
+            邀请 · <span className="font-mono text-xs">{i.id.slice(0, 8)}</span>
+          </span>
+          <p>到期：{new Date(i.expiresAt).toLocaleString()}</p>
+          <Badge variant="secondary">
             {i.consumedAt
               ? "已使用"
               : i.revokedAt
@@ -559,7 +641,7 @@ function InvitationsContent() {
                 : new Date(i.expiresAt) < new Date()
                   ? "已过期"
                   : "有效"}
-          </p>
+          </Badge>
           {!i.revokedAt &&
             !i.consumedAt &&
             new Date(i.expiresAt) > new Date() && (
@@ -615,7 +697,12 @@ export function NotificationsPage() {
       <Notice error={action.error} />
       {q.data?.items.length === 0 && <p>暂无通知。</p>}
       {q.data?.items.map((n) => (
-        <article className="list-item" key={n.id}>
+        <article
+          className={
+            me.role === "coach" ? "management-row notification" : "list-item"
+          }
+          key={n.id}
+        >
           <h2>
             {n.kind === "relationship_started"
               ? "指导关系已建立"
@@ -624,9 +711,15 @@ export function NotificationsPage() {
                 : "指导关系已结束"}
           </h2>
           <p>
-            关系：{n.relationshipId} · {new Date(n.createdAt).toLocaleString()}
+            <span title={n.relationshipId}>
+              关系：
+              {me.role === "coach"
+                ? n.relationshipId.slice(0, 8)
+                : n.relationshipId}
+            </span>{" "}
+            · {new Date(n.createdAt).toLocaleString()}
           </p>
-          {n.kind === "profile_suggestion" && (
+          {me.role === "student" && n.kind === "profile_suggestion" && (
             <p>
               <Link to="/student/profile#suggestions">查看档案建议</Link>
             </p>

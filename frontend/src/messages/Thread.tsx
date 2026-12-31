@@ -116,7 +116,7 @@ export function Thread({ conversationId }: { conversationId: string }) {
           {messages.length === 0 && <p>还没有消息。</p>}
           <ol aria-label="消息记录">
             {messages.map((message) => (
-              <li key={message.id}>
+              <li key={message.id} data-author={message.authorRole}>
                 <p>
                   {message.authorRole === "coach" ? "教练" : "学员"} ·{" "}
                   {new Date(message.createdAt).toLocaleString("zh-CN", {

@@ -187,31 +187,33 @@ function LibraryContent({ kind }: { kind: Kind }) {
           {query.data.pages.every((page) => page.items.length === 0) && (
             <p>没有符合条件的条目。</p>
           )}
-          {query.data.pages
-            .flatMap((page) => page.items)
-            .map((item) => (
-              <article key={item.id}>
-                <h2>{item.name}</h2>
-                <p>
-                  当前版本 {item.revision} ·{" "}
-                  {item.enabled ? "可用于新选择" : "已停用"}
-                </p>
-                <Details item={item} />
-                <div className="actions">
-                  {admin && (
-                    <Button
-                      onClick={() => {
-                        setEditing(item);
-                        setEditor(true);
-                      }}
-                    >
-                      编辑
-                    </Button>
-                  )}
-                  <Button onClick={() => setHistory(item)}>版本历史</Button>
-                </div>
-              </article>
-            ))}
+          <div className="library-results">
+            {query.data.pages
+              .flatMap((page) => page.items)
+              .map((item) => (
+                <article className="panel" key={item.id}>
+                  <h2>{item.name}</h2>
+                  <p>
+                    当前版本 {item.revision} ·{" "}
+                    {item.enabled ? "可用于新选择" : "已停用"}
+                  </p>
+                  <Details item={item} />
+                  <div className="actions">
+                    {admin && (
+                      <Button
+                        onClick={() => {
+                          setEditing(item);
+                          setEditor(true);
+                        }}
+                      >
+                        编辑
+                      </Button>
+                    )}
+                    <Button onClick={() => setHistory(item)}>版本历史</Button>
+                  </div>
+                </article>
+              ))}
+          </div>
           {query.hasNextPage && (
             <Button
               disabled={query.isFetchingNextPage}
@@ -259,6 +261,10 @@ function LibraryContent({ kind }: { kind: Kind }) {
     </section>
   );
 }
+function focusHistory(node: HTMLElement | null) {
+  node?.focus();
+}
+
 function History({
   item,
   kind,
@@ -293,7 +299,7 @@ function History({
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
   return (
-    <aside aria-label="条目版本历史">
+    <aside tabIndex={-1} ref={focusHistory} aria-label="条目版本历史">
       <h2>{item.name}的版本历史</h2>
       <ErrorNotice error={query.error} />
       {!query.error &&

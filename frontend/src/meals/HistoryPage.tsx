@@ -40,31 +40,33 @@ export function MealHistory() {
           {query.data.pages.every((page) => page.items.length === 0) && (
             <p>暂无实际饮食记录。</p>
           )}
-          {query.data.pages
-            .flatMap((page) => page.items)
-            .map((record) => (
-              <article className="list-item" key={record.id}>
-                <h2>{record.name}</h2>
-                <p>
-                  {record.eatenOn} ·{" "}
-                  {record.status === "not_eaten" ? "明确未进食" : "已记录"} ·{" "}
-                  {formatted(record.actual.energyKcal, true)} kcal
-                </p>
-                <p>
-                  蛋白质 {formatted(record.actual.proteinG)} g · 脂肪{" "}
-                  {formatted(record.actual.fatG)} g · 碳水{" "}
-                  {formatted(record.actual.carbohydrateG)} g
-                </p>
-                <ul>
-                  {record.items.map((item) => (
-                    <li key={item.id}>
-                      {item.name} · {item.grams} g
-                    </li>
-                  ))}
-                </ul>
-                <Link to={path(record.eatenOn, record.id)}>查看当日记录</Link>
-              </article>
-            ))}
+          <div className="library-results">
+            {query.data.pages
+              .flatMap((page) => page.items)
+              .map((record) => (
+                <article className="panel" key={record.id}>
+                  <h2>{record.name}</h2>
+                  <p>
+                    {record.eatenOn} ·{" "}
+                    {record.status === "not_eaten" ? "明确未进食" : "已记录"} ·{" "}
+                    {formatted(record.actual.energyKcal, true)} kcal
+                  </p>
+                  <p>
+                    蛋白质 {formatted(record.actual.proteinG)} g · 脂肪{" "}
+                    {formatted(record.actual.fatG)} g · 碳水{" "}
+                    {formatted(record.actual.carbohydrateG)} g
+                  </p>
+                  <ul>
+                    {record.items.map((item) => (
+                      <li key={item.id}>
+                        {item.name} · {item.grams} g
+                      </li>
+                    ))}
+                  </ul>
+                  <Link to={path(record.eatenOn, record.id)}>查看当日记录</Link>
+                </article>
+              ))}
+          </div>
         </>
       )}
       {query.hasNextPage && (

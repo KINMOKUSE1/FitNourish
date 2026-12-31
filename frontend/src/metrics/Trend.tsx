@@ -43,7 +43,7 @@ export default function Trend({
           data: [...items]
             .sort((a, b) => Date.parse(a.measuredAt) - Date.parse(b.measuredAt))
             .map((item) => [Date.parse(item.measuredAt), item.value]),
-          itemStyle: { color: "#23694e" },
+          itemStyle: { color: host.closest(".desk") ? "#171717" : "#23694e" },
         },
       ],
     });

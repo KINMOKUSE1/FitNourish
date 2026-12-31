@@ -1,7 +1,7 @@
 import { profileQuery } from "../private-queries";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useLoaderData, useParams, useSearchParams } from "react-router";
+import { useLoaderData, useParams, useSearchParams } from "react-router";
 import { type Identity } from "../api";
 import { fields, titles, type Step } from "./fields";
 import { ErrorNotice, useRefreshOnFocus } from "../requests";
@@ -31,12 +31,17 @@ function CoachStudentContent({ studentId }: { studentId: string }) {
   const query = useQuery({
     ...profileQuery(me.id, studentId, relationshipId),
     enabled: !accessError,
+    gcTime: 0,
     refetchOnMount: false,
   });
   useRefreshOnFocus(query.refetch, !accessError);
   const unavailable = (reason: unknown) => {
     setAccessError(reason);
-    cache.removeQueries({ queryKey: ["student-profile", me.id, studentId] });
+    // 重新聚焦时路由也会核对权限，不能取消正在等待的 loader。
+    cache.removeQueries({
+      queryKey: ["student-profile", me.id, studentId],
+      fetchStatus: "idle",
+    });
     cache.removeQueries({
       queryKey: ["profile-suggestions", me.id, studentId],
     });
@@ -44,84 +49,55 @@ function CoachStudentContent({ studentId }: { studentId: string }) {
   return (
     <section className="card home">
       <h1>学员档案（只读）</h1>
-      <p>
-        <Link to="/coach/relationships">返回学员名单</Link>
-      </p>
       <p>资料由学员本人维护。你可以提出修改建议，不能改写学员自述。</p>
       <ErrorNotice error={accessError ?? query.error} />
       {!accessError && query.isPending && <p role="status">正在载入档案…</p>}
       {!accessError && !query.error && query.data && (
         <>
-          <Avatar accountId={studentId} />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <strong className="text-base">
+                {query.data.basic.displayName || "未填姓名"}
+              </strong>
+              <Avatar accountId={studentId} />
+            </div>
+            <div className="actions">
+              <a href="#suggestions">提出修改建议</a>
+              <a href="#private-note">我的私人备注</a>
+              {query.data.relationshipId && (
+                <OpenConversation relationshipId={query.data.relationshipId} />
+              )}
+            </div>
+          </div>
           <PreparationStatus profile={query.data} editable={false} />
-          <p>
-            <Link
-              to={`/coach/students/${studentId}/progress?relationshipId=${query.data.relationshipId}`}
-            >
-              进度比较
-            </Link>
-          </p>
-          {query.data.relationshipId && (
-            <OpenConversation relationshipId={query.data.relationshipId} />
-          )}
-          <p>
-            <Link
-              to={`/coach/students/${studentId}/plans?relationshipId=${query.data.relationshipId}`}
-            >
-              查看或制定计划
-            </Link>
-            {" · "}
-            <Link
-              to={`/coach/students/${studentId}/photos?relationshipId=${query.data.relationshipId}`}
-            >
-              进度照片
-            </Link>
-            {" · "}
-            <Link
-              to={`/coach/students/${studentId}/workouts?relationshipId=${query.data.relationshipId}`}
-            >
-              实际训练历史
-            </Link>
-            {" · "}
-            <Link
-              to={`/coach/students/${studentId}/nutrition?relationshipId=${query.data.relationshipId}`}
-            >
-              实际饮食汇总
-            </Link>
-          </p>
-          <p>
-            <Link
-              to={`/coach/students/${studentId}/body${relationshipId ? `?relationshipId=${relationshipId}` : ""}`}
-            >
-              查看身体测量与阶段目标
-            </Link>
-          </p>
           {(Object.keys(titles) as Step[]).map((step) => (
             <article key={step}>
               <h2>{titles[step]}</h2>
               <dl className="profile-readonly">
-                {fields[step].map((field) => {
-                  const value = (query.data![step] as Record<string, unknown>)[
-                    field.name
-                  ];
-                  const format = (item: unknown) =>
-                    field.options?.find(([key]) => key === item)?.[1] ??
-                    String(item);
-                  return (
-                    <div key={field.name}>
-                      <dt>{field.label}</dt>
-                      <dd>
-                        {value == null ||
-                        value === "" ||
-                        (Array.isArray(value) && value.length === 0)
-                          ? "暂未填写"
-                          : Array.isArray(value)
-                            ? value.map(format).join("、")
-                            : format(value)}
-                      </dd>
-                    </div>
-                  );
-                })}
+                {fields[step]
+                  .filter((field) => field.name !== "displayName")
+                  .map((field) => {
+                    const value = (
+                      query.data![step] as Record<string, unknown>
+                    )[field.name];
+                    const format = (item: unknown) =>
+                      field.options?.find(([key]) => key === item)?.[1] ??
+                      String(item);
+                    return (
+                      <div key={field.name}>
+                        <dt>{field.label}</dt>
+                        <dd>
+                          {value == null ||
+                          value === "" ||
+                          (Array.isArray(value) && value.length === 0)
+                            ? "暂未填写"
+                            : Array.isArray(value)
+                              ? value.map(format).join("、")
+                              : format(value)}
+                        </dd>
+                      </div>
+                    );
+                  })}
               </dl>
             </article>
           ))}
