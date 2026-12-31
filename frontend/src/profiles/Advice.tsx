@@ -16,10 +16,12 @@ import {
 } from "../requests";
 
 export function ProfileAdvice({
+  compact=false,
   studentId,
   relationshipId,
   onUnavailable,
 }: {
+  compact?:boolean;
   studentId?: string;
   relationshipId?: string;
   onUnavailable?: (reason: unknown) => void;
@@ -60,8 +62,7 @@ export function ProfileAdvice({
   if (accessError) return null;
   return (
     <section id="suggestions" aria-label="档案修改建议">
-      <h2>档案修改建议</h2>
-      <p>建议不直接改写档案，最终由学员确认并自行填写。</p>
+      {!compact&&<h2>档案修改建议</h2>}
       <ErrorNotice error={query.error} />
       {!query.error &&
         query.data?.items.map((item) => (
