@@ -8,6 +8,12 @@ import {
 } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
+  ArrowLeft,
+  ClipboardList,
+  Activity,
+  Ruler,
+  Camera,
+  UserRound,
   Bell,
   CalendarDays,
   ChevronRight,
@@ -45,15 +51,15 @@ const groups = [
   ],
 ] as const;
 const tabs = [
-  ["overview", "概览"],
-  ["plans", "计划编排"],
-  ["workouts", "训练记录"],
-  ["nutrition", "每日营养"],
-  ["meals", "饮食记录"],
-  ["progress", "进度与复盘"],
-  ["body", "体测与目标"],
-  ["photos", "进度照片"],
-  ["profile", "学员档案"],
+  ["overview", "概览",LayoutDashboard],
+  ["plans", "计划编排",Files],
+  ["workouts", "训练记录",Dumbbell],
+  ["nutrition", "每日营养",Utensils],
+  ["meals", "饮食记录",ClipboardList],
+  ["progress", "进度与复盘",Activity],
+  ["body", "体测与目标",Ruler],
+  ["photos", "进度照片",Camera],
+  ["profile", "学员档案",UserRound],
 ] as const;
 const details: Record<string, string> = {
   invitations:"邀请",relationships:"指导关系",
@@ -111,7 +117,9 @@ function StudentNav({
   const profile = q.error ? undefined : q.data;
   const relation = rel || profile?.relationshipId;
   return (
-    <div className="mb-7 flex flex-wrap items-center gap-x-6 gap-y-3 border-b pb-3">
+    <div className="student-context">
+      <Link to="/coach/students" className="student-context-back"><ArrowLeft size={14} aria-hidden="true"/><span>返回学员名单</span></Link>
+      <div className="student-context-switch">
       <SwitchStudent
         me={me}
         id={id}
@@ -122,12 +130,13 @@ function StudentNav({
             : profile?.basic.displayName || (profile ? "未填姓名" : "学员")
         }
       />
-      <nav aria-label="学员导航" className="flex flex-wrap items-center gap-1">
-        {tabs.map(([path, label]) => (
+      </div>
+      <nav aria-label="学员导航" className="student-context-menu">
+        {tabs.map(([path, label, Icon]) => (
           <Link
             key={path}
             aria-current={section === path ? "page" : undefined}
-            className="rounded-md px-2.5 py-1.5 text-muted-foreground hover:bg-muted aria-[current]:bg-muted aria-[current]:font-medium aria-[current]:text-foreground"
+            className="student-context-link" title={label}
             to={
               "/coach/students/" +
               id +
@@ -136,7 +145,7 @@ function StudentNav({
               (relation ? "?relationshipId=" + relation : "")
             }
           >
-            {label}
+            <Icon size={16} aria-hidden="true"/><span>{label}</span>
           </Link>
         ))}
       </nav>
@@ -220,6 +229,17 @@ export function Workspace({
           >
             <Brand />
           </Link>
+          {me&&(match?.params.studentId||area==="plan-versions"||area==="drafts")?<div className="min-h-0 flex-1 overflow-y-auto">
+            {me && match?.params.studentId && (
+              <StudentNav
+                key={match.params.studentId}
+                me={me}
+                id={match.params.studentId}
+                section={section}
+              />
+            )}
+            {me&&(area==="plan-versions"||area==="drafts")&&<PlanContext me={me} kind={area} id={section}/>}
+          </div>:(
           <nav
             aria-label="业务导航"
             tabIndex={0}
@@ -245,7 +265,7 @@ export function Workspace({
                 ))}
               </div>
             ))}
-          </nav>
+          </nav>)}
           <div className="account-area border-t px-3 py-4">
             {me && (
               <AccountMenu
@@ -318,15 +338,6 @@ export function Workspace({
             className="mx-auto w-full max-w-[1520px] p-5 lg:p-8 2xl:p-10"
             data-page={match?.params.studentId ? section : area}
           >
-            {me && match?.params.studentId && (
-              <StudentNav
-                key={match.params.studentId}
-                me={me}
-                id={match.params.studentId}
-                section={section}
-              />
-            )}
-            {me&&(area==="plan-versions"||area==="drafts")&&<PlanContext me={me} kind={area} id={section}/>}
             {["students","invitations","relationships"].includes(area)&&!match?.params.studentId&&!match?.params.relationshipId&&<nav className="client-management-tabs" aria-label="学员管理分区">{[["students","学员名单"],["invitations","邀请"],["relationships","指导关系"]].map(([path,title])=><Link key={path} aria-current={area===path?"page":undefined} to={"/coach/"+path}>{title}</Link>)}</nav>}
             <Outlet />
           </main>

@@ -2050,3 +2050,28 @@ body::-webkit-scrollbar,
  .chat-thread>ol>li>p:last-child{border-radius:14px}
  .chat-thread>form{background:white}
 }
+
+@layer components{
+ .student-context{padding:12px}
+ .student-context-back{display:flex;align-items:center;gap:10px;padding:8px 10px;color:#b4b3ad;font-size:11px;margin-bottom:12px;border-radius:6px}
+ .student-context-back:hover{color:#fff;background:#30302c}
+ .student-context-switch{padding:4px 2px 20px;border-bottom:1px solid #454540;margin-bottom:16px}
+ .student-context-switch>button{margin:0;width:100%;justify-content:start;gap:10px;padding:8px;height:auto;color:#f5f4f0}
+ .student-context-switch>button:hover{background:#393935;color:white}
+ .student-context-switch [data-slot=avatar]{width:28px;height:28px}
+ .student-context-switch [data-slot=avatar-fallback]{background:#45453e;color:#e8e4d9;font-size:12px}
+ .student-context-switch>button>span:not([data-slot]){max-width:130px;font-size:13px;text-align:left}
+ .student-context-switch>button>svg{margin-left:auto;width:14px;color:#a7a49a}
+ .student-context-menu{display:grid;gap:4px}
+ .student-context-link{display:flex;gap:12px;align-items:center;min-height:38px;padding:9px 10px;border-radius:6px;color:#d6d3c9;font-size:13px}
+ .student-context-link>svg{flex-shrink:0;color:#a8a59a}
+ .student-context-link:hover{background:#32322e;color:white}
+ .student-context-link[aria-current=page]{background:#393935;color:white;box-shadow:inset 3px 0 #ed4b24;font-weight:500}
+ .student-context-link[aria-current=page]>svg{color:#e5dfd0}
+ .coach-workspace.compact .student-context{padding:12px 6px}
+ .coach-workspace.compact .student-context-back{justify-content:center;padding:8px}
+ .coach-workspace.compact .student-context-back>span,.coach-workspace.compact .student-context-link>span{display:none}
+ .coach-workspace.compact .student-context-link{justify-content:center;padding-inline:8px}
+ .coach-workspace.compact .student-context-switch>button>span:not([data-slot]),.coach-workspace.compact .student-context-switch>button>svg{display:none}
+ .coach-workspace.compact .student-context-switch>button{justify-content:center;padding:4px}
+}
