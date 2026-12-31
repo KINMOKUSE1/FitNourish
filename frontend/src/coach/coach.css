@@ -1004,83 +1004,92 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    background: #182130;
+    gap: 9px;
+    color: #f5f4f0;
+    white-space: nowrap;
   }
-  .brand-lockup img {
-    display: block;
-    width: 158px;
-    height: 51px;
-    max-width: none;
+  .brand-symbol {
+    flex-shrink: 0;
+    color: #ed4b24;
+  }
+  .brand-wordmark {
+    font-family: "Arial Black", Arial, Helvetica, sans-serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: 21px;
+    letter-spacing: -1px;
+    line-height: 1;
+    transform: skewX(-6deg);
   }
   .coach-workspace {
     --primary: #bb3d21;
     --primary-foreground: #fff;
     --ring: #bb3d21;
-    background: #fbfcff;
+    background: #f7f6f3;
   }
   .coach-workspace .rail {
-    background: #182130;
-    --background: #182130;
-    --foreground: #f7f8fa;
-    --muted-foreground: #a5afbd;
-    --border: #354157;
-    --input: #596478;
-    --accent: #293549;
+    background: #242422;
+    --background: #242422;
+    --foreground: #f5f4f0;
+    --muted-foreground: #b4b3ad;
+    --border: #454540;
+    --input: #62625b;
+    --accent: #393935;
     --accent-foreground: #fff;
-    color: #f7f8fa;
-    border-color: #303b4d;
+    color: #f5f4f0;
+    border-color: #454540;
   }
   .coach-workspace .rail > a:first-child {
     height: 80px;
     padding-inline: 24px;
   }
   .coach-workspace .rail nav > div > p {
-    color: #a5afbd;
+    color: #b4b3ad;
     font-size: 11px;
     letter-spacing: 0.06em;
   }
   .coach-workspace .rail-link {
-    color: #d6dce5;
+    color: #deddd7;
     border-radius: 4px;
   }
   .coach-workspace .rail-link:hover {
-    background: #233047;
+    background: #32322e;
     color: white;
   }
   .coach-workspace .rail-link[aria-current="page"] {
-    background: #293549;
+    background: #393935;
     color: white;
     box-shadow: inset 3px 0 #f14b24;
   }
   .coach-workspace .rail-account {
-    border-color: #354157;
+    border-color: #454540;
   }
   .coach-workspace .rail-account .text-muted-foreground {
-    color: #a5afbd;
+    color: #b4b3ad;
   }
   .coach-workspace .rail-account [data-slot="avatar-fallback"] {
-    background: #293549;
+    background: #393935;
     color: #fff;
-    border-color: #435069;
+    border-color: #54544c;
   }
   .coach-workspace .rail-account button {
-    border-color: #596478;
-    color: #f7f8fa;
+    border-color: #62625b;
+    color: #f5f4f0;
     background: transparent;
   }
   .coach-workspace .rail-account button:hover {
-    background: #293549;
+    background: #393935;
   }
   .coach-workspace .workspace-bar {
-    background: #010205;
-    color: #f7f8fa;
-    border-color: #26303f;
+    background: #242422;
+    color: #f5f4f0;
+    border-color: #393935;
   }
   .coach-workspace .workspace-bar .text-muted-foreground {
-    color: #adb5c3;
+    color: #b4b3ad;
   }
   .coach-workspace .workspace-bar [data-slot="button"]:hover {
-    background: #26303f;
+    background: #393935;
     color: white;
   }
   .coach-workspace .workspace-bar a:hover {
@@ -1090,18 +1099,23 @@
     padding-inline: 10px;
   }
   .coach-workspace.compact .brand-lockup {
-    display: block;
-    width: 40px;
-    overflow: hidden;
+    display: inline-flex;
   }
-  .coach-workspace.compact .brand-lockup img {
-    transform: translateX(-8px);
+  .coach-workspace.compact .brand-wordmark {
+    display: none;
   }
   .desk.auth {
-    background: #010205;
+    background: #f3f2ee;
+    --primary: #bb3d21;
+    --primary-foreground: #fff;
+    --ring: #bb3d21;
+  }
+  .desk.auth .brand-lockup {
+    color: #242422;
   }
   .desk.auth > .brand-lockup {
-    padding: 0 12px;
+    padding: 0;
+    margin-bottom: 8px;
   }
   .desk.auth .card {
     border-radius: 8px;
@@ -1122,10 +1136,29 @@
 }
 
 .legacy > header {
-  background: #182130;
-  color: #d6dce5;
-  border-bottom: 1px solid #354157;
+  background: #242422;
+  color: #deddd7;
+  border-bottom: 1px solid #454540;
 }
 .legacy > header .brand-lockup {
   vertical-align: middle;
 }
+
+/* Hide the rail scrollbar while retaining wheel, touch and keyboard scrolling. */
+.coach-workspace .rail nav {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+}
+.coach-workspace .rail nav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.coach-workspace .rail nav:focus-visible {
+  outline: 2px solid #ed4b24;
+  outline-offset: -3px;
+}
+
+html,body,.desk,.desk *,.legacy,.legacy * {scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,.desk::-webkit-scrollbar,.desk *::-webkit-scrollbar,.legacy::-webkit-scrollbar,.legacy *::-webkit-scrollbar {display:none;width:0;height:0}
