@@ -1,3 +1,5 @@
+import {Utensils} from "lucide-react";
+import {Progress} from "../../preview/ui/progress";
 import { useState, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams, useSearchParams } from "react-router";
@@ -148,9 +150,9 @@ function DayContent({
         )?.revision
       : 0;
   return (
-    <section className="card home">
+    <section className={editable?"card home":"card home nutrition-workspace"}>
       <h1>实际饮食与每日汇总</h1>
-      <p>
+      {editable&&<p>
         <Link
           to={
             editable
@@ -166,7 +168,7 @@ function DayContent({
             · <Link to="/student/calendar">返回日历</Link>
           </>
         )}
-      </p>
+      </p>}
       <Input
         id="nutrition-record-day"
         label="查看饮食日期"
@@ -185,16 +187,16 @@ function DayContent({
         }}
       />
       <ErrorNotice error={query.error ?? error} />
-      <Button
+      {(editable||!!query.error)&&<Button
         disabled={busy || query.isFetching}
         onClick={() => void query.refetch()}
       >
         刷新每日汇总
-      </Button>
+      </Button>}
       {!isAccessFailure(query.error) && query.data && (
         <>
           {!editable ? (
-            <div className="nutrient-grid">
+            <>{!query.data.actual&&!query.data.targets?<div className="nutrition-empty"><Utensils size={32} aria-hidden="true"/><strong>当天尚无饮食记录</strong><Link to={`/coach/students/${studentId}/plans?relationshipId=${relationshipId||""}`}>查看营养安排 ↗</Link></div>:<div className="nutrient-grid">
               {(Object.keys(nutrientLabels) as (keyof Nutrients)[]).map(
                 (key) => {
                   const { actual, targets, difference } = query.data!;
@@ -206,14 +208,14 @@ function DayContent({
                   return (
                     <section className="panel" key={key}>
                       <h3>{nutrientLabels[key]}</h3>
-                      <strong>{actual ? amount(actual) : "未记录"}</strong>
-                      <p>目标 {amount(targets)}</p>
-                      <p>实际减目标 {amount(difference)}</p>
+                      <strong>{actual ? amount(actual) : "—"}</strong>
+                      <Progress value={actual&&targets&&targets[key]>0?Math.min(100,actual[key]/targets[key]*100):0} aria-label={nutrientLabels[key]+"目标完成比例"} className="my-4 h-1.5"/>
+                      <p>目标 {amount(targets)}{difference&&<span className="ml-2 text-xs"> · {difference[key]>0?"+":""}{formatted(difference[key],energy)}</span>}</p>
                     </section>
                   );
                 },
               )}
-            </div>
+            </div>}</>
           ) : (
             <>
               {query.data.targets ? (
@@ -256,7 +258,7 @@ function DayContent({
               )}
             </>
           )}
-          <p>
+          {editable?<p>
             {query.data.confirmed
               ? "当日记录已确认齐全（不代表营养达标）。"
               : query.data.missingMealIds.length
@@ -266,7 +268,7 @@ function DayContent({
                     ? "所有计划餐次已处理，请确认当天记录。"
                     : "所有计划餐次已处理，等待学员确认。"
                   : "没有应记录餐次，不计算记录完整率。"}
-          </p>
+          </p>:query.data.targets&&<div className="nutrition-status">{query.data.confirmed?"✓ 当日记录已确认":query.data.missingMealIds.length?query.data.missingMealIds.length+" 餐待记录":query.data.canConfirm?"等待确认":""}</div>}
           {editable && query.data.canConfirm && !query.data.confirmed && (
             <Button
               disabled={busy || Boolean(editor)}
