@@ -172,8 +172,6 @@ export function Workspace({
         <Modern.Provider value>
           <main className="desk auth grid min-h-screen content-center justify-items-center gap-6 px-4 py-10 text-sm">
             <Brand />
-            {me&&(area==="plan-versions"||area==="drafts")&&<PlanContext me={me} kind={area} id={section}/>}
-            {["students","invitations","relationships"].includes(area)&&!match?.params.studentId&&!match?.params.relationshipId&&<nav className="client-management-tabs" aria-label="学员管理分区">{[["students","学员名单"],["invitations","邀请"],["relationships","指导关系"]].map(([path,title])=><Link key={path} aria-current={area===path?"page":undefined} to={"/coach/"+path}>{title}</Link>)}</nav>}
             <Outlet />
           </main>
         </Modern.Provider>
