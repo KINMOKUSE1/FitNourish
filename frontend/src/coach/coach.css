@@ -1663,3 +1663,22 @@ body::-webkit-scrollbar,
  .nutrition-empty a{margin-left:auto;font-size:13px}
  .nutrition-status{font-size:12px;color:#77766d;margin-block:20px}
 }
+
+@layer components{
+ .photo-compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;max-width:1000px}
+ .photo-compare-grid .field{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
+ .photo-compare-grid label{font-size:13px;color:#77766d}
+ .photo-compare-grid .field input{width:180px;background:white}
+ .photo-stage{position:relative;width:100%;height:460px;display:grid;place-items:center;background:#eae8e0;border-radius:10px;overflow:hidden}
+ .photo-stage .private-photo{height:100%;width:100%;object-fit:contain}
+ .photo-placeholder{display:grid;justify-items:center;gap:12px;color:#929083;font-size:13px}
+ .photo-expand{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;align-items:center;padding:8px 10px;border-radius:6px;background:#fffE;font-size:11px;color:#4f4d43}
+ .photo-filmstrip{display:flex;gap:16px;overflow-x:auto;padding:4px}
+ .photo-filmstrip button{flex-shrink:0;width:100px;border:1px solid transparent;border-radius:8px;overflow:hidden;padding:4px}
+ .photo-filmstrip button.selected{border-color:#bb3d21}
+ .photo-filmstrip .private-photo{width:90px;height:116px;object-fit:cover;border-radius:4px}
+ .photo-filmstrip time{display:block;text-align:center;font-size:11px;color:#77766d;margin-top:8px}
+ .photos-empty{display:grid;justify-items:center;gap:20px;padding:64px;background:#f1f0ea;border-radius:10px;color:#8a877b}
+ .photos-empty h2{font-size:16px;color:#4f4d43}
+ .photo-original .private-photo{width:100%;max-height:72dvh;object-fit:contain;background:#eeece6}
+}
