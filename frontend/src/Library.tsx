@@ -111,11 +111,7 @@ function LibraryContent({ kind }: { kind: Kind }) {
           切换到{kind === "exercises" ? "食物库" : "动作库"}
         </Link>
       </p>
-      <p>
-        {admin
-          ? "修改和停用均保存新版本。停用后不可用于新选择，历史版本继续保留。"
-          : "仅展示供新选择使用的条目。动作组数、休息和食物份量由具体安排决定。"}
-      </p>
+      {admin&&<p>修改和停用均保存新版本。停用后不可用于新选择，历史版本继续保留。</p>}
       <form
         className="library-filters"
         onSubmit={(event) => {
