@@ -17,7 +17,12 @@ export function CoachProgress({data,error,studentId,relationshipId,days,onDays,r
  const volume=useMemo(()=>data?.training.daily.map(d=>({day:d.day,actual:d.actual.weightedReps>0?d.actual.volumeKg:null}))||[],[data]);
  const energy=useMemo(()=>data?.nutrition.daily.map(d=>({day:d.day,actual:d.actual?.energyKcal??null,target:d.targets?.energyKcal??null}))||[],[data]);
  const nutrition=selected===undefined?undefined:data?.nutrition.daily[selected];
- const url=(page:string,day?:string)=>"/coach/students/"+studentId+"/"+page+"?"+new URLSearchParams({...relationshipId?{relationshipId}:{},...day?{day}:{}});
+ const url=(page:string,day?:string)=>{
+ const params=new URLSearchParams();
+ if(relationshipId)params.set("relationshipId",relationshipId);
+ if(day)params.set("day",day);
+ return "/coach/students/"+studentId+"/"+page+(params.size?"?"+params.toString():"");
+ };
  return <section className="coach-progress">
  <div className="progress-heading"><div><h1>训练与营养进度</h1>{data&&<p className="mt-2 text-xs text-muted-foreground">{data.period.start} — {data.period.end}</p>}</div>
  <div className="inline-flex rounded-lg border bg-white p-1">{([7,30] as const).map(n=><Button size="sm" variant="ghost" key={n} aria-pressed={days===n} className="aria-pressed:bg-muted" onClick={()=>onDays(n)}>近 {n} 天</Button>)}</div></div>
