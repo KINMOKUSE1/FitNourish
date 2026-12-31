@@ -1963,3 +1963,90 @@ body::-webkit-scrollbar,
  .version-action-sheet p{font-size:12px;line-height:1.6;color:#948a7a}
  .version-action-sheet form button{justify-self:end}
 }
+
+@layer components{
+ .visual-library>header{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:28px}
+ .library-eyebrow{display:block;font-size:10px;letter-spacing:.14em;color:#a09581;margin-bottom:8px}
+ .visual-library header form{display:flex;gap:10px}
+ .visual-library-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+ .library-tile{text-align:left;min-width:0;border:1px solid #e7e1d6;background:white;border-radius:18px;overflow:hidden;transition:box-shadow .15s}
+ .library-tile:hover{box-shadow:0 6px 24px #3d332412}
+ .library-tile-image{position:relative;height:170px;display:grid;place-items:center;background:#f0eee8;color:#b4a995;overflow:hidden}
+ .library-tile-image>img{width:100%;height:100%;object-fit:cover}
+ .library-tile.exercises .library-tile-image{background:white}
+ .library-tile.exercises .library-tile-image>img{object-fit:contain;padding:12px}
+ .library-tile-open{position:absolute;right:12px;bottom:12px;display:grid;place-items:center;background:#fffE;width:28px;height:28px;border-radius:50%;color:#776b57}
+ .library-tile-info{padding:18px}
+ .library-tile-info h2{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+ .library-tile-info p{font-size:11px;color:#9b907d;margin-top:8px}
+ .food-tile-nutrients{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:12px}
+ .food-tile-nutrients strong{font-size:20px;font-weight:500}
+ .food-tile-nutrients small{font-size:10px;font-weight:400;margin-left:4px}
+ .food-tile-nutrients>span{font-size:10px;color:#9b907d}
+ .food-tile-nutrients>span:last-child{margin-left:auto}
+ .visual-library>button{margin-top:24px}
+ .library-detail-images{display:grid;gap:12px}
+ .library-detail-images img{width:100%;max-height:330px;object-fit:contain;border-radius:12px;background:#f7f5ef}
+ .library-detail-images.exercise-pair{grid-template-columns:1fr 1fr}
+ .asset-credit{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#9b907d;margin-top:8px}
+ .asset-credit a:hover{text-decoration:underline}
+ .food-detail-nutrients{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px}
+ .food-detail-nutrients>div{display:grid;gap:8px}
+ .food-detail-nutrients span{font-size:11px;color:#9b907d}
+ .food-detail-nutrients strong{font-size:24px;font-weight:500}
+ .food-detail-nutrients small{font-size:11px;font-weight:400;margin-left:5px}
+ @media(max-width:1450px){.visual-library-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+}
+
+@layer components{
+ .desk .template-editor-dialog{--primary:#bb3d21;--primary-foreground:white;padding:28px}
+ .template-editor>h2{font-size:20px;font-weight:600;margin-bottom:20px}
+ .template-editor form>fieldset{display:grid;gap:20px}
+ .template-editor form>fieldset>.field{max-width:420px;display:grid;gap:8px}
+ .template-editor label{font-size:12px;color:#8b8170}
+ .template-editor form>fieldset>button{justify-self:end}
+ .template-workbench{display:grid;grid-template-columns:270px minmax(0,1fr);border:1px solid #e8e0d3;border-radius:14px;overflow:hidden;min-height:420px}
+ .template-catalog{background:#f8f6f1;border-right:1px solid #e8e0d3;display:flex;flex-direction:column;min-height:0}
+ .template-catalog-search{padding:16px}
+ .template-catalog-items{height:430px;overflow-y:auto;padding:0 10px 12px}
+ .template-catalog-items>button:not([data-slot]){display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 6px;border-radius:9px}
+ .template-catalog-items>button:hover{background:white}
+ .catalog-thumb{display:grid;place-items:center;width:46px;height:46px;border-radius:8px;background:white;overflow:hidden;flex-shrink:0;color:#b1a58f}
+ .catalog-thumb img{width:100%;height:100%;object-fit:contain}
+ .template-catalog-items strong{font-size:12px;display:block;font-weight:500}
+ .template-catalog-items small{font-size:10px;color:#9d907b;display:block;margin-top:4px}
+ .template-catalog-items>button>svg{margin-left:auto;flex-shrink:0;color:#9d907b}
+ .template-canvas{padding:20px 24px;min-width:0;background:white}
+ .selected-exercises{display:flex;gap:6px;overflow-x:auto;padding-bottom:16px;border-bottom:1px solid #eee8dd}
+ .selected-exercises>button{display:flex;gap:8px;align-items:center;white-space:nowrap;font-size:11px;padding:8px 10px;border-radius:8px;color:#94846d}
+ .selected-exercises>button[aria-pressed=true]{background:#f1ece2;color:#443c2f}
+ .selected-exercises>button>span{font-size:10px;opacity:.6}
+ .selected-exercise-heading{display:flex;align-items:center;justify-content:space-between;margin:16px 0}
+ .selected-exercise-heading h3{font-size:15px;font-weight:600}
+ .template-canvas table th{font-size:11px;font-weight:400;color:#94846d}
+ .template-canvas table td{padding:8px}
+ .template-canvas-empty{height:350px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#b1a58f}
+ .template-canvas-empty h3{font-size:16px;color:#655a49}
+ .template-canvas-empty span{font-size:12px}
+}
+
+@layer components{
+ .client-management-tabs{display:flex;gap:24px;align-items:center;border-bottom:1px solid #e8e1d6;margin-bottom:24px;font-size:12px;color:#9a8d76}
+ .client-management-tabs>a{padding:0 0 12px;border-bottom:2px solid transparent}
+ .client-management-tabs>a[aria-current=page]{color:#3f382d;border-bottom-color:#bb3d21;font-weight:500}
+ .coach-workspace main[data-page=messages],.coach-workspace main[data-page=conversations]{padding:0;max-width:none}
+ .coach-messages{height:calc(100dvh - 56px);display:flex;flex-direction:column}
+ .message-page-heading{height:64px;flex-shrink:0;padding:0 24px;margin:0;border-bottom:1px solid #e8e1d6}
+ .message-page-heading h1{font-size:17px}
+ .message-page-heading>button{height:32px;font-size:12px}
+ .message-workspace{flex:1;min-height:0;height:auto;border:0;border-radius:0;grid-template-columns:300px minmax(0,1fr);background:transparent}
+ .conversation-list{background:#f7f5ef}
+ .conversation-current{background:#fff}
+ .conversation-tools{padding:16px}
+ .conversation-row{padding:14px 16px;border-bottom:0}
+ .conversation-row[aria-current=page]{background:#eeeadf}
+ .chat-thread{padding:24px 32px}
+ .conversation-current .chat-thread>h2{padding-bottom:20px;margin:0}
+ .chat-thread>ol>li>p:last-child{border-radius:14px}
+ .chat-thread>form{background:white}
+}

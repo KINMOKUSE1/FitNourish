@@ -21,7 +21,7 @@ export function CoachMessages({conversationId}:{conversationId?:string}){
  const roster=useRoster(open);
  const all=isAccessFailure(query.error)?[]:query.data?.pages.flatMap(p=>p.items)||[];
  const rows=all.filter(r=>(filter==="all"||r.kind===filter)&&[r.studentName,r.recordLabel,r.lastMessage?.body].some(v=>v?.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())));
- const selected=conversationId;
+ const selected=conversationId||rows.find(r=>r.lastMessage)?.id||rows[0]?.id;
  const start=async(relationshipId:string)=>{
  setBusy(true);setError(undefined);
  try{

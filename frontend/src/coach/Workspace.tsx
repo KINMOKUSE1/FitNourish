@@ -14,10 +14,8 @@ import {
   Dumbbell,
   Files,
   LayoutDashboard,
-  Link2,
   MessageSquareText,
   PanelLeft,
-  UserRoundPlus,
   UsersRound,
   Utensils,
 } from "lucide-react";
@@ -33,15 +31,8 @@ const groups = [
     "工作空间",
     [
       ["", "工作台", LayoutDashboard],
-      ["students", "学员名单", UsersRound],
+      ["students", "学员管理", UsersRound],
       ["messages", "消息中心", MessageSquareText],
-    ],
-  ],
-  [
-    "指导管理",
-    [
-      ["invitations", "邀请管理", UserRoundPlus],
-      ["relationships", "指导关系", Link2],
     ],
   ],
   [
@@ -65,6 +56,7 @@ const tabs = [
   ["profile", "学员档案"],
 ] as const;
 const details: Record<string, string> = {
+  invitations:"邀请",relationships:"指导关系",
   profile: "教练公开资料",
   notifications: "关系通知",
   conversations: "会话",
@@ -152,7 +144,9 @@ function StudentNav({
   );
 }
 function PlanContext({me,kind,id}:{me:Identity,kind:"drafts"|"plan-versions",id:string}){
- const q=useQuery(kind==="drafts"?draftQuery(me.id,id):versionQuery(me.id,id));
+ const draft=useQuery({...draftQuery(me.id,id),enabled:kind==="drafts"});
+ const version=useQuery({...versionQuery(me.id,id),enabled:kind==="plan-versions"});
+ const q=kind==="drafts"?draft:version;
  if(q.error||!q.data)return null;
  return <StudentNav me={me} id={q.data.studentId} relationshipId={q.data.relationshipId} section="plans"/>;
 }
@@ -179,6 +173,7 @@ export function Workspace({
           <main className="desk auth grid min-h-screen content-center justify-items-center gap-6 px-4 py-10 text-sm">
             <Brand />
             {me&&(area==="plan-versions"||area==="drafts")&&<PlanContext me={me} kind={area} id={section}/>}
+            {["students","invitations","relationships"].includes(area)&&!match?.params.studentId&&!match?.params.relationshipId&&<nav className="client-management-tabs" aria-label="学员管理分区">{[["students","学员名单"],["invitations","邀请"],["relationships","指导关系"]].map(([path,title])=><Link key={path} aria-current={area===path?"page":undefined} to={"/coach/"+path}>{title}</Link>)}</nav>}
             <Outlet />
           </main>
         </Modern.Provider>
@@ -201,7 +196,7 @@ export function Workspace({
   const area = current.split("/")[0];
   const section = current.split("/").at(-1) ?? "";
   const active =
-    area === "conversations" ? "messages" : ["plan-versions","drafts","workouts"].includes(area)?"students":area === "library" ? current : area;
+    area === "conversations" ? "messages" : ["invitations","relationships","plan-versions","drafts","workouts"].includes(area)?"students":area === "library" ? current : area;
   const label = groups
     .flatMap(([, items]) => [...items])
     .find(([path]) => path === active)?.[1];
@@ -334,6 +329,7 @@ export function Workspace({
               />
             )}
             {me&&(area==="plan-versions"||area==="drafts")&&<PlanContext me={me} kind={area} id={section}/>}
+            {["students","invitations","relationships"].includes(area)&&!match?.params.studentId&&!match?.params.relationshipId&&<nav className="client-management-tabs" aria-label="学员管理分区">{[["students","学员名单"],["invitations","邀请"],["relationships","指导关系"]].map(([path,title])=><Link key={path} aria-current={area===path?"page":undefined} to={"/coach/"+path}>{title}</Link>)}</nav>}
             <Outlet />
           </main>
         </div>
