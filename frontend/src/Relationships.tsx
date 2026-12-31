@@ -1,3 +1,5 @@
+import {Dialog,DialogContent,DialogHeader,DialogTitle} from "../preview/ui/dialog";
+import {Table,TableHeader,TableHead,TableRow,TableBody,TableCell} from "../preview/ui/table";
 import { NoteSheet } from "./coach/NoteSheet";
 import { useEffect, useState } from "react";
 import {
@@ -610,6 +612,7 @@ function CopyInvite({ value, label }: { value: string; label: string }) {
 function InvitationsContent() {
   const me = useLoaderData<Identity>();
   const action = useAction();
+  const [open,setOpen]=useState(false);
   const [created, setCreated] = useState<
     components["schemas"]["Invite"] | null
   >(null);
@@ -622,15 +625,13 @@ function InvitationsContent() {
       ),
   });
   return (
-    <section className="card home">
-      <h1>邀请管理</h1>
-      <Back />
-      <p>
-        每份邀请仅限一名学员使用。
-        <Link to="/coach/profile">维护教练公开资料 →</Link>
-      </p>
-      <Notice error={action.error} />
+    <section className="invitation-page">
+      <div className="relationship-heading"><h1>邀请管理</h1><PrimaryButton onClick={()=>setOpen(true)}><Plus aria-hidden="true"/>邀请学员</PrimaryButton></div>
       <Notice error={q.error} />
+      <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="desk invitation-dialog sm:max-w-lg">
+      <DialogHeader><DialogTitle>邀请学员</DialogTitle></DialogHeader>
+      <Notice error={action.error}/>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -694,15 +695,17 @@ function InvitationsContent() {
           />
         </div>
       )}
-      <h2>邀请记录</h2>
-      {q.data?.items.length === 0 && <p>暂无邀请。</p>}
+      </DialogContent></Dialog>
+      <h2 className="mb-4 text-sm font-medium">邀请记录</h2>
+      <Table><TableHeader><TableRow><TableHead>邀请</TableHead><TableHead>到期时间</TableHead><TableHead>状态</TableHead><TableHead className="text-right"><span className="sr-only">操作</span></TableHead></TableRow></TableHeader><TableBody>
+      {q.data?.items.length===0&&<TableRow><TableCell colSpan={4} className="h-32 text-center text-muted-foreground">暂无邀请</TableCell></TableRow>}
       {q.data?.items.map((i) => (
-        <article className="management-row invitation" key={i.id}>
-          <span title={i.id}>
+        <TableRow key={i.id}>
+          <TableCell title={i.id}>
             邀请 · <span className="font-mono text-xs">{i.id.slice(0, 8)}</span>
-          </span>
-          <p>到期：{new Date(i.expiresAt).toLocaleString()}</p>
-          <Badge variant="secondary">
+          </TableCell>
+          <TableCell className="text-muted-foreground tabular-nums">{new Date(i.expiresAt).toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})}</TableCell>
+          <TableCell><Badge variant="secondary">
             {i.consumedAt
               ? "已使用"
               : i.revokedAt
@@ -710,11 +713,11 @@ function InvitationsContent() {
                 : new Date(i.expiresAt) < new Date()
                   ? "已过期"
                   : "有效"}
-          </Badge>
-          {!i.revokedAt &&
+          </Badge></TableCell>
+          <TableCell className="text-right">{!i.revokedAt &&
             !i.consumedAt &&
             new Date(i.expiresAt) > new Date() && (
-              <Button
+              <Button variant="ghost"
                 disabled={action.busy}
                 onClick={() =>
                   void action.run(async () => {
@@ -733,9 +736,9 @@ function InvitationsContent() {
               >
                 撤销邀请
               </Button>
-            )}
-        </article>
-      ))}
+            )}</TableCell>
+        </TableRow>
+      ))}</TableBody></Table>
       {q.data?.nextCursor && (
         <Button onClick={() => setCursor(q.data!.nextCursor!)}>下一页</Button>
       )}

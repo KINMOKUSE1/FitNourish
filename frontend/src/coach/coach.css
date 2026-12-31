@@ -1549,3 +1549,15 @@ body::-webkit-scrollbar,
  .account-dialog>.coach-profile>h1{margin-bottom:24px}
  .coach-workspace .account-area .account-trigger{border-radius:4px}
 }
+
+@layer components{
+ .invitation-dialog form,.invitation-dialog .field{display:grid;gap:8px}
+ .invitation-dialog form{gap:20px}
+ .invitation-dialog label{font-size:13px;font-weight:500}
+ .invitation-dialog form>button{justify-self:end}
+ .invitation-dialog .notice{border-top:1px solid var(--border);padding-top:20px}
+ .invitation-dialog .notice p{font-size:13px;color:#6c6b63}
+ .invitation-page table td,.invitation-page table th{padding:16px}
+ .invitation-page table th{background:transparent;font-size:12px;font-weight:400}
+ .invitation-page>button{margin-top:24px}
+}
