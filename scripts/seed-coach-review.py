@@ -163,6 +163,24 @@ try:
   finally:
    current=req(student,"GET","/me/profile")
    req(student,"PATCH","/me/profile",json={"revision":current["revision"],**{k:v for k,v in original.items() if k!="goal" or not current.get("currentGoalId")}})
+ # Add a sample goal only where the learner has no current stage.
+ for i,r in enumerate(relations):
+  student=client(r["studentId"])
+  goals=req(student,"GET",f"/students/{r['studentId']}/goals")
+  if goals.get("current"):continue
+  profile=req(student,"GET","/me/profile")
+  measurements=pages(student,f"/students/{r['studentId']}/measurements")
+  weights=sorted([m for m in measurements if m["metric"]=="weight_kg"],key=lambda m:m["measuredAt"])
+  if not weights:continue
+  baseline=weights[0]
+  stage_start=baseline["measuredAt"][:10]
+  target=round(float(baseline["value"])-4,1)
+  req(student,"POST",f"/students/{r['studentId']}/goals",json={
+   "primaryGoal":profile["goal"].get("primaryGoal") or "力量与体能提升",
+   "startsOn":stage_start,"deadline":str(today+timedelta(days=45)),
+   "targetWeightKg":target,"otherGoals":"保持训练连续性，持续记录饮食","expectedCurrentId":None})
+  print(f"Added goal stage {i+1}",flush=True)
+
 finally:
  with Session(get_engine()) as db:
   db.execute(update(LoginSession).where(LoginSession.token_digest.in_(sessions)).values(revoked_at=datetime.now(UTC)));db.commit()
