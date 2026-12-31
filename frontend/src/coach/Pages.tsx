@@ -194,20 +194,15 @@ function Missing({ item }: { item: Student["training"] }) {
       title={item.missingFields.map((f) => f.label).join("、")}
       className="flex items-center gap-1.5 font-medium"
     >
-      <CircleDashed aria-hidden="true" size={14} />缺{" "}
-      {item.missingFields.length} 项
+      <CircleDashed aria-hidden="true" size={14} className="shrink-0"/>
+      <span className="line-clamp-2 text-xs leading-5">{item.missingFields.map(f=>f.label).join("、")||"待补充"}</span>
     </span>
   );
 }
 export function Dashboard() {
   const list = useRoster();
-  const [filter, setFilter] = useState<"all" | "training" | "nutrition">("all");
   const rows = list.isError ? undefined : list.data?.students;
-  const missing = rows?.filter((s) =>
-    filter === "all"
-      ? !s.training.ready || !s.nutrition.ready
-      : !s[filter].ready,
-  );
+  const missing = rows?.filter(s=>!s.training.ready||!s.nutrition.ready);
   const [page, setPage] = useState(0);
   const [reviewPage, setReviewPage] = useState(0);
   const review = Math.min(
@@ -269,23 +264,6 @@ export function Dashboard() {
                 {missing?.length}
               </span>
             </h2>
-            <div className="inline-flex rounded-lg bg-muted p-1">
-              {(["all", "training", "nutrition"] as const).map((v, i) => (
-                <Button
-                  key={v}
-                  variant="ghost"
-                  size="xs"
-                  aria-pressed={filter === v}
-                  className="text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
-                  onClick={() => {
-                    setFilter(v);
-                    setPage(0);
-                  }}
-                >
-                  {["全部", "训练", "营养"][i]}
-                </Button>
-              ))}
-            </div>
           </div>
           <ErrorNotice error={list.error} />
           {list.isPending ? (
