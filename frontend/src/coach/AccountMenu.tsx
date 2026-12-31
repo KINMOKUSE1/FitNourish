@@ -1,6 +1,3 @@
-import {useQuery} from "@tanstack/react-query";
-import {api} from "../api";
-import {checked} from "../requests";
 import {Avatar,AvatarFallback} from "../../preview/ui/avatar";
 import { useState, type ReactNode } from "react";
 import { ChevronsUpDown, UserRound, KeyRound } from "lucide-react";
@@ -33,8 +30,6 @@ export function AccountMenu({
   render: (me: Identity, view: AccountView) => ReactNode;
 }) {
   const [view, setView] = useState<AccountView>();
-  const profile=useQuery({queryKey:["coach-profile",me.id],queryFn:async()=>checked(await api.GET("/api/v1/me/coach-profile"))});
-  const name=profile.error?"教练":profile.data?.displayName||"教练";
   return (
     <>
       <DropdownMenu>
@@ -42,10 +37,13 @@ export function AccountMenu({
           <Button
             aria-label="账号菜单"
             variant="ghost"
-            className="account-trigger h-10 w-full justify-start gap-2 px-1.5"
+            className="account-trigger h-14 w-full justify-start gap-3 px-2.5"
           >
-            <Avatar className="account-avatar size-6 shrink-0"><AvatarFallback>{name.slice(0,1)}</AvatarFallback></Avatar>
-            <span className="account-caption min-w-0 flex-1 truncate text-left text-sm font-medium" title={name}>{name}</span>
+            <Avatar className="account-avatar size-4 shrink-0"><AvatarFallback>{me.email.slice(0,1).toUpperCase()}</AvatarFallback></Avatar>
+            <span className="account-caption min-w-0 flex-1 text-left">
+              <strong className="block text-sm font-medium">教练账号</strong>
+              <span className="block truncate text-xs opacity-70" title={me.email}>{me.email}</span>
+            </span>
             <ChevronsUpDown
               aria-hidden="true"
               className="account-caption size-4"
@@ -58,10 +56,7 @@ export function AccountMenu({
           sideOffset={8}
           className="account-menu w-72 rounded-2xl p-2.5"
         >
-          <DropdownMenuLabel className="flex items-center gap-3 px-2 py-3">
-           <Avatar className="size-8"><AvatarFallback>{name.slice(0,1)}</AvatarFallback></Avatar>
-           <span className="min-w-0"><span className="block truncate text-sm font-medium">{name}</span><span className="block truncate text-xs font-normal text-muted-foreground" title={me.email}>{me.email}</span></span>
-          </DropdownMenuLabel>
+          <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground" title={me.email}>{me.email}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => setView("profile")}>
             <UserRound aria-hidden="true" />

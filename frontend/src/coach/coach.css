@@ -1569,3 +1569,10 @@ body::-webkit-scrollbar,
  .coach-workspace .account-trigger>.account-caption:last-child{width:14px;height:14px;opacity:.6}
  .account-menu [role=menuitem]{border-radius:8px;padding:10px 8px}
 }
+
+@layer components{
+ .coach-workspace .account-area .account-trigger{border-radius:12px}
+ .coach-workspace .account-trigger .account-avatar{width:16px;height:16px}
+ .coach-workspace .account-trigger .account-avatar [data-slot=avatar-fallback]{font-size:9px}
+ .coach-workspace .account-trigger>.account-caption:last-child{width:16px;height:16px}
+}
