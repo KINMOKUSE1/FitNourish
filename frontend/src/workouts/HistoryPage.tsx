@@ -1,3 +1,7 @@
+import {Dumbbell,ArrowUpRight} from "lucide-react";
+import {Table,TableHeader,TableHead,TableBody,TableRow,TableCell} from "../../preview/ui/table";
+import {Select,SelectTrigger,SelectValue,SelectContent,SelectItem} from "../../preview/ui/select";
+import {Badge} from "../../preview/ui/badge";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams, useSearchParams } from "react-router";
 import type { Identity } from "../api";
@@ -22,6 +26,17 @@ export function WorkoutHistory() {
     for (const exercise of record.exercises)
       if (!choices.has(exercise.exerciseId))
         choices.set(exercise.exerciseId, exercise.name);
+  if(String(me.role)==="coach")return <section className="training-history">
+   <div className="history-heading"><h1>训练记录</h1><Select value={exerciseId||"all"} onValueChange={value=>{const next=new URLSearchParams(params);if(value==="all")next.delete("exerciseId");else next.set("exerciseId",value);setParams(next)}}>
+   <SelectTrigger className="w-56 bg-white" aria-label="筛选已记录的动作"><SelectValue placeholder="所有动作"/></SelectTrigger><SelectContent><SelectItem value="all">所有动作</SelectItem>{exerciseId&&!choices.has(exerciseId)&&<SelectItem value={exerciseId}>当前动作</SelectItem>}{Array.from(choices,([id,name])=><SelectItem value={id} key={id}>{name}</SelectItem>)}</SelectContent></Select></div>
+   <ErrorNotice error={query.error}/>
+   {query.isPending&&<p role="status">正在载入记录…</p>}
+   {!isAccessFailure(query.error)&&<Table><TableHeader><TableRow><TableHead>日期</TableHead><TableHead>训练</TableHead><TableHead>状态</TableHead><TableHead className="text-right">有效组</TableHead><TableHead className="text-right">容量 (kg)</TableHead><TableHead><span className="sr-only">查看</span></TableHead></TableRow></TableHeader><TableBody>
+   {records.map(r=><TableRow key={r.id}><TableCell className="text-muted-foreground tabular-nums">{r.performedOn}</TableCell><TableCell><Link className="font-medium hover:underline" to={"/coach/workouts/"+r.id}>{r.title}</Link></TableCell><TableCell><Badge variant="outline">{statuses[r.status]}</Badge></TableCell><TableCell className="text-right tabular-nums">{r.summary.savedSets}</TableCell><TableCell className="text-right tabular-nums">{r.summary.volumeKg.toLocaleString("zh-CN")}</TableCell><TableCell><Link aria-label={"查看"+r.title} to={"/coach/workouts/"+r.id}><ArrowUpRight size={16} aria-hidden="true"/></Link></TableCell></TableRow>)}
+   {!query.isPending&&!records.length&&<TableRow><TableCell colSpan={6}><div className="record-empty"><Dumbbell size={32} aria-hidden="true"/><h2>{exerciseId?"没有匹配的训练":"尚无训练记录"}</h2><Link to={"/coach/students/"+studentId+"/plans"+(relationshipId?"?relationshipId="+relationshipId:"")}>查看训练安排 ↗</Link></div></TableCell></TableRow>}
+   </TableBody></Table>}
+   {query.hasNextPage&&<Button disabled={query.isFetchingNextPage} onClick={()=>void query.fetchNextPage()}>载入更早训练</Button>}
+   </section>;
   return (
     <section className="card home">
       <h1>实际训练历史</h1>
