@@ -37,9 +37,9 @@ export function AccountMenu({
           <Button
             aria-label="账号菜单"
             variant="ghost"
-            className="account-trigger h-14 w-full justify-start gap-3 px-2.5"
+            className="account-trigger h-14 w-full justify-start gap-2.5 px-2"
           >
-            <Avatar className="account-avatar size-4 shrink-0"><AvatarFallback>{me.email.slice(0,1).toUpperCase()}</AvatarFallback></Avatar>
+            <Avatar className="account-avatar size-5 shrink-0"><AvatarFallback>{me.email.slice(0,1).toUpperCase()}</AvatarFallback></Avatar>
             <span className="account-caption min-w-0 flex-1 text-left">
               <strong className="block text-sm font-medium">教练账号</strong>
               <span className="block truncate text-xs opacity-70" title={me.email}>{me.email}</span>

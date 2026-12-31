@@ -1572,7 +1572,7 @@ body::-webkit-scrollbar,
 
 @layer components{
  .coach-workspace .account-area .account-trigger{border-radius:12px}
- .coach-workspace .account-trigger .account-avatar{width:16px;height:16px}
- .coach-workspace .account-trigger .account-avatar [data-slot=avatar-fallback]{font-size:9px}
- .coach-workspace .account-trigger>.account-caption:last-child{width:16px;height:16px}
+ .coach-workspace .account-trigger .account-avatar{width:20px;height:20px}
+ .coach-workspace .account-trigger .account-avatar [data-slot=avatar-fallback]{font-size:10px}
+ .coach-workspace .account-trigger>.account-caption:last-child{width:20px;height:20px}
 }
