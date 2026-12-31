@@ -1,3 +1,4 @@
+import {CoachMealHistory} from "../coach/MealHistory";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams, useSearchParams } from "react-router";
 import type { Identity } from "../api";
@@ -19,6 +20,7 @@ export function MealHistory() {
     me.role === "student"
       ? `/student/nutrition?day=${day}#meal-${id}`
       : `/coach/students/${studentId}/nutrition?day=${day}${relationshipId ? `&relationshipId=${relationshipId}` : ""}#meal-${id}`;
+  if(me.role==="coach")return <CoachMealHistory records={isAccessFailure(query.error)?[]:query.data?.pages.flatMap(p=>p.items)||[]} error={query.error} pending={query.isPending} more={!!query.hasNextPage} onMore={()=>{void query.fetchNextPage()}} path={path}/>;
   return (
     <section className="card home">
       <h1>实际饮食历史</h1>
