@@ -7,6 +7,8 @@ import {
 import { Link, useLoaderData, useLocation, useNavigate } from "react-router";
 import { api, type Identity, type ApiError } from "./api";
 import type { components } from "./api.generated";
+import { Plus, UserRoundMinus } from "lucide-react";
+import { Button as PrimaryButton } from "../preview/ui/button";
 import { Textarea } from "../preview/ui/textarea";
 import { Input, Button } from "./ui";
 import { OpenConversation } from "./messages/Entry";
@@ -335,36 +337,57 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
       ),
   });
   return (
-    <section className="card home">
-      <h1>
-        {me.role === "coach"
-          ? "指导关系"
-          : me.role === "admin"
-            ? "关系状态"
-            : "我的教练"}
-      </h1>
-      <Back />
+    <section
+      className={me.role === "coach" ? "relationship-page" : "card home"}
+    >
+      <div className="relationship-heading">
+        <h1>
+          {me.role === "coach"
+            ? "指导关系"
+            : me.role === "admin"
+              ? "关系状态"
+              : "我的教练"}
+        </h1>
+        {me.role === "coach" && (
+          <PrimaryButton asChild>
+            <Link to="/coach/invitations">
+              <Plus aria-hidden="true" />
+              邀请学员
+            </Link>
+          </PrimaryButton>
+        )}
+      </div>
+      {me.role !== "coach" && <Back />}
       {me.role === "student" && (
         <p>
           <Link to="/invite">输入邀请码加入指导</Link>
         </p>
       )}
-      {me.role === "coach" && <Link to="/coach/invitations">邀请学员</Link>}
+
       <Notice error={query.error} />
       <Notice error={action.error} />
       {query.isPending && <p role="status">正在加载…</p>}
       {query.data?.items.length === 0 && <p>暂无指导关系。</p>}
+      {me.role === "coach" && query.data?.items.length !== 0 && (
+        <div className="relation-head">
+          <span>学员</span>
+          <span>状态</span>
+          <span>指导开始</span>
+          <span>资料</span>
+          <span className="sr-only">操作</span>
+        </div>
+      )}
       {query.data?.items.map((r) => (
         <article
-          className={
-            me.role === "coach" ? "management-row relation" : "list-item"
-          }
+          className={me.role === "coach" ? "relation-row" : "list-item"}
           key={r.id}
         >
           {me.role === "coach" ? (
             <div>
               <RelationshipName r={r} />
-              <p title={r.id}>关系编号 · {r.id.slice(0, 8)}</p>
+              <span className="relation-id" title={r.id}>
+                {r.id.slice(0, 8)}
+              </span>
             </div>
           ) : (
             <h2>{r.coachDisplayName || "教练"}</h2>
@@ -393,15 +416,34 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
               <Link to={`/coach/relationships/${r.id}/note`}>我的私人备注</Link>
             </div>
           )}
-          <p>
-            状态：{r.endedAt ? "已结束" : "指导中"} · 开始：
-            {new Date(r.startedAt).toLocaleString()}
-          </p>
-          {r.endedAt && <p>结束：{new Date(r.endedAt).toLocaleString()}</p>}
+          {me.role === "coach" ? (
+            <>
+              <span className="relation-status">
+                <Badge variant={r.endedAt ? "secondary" : "outline"}>
+                  {r.endedAt ? "已结束" : "指导中"}
+                </Badge>
+              </span>
+              <time
+                className="relation-date"
+                dateTime={r.startedAt}
+                title={new Date(r.startedAt).toLocaleString()}
+              >
+                {new Date(r.startedAt).toLocaleDateString("zh-CN")}
+              </time>
+            </>
+          ) : (
+            <p>
+              状态：{r.endedAt ? "已结束" : "指导中"} · 开始：
+              {new Date(r.startedAt).toLocaleString()}
+            </p>
+          )}
+          {r.endedAt && me.role !== "coach" && (
+            <p>结束：{new Date(r.endedAt).toLocaleString()}</p>
+          )}
           {!r.endedAt &&
             me.role !== "admin" &&
             (ending === r.id ? (
-              <div role="group" aria-label="解除确认">
+              <div className="end-confirm" role="group" aria-label="解除确认">
                 <h3>确认解除指导关系？</h3>
                 <p>{impact}</p>
                 <p>对方会收到关系通知。</p>
@@ -436,10 +478,18 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
             ) : (
               <Button
                 variant="ghost"
-                className="text-destructive"
+                className={
+                  me.role === "coach" ? "relation-end" : "text-destructive"
+                }
+                aria-label="解除指导关系"
+                title="解除指导关系"
                 onClick={() => setEnding(r.id)}
               >
-                解除指导关系
+                {me.role === "coach" ? (
+                  <UserRoundMinus size={16} aria-hidden="true" />
+                ) : (
+                  "解除指导关系"
+                )}
               </Button>
             ))}
         </article>

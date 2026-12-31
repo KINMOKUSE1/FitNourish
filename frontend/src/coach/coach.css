@@ -1279,3 +1279,116 @@ body::-webkit-scrollbar,
     min-height: 140px;
   }
 }
+
+@layer components {
+  .relationship-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+  .relation-head,
+  .relation-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.4fr) 100px 140px minmax(
+        200px,
+        1fr
+      ) 36px;
+    gap: 20px;
+    align-items: center;
+  }
+  .relation-head {
+    padding: 0 16px 12px;
+    color: #6c6b63;
+    font-size: 12px;
+    border-bottom: 1px solid #d9d8d2;
+  }
+  .relation-row {
+    padding: 20px 16px;
+    border-bottom: 1px solid #e4e3dd;
+    min-height: 88px;
+  }
+  .relation-row:hover {
+    background: #f0efea;
+  }
+  .relation-row > div:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .relation-row h2 {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .relation-id {
+    display: block;
+    font-size: 11px;
+    color: #77766d;
+    margin-top: 4px;
+  }
+  .relation-row > .relation-status {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .relation-row > .relation-date {
+    grid-column: 3;
+    grid-row: 1;
+    font-size: 13px;
+    color: #6c6b63;
+  }
+  .relation-row > .actions {
+    grid-column: 4;
+    grid-row: 1;
+    display: flex;
+    gap: 20px;
+    font-size: 13px;
+  }
+  .relation-row > .actions a {
+    color: #55554f;
+    text-underline-offset: 4px;
+  }
+  .relation-row > .actions a:hover {
+    color: #242422;
+    text-decoration: underline;
+  }
+  .relation-row > .relation-end {
+    grid-column: 5;
+    grid-row: 1;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    color: #77766d;
+  }
+  .relation-row > .relation-end:hover {
+    background: #f7e8e2;
+    color: #a3331a;
+  }
+  .relation-row > .end-confirm {
+    grid-column: 1/-1;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #dedbd3;
+    border-radius: 8px;
+  }
+  .end-confirm h3 {
+    font-weight: 600;
+  }
+  .end-confirm p {
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 8px 0;
+    max-width: 65ch;
+  }
+  .relationship-page > button {
+    margin-top: 24px;
+  }
+  @media (max-width: 1100px) {
+    .relation-head,
+    .relation-row {
+      grid-template-columns: minmax(130px, 1fr) 80px 110px minmax(
+          150px,
+          1fr
+        ) 32px;
+      gap: 12px;
+    }
+  }
+}

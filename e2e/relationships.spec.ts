@@ -70,29 +70,29 @@ test("教练与独立学员会话完成邀请注册、显式接受、撤销与�
     await student.getByRole("button", { name: "确认接受邀请" }).click();
     await expect(student.getByRole("status")).toHaveText("已加入指导关系。");
     await student.getByRole("link", { name: "查看我的教练" }).click();
-    await expect(student.getByText(/状态：指导中/)).toBeVisible();
+    await expect(student.getByText(/^(?:状态：)?指导中/)).toBeVisible();
     await student.screenshot({
       path: info.outputPath("student-relationships-390.png"),
       fullPage: true,
     });
     await page.reload();
-    await expect(page.getByText(/状态：指导中/)).toBeVisible();
+    await expect(page.getByText(/^(?:状态：)?指导中/)).toBeVisible();
     await page.screenshot({
       path: info.outputPath("coach-relationships-1440.png"),
       fullPage: true,
     });
     await student.getByRole("button", { name: "解除指导关系" }).click();
     await student.getByRole("button", { name: "取消解除" }).click();
-    await expect(student.getByText(/状态：指导中/)).toBeVisible();
+    await expect(student.getByText(/^(?:状态：)?指导中/)).toBeVisible();
     await page.getByRole("button", { name: "解除指导关系" }).click();
     await page.getByRole("button", { name: "确认解除" }).click();
-    await expect(page.getByText(/状态：已结束/)).toBeVisible();
+    await expect(page.getByText(/^(?:状态：已结束|已结束$)/)).toBeVisible();
     await student.goto("/student/notifications");
     await expect(
       student.getByRole("heading", { name: "指导关系已结束" }),
     ).toBeVisible();
     await student.goto("/student/relationships");
-    await expect(student.getByText(/状态：已结束/)).toBeVisible();
+    await expect(student.getByText(/^(?:状态：已结束|已结束$)/)).toBeVisible();
     const revoked = await invite(page);
     await page.getByRole("button", { name: "撤销邀请" }).click();
     await expect(page.getByText(/已撤销/)).toBeVisible();
@@ -109,7 +109,7 @@ test("教练与独立学员会话完成邀请注册、显式接受、撤销与�
     await student.getByRole("link", { name: "查看我的教练" }).click();
     await student.getByRole("button", { name: "解除指导关系" }).click();
     await student.getByRole("button", { name: "确认解除" }).click();
-    await expect(student.getByText(/状态：已结束/)).toHaveCount(2);
+    await expect(student.getByText(/^(?:状态：已结束|已结束$)/)).toHaveCount(2);
     expect(
       await student.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -147,17 +147,17 @@ test("已有教练学员取消更换不变，确认后仅有新现任教练", as
     await expect(student.getByText(/现任教练：原教练/)).toBeVisible();
     await expect(student.getByText(/照片[须需]逐张授权/)).toBeVisible();
     await student.getByRole("link", { name: "取消", exact: true }).click();
-    await expect(student.getByText(/状态：指导中/)).toHaveCount(1);
+    await expect(student.getByText(/^(?:状态：)?指导中/)).toHaveCount(1);
     await student.goto(replacement);
     await student.getByRole("button", { name: "确认接受邀请" }).click();
     await student.getByRole("link", { name: "查看我的教练" }).click();
-    await expect(student.getByText(/状态：指导中/)).toHaveCount(1);
-    await expect(student.getByText(/状态：已结束/)).toHaveCount(1);
+    await expect(student.getByText(/^(?:状态：)?指导中/)).toHaveCount(1);
+    await expect(student.getByText(/^(?:状态：已结束|已结束$)/)).toHaveCount(1);
     await expect(
       student.getByRole("heading", { name: "新教练" }),
     ).toBeVisible();
     await page.goto("/coach/relationships");
-    await expect(page.getByText(/状态：已结束/)).toBeVisible();
+    await expect(page.getByText(/^(?:状态：已结束|已结束$)/)).toBeVisible();
     await student.goto("/student/notifications");
     const unread = student.getByRole("button", { name: "标为已读" });
     await expect(unread).toHaveCount(3);
