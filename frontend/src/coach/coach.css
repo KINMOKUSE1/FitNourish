@@ -1870,3 +1870,21 @@ body::-webkit-scrollbar,
  .diary-trend{margin-top:32px;border-top:1px solid #e4e0d7;padding-top:24px}
  .diary-trend h2{font-size:14px;margin-bottom:12px}
 }
+
+@layer components{
+ .student-identity{border-radius:18px;border-color:#e8e3d9;padding:24px}
+ .identity-portrait{min-height:0;margin-bottom:16px}
+ .identity-portrait .avatar-placeholder{width:72px;height:72px;display:grid;place-items:center;background:#eeebe3;border:1px solid #e2dcd0;border-radius:50%;color:#a39a88}
+ .student-identity>h2{font-size:19px}
+ .student-detail-grid{align-items:start;gap:20px}
+ .student-detail-column{display:flex;flex-direction:column;gap:20px;min-width:0}
+ .student-detail-block{border-radius:18px;border-color:#e8e3d9;padding:24px}
+ .student-detail-block>h2{margin-bottom:20px}
+ .student-detail-block dl{gap:14px}
+ .student-detail-block dl>div{grid-template-columns:minmax(90px,.8fr) minmax(0,1.2fr);gap:12px}
+ .student-detail-block dd{font-variant-numeric:tabular-nums}
+ .student-health dl{grid-template-columns:1fr}
+ .profile-optional{margin-top:16px;padding-top:12px}
+ .identity-stats{border-radius:12px}
+ @media(max-width:1150px){.student-detail-block dl>div{grid-template-columns:1fr;gap:4px}}
+}
