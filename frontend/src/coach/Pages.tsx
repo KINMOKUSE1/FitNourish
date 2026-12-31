@@ -1,4 +1,5 @@
-import { useState } from "react";
+import {NoteSheet} from "./NoteSheet";
+import { useMemo,useState } from "react";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams, useSearchParams } from "react-router";
 import {
@@ -33,7 +34,6 @@ import { businessToday, type Version } from "../plans/types";
 import { formatted } from "../plans/nutrition-types";
 import { PreparationStatus } from "../profiles/Readiness";
 import { statuses } from "../workouts/status";
-const columns = makeColumns(true, (s) => <ExecutionMenu student={s} />);
 function StudentFace({ name }: { name: string }) {
   return (
     <Avatar className="size-8">
@@ -45,6 +45,8 @@ function StudentFace({ name }: { name: string }) {
 }
 export function Students() {
   const list = useRoster();
+  const [note,setNote]=useState<string|null>(null);
+  const columns=useMemo(()=>makeColumns(true,s=><ExecutionMenu student={s}/>,s=>setNote(s.id)),[]);
   return (
     <section className="space-y-6">
       <div>
@@ -74,6 +76,7 @@ export function Students() {
           />
         </div>
       )}
+      <NoteSheet relationshipId={note} close={()=>setNote(null)}/>
     </section>
   );
 }

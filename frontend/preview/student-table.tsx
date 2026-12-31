@@ -26,7 +26,7 @@ const helper = createColumnHelper<TasksTableFeatures, Student>();
 const studentURL = (s: Student, path: string) =>
   `/coach/students/${s.studentId}/${path}?relationshipId=${s.id}`;
 
-function Actions({ student: s }: { student: Student }) {
+function Actions({ student: s,onNote }: { student: Student,onNote?:(s:Student)=>void }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -50,9 +50,7 @@ function Actions({ student: s }: { student: Student }) {
           <a href={studentURL(s, "progress")}>查看进度</a>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <a href={`/coach/relationships/${s.id}/note`}>私人备注</a>
-        </DropdownMenuItem>
+        {onNote?<DropdownMenuItem onSelect={()=>onNote(s)}>私人备注</DropdownMenuItem>:<DropdownMenuItem asChild><a href={`/coach/relationships/${s.id}/note`}>私人备注</a></DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -97,6 +95,7 @@ function preparation(
 export const makeColumns = (
   app = false,
   summary?: (s: Student) => React.ReactNode,
+  onNote?:(s:Student)=>void,
 ) =>
   helper.columns([
     helper.display({
@@ -188,7 +187,7 @@ export const makeColumns = (
       : []),
     helper.display({
       id: "actions",
-      cell: ({ row }) => <Actions student={row.original} />,
+      cell: ({ row }) => <Actions student={row.original} onNote={onNote}/>,
     }),
   ]);
 
