@@ -1629,3 +1629,12 @@ body::-webkit-scrollbar,
  .stage-workspace form{display:grid;gap:16px;max-width:720px}
  .stage-workspace textarea{border:1px solid var(--border);border-radius:6px;background:white;min-height:100px;padding:12px}
 }
+
+@layer components{
+ .week-grid-empty .week-entries{display:none}
+ .week-empty-state{display:flex;align-items:center;justify-content:center;gap:20px;padding:36px 24px;border-bottom:1px solid #deddd7;background:#faf9f6}
+ .week-empty-state>svg{color:#99968a}
+ .week-empty-state strong{font-size:14px;font-weight:500}
+ .week-empty-state p{font-size:12px;color:#77766e;margin-top:6px}
+ .plan-list-empty{display:flex;align-items:center;gap:12px;padding:24px 0;color:#8a877b;font-size:13px}
+}

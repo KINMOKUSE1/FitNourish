@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import {
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Dumbbell,
@@ -32,12 +33,14 @@ import { CalendarEntry } from "../workouts/CalendarEntry";
 type Data = components["schemas"]["CalendarView"];
 type Entry = Data["items"][number];
 export function PlanWeek({
+  onCreate,
   data,
   from,
   setFrom,
   studentId,
   relationshipId,
 }: {
+  onCreate?:()=>void;
   data?: Data;
   from: string;
   setFrom: (d: string) => void;
@@ -90,7 +93,7 @@ export function PlanWeek({
         </div>
       </div>
       <div className="week-scroll">
-        <div className="week-grid">
+        <div className={"week-grid "+(data&&!data.items.length?"week-grid-empty":"")}>
           {days.map((date) => {
             const entries = data?.items.filter((d) => d.day === date) || [];
             return (
@@ -198,6 +201,7 @@ export function PlanWeek({
           })}
         </div>
       </div>
+      {data&&!data.items.length&&<div className="week-empty-state"><CalendarDays size={28} aria-hidden="true"/><div><strong>本周暂无安排</strong><p>从训练或营养计划开始编排</p></div>{onCreate&&<Button size="sm" variant="outline" onClick={onCreate}>新建计划</Button>}</div>}
       <div className="week-legend">
         <span>
           <Dumbbell aria-hidden="true" size={14} />

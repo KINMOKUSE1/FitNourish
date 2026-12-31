@@ -56,9 +56,11 @@ export function StudentCalendarPage() {
   );
 }
 export function Calendar({
+  onCreate,
   studentId,
   relationshipId,
 }: {
+  onCreate?:()=>void;
   studentId: string;
   relationshipId?: string;
 }) {
@@ -83,7 +85,7 @@ export function Calendar({
           <Button onClick={() => void query.refetch()}>重试载入日历</Button>
         )}
         {query.isPending && <p role="status">正在载入安排…</p>}
-        <PlanWeek
+        <PlanWeek onCreate={onCreate}
           key={from}
           data={isAccessFailure(query.error) ? undefined : query.data}
           from={from}

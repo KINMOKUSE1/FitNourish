@@ -5,7 +5,7 @@ import {
   SelectContent,
   SelectItem,
 } from "../../preview/ui/select";
-import { Plus } from "lucide-react";
+import { Plus,Files } from "lucide-react";
 import { Button as Action } from "../../preview/ui/button";
 import {
   Dialog,
@@ -67,6 +67,7 @@ function CoachPlans({
   const me = useLoaderData<Identity>();
   const navigate = useNavigate();
   const key = useRequestKey();
+  const [creating,setCreating]=useState(false);
   const [kind, setKind] = useState<"training" | "nutrition">("training");
   const [error, setError] = useState<unknown>();
   const query = useInfiniteQuery({
@@ -99,7 +100,7 @@ function CoachPlans({
       <ErrorNotice error={error ?? query.error ?? profile.error} />
       {!hidden && query.data && (
         <>
-          <Dialog>
+          <Dialog open={creating} onOpenChange={setCreating}>
             <div className="plan-title">
               <div>
                 <p className="plan-eyebrow">TRAINING & NUTRITION</p>
@@ -204,7 +205,7 @@ function CoachPlans({
               </form>
             </DialogContent>
           </Dialog>
-          <Calendar
+          <Calendar onCreate={()=>setCreating(true)}
             studentId={studentId}
             relationshipId={query.data.pages[0].relationshipId}
           />
@@ -212,7 +213,7 @@ function CoachPlans({
             <section className="panel">
               <h2>草稿与交付来源</h2>
               {query.data.pages.every((p) => p.items.length === 0) && (
-                <p>暂无草稿。</p>
+                <div className="plan-list-empty"><Files size={20} aria-hidden="true"/><span>尚无草稿</span></div>
               )}
               {query.data.pages
                 .flatMap((p) => p.items)
