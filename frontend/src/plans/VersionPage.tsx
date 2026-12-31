@@ -1,3 +1,4 @@
+import {CoachPlanVersion} from "../coach/PlanVersion";
 import { versionQuery } from "../private-queries";
 import { NutritionDayDetails } from "./NutritionDetails";
 import { useQuery } from "@tanstack/react-query";
@@ -17,6 +18,7 @@ export function VersionPage() {
     refetchOnMount: false,
   });
   useRefreshOnFocus(query.refetch);
+  if(me.role==="coach"&&query.data&&!actionError&&!query.error)return <CoachPlanVersion key={versionId} version={query.data} reload={query.refetch} denied={setActionError}/>;
   return (
     <section className="card home">
       <h1>已交付计划版本</h1>

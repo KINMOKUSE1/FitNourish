@@ -24,7 +24,7 @@ import {
 import { Button } from "../../preview/ui/button";
 import { AccountMenu, type AccountView } from "./AccountMenu";
 import { Modern } from "../ui";
-import { profileQuery } from "../private-queries";
+import { profileQuery,versionQuery,draftQuery } from "../private-queries";
 import type { Identity } from "../api";
 import { SwitchStudent } from "./Students";
 import { businessToday } from "../plans/types";
@@ -100,13 +100,14 @@ function Brand() {
 function StudentNav({
   me,
   id,
-  section,
+  section,relationshipId,
 }: {
+  relationshipId?:string;
   me: Identity;
   id: string;
   section: string;
 }) {
-  const rel =
+  const rel = relationshipId||
     new URLSearchParams(useLocation().search).get("relationshipId") ||
     undefined;
   const q = useQuery({
@@ -150,6 +151,11 @@ function StudentNav({
     </div>
   );
 }
+function PlanContext({me,kind,id}:{me:Identity,kind:"drafts"|"plan-versions",id:string}){
+ const q=useQuery(kind==="drafts"?draftQuery(me.id,id):versionQuery(me.id,id));
+ if(q.error||!q.data)return null;
+ return <StudentNav me={me} id={q.data.studentId} relationshipId={q.data.relationshipId} section="plans"/>;
+}
 export function Workspace({
   logout,
   accountForms,
@@ -172,6 +178,7 @@ export function Workspace({
         <Modern.Provider value>
           <main className="desk auth grid min-h-screen content-center justify-items-center gap-6 px-4 py-10 text-sm">
             <Brand />
+            {me&&(area==="plan-versions"||area==="drafts")&&<PlanContext me={me} kind={area} id={section}/>}
             <Outlet />
           </main>
         </Modern.Provider>
@@ -194,7 +201,7 @@ export function Workspace({
   const area = current.split("/")[0];
   const section = current.split("/").at(-1) ?? "";
   const active =
-    area === "conversations" ? "messages" : area === "library" ? current : area;
+    area === "conversations" ? "messages" : ["plan-versions","drafts","workouts"].includes(area)?"students":area === "library" ? current : area;
   const label = groups
     .flatMap(([, items]) => [...items])
     .find(([path]) => path === active)?.[1];
@@ -326,6 +333,7 @@ export function Workspace({
                 section={section}
               />
             )}
+            {me&&(area==="plan-versions"||area==="drafts")&&<PlanContext me={me} kind={area} id={section}/>}
             <Outlet />
           </main>
         </div>
