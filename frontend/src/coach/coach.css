@@ -1802,3 +1802,14 @@ body::-webkit-scrollbar,
  .body-goal-history time,.body-goal-history article>span{font-size:11px;color:#888579}
  @media(max-width:1150px){.body-composition{grid-template-columns:minmax(0,1fr) 250px}}
 }
+
+@layer components{
+ .progress-panel{border-radius:18px;padding:24px 28px 20px;border-color:#e8e4db}
+ .progress-grid{gap:24px}
+ .progress-metric{margin-top:20px;gap:12px;flex-wrap:wrap}
+ .progress-metric strong{font-size:34px}
+ .progress-context{gap:12px;font-size:11px;min-height:20px}
+ .progress-chart-label{margin-top:24px;margin-bottom:12px}
+ .today-strip{padding:16px 0;margin-top:12px}
+ .coach-progress table th{color:#8d887d}
+}
