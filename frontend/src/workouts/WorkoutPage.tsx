@@ -1,3 +1,4 @@
+import {CoachWorkoutDetail} from "../coach/WorkoutDetail";
 import { useEffect, useId, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams, useNavigate } from "react-router";
@@ -48,6 +49,7 @@ export function WorkoutPage() {
       cache.invalidateQueries({ queryKey: ["workouts", me.id] }),
     ]);
   };
+  if(me.role==="coach")return query.error||error?<ErrorNotice error={query.error??error}/>:query.data?<CoachWorkoutDetail record={query.data}/>:<p role="status">正在载入训练…</p>;
   return (
     <section className="card home">
       <h1>训练执行记录</h1>

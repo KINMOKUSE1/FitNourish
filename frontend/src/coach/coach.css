@@ -1705,3 +1705,22 @@ body::-webkit-scrollbar,
  .feedback-sheet>.chat-thread{flex:1;min-height:0}
  .feedback-sheet .chat-thread>h2{font-size:14px}
 }
+
+@layer components {
+ .workout-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:24px}
+ .workout-stats{display:flex;gap:48px;border-block:1px solid #deddd7;padding:24px 0;margin:28px 0 32px}
+ .workout-stats>div{display:grid;grid-template-columns:18px 1fr;gap:8px 12px;align-items:center}
+ .workout-stats>div>svg{color:#8a877b}
+ .workout-stats>div>span{font-size:12px;color:#77766d}
+ .workout-stats strong{grid-column:2;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+ .workout-stats small{font-size:12px;font-weight:400;color:#77766d;margin-left:8px}
+ .workout-exercises{display:grid;gap:28px;max-width:1120px}
+ .workout-exercise{border:1px solid #deddd7;border-radius:8px;background:white;overflow:hidden}
+ .workout-exercise>header{display:flex;align-items:center;gap:12px;padding:20px 24px;border-bottom:1px solid #eeece5}
+ .workout-exercise h2{font-size:15px;font-weight:600}
+ .exercise-order{font-size:12px;font-variant-numeric:tabular-nums;color:#99968a}
+ .workout-exercise table :is(th,td){padding:12px 24px;font-size:13px}
+ .workout-exercise table th{font-size:12px;font-weight:400}
+ .workout-note{margin-top:28px;max-width:70ch}
+ .workout-note p{font-size:14px;line-height:1.7;margin-top:8px}
+}
