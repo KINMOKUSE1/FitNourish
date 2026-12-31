@@ -48,17 +48,13 @@ export function Students() {
   const [note,setNote]=useState<string|null>(null);
   const columns=useMemo(()=>makeColumns(true,s=><ExecutionMenu student={s}/>,s=>setNote(s.id)),[]);
   return (
-    <section className="space-y-6">
-      <div>
+    <section className="roster-page">
+      <header className="roster-heading">
         <h1>学员名单</h1>
-        <p className="mt-1.5 text-muted-foreground">
-          {list.data && !list.error
-            ? "正在指导 " +
-              list.data.students.length +
-              " 名学员，可按训练和营养资料筛选。"
-            : "查看当前指导中的学员"}
-        </p>
-      </div>
+        {list.data && !list.error && (
+          <span className="roster-count">{list.data.students.length} 人</span>
+        )}
+      </header>
       <ErrorNotice error={list.error} />
       {list.isPending ? (
         <p role="status">正在核对指导关系和档案…</p>

@@ -2031,9 +2031,19 @@ body::-webkit-scrollbar,
 }
 
 @layer components{
- .client-management-tabs{display:flex;gap:24px;align-items:center;border-bottom:1px solid #e8e1d6;margin-bottom:24px;font-size:12px;color:#9a8d76}
- .client-management-tabs>a{padding:0 0 12px;border-bottom:2px solid transparent}
- .client-management-tabs>a[aria-current=page]{color:#3f382d;border-bottom-color:#bb3d21;font-weight:500}
+ .management-subnav{display:grid;gap:2px;margin:5px 0 10px 18px;padding-left:12px;border-left:1px solid #454540}
+ .management-subnav>a{display:flex;align-items:center;gap:9px;min-height:32px;padding:6px 10px;border-radius:5px;color:#b4b1a7;font-size:12px}
+ .management-subnav>a:hover{background:#30302c;color:#fff}
+ .management-subnav>a[aria-current=page]{background:#343430;color:#fff}
+ .management-subnav>a>svg{display:none}
+ .coach-workspace.compact .management-subnav{margin:4px 0 10px;padding:0;border:0}
+ .coach-workspace.compact .management-subnav>a{justify-content:center;padding:8px}
+ .coach-workspace.compact .management-subnav>a>svg{display:block}
+ .coach-workspace.compact .management-subnav>a>span{display:none}
+ .coach-workspace main[data-page=students]{padding-top:20px}
+ .roster-page{display:grid;gap:16px}
+ .roster-heading{display:flex;align-items:center;gap:12px}
+ .roster-count{font-size:12px;line-height:24px;padding:0 8px;border-radius:6px;background:#eeece6;color:#7e796d;font-variant-numeric:tabular-nums}
  .coach-workspace main[data-page=messages],.coach-workspace main[data-page=conversations]{padding:0;max-width:none}
  .coach-messages{height:calc(100dvh - 56px);display:flex;flex-direction:column}
  .message-page-heading{height:64px;flex-shrink:0;padding:0 24px;margin:0;border-bottom:1px solid #e8e1d6}

@@ -14,6 +14,8 @@ import {
   Ruler,
   Camera,
   UserRound,
+  UserRoundPlus,
+  Link2,
   Bell,
   CalendarDays,
   ChevronRight,
@@ -49,6 +51,11 @@ const groups = [
       ["library/foods", "食物库", Utensils],
     ],
   ],
+] as const;
+const managementSections = [
+  ["students", "学员名单", UsersRound],
+  ["invitations", "邀请", UserRoundPlus],
+  ["relationships", "指导关系", Link2],
 ] as const;
 const tabs = [
   ["overview", "概览",LayoutDashboard],
@@ -124,11 +131,7 @@ function StudentNav({
         me={me}
         id={id}
         section={section}
-        name={
-          section === "profile"
-            ? undefined
-            : profile?.basic.displayName || (profile ? "未填姓名" : "学员")
-        }
+        name={profile?.basic.displayName || (profile ? "未填姓名" : "学员")}
       />
       </div>
       <nav aria-label="学员导航" className="student-context-menu">
@@ -251,6 +254,7 @@ export function Workspace({
                   {group}
                 </p>
                 {items.map(([path, text, Icon]) => (
+                  <div key={path}>
                   <Link
                     title={text}
                     key={path}
@@ -262,6 +266,16 @@ export function Workspace({
                     <Icon aria-hidden="true" />
                     <span>{text}</span>
                   </Link>
+                  {path === "students" && active === "students" && (
+                    <nav className="management-subnav" aria-label="学员管理分区">
+                      {managementSections.map(([destination, title, SectionIcon]) => (
+                        <Link key={destination} to={"/coach/" + destination} title={title} aria-label={title} aria-current={area === destination ? "page" : undefined}>
+                          <SectionIcon size={15} aria-hidden="true" /><span>{title}</span>
+                        </Link>
+                      ))}
+                    </nav>
+                  )}
+                  </div>
                 ))}
               </div>
             ))}
@@ -338,7 +352,6 @@ export function Workspace({
             className="mx-auto w-full max-w-[1520px] p-5 lg:p-8 2xl:p-10"
             data-page={match?.params.studentId ? section : area}
           >
-            {["students","invitations","relationships"].includes(area)&&!match?.params.studentId&&!match?.params.relationshipId&&<nav className="client-management-tabs" aria-label="学员管理分区">{[["students","学员名单"],["invitations","邀请"],["relationships","指导关系"]].map(([path,title])=><Link key={path} aria-current={area===path?"page":undefined} to={"/coach/"+path}>{title}</Link>)}</nav>}
             <Outlet />
           </main>
         </div>
