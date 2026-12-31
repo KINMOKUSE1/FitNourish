@@ -1081,19 +1081,19 @@
     background: #393935;
   }
   .coach-workspace .workspace-bar {
-    background: #242422;
-    color: #f5f4f0;
-    border-color: #393935;
+    background: #f7f6f3;
+    color: #3d3a33;
+    border-color: #e5e1d8;
   }
   .coach-workspace .workspace-bar .text-muted-foreground {
-    color: #b4b3ad;
+    color: #918b7e;
   }
   .coach-workspace .workspace-bar [data-slot="button"]:hover {
-    background: #393935;
-    color: white;
+    background: #eae7df;
+    color: #3d3a33;
   }
   .coach-workspace .workspace-bar a:hover {
-    color: white;
+    color: #bb3d21;
   }
   .coach-workspace.compact .rail > a:first-child {
     padding-inline: 10px;

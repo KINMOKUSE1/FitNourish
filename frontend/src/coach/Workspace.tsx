@@ -271,7 +271,7 @@ export function Workspace({
             <span className="h-4 border-l" />
             <Link
               to="/coach"
-              className="text-muted-foreground hover:text-white"
+              className="text-muted-foreground hover:text-foreground"
             >
               教练端
             </Link>
