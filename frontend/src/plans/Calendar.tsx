@@ -279,7 +279,7 @@ export function VersionList({
                 </span>
               )}
               <Link to={`/${me.role}/plan-versions/${v.id}`}>
-                {v.name} · {v.start}—{v.end}
+                {v.name}<span className="plan-version-dates">{v.start} — {v.end}</span>
               </Link>
             </p>
           ))}

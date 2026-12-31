@@ -1888,3 +1888,39 @@ body::-webkit-scrollbar,
  .identity-stats{border-radius:12px}
  @media(max-width:1150px){.student-detail-block dl>div{grid-template-columns:1fr;gap:4px}}
 }
+
+@layer components{
+ .desk .coach-plans>.coach-week{background:transparent}
+ .plan-week{background:white;border:1px solid #e8e3d9;border-radius:20px;padding:20px 24px 16px;overflow:hidden}
+ .week-heading{margin-bottom:16px}
+ .week-heading>div:first-child{gap:12px}
+ .week-heading h2{font-size:14px}
+ .week-range{font-size:11px}
+ .week-date{border-color:#e5dfd4;border-radius:9px;font-size:11px;margin-left:8px}
+ .week-grid{border-top:1px solid #efebe3;border-bottom:0;gap:8px}
+ .week-column{border-right:0}
+ .week-column>header{border-bottom:1px solid #efebe3;padding:14px 8px;flex-direction:row;align-items:center;justify-content:space-between;gap:6px}
+ .week-column>header>span{font-size:11px}
+ .week-column>header>strong{font-size:18px;width:28px;line-height:28px;margin:0}
+ .week-column .is-today{background:#3d3b34}
+ .week-entries{min-height:180px;padding:8px 0}
+ .week-event{border-radius:10px;padding:10px 8px;gap:7px}
+ .week-event+ .week-event{margin-top:8px}
+ .week-event>svg{width:13px;height:13px}
+ .week-event strong{font-size:12px;line-height:1.5}
+ .week-event small{font-size:10px}
+ .week-event .event-status{font-size:10px;color:#8f887b}
+ .week-legend{padding-top:12px;border-top:1px solid #efebe3;font-size:10px;margin-top:0}
+ .desk .coach-plans .split{gap:20px;align-items:start}
+ .desk .coach-plans .split>.panel{padding:20px 24px;border:1px solid #e8e3d9;border-radius:18px;background:white;min-width:0}
+ .desk .coach-plans .split h2{font-size:14px;font-weight:600;margin-bottom:12px}
+ .desk .coach-plans .draft-row{padding:14px 0}
+ .desk .coach-plans .draft-row>a{display:grid;justify-content:start;gap:6px;font-size:13px}
+ .draft-meta{font-size:10px}
+ .desk .coach-plans .version-row{display:flex;align-items:center;gap:14px;justify-content:start;padding:14px 0;border-bottom:1px solid #eeebe3;margin:0}
+ .desk .coach-plans .version-row:last-child,.desk .coach-plans .draft-row:last-child{border-bottom:0}
+ .desk .coach-plans .version-row>span{font-size:10px;background:#f2efe8;white-space:nowrap}
+ .desk .coach-plans .version-row>a{font-size:13px;display:grid;gap:6px;min-width:0}
+ .plan-version-dates{font-size:10px;font-weight:400;color:#91887a}
+ .plan-list-empty{padding:20px 0;font-size:12px}
+}

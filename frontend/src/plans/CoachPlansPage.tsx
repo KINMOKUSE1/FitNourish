@@ -211,12 +211,12 @@ function CoachPlans({
           />
           <div className="split">
             <section className="panel">
-              <h2>草稿与交付来源</h2>
-              {query.data.pages.every((p) => p.items.length === 0) && (
+              <h2>计划草稿</h2>
+              {query.data.pages.every((p) => p.items.every(draft=>!!draft.publishedVersionId)) && (
                 <div className="plan-list-empty"><Files size={20} aria-hidden="true"/><span>尚无草稿</span></div>
               )}
               {query.data.pages
-                .flatMap((p) => p.items)
+                .flatMap((p) => p.items).filter(draft=>!draft.publishedVersionId)
                 .map((draft) => (
                   <div className="draft-row" key={draft.id}>
                     <span className="rounded-md bg-muted px-2 py-1 text-xs">
