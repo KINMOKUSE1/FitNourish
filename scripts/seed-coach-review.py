@@ -163,6 +163,13 @@ try:
   finally:
    current=req(student,"GET","/me/profile")
    req(student,"PATCH","/me/profile",json={"revision":current["revision"],**{k:v for k,v in original.items() if k!="goal" or not current.get("currentGoalId")}})
+
+ # Seed reusable templates only when this coach has none.
+ templates=pages(coach,"/workout-templates")
+ if not templates:
+  for title,indices in [("下肢基础 · 45分钟",[0,3,2]),("上肢推拉 · 50分钟",[1,2,4]),("全身入门 · 40分钟",[0,1,2,4])]:
+   req(coach,"POST","/workout-templates",json={"name":title,"content":{"exercises":[{"exerciseVersionId":saved["exercises"][k]["versionId"],"sets":[{"kg":12.0,"reps":10,"restSeconds":75} for _ in range(3)]} for k in indices]}})
+  print("Added 3 reusable workout templates",flush=True)
  # Add a sample goal only where the learner has no current stage.
  for i,r in enumerate(relations):
   student=client(r["studentId"])
