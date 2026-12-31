@@ -11,20 +11,18 @@ import {
   Bell,
   CalendarDays,
   ChevronRight,
-  CircleUserRound,
   Dumbbell,
   Files,
   LayoutDashboard,
   Link2,
   MessageSquareText,
   PanelLeft,
-  Settings2,
   UserRoundPlus,
   UsersRound,
   Utensils,
 } from "lucide-react";
 import { Button } from "../../preview/ui/button";
-import { Avatar, AvatarFallback } from "../../preview/ui/avatar";
+import { AccountMenu, type AccountView } from "./AccountMenu";
 import { Modern } from "../ui";
 import { profileQuery } from "../private-queries";
 import type { Identity } from "../api";
@@ -152,7 +150,13 @@ function StudentNav({
     </div>
   );
 }
-export function Workspace({ logout }: { logout: ReactNode }) {
+export function Workspace({
+  logout,
+  accountForms,
+}: {
+  logout: ReactNode;
+  accountForms: (me: Identity, view: AccountView) => ReactNode;
+}) {
   const { pathname, hash } = useLocation();
   const match = useMatches().at(-1);
   const me = match?.data as Identity | undefined;
@@ -242,46 +246,14 @@ export function Workspace({ logout }: { logout: ReactNode }) {
               </div>
             ))}
           </nav>
-          <div className="space-y-1 p-3">
-            <Link
-              title="教练公开资料"
-              aria-label="教练公开资料"
-              className="rail-link"
-              aria-current={area === "profile" ? "page" : undefined}
-              to="/coach/profile"
-            >
-              <CircleUserRound aria-hidden="true" />
-              <span>教练公开资料</span>
-            </Link>
-            <Link
-              title="修改密码"
-              aria-label="修改密码"
-              className="rail-link"
-              to="/password"
-            >
-              <Settings2 aria-hidden="true" />
-              <span>修改密码</span>
-            </Link>
+          <div className="account-area border-t p-2">
             {me && (
-              <div className="rail-account mt-3 border-t px-2 pt-4 pb-2">
-                <div className="flex items-center gap-2">
-                  <Avatar>
-                    <AvatarFallback className="border bg-background text-xs">
-                      {me.email?.slice(0, 1).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <strong className="font-medium">教练</strong>
-                    <div
-                      className="truncate text-xs text-muted-foreground"
-                      title={me.email}
-                    >
-                      {me.email}
-                    </div>
-                  </div>
-                </div>
-                {logout}
-              </div>
+              <AccountMenu
+                me={me}
+                brand={<Brand />}
+                logout={logout}
+                render={accountForms}
+              />
             )}
           </div>
         </aside>

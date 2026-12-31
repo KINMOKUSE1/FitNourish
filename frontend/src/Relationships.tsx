@@ -7,6 +7,7 @@ import {
 import { Link, useLoaderData, useLocation, useNavigate } from "react-router";
 import { api, type Identity, type ApiError } from "./api";
 import type { components } from "./api.generated";
+import { useAccountIdentity } from "./coach/AccountIdentity";
 import { Plus, UserRoundMinus } from "lucide-react";
 import { Button as PrimaryButton } from "../preview/ui/button";
 import { Textarea } from "../preview/ui/textarea";
@@ -506,11 +507,11 @@ function RelationsContent({ cache }: { cache: QueryClient }) {
   );
 }
 export function CoachProfile() {
-  const me = useLoaderData<Identity>();
+  const me = useAccountIdentity();
   return <CoachProfileContent key={me.id} />;
 }
 function CoachProfileContent() {
-  const me = useLoaderData<Identity>();
+  const me = useAccountIdentity();
   const action = useAction();
   const [saved, setSaved] = useState(false);
   const q = useQuery({

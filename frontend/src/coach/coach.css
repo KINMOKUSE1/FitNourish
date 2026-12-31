@@ -1267,7 +1267,7 @@ body::-webkit-scrollbar,
     font-weight: 500;
   }
   .public-profile-form > button {
-    justify-self: start;
+    justify-self: end;
     margin-top: 24px;
   }
   .public-profile-form .field label {
@@ -1290,10 +1290,9 @@ body::-webkit-scrollbar,
   .relation-head,
   .relation-row {
     display: grid;
-    grid-template-columns: minmax(180px, 1.4fr) 100px 140px minmax(
-        200px,
-        1fr
-      ) 36px;
+    grid-template-columns:
+      minmax(180px, 1.4fr) 100px 140px minmax(200px, 1fr)
+      36px;
     gap: 20px;
     align-items: center;
   }
@@ -1384,11 +1383,126 @@ body::-webkit-scrollbar,
   @media (max-width: 1100px) {
     .relation-head,
     .relation-row {
-      grid-template-columns: minmax(130px, 1fr) 80px 110px minmax(
-          150px,
-          1fr
-        ) 32px;
+      grid-template-columns:
+        minmax(130px, 1fr) 80px 110px minmax(150px, 1fr)
+        32px;
       gap: 12px;
     }
+  }
+}
+
+@layer components {
+  .coach-workspace .account-area {
+    border-color: #454540;
+  }
+  .coach-workspace .account-trigger {
+    color: #deddd7;
+  }
+  .coach-workspace .account-trigger:hover {
+    background: #393935;
+    color: white;
+  }
+  .coach-workspace .account-trigger [data-slot="avatar-fallback"] {
+    background: #393935;
+    color: white;
+  }
+  .coach-workspace.compact .account-caption {
+    display: none;
+  }
+  .coach-workspace.compact .account-trigger {
+    padding-inline: 0;
+    justify-content: center;
+  }
+  .account-dialog .coach-profile {
+    max-width: 100%;
+    margin: 0;
+  }
+  .account-dialog .coach-profile > h1 {
+    font-size: 20px;
+    margin-bottom: 24px;
+  }
+  .account-dialog .public-profile-form {
+    margin-top: 24px;
+  }
+  .account-dialog .profile-avatar {
+    padding-bottom: 24px;
+    gap: 12px 20px;
+  }
+  .account-dialog > .card {
+    display: grid;
+    gap: 20px;
+  }
+  .account-dialog > .card > h1 {
+    font-size: 20px;
+  }
+  .account-dialog > .card > p {
+    font-size: 13px;
+    color: #6c6b63;
+    line-height: 1.6;
+  }
+  .account-dialog > .card form,
+  .account-dialog > .card .field {
+    display: grid;
+    gap: 8px;
+  }
+  .account-dialog > .card form {
+    gap: 20px;
+  }
+  .account-dialog > .card label {
+    font-size: 13px;
+    font-weight: 500;
+  }
+}
+
+@layer components {
+  .desk.account-dialog {
+    --primary: #bb3d21;
+    --primary-foreground: #fff;
+    --ring: #bb3d21;
+  }
+  .account-dialog > .card > form {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .account-dialog > .card {
+    gap: 16px;
+  }
+  .account-dialog > .card > h1 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .account-dialog > .card > p {
+    margin-bottom: 8px;
+  }
+  .account-dialog > .card form {
+    gap: 20px;
+  }
+  .account-dialog > .card form > button {
+    width: 100%;
+    justify-self: stretch;
+  }
+  .account-dialog > .card .field {
+    gap: 8px;
+  }
+}
+
+@layer components {
+  .account-dialog > .card > * {
+    margin: 0;
+  }
+  .account-dialog > .card > p {
+    margin: 0;
+  }
+  .account-dialog-brand {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0 8px;
+  }
+  .account-dialog-brand .brand-lockup {
+    color: #242422;
   }
 }

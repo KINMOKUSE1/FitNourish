@@ -140,6 +140,9 @@ test("退出后移除私人首页", async () => {
   );
   render(<App initialEntries={["/coach"]} />);
   await userEvent.click(
+    await screen.findByRole("button", { name: "账号菜单" }),
+  );
+  await userEvent.click(
     await screen.findByRole("button", { name: "退出登录" }),
   );
   expect(await screen.findByRole("button", { name: "登录" })).toBeVisible();

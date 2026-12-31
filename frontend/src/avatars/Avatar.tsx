@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useLoaderData } from "react-router";
-import { api, type ApiError, type Identity } from "../api";
+import { useAccountIdentity } from "../coach/AccountIdentity";
+import { api, type ApiError } from "../api";
 import {
   ApiFailure,
   checked,
@@ -22,7 +22,7 @@ export function Avatar({
   editable?: boolean;
   compact?: boolean;
 }) {
-  const me = useLoaderData<Identity>();
+  const me = useAccountIdentity();
   const query = useQuery({
     queryKey: ["avatar", me.id, accountId],
     queryFn: async ({ signal }) =>
@@ -203,26 +203,28 @@ function AvatarEditor({
           </Button>
         )}
       </fieldset>
-      <Button
-        type="button"
-        aria-label={compact ? "重新核对头像" : undefined}
-        title={compact ? "重新核对头像" : undefined}
-        disabled={busy}
-        onClick={async () => {
-          pending.current = undefined;
-          setError(undefined);
-          await refresh();
-        }}
-      >
-        {compact ? (
-          <>
-            <RotateCcw size={14} aria-hidden="true" />
-            <span className="sr-only">重新核对头像</span>
-          </>
-        ) : (
-          "重新核对头像"
-        )}
-      </Button>
+      {(!compact || !!error || unavailable) && (
+        <Button
+          type="button"
+          aria-label={compact ? "重试读取头像" : undefined}
+          title={compact ? "重试读取头像" : undefined}
+          disabled={busy}
+          onClick={async () => {
+            pending.current = undefined;
+            setError(undefined);
+            await refresh();
+          }}
+        >
+          {compact ? (
+            <>
+              <RotateCcw size={14} aria-hidden="true" />
+              <span className="sr-only">重试读取头像</span>
+            </>
+          ) : (
+            "重新核对头像"
+          )}
+        </Button>
+      )}
     </form>
   );
 }

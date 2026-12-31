@@ -1,3 +1,4 @@
+import { AccountIdentity, useAccountIdentity } from "./coach/AccountIdentity";
 import { Workspace } from "./coach/Workspace";
 import { Dashboard, Students, Overview } from "./coach/Pages";
 import {
@@ -548,7 +549,20 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
     ];
     const routes = [
       {
-        element: <Workspace logout={<Logout cache={cache} />} />,
+        element: (
+          <Workspace
+            logout={<Logout cache={cache} />}
+            accountForms={(me, view) => (
+              <AccountIdentity.Provider value={me}>
+                {view === "profile" ? (
+                  <CoachProfile />
+                ) : (
+                  <Password cache={cache} embedded />
+                )}
+              </AccountIdentity.Provider>
+            )}
+          />
+        ),
         children: pages,
       },
     ];
@@ -809,8 +823,14 @@ const passwordSchema = z
     path: ["confirm"],
     message: "两次新密码不一致",
   });
-function Password({ cache }: { cache: QueryClient }) {
-  const me = useLoaderData<Identity>();
+function Password({
+  cache,
+  embedded = false,
+}: {
+  cache: QueryClient;
+  embedded?: boolean;
+}) {
+  const me = useAccountIdentity();
   const navigate = useNavigate();
   const [message, setMessage] = useState("");
   const {
@@ -878,8 +898,8 @@ function Password({ cache }: { cache: QueryClient }) {
         <FormErrors messages={Object.values(errors).map((e) => e.message)} />
         <Button disabled={isSubmitting}>保存新密码</Button>
       </form>
-      <Logout cache={cache} />
-      {!me.mustChangePassword && (
+      {!embedded && <Logout cache={cache} />}
+      {!embedded && !me.mustChangePassword && (
         <p>
           <Link to={homes[me.role]}>返回首页</Link>
         </p>
