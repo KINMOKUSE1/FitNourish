@@ -1,3 +1,4 @@
+import {CoachNutritionDay} from "../coach/NutritionDay";
 import {MealSummary} from "../coach/MealSummary";
 import {Utensils} from "lucide-react";
 import {Progress} from "../../preview/ui/progress";
@@ -150,6 +151,7 @@ function DayContent({
           (record) => record.id === editor.record?.id,
         )?.revision
       : 0;
+  if(!editable)return <CoachNutritionDay key={day} data={isAccessFailure(query.error)?undefined:query.data} error={query.error??error} day={day} studentId={studentId} relationshipId={relationshipId} focusMeal={window.location.hash.replace("#meal-","")} onDay={value=>setParams(previous=>{previous.set("day",value);return previous})}/>;
   return (
     <section className={editable?"card home":"card home nutrition-workspace"}>
       <h1>实际饮食与每日汇总</h1>
