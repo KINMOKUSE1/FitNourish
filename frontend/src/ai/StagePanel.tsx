@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Tabs } from "radix-ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLoaderData, useSearchParams, useNavigate } from "react-router";
 import { api, type Identity } from "../api";
@@ -9,7 +10,16 @@ import {
   useRefreshOnFocus,
   useRequestKey,
 } from "../requests";
+import { isDemoAccount } from "../business-time";
 import { Button } from "../../preview/ui/button";
+import { Badge } from "../../preview/ui/badge";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardContent,
+  CardFooter,
+} from "../../preview/ui/card";
 import {
   Sparkles,
   RefreshCw,
@@ -17,6 +27,8 @@ import {
   ArrowRight,
   Dumbbell,
   Utensils,
+  Target,
+  ChartNoAxesCombined,
 } from "lucide-react";
 import {
   Sheet,
@@ -32,13 +44,19 @@ import {
   SelectContent,
   SelectItem,
 } from "../../preview/ui/select";
-import { Checkbox } from "../../preview/ui/checkbox";
 import { StageBasis, basisLabels } from "./StageBasis";
+
 type Props = {
   studentId: string;
   relationshipId: string;
   days: 7 | 30;
   unavailable: () => void;
+};
+type BasisKey = keyof typeof basisLabels;
+const observationLabels = {
+  training: "训练表现",
+  nutrition: "饮食执行",
+  goals: "目标进展",
 };
 
 export function StagePanel(props: Props) {
@@ -55,11 +73,11 @@ export function StagePanel(props: Props) {
         {params.get("stageReviewId") ? "查看复盘" : "开始复盘"}
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent className="desk stage-review-sheet w-[min(1120px,100vw)] sm:max-w-none gap-0 p-0">
+        <SheetContent className="desk stage-review-sheet w-[min(920px,100vw)] sm:max-w-none gap-0 p-0">
           <SheetHeader className="border-b px-6 py-4 pr-14">
             <SheetTitle>AI 阶段复盘</SheetTitle>
             <SheetDescription>
-              {props.days === 7 ? "近 7 天" : "近 30 天"} · 核对记录与阶段目标
+              {props.days === 7 ? "近 7 天" : "近 30 天"} · 训练与营养
             </SheetDescription>
           </SheetHeader>
           {open && <Content {...props} />}
@@ -75,12 +93,15 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const reviewId = params.get("stageReviewId") ?? "";
-  const [mode, setMode] = useState<"" | "live" | "sample">("");
-  const [consent, setConsent] = useState<"" | "fictional" | "authorized">("");
-  const [confirmed, setConfirmed] = useState(false);
-  const [safety, setSafety] = useState(false);
+  const [tab, setTab] = useState("result");
+  const [mode, setMode] = useState<"live" | "sample">("live");
+  const [consent, setConsent] = useState<"" | "fictional" | "authorized">(
+    isDemoAccount() ? "fictional" : "",
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
+  const [notice, setNotice] = useState("");
+  const basisRoot = useRef<HTMLDivElement>(null);
   const requestKey = useRequestKey();
   const queryKey = ["stage-review", me.id, studentId, relationshipId, reviewId];
   const query = useQuery({
@@ -106,10 +127,26 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
       query.data.relationshipId !== relationshipId),
   );
   const review = !denied && !wrongContext ? query.data : undefined;
-  const sameWindow = review?.payload.progress.period.days === days;
+  const sameWindow = !review || review.payload.progress.period.days === days;
+  const pending = review?.state === "pending";
+  const blocked =
+    busy ||
+    pending ||
+    denied ||
+    wrongContext ||
+    Boolean(reviewId && query.isPending);
+  const stale = Boolean(review?.conflicts.length || !sameWindow);
+  const state = review?.state;
+  useEffect(() => {
+    if (state === "ready") {
+      setError(undefined);
+      setNotice("");
+    }
+  }, [state]);
   async function perform(action: () => Promise<void>) {
     setBusy(true);
     setError(undefined);
+    setNotice("");
     try {
       await action();
     } catch (reason) {
@@ -122,9 +159,11 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
       setBusy(false);
     }
   }
-  function preview() {
+  const generate = () =>
     void perform(async () => {
-      const result = checked(
+      const dataConsent = mode === "sample" ? "fictional" : consent;
+      if (!dataConsent) return;
+      const prepared = checked(
         await api.POST("/api/v1/students/{studentId}/stage-previews", {
           params: {
             path: { studentId },
@@ -133,40 +172,37 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
           body: { relationshipId, days },
         }),
       );
-      cache.setQueryData(
-        ["stage-review", me.id, studentId, relationshipId, result.id],
-        result,
-      );
-      setConfirmed(false);
-      setMode("");
-      setConsent("");
-      setSafety(false);
-      requestKey.resetKey();
+      const id = prepared.id;
+      const key = ["stage-review", me.id, studentId, relationshipId, id];
+      cache.setQueryData(key, prepared);
       const next = new URLSearchParams(params);
-      next.set("stageReviewId", result.id);
+      next.set("stageReviewId", id);
       setParams(next, { replace: true });
-    });
-  }
-  function generate() {
-    void perform(async () => {
-      if (!review || !consent || !mode) return;
-      const result = checked(
-        await api.POST("/api/v1/stage-reviews/{reviewId}/generate", {
-          params: {
-            path: { reviewId },
-            header: {
-              "X-FitNourish-Request": "web",
-              "Idempotency-Key": requestKey.keyFor({ reviewId, mode, consent }),
+      setTab("result");
+      if (mode === "live" && !prepared.configured) {
+        setNotice("DeepSeek 尚未配置，请配置后重新生成。");
+        return;
+      }
+      requestKey.resetKey();
+      try {
+        const result = checked(
+          await api.POST("/api/v1/stage-reviews/{reviewId}/generate", {
+            params: {
+              path: { reviewId: id },
+              header: {
+                "X-FitNourish-Request": "web",
+                "Idempotency-Key": requestKey.keyFor({ id, mode, dataConsent }),
+              },
             },
-          },
-          body: { mode, dataConsent: consent },
-        }),
-      );
-      cache.setQueryData(queryKey, result);
-      setSafety(false);
+            body: { mode, dataConsent },
+          }),
+        );
+        cache.setQueryData(key, result);
+      } finally {
+        void cache.invalidateQueries({ queryKey: key });
+      }
     });
-  }
-  function createDraft(adjustmentIndex: number) {
+  const createDraft = (adjustmentIndex: number) =>
     void perform(async () => {
       const result = checked(
         await api.POST("/api/v1/stage-reviews/{reviewId}/drafts", {
@@ -174,270 +210,345 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
             path: { reviewId },
             header: { "X-FitNourish-Request": "web" },
           },
-          body: { adjustmentIndex, safetyConfirmed: safety },
+          body: { adjustmentIndex, safetyConfirmed: true },
         }),
       );
-      navigate(`/coach/drafts/${result.id}`);
+      void navigate(`/coach/drafts/${result.id}`);
     });
+  function showBasis(key: BasisKey) {
+    setTab("basis");
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const target = basisRoot.current?.querySelector<HTMLElement>(
+          "#stage-basis-" + key,
+        );
+        if (!target) return;
+        if (target instanceof HTMLDetailsElement) target.open = true;
+        target.scrollIntoView({ block: "start", behavior: "smooth" });
+      }),
+    );
   }
+  const findings = review?.proposal?.findings ?? [];
+  const highlights = findings
+    .filter((item) =>
+      ["training", "nutrition", "goals"].includes(item.basisKey),
+    )
+    .slice(0, 3);
+  const otherFindings = findings.filter((item) => !highlights.includes(item));
+  const showOptions = !pending && !busy;
   return (
-    <section className="stage-review-content" aria-label="AI阶段复盘操作">
-      <ErrorNotice error={error ?? query.error} />
-      {wrongContext && (
-        <p role="alert">这条复盘属于其他学员或指导关系，请重新预览。</p>
-      )}
-      <div className="stage-review-toolbar">
-        <span>
-          {query.isPending && reviewId
-            ? "正在读取复盘…"
-            : review?.state === "pending"
-              ? "复盘生成中"
-              : review
-                ? "本次复盘资料"
-                : "准备本时段的训练、营养和目标"}
-        </span>
-        <Button
-          variant={review ? "ghost" : "default"}
-          size="sm"
-          disabled={
-            busy || denied || query.isFetching || review?.state === "pending"
-          }
-          onClick={preview}
-        >
-          {review ? (
-            <RefreshCw aria-hidden="true" />
-          ) : (
-            <Sparkles aria-hidden="true" />
-          )}
-          {busy ? "处理中…" : review ? "更新复盘资料" : "准备复盘资料"}
-        </Button>
+    <Tabs.Root
+      value={tab}
+      onValueChange={setTab}
+      className="stage-review-content"
+    >
+      <Tabs.List className="stage-review-tabs" aria-label="阶段复盘内容">
+        <Tabs.Trigger value="result">复盘结论</Tabs.Trigger>
+        <Tabs.Trigger value="basis" disabled={!review}>
+          数据依据
+        </Tabs.Trigger>
+      </Tabs.List>
+      <div className="stage-review-notices">
+        <ErrorNotice error={error ?? query.error} />
+        {notice && <p role="status">{notice}</p>}
+        {wrongContext && (
+          <p role="alert">这条复盘属于其他学员，请从对应学员打开。</p>
+        )}
       </div>
-      {query.error && !denied && (
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={busy || query.isFetching}
-          onClick={() => void query.refetch()}
-        >
-          <RefreshCw aria-hidden="true" />
-          重试读取复盘
-        </Button>
-      )}
-      {review && (
-        <>
-          {!sameWindow && (
-            <p role="alert">此结果使用另一统计区间，请重新预览当前区间。</p>
-          )}
-
-          {review.state === "preview" && (
-            <fieldset
-              disabled={busy || !sameWindow}
-              className="stage-generation-form"
+      <Tabs.Content value="result" className="stage-review-scroll">
+        {busy || pending || Boolean(reviewId && query.isPending) ? (
+          <div className="stage-review-loading" role="status">
+            <LoaderCircle className="animate-spin" />
+            <strong>{busy || pending ? "正在整理复盘" : "正在载入复盘"}</strong>
+            <p>完成后展示结论和下一步建议</p>
+          </div>
+        ) : review?.proposal ? (
+          <div className="stage-result-layout">
+            <section
+              className="stage-result-summary"
+              aria-labelledby="stage-conclusion"
             >
-              <div className="stage-generation-options">
-                <div className="stage-option">
-                  <label htmlFor="stage-mode">生成方式</label>
-                  <Select
-                    value={mode}
-                    disabled={busy || !sameWindow}
-                    onValueChange={(value) => {
-                      setMode(value as "live" | "sample");
-                      setConfirmed(false);
-                    }}
+              <header>
+                <h3 id="stage-conclusion">
+                  <Sparkles size={18} />
+                  本阶段结论
+                </h3>
+                <Badge variant="secondary">
+                  {review.mode === "sample" ? "演示样例" : "DeepSeek"}
+                </Badge>
+              </header>
+              <ReadableText text={review.proposal.summary} />
+              <div className="stage-result-samples">
+                <span>
+                  <Dumbbell size={14} />
+                  {review.payload.samples.trainingDaysWithValidSets} 天训练记录
+                </span>
+                <span>
+                  <Utensils size={14} />
+                  {review.payload.samples.nutritionDaysWithActual} 天饮食记录
+                </span>
+              </div>
+            </section>
+            {highlights.length > 0 && (
+              <section className="stage-observations" aria-label="关键观察">
+                {highlights.map((item, index) => {
+                  const Icon =
+                    item.basisKey === "training"
+                      ? Dumbbell
+                      : item.basisKey === "nutrition"
+                        ? Utensils
+                        : Target;
+                  return (
+                    <article key={index}>
+                      <header>
+                        <strong>
+                          <Icon size={16} />
+                          {observationLabels[
+                            item.basisKey as keyof typeof observationLabels
+                          ] ?? basisLabels[item.basisKey]}
+                        </strong>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => showBasis(item.basisKey)}
+                        >
+                          查看依据
+                        </Button>
+                      </header>
+                      <ReadableText text={item.text} />
+                    </article>
+                  );
+                })}
+              </section>
+            )}
+            <section
+              className="stage-next-actions"
+              aria-labelledby="stage-next-title"
+            >
+              <h3 id="stage-next-title">下一步怎么安排</h3>
+              <div className="stage-adjustment-grid">
+                {review.proposal.adjustments.map((item, index) => (
+                  <Card
+                    key={index}
+                    className="stage-next-card gap-4 py-4 shadow-none"
                   >
-                    <SelectTrigger id="stage-mode" className="w-full">
-                      <SelectValue placeholder="选择生成方式" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="live" disabled={!review.configured}>
-                        DeepSeek{review.configured ? "" : "（未配置）"}
-                      </SelectItem>
-                      <SelectItem value="sample">
-                        演示样例（非模型生成）
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                  {!review.configured && <small>真实模型未配置</small>}
-                </div>
+                    <CardHeader className="px-4">
+                      <CardTitle className="flex items-center gap-2 text-sm">
+                        {item.kind === "training" ? (
+                          <Dumbbell size={17} />
+                        ) : (
+                          <Utensils size={17} />
+                        )}
+                        {item.kind === "training" ? "训练安排" : "饮食安排"}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-1 flex-col gap-3 px-4">
+                      <ReadableText text={item.instruction} />
+                      <div className="stage-evidence-links">
+                        {item.basisKeys.map((key) => (
+                          <Button
+                            key={key}
+                            variant="link"
+                            size="sm"
+                            className="h-auto p-0 text-xs"
+                            onClick={() => showBasis(key)}
+                          >
+                            {basisLabels[key]}
+                          </Button>
+                        ))}
+                      </div>
+                    </CardContent>
+                    <CardFooter className="justify-end px-4">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={blocked || stale || review.state !== "ready"}
+                        aria-describedby="stage-review-state"
+                        onClick={() => createDraft(index)}
+                      >
+                        去编排{item.kind === "training" ? "训练" : "营养"}
+                        <ArrowRight />
+                      </Button>
+                    </CardFooter>
+                  </Card>
+                ))}
+              </div>
+              {!review.proposal.adjustments.length && (
+                <p>本次无需调整，可继续执行现有安排。</p>
+              )}
+            </section>
+            {otherFindings.length > 0 && (
+              <details className="stage-secondary-notes">
+                <summary>更多观察 · {otherFindings.length} 项</summary>
+                {otherFindings.map((item, index) => (
+                  <div key={index}>
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className="h-auto px-0"
+                      onClick={() => showBasis(item.basisKey)}
+                    >
+                      {basisLabels[item.basisKey]}
+                    </Button>
+                    <p>{item.text}</p>
+                  </div>
+                ))}
+              </details>
+            )}
+            {review.proposal.unresolvedIssues.length > 0 && (
+              <details className="stage-secondary-notes">
+                <summary>
+                  补充说明 · {review.proposal.unresolvedIssues.length} 项
+                </summary>
+                <ul>
+                  {review.proposal.unresolvedIssues.map((item, index) => (
+                    <li key={index}>{item}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
+        ) : review?.state === "failed" ? (
+          <div className="stage-review-loading">
+            <RefreshCw />
+            <strong>这次复盘未完成</strong>
+            <p>{review.problem?.message || "请重新生成。"}</p>
+          </div>
+        ) : query.isError ? (
+          <div className="stage-review-loading">
+            <Button variant="outline" onClick={() => void query.refetch()}>
+              重新载入复盘
+            </Button>
+          </div>
+        ) : (
+          <div className="stage-review-empty">
+            <ChartNoAxesCombined size={32} />
+            <h3>把记录变成下一步安排</h3>
+            <p>
+              结合近 {days} 天的训练、饮食和阶段目标，生成复盘结论与编排建议。
+            </p>
+            <div>
+              <span>
+                <Dumbbell size={16} />
+                训练执行
+              </span>
+              <span>
+                <Utensils size={16} />
+                饮食记录
+              </span>
+              <span>
+                <Target size={16} />
+                阶段目标
+              </span>
+            </div>
+          </div>
+        )}
+        {showOptions && (
+          <details className="stage-secondary-notes stage-generation-settings">
+            <summary>生成设置</summary>
+            <div className="stage-generation-options">
+              <div className="stage-option">
+                <label htmlFor="stage-mode">生成方式</label>
+                <Select
+                  value={mode}
+                  onValueChange={(value) => setMode(value as "live" | "sample")}
+                  disabled={blocked}
+                >
+                  <SelectTrigger id="stage-mode">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="live">DeepSeek</SelectItem>
+                    <SelectItem value="sample">演示样例</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {!isDemoAccount() && mode === "live" && (
                 <div className="stage-option">
-                  <label htmlFor="stage-consent">资料范围</label>
+                  <label htmlFor="stage-consent">本次发送的资料</label>
                   <Select
                     value={consent}
-                    disabled={busy || !sameWindow}
-                    onValueChange={(value) => {
-                      setConsent(value as "fictional" | "authorized");
-                      setConfirmed(false);
-                    }}
+                    onValueChange={(value) =>
+                      setConsent(value as "fictional" | "authorized")
+                    }
+                    disabled={blocked}
                   >
-                    <SelectTrigger id="stage-consent" className="w-full">
-                      <SelectValue placeholder="选择授权范围" />
+                    <SelectTrigger id="stage-consent">
+                      <SelectValue placeholder="选择资料范围" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="fictional">仅虚构演示资料</SelectItem>
-                      <SelectItem value="authorized">已取得学员授权</SelectItem>
+                      <SelectItem value="fictional">模拟资料</SelectItem>
+                      <SelectItem value="authorized">
+                        已获授权的学员资料
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
-              </div>
-              <div className="stage-generation-actions">
-                <label htmlFor="stage-confirmed">
-                  <Checkbox
-                    id="stage-confirmed"
-                    checked={confirmed}
-                    onCheckedChange={(value) => setConfirmed(value === true)}
-                  />
-                  已核对资料及授权范围
-                </label>
-                <Button
-                  disabled={
-                    busy ||
-                    !sameWindow ||
-                    !confirmed ||
-                    !consent ||
-                    !mode ||
-                    (mode === "live" && !review.configured)
-                  }
-                  onClick={generate}
-                >
-                  <Sparkles aria-hidden="true" />
-                  生成阶段复盘
-                </Button>
-              </div>
-            </fieldset>
-          )}
-          {review.state === "pending" && (
-            <p className="stage-generating" role="status">
-              <LoaderCircle
-                className="animate-spin"
-                size={18}
-                aria-hidden="true"
-              />
-              正在生成阶段复盘…
-            </p>
-          )}
-          {review.problem && (
-            <p role="alert">
-              {review.problem.message}{" "}
-              原计划和草稿未改变，可以重新预览或手工继续。
-            </p>
-          )}
-          {review.conflicts.map((item, i) => (
-            <p role="alert" key={i}>
-              {item.message}
-            </p>
-          ))}
-          {review.proposal && (
-            <section className="stage-proposal" aria-label="阶段复盘结果">
-              <h3>阶段复盘结果</h3>
-              <p>
-                {review.mode === "sample"
-                  ? "演示样例，非真实模型"
-                  : "真实模型输出，待教练审核"}{" "}
-                · {review.model}
-              </p>
-              {review.usage && (
-                <details className="stage-small-details">
-                  <summary>生成用量</summary>
-                  <p>{String(review.usage.totalTokens)} tokens</p>
-                </details>
               )}
-
-              <p className="stage-proposal-summary">
-                {review.proposal.summary}
-              </p>
-              {review.proposal.findings.map((item, i) => (
-                <p key={i}>
-                  <BasisLink basisKey={item.basisKey}>
-                    {basisLabels[item.basisKey]}
-                  </BasisLink>
-                  ：{item.text}
-                </p>
-              ))}
-              {review.proposal.unresolvedIssues.map((item, i) => (
-                <p key={i} role="alert">
-                  未解决：{item}
-                </p>
-              ))}
-              <label className="stage-safety-confirm" htmlFor="stage-safety">
-                <Checkbox
-                  id="stage-safety"
-                  checked={safety}
-                  onCheckedChange={(value) => setSafety(value === true)}
-                />
-                已核对依据与建议，仅新建待审草稿
-              </label>
-              {review.proposal.adjustments.length === 0 && (
-                <p>本次没有可转草稿的调整建议。</p>
-              )}
-              {review.proposal.adjustments.map((item, index) => (
-                <section
-                  className="stage-adjustment"
-                  key={index}
-                  aria-label={`调整建议${index + 1}`}
-                >
-                  <h4>
-                    {item.kind === "training" ? (
-                      <Dumbbell size={16} aria-hidden="true" />
-                    ) : (
-                      <Utensils size={16} aria-hidden="true" />
-                    )}
-                    {item.kind === "training" ? "训练" : "营养"}调整建议
-                  </h4>
-                  <p>{item.instruction}</p>
-                  <p>
-                    依据：
-                    {item.basisKeys.map((key) => (
-                      <BasisLink key={key} basisKey={key}>
-                        {basisLabels[key]}{" "}
-                      </BasisLink>
-                    ))}
-                  </p>
-                  <Button
-                    disabled={
-                      busy ||
-                      !safety ||
-                      !sameWindow ||
-                      review.state !== "ready" ||
-                      review.conflicts.length > 0 ||
-                      review.proposal!.unresolvedIssues.length > 0
-                    }
-                    onClick={() => createDraft(index)}
-                  >
-                    转为{item.kind === "training" ? "训练" : "营养"}草稿
-                    <ArrowRight aria-hidden="true" />
-                  </Button>
-                </section>
-              ))}
-            </section>
+            </div>
+          </details>
+        )}
+        {!isDemoAccount() &&
+          !consent &&
+          mode === "live" &&
+          !pending &&
+          !busy && (
+            <p className="stage-scope-hint">
+              在生成设置中选择本次资料范围即可生成。
+            </p>
           )}
-          <StageBasis payload={review.payload} />
-        </>
-      )}
-    </section>
+      </Tabs.Content>
+      <Tabs.Content value="basis" className="stage-review-scroll">
+        <div ref={basisRoot}>
+          {review && <StageBasis payload={review.payload} />}
+        </div>
+      </Tabs.Content>
+      <footer className="stage-review-footer">
+        <span id="stage-review-state" role="status">
+          {stale
+            ? "记录或时段已更新，重新生成后可编排"
+            : pending || busy
+              ? "处理中…"
+              : mode === "sample"
+                ? "演示样例"
+                : "DeepSeek"}
+        </span>
+        <Button
+          disabled={blocked || (mode === "live" && !consent)}
+          onClick={generate}
+        >
+          {busy || pending ? (
+            <LoaderCircle className="animate-spin" />
+          ) : review?.proposal ? (
+            <RefreshCw />
+          ) : (
+            <Sparkles />
+          )}
+          {review?.proposal ? "重新生成复盘" : "生成复盘"}
+        </Button>
+      </footer>
+    </Tabs.Root>
   );
 }
 
-function BasisLink({
-  basisKey,
-  children,
-}: {
-  basisKey: keyof typeof basisLabels;
-  children: ReactNode;
-}) {
+function ReadableText({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const lengthy = text.length > 150;
   return (
-    <a
-      href={"#stage-basis-" + basisKey}
-      onClick={(event) => {
-        const target = event.currentTarget
-          .closest(".stage-review-content")
-          ?.querySelector<HTMLElement>("#stage-basis-" + basisKey);
-        if (!target) return;
-        event.preventDefault();
-        if (target instanceof HTMLDetailsElement) target.open = true;
-        target.scrollIntoView({ block: "start", behavior: "smooth" });
-      }}
-    >
-      {children}
-    </a>
+    <div className="stage-readable-text">
+      <p className={lengthy && !expanded ? "line-clamp-3" : undefined}>
+        {text}
+      </p>
+      {lengthy && (
+        <Button
+          variant="link"
+          size="sm"
+          className="h-auto p-0 text-xs"
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? "收起" : "展开全文"}
+        </Button>
+      )}
+    </div>
   );
 }

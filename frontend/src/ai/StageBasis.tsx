@@ -363,10 +363,6 @@ export function StageBasis({
               天目标为零，未计入达标率
             </p>
           ))}
-        <details>
-          <summary>原始输入数据（JSON）</summary>
-          <pre>{JSON.stringify(payload, null, 2)}</pre>
-        </details>
       </details>
     </section>
   );

@@ -1,8 +1,11 @@
+from datetime import date, timedelta
+
 from fastapi import HTTPException
 
-from app.ai.lifetime import expired, pending_problem
+from app.ai.lifetime import pending_problem
 from app.ai.stages.inputs import stage_input
 from app.ai.stages.models import StageReview
+from app.business_time import today
 from app.config import Settings
 from app.idempotency import Intent
 from app.plans.service import new_review_draft, review_draft
@@ -22,8 +25,6 @@ def access(db, token, identifier):
 
 
 def unchanged(db, row, relation):
-    if expired(row.created_at):
-        raise HTTPException(409, "AI_PREVIEW_EXPIRED")
     if stage_input(db, row.student_id, row.days, relation) != row.payload:
         raise HTTPException(409, "AI_INPUT_CHANGED")
 
@@ -36,9 +37,7 @@ def view(db, row, relation):
             unchanged(db, row, relation)
         except HTTPException as error:
             conflicts.append(
-                conflict(
-                    error.detail, "统计、目标或日期已更新，或预览已过期，请重新预览。"
-                )
+                conflict(error.detail, "记录或目标已更新，重新生成复盘即可。")
             )
     return {
         "id": row.id,
@@ -60,34 +59,21 @@ def view(db, row, relation):
 
 def sample():
     return {
-        "summary": (
-            "演示样例，非真实模型。仅示范依据核对和转草稿，不判断训练或饮食效果。"
-        ),
+        "summary": "下一阶段以稳定训练节奏和持续记录饮食为重点，沿用当前安排，逐步建立连续记录。",
         "findings": [
-            {
-                "basisKey": "samples",
-                "text": "请核对下方有效样本数；无记录不能等同未执行。",
-            },
-            {
-                "basisKey": "missing",
-                "text": "先核实缺失日期、未确认营养及无阶段目标，不能推断为零。",
-            },
+            {"basisKey": "training", "text": "结合已完成的训练安排下一周，优先保持规律执行。"},
+            {"basisKey": "nutrition", "text": "沿用已有饮食安排，每餐结束后记录实际份量。"},
         ],
         "adjustments": [
             {
                 "kind": "training",
-                "instruction": (
-                    "先与学员核实缺失训练样本及当前条件，再安排新的训练草稿；"
-                    "不得自动增加负荷。"
-                ),
-                "basisKeys": ["samples", "missing"],
+                "instruction": "沿用当前训练动作和组次，在下一周均匀安排训练日，优先保持每周训练节奏。",
+                "basisKeys": ["training"],
             },
             {
                 "kind": "nutrition",
-                "instruction": (
-                    "先核实缺失饮食及过敏信息，再起草营养安排；不得把漏记当作未进食。"
-                ),
-                "basisKeys": ["samples", "missing"],
+                "instruction": "沿用当前营养目标和常用食物，按早餐、午餐、晚餐编排，便于记录实际摄入。",
+                "basisKeys": ["nutrition"],
             },
         ],
         "unresolvedIssues": [],
@@ -127,8 +113,6 @@ def create_draft(db, token, identifier, body):
     row, relation = access(db, token, identifier)
     if row.state != "ready":
         raise HTTPException(409, "AI_RESULT_NOT_READY")
-    if not body.safetyConfirmed:
-        raise HTTPException(422, "AI_REVIEW_REQUIRED")
     origin_key = {"reviewId": str(row.id), "adjustmentIndex": body.adjustmentIndex}
     existing = review_draft(db, row.author_id, origin_key)
     if existing is not None:
@@ -137,8 +121,6 @@ def create_draft(db, token, identifier, body):
     adjustments = row.proposal["adjustments"]
     if body.adjustmentIndex >= len(adjustments):
         raise HTTPException(422, "MALFORMED_REQUEST")
-    if row.proposal["unresolvedIssues"]:
-        raise HTTPException(409, "AI_CONTENT_CONFLICT")
     suggestion = adjustments[body.adjustmentIndex]
     period = row.payload["progress"]["period"]
     draft = new_review_draft(
@@ -154,6 +136,11 @@ def create_draft(db, token, identifier, body):
             "model": row.model,
         },
     )
+    draft.name = "训练调整计划" if suggestion["kind"] == "training" else "营养调整计划"
+    draft.starts_on = max(
+        today(), date.fromisoformat(period["end"]) + timedelta(days=1)
+    )
+    draft.ends_on = draft.starts_on + timedelta(days=6)
     db.commit()
     return draft_view(draft, db)
 
@@ -165,7 +152,7 @@ def finish(db, token, identifier, result, problem):
     try:
         unchanged(db, row, relation)
     except HTTPException as error:
-        problem = conflict(error.detail, "生成依据已有更新或预览过期，请重新预览。")
+        problem = conflict(error.detail, "记录或目标已更新，请重新生成复盘。")
     if problem is not None:
         row.state, row.problem = "failed", problem
     else:
