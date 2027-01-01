@@ -67,25 +67,30 @@ export function PhotoTimeline({
           aria-label="选择比较日期"
         >
           {items.map((photo) => (
-            <button
-              type="button"
+            <div
               key={photo.id}
               className="photo-timeline-item"
-              aria-pressed={photo.takenOn === selectedDay}
-              aria-label={
-                "比较 " + photo.takenOn + " " + angles[angle] + "照片"
-              }
-              onClick={() => onSelect(photo.takenOn)}
+              data-selected={photo.takenOn === selectedDay ? "true" : undefined}
             >
-              <span className="photo-timeline-image">
+              <button
+                type="button"
+                className="photo-timeline-select"
+                aria-pressed={photo.takenOn === selectedDay}
+                onClick={() => onSelect(photo.takenOn)}
+              >
+                <span className="sr-only">
+                  {"比较 " + photo.takenOn + " " + angles[angle] + "照片"}
+                </span>
+              </button>
+              <div className="photo-timeline-image">
                 <PrivateImage
                   id={photo.id}
                   variant="thumbnail"
                   alt={photo.takenOn + " " + angles[angle]}
                 />
-              </span>
+              </div>
               <time dateTime={photo.takenOn}>{photo.takenOn}</time>
-            </button>
+            </div>
           ))}
         </div>
       ) : null}
