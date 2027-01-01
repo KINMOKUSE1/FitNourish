@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLoaderData, useSearchParams, useNavigate } from "react-router";
 import { api, type Identity } from "../api";
@@ -9,7 +9,30 @@ import {
   useRefreshOnFocus,
   useRequestKey,
 } from "../requests";
-import { Button } from "../ui";
+import { Button } from "../../preview/ui/button";
+import {
+  Sparkles,
+  RefreshCw,
+  LoaderCircle,
+  ArrowRight,
+  Dumbbell,
+  Utensils,
+} from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "../../preview/ui/sheet";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "../../preview/ui/select";
+import { Checkbox } from "../../preview/ui/checkbox";
 import { StageBasis, basisLabels } from "./StageBasis";
 type Props = {
   studentId: string;
@@ -22,13 +45,27 @@ export function StagePanel(props: Props) {
   const [params] = useSearchParams();
   const [open, setOpen] = useState(Boolean(params.get("stageReviewId")));
   return (
-    <details
-      open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
-      <summary>AI 阶段复盘</summary>
-      {open && <Content {...props} />}
-    </details>
+    <div className="stage-review-launcher">
+      <div>
+        <Sparkles size={18} aria-hidden="true" />
+        <span>阶段复盘</span>
+      </div>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <Sparkles aria-hidden="true" />
+        {params.get("stageReviewId") ? "查看复盘" : "开始复盘"}
+      </Button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent className="desk stage-review-sheet w-[min(1120px,100vw)] sm:max-w-none gap-0 p-0">
+          <SheetHeader className="border-b px-6 py-4 pr-14">
+            <SheetTitle>AI 阶段复盘</SheetTitle>
+            <SheetDescription>
+              {props.days === 7 ? "近 7 天" : "近 30 天"} · 核对记录与阶段目标
+            </SheetDescription>
+          </SheetHeader>
+          {open && <Content {...props} />}
+        </SheetContent>
+      </Sheet>
+    </div>
   );
 }
 
@@ -38,7 +75,7 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const reviewId = params.get("stageReviewId") ?? "";
-  const [mode, setMode] = useState<"live" | "sample">("live");
+  const [mode, setMode] = useState<"" | "live" | "sample">("");
   const [consent, setConsent] = useState<"" | "fictional" | "authorized">("");
   const [confirmed, setConfirmed] = useState(false);
   const [safety, setSafety] = useState(false);
@@ -101,6 +138,8 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
         result,
       );
       setConfirmed(false);
+      setMode("");
+      setConsent("");
       setSafety(false);
       requestKey.resetKey();
       const next = new URLSearchParams(params);
@@ -110,7 +149,7 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
   }
   function generate() {
     void perform(async () => {
-      if (!review || !consent) return;
+      if (!review || !consent || !mode) return;
       const result = checked(
         await api.POST("/api/v1/stage-reviews/{reviewId}/generate", {
           params: {
@@ -142,81 +181,140 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
     });
   }
   return (
-    <section aria-label="AI阶段复盘操作">
-      <p>
-        只使用本时段统计和阶段目标。生成前核对实际输入；AI解读与服务端依据分开。建议仅新建待审私人草稿。
-      </p>
+    <section className="stage-review-content" aria-label="AI阶段复盘操作">
       <ErrorNotice error={error ?? query.error} />
       {wrongContext && (
         <p role="alert">这条复盘属于其他学员或指导关系，请重新预览。</p>
       )}
-      <Button disabled={busy || denied} onClick={preview}>
-        预览复盘输入
-      </Button>
+      <div className="stage-review-toolbar">
+        <span>
+          {query.isPending && reviewId
+            ? "正在读取复盘…"
+            : review?.state === "pending"
+              ? "复盘生成中"
+              : review
+                ? "本次复盘资料"
+                : "准备本时段的训练、营养和目标"}
+        </span>
+        <Button
+          variant={review ? "ghost" : "default"}
+          size="sm"
+          disabled={
+            busy || denied || query.isFetching || review?.state === "pending"
+          }
+          onClick={preview}
+        >
+          {review ? (
+            <RefreshCw aria-hidden="true" />
+          ) : (
+            <Sparkles aria-hidden="true" />
+          )}
+          {busy ? "处理中…" : review ? "更新复盘资料" : "准备复盘资料"}
+        </Button>
+      </div>
+      {query.error && !denied && (
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={busy || query.isFetching}
+          onClick={() => void query.refetch()}
+        >
+          <RefreshCw aria-hidden="true" />
+          重试读取复盘
+        </Button>
+      )}
       {review && (
         <>
           {!sameWindow && (
             <p role="alert">此结果使用另一统计区间，请重新预览当前区间。</p>
           )}
-          <StageBasis payload={review.payload} />
+
           {review.state === "preview" && (
-            <fieldset disabled={busy || !sameWindow} className="step-fields">
-              <label htmlFor="stage-mode">复盘生成方式</label>
-              <select
-                id="stage-mode"
-                value={mode}
-                onChange={(e) => {
-                  setMode(e.target.value as typeof mode);
-                  setConfirmed(false);
-                }}
-              >
-                <option value="live">真实模型 DeepSeek</option>
-                <option value="sample">演示样例（非真实模型）</option>
-              </select>
-              {mode === "live" && !review.configured && (
-                <p>尚未配置真实模型，可继续手工处理或显式选择样例。</p>
-              )}
-              <label htmlFor="stage-consent">复盘资料授权</label>
-              <select
-                id="stage-consent"
-                value={consent}
-                onChange={(e) => {
-                  setConsent(e.target.value as typeof consent);
-                  setConfirmed(false);
-                }}
-              >
-                <option value="">请选择本次数据范围</option>
-                <option value="fictional">仅虚构演示资料</option>
-                <option value="authorized">已取得学员授权</option>
-              </select>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={confirmed}
-                  onChange={(e) => setConfirmed(e.target.checked)}
-                />
-                已核对复盘输入及授权范围
-              </label>
-              <Button
-                disabled={
-                  !confirmed ||
-                  !consent ||
-                  (mode === "live" && !review.configured)
-                }
-                onClick={generate}
-              >
-                生成阶段复盘
-              </Button>
+            <fieldset
+              disabled={busy || !sameWindow}
+              className="stage-generation-form"
+            >
+              <div className="stage-generation-options">
+                <div className="stage-option">
+                  <label htmlFor="stage-mode">生成方式</label>
+                  <Select
+                    value={mode}
+                    disabled={busy || !sameWindow}
+                    onValueChange={(value) => {
+                      setMode(value as "live" | "sample");
+                      setConfirmed(false);
+                    }}
+                  >
+                    <SelectTrigger id="stage-mode" className="w-full">
+                      <SelectValue placeholder="选择生成方式" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="live" disabled={!review.configured}>
+                        DeepSeek{review.configured ? "" : "（未配置）"}
+                      </SelectItem>
+                      <SelectItem value="sample">
+                        演示样例（非模型生成）
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {!review.configured && <small>真实模型未配置</small>}
+                </div>
+                <div className="stage-option">
+                  <label htmlFor="stage-consent">资料范围</label>
+                  <Select
+                    value={consent}
+                    disabled={busy || !sameWindow}
+                    onValueChange={(value) => {
+                      setConsent(value as "fictional" | "authorized");
+                      setConfirmed(false);
+                    }}
+                  >
+                    <SelectTrigger id="stage-consent" className="w-full">
+                      <SelectValue placeholder="选择授权范围" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="fictional">仅虚构演示资料</SelectItem>
+                      <SelectItem value="authorized">已取得学员授权</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <div className="stage-generation-actions">
+                <label htmlFor="stage-confirmed">
+                  <Checkbox
+                    id="stage-confirmed"
+                    checked={confirmed}
+                    onCheckedChange={(value) => setConfirmed(value === true)}
+                  />
+                  已核对资料及授权范围
+                </label>
+                <Button
+                  disabled={
+                    busy ||
+                    !sameWindow ||
+                    !confirmed ||
+                    !consent ||
+                    !mode ||
+                    (mode === "live" && !review.configured)
+                  }
+                  onClick={generate}
+                >
+                  <Sparkles aria-hidden="true" />
+                  生成阶段复盘
+                </Button>
+              </div>
             </fieldset>
           )}
           {review.state === "pending" && (
-            <p role="status">
-              正在生成阶段复盘…离开后可通过本页链接恢复，勿重复新建请求。
+            <p className="stage-generating" role="status">
+              <LoaderCircle
+                className="animate-spin"
+                size={18}
+                aria-hidden="true"
+              />
+              正在生成阶段复盘…
             </p>
           )}
-          <Button disabled={busy} onClick={() => void query.refetch()}>
-            刷新复盘状态
-          </Button>
           {review.problem && (
             <p role="alert">
               {review.problem.message}{" "}
@@ -229,7 +327,7 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
             </p>
           ))}
           {review.proposal && (
-            <section aria-label="阶段复盘结果">
+            <section className="stage-proposal" aria-label="阶段复盘结果">
               <h3>阶段复盘结果</h3>
               <p>
                 {review.mode === "sample"
@@ -238,17 +336,20 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
                 · {review.model}
               </p>
               {review.usage && (
-                <p>实际用量：{String(review.usage.totalTokens)} tokens</p>
+                <details className="stage-small-details">
+                  <summary>生成用量</summary>
+                  <p>{String(review.usage.totalTokens)} tokens</p>
+                </details>
               )}
-              <p>
-                以下为AI解读，需逐条对照上方固定依据；不能据此作医疗或自动调整判断。
+
+              <p className="stage-proposal-summary">
+                {review.proposal.summary}
               </p>
-              <p>{review.proposal.summary}</p>
               {review.proposal.findings.map((item, i) => (
                 <p key={i}>
-                  <a href={`#stage-basis-${item.basisKey}`}>
+                  <BasisLink basisKey={item.basisKey}>
                     {basisLabels[item.basisKey]}
-                  </a>
+                  </BasisLink>
                   ：{item.text}
                 </p>
               ))}
@@ -257,27 +358,38 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
                   未解决：{item}
                 </p>
               ))}
-              <label>
-                <input
-                  type="checkbox"
+              <label className="stage-safety-confirm" htmlFor="stage-safety">
+                <Checkbox
+                  id="stage-safety"
                   checked={safety}
-                  onChange={(e) => setSafety(e.target.checked)}
+                  onCheckedChange={(value) => setSafety(value === true)}
                 />
-                已核对依据、缺失项与调整建议，仅新建待审草稿
+                已核对依据与建议，仅新建待审草稿
               </label>
               {review.proposal.adjustments.length === 0 && (
                 <p>本次没有可转草稿的调整建议。</p>
               )}
               {review.proposal.adjustments.map((item, index) => (
-                <section key={index} aria-label={`调整建议${index + 1}`}>
-                  <h4>{item.kind === "training" ? "训练" : "营养"}调整建议</h4>
+                <section
+                  className="stage-adjustment"
+                  key={index}
+                  aria-label={`调整建议${index + 1}`}
+                >
+                  <h4>
+                    {item.kind === "training" ? (
+                      <Dumbbell size={16} aria-hidden="true" />
+                    ) : (
+                      <Utensils size={16} aria-hidden="true" />
+                    )}
+                    {item.kind === "training" ? "训练" : "营养"}调整建议
+                  </h4>
                   <p>{item.instruction}</p>
                   <p>
                     依据：
                     {item.basisKeys.map((key) => (
-                      <a key={key} href={`#stage-basis-${key}`}>
+                      <BasisLink key={key} basisKey={key}>
                         {basisLabels[key]}{" "}
-                      </a>
+                      </BasisLink>
                     ))}
                   </p>
                   <Button
@@ -292,13 +404,40 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
                     onClick={() => createDraft(index)}
                   >
                     转为{item.kind === "training" ? "训练" : "营养"}草稿
+                    <ArrowRight aria-hidden="true" />
                   </Button>
                 </section>
               ))}
             </section>
           )}
+          <StageBasis payload={review.payload} />
         </>
       )}
     </section>
+  );
+}
+
+function BasisLink({
+  basisKey,
+  children,
+}: {
+  basisKey: keyof typeof basisLabels;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={"#stage-basis-" + basisKey}
+      onClick={(event) => {
+        const target = event.currentTarget
+          .closest(".stage-review-content")
+          ?.querySelector<HTMLElement>("#stage-basis-" + basisKey);
+        if (!target) return;
+        event.preventDefault();
+        if (target instanceof HTMLDetailsElement) target.open = true;
+        target.scrollIntoView({ block: "start", behavior: "smooth" });
+      }}
+    >
+      {children}
+    </a>
   );
 }
