@@ -1,0 +1,75 @@
+{
+  "purpose": "Competitor interface research; original public help-center screenshots; not application assets.",
+  "images": [
+    {
+      "file": "01-overview-composition.png",
+      "product": "Everfit",
+      "view": "coach web",
+      "article": "https://help.everfit.io/en/articles/10288220-new-interface-navigation-and-color-scheme",
+      "image": "https://downloads.intercomcdn.com/i/o/dtyil9e6/1302453655/cc91058e4338cedf48e335ab4732/image.png"
+    },
+    {
+      "file": "02-roster-rings.png",
+      "product": "ABC Trainerize",
+      "view": "coach web",
+      "article": "https://help.trainerize.com/hc/en-us/articles/37755174287380-Monitoring-Client-Nutrition-Compliance",
+      "image": "https://help.trainerize.com/hc/article_attachments/37755671855764"
+    },
+    {
+      "file": "03-weekly-matrix.png",
+      "product": "ABC Trainerize",
+      "view": "coach web",
+      "article": "https://help.trainerize.com/hc/en-us/articles/46648417703956-Using-the-Client-Insights-Dashboard",
+      "image": "https://help.trainerize.com/hc/article_attachments/51937271376532"
+    },
+    {
+      "file": "04-metric-sparklines.png",
+      "product": "Everfit",
+      "view": "coach web",
+      "article": "https://help.everfit.io/en/articles/2972171-understanding-the-client-overview",
+      "image": "https://downloads.intercomcdn.com/i/o/120567577/9b44a0c8860fcdc2ff5bcf80/Screen+Shot+2019-05-10+at+11.03.16+PM.png"
+    },
+    {
+      "file": "05-goal-countdown.png",
+      "product": "Everfit",
+      "view": "coach web",
+      "article": "https://help.everfit.io/en/articles/9710897-set-goal-countdown-for-clients-web",
+      "image": "https://downloads.intercomcdn.com/i/o/dtyil9e6/2560887856/9438e893cfde44c9285fd49f62f1/kristina_edited2.png"
+    },
+    {
+      "file": "06-daily-nutrient-progress.png",
+      "product": "Everfit",
+      "view": "coach web",
+      "article": "https://help.everfit.io/en/articles/4578482-nutrition-coaching-macros",
+      "image": "https://downloads.intercomcdn.com/i/o/dtyil9e6/2412688036/7e76886bb77e9b34836bb2c1da93/43b6b670-ac58-49c8-8ce3-ed0a3de97d2e"
+    },
+    {
+      "file": "07-nutrition-composition.png",
+      "product": "Everfit",
+      "view": "coach web",
+      "article": "https://help.everfit.io/en/articles/4578482-nutrition-coaching-macros",
+      "image": "https://downloads.intercomcdn.com/i/o/dtyil9e6/2432529475/6044662c2d89370eeed692745708/b6b017d5-4991-4e01-ae2f-7da6334867e9"
+    },
+    {
+      "file": "08-food-source-ranking.png",
+      "product": "ABC Trainerize",
+      "view": "coach web",
+      "article": "https://help.trainerize.com/hc/en-us/articles/42040014551700-How-to-Use-the-In-App-Water-Tracker",
+      "image": "https://help.trainerize.com/hc/article_attachments/47818562299668"
+    },
+    {
+      "file": "09-calendar-status.png",
+      "product": "ABC Trainerize",
+      "view": "coach web",
+      "article": "https://help.trainerize.com/hc/en-us/articles/208689136-How-To-Setup-A-Client-s-Calendar",
+      "image": "https://help.trainerize.com/hc/article_attachments/9632849953812"
+    },
+    {
+      "file": "10-photo-comparison.png",
+      "product": "Everfit",
+      "view": "coach web",
+      "article": "https://help.everfit.io/en/articles/2836175-progress-photos",
+      "image": "https://everfit-402dca9d4169.intercom-attachments-7.com/i/o/828846978/b21393408851f105dd48f70d/_pojR_2tgkoWTjFTJVcCGjjUwj87P8OVElyTTR_fDFjsyPOv675vpn6fQBW7Ykr-HOdOtRUIm6_wffW0Ei3_gxkyhAqVN4oOZghail14_EYF-lEy14lei4duOt4LJ-Rsp_oDvQSYBIYsME1NqMFF_lQ"
+    }
+  ]
+}
