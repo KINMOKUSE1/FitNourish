@@ -788,14 +788,13 @@ function DraftEditor({
       )}
       <div id="save-plan" className="draft-editor-footer">
         <span className="text-muted-foreground" role="status">
-          {notice ||
-            (locked
-              ? "已交付"
-              : isSubmitting
-                ? "保存中…"
-                : dirty
-                  ? "有未保存的更改"
-                  : "已保存")}{" "}
+          {locked
+            ? "已交付"
+            : isSubmitting
+              ? "保存中…"
+              : dirty
+                ? "有未保存的更改"
+                : notice || "已保存"}{" "}
           · 修订 {baseline.revision}
         </span>
         <div className="draft-footer-actions">
