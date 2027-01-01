@@ -24,3 +24,23 @@
 ## 范围与核对
 
 只核对了原素材内容和公开署名元数据。按用户要求没有执行测试、构建、类型检查或页面自动化视觉检查。
+
+## 第二批已接入
+
+| 覆盖条目 | 原始素材 | 作者与许可 | 采用范围 |
+| --- | --- | --- | --- |
+| 苹果、[示例] 苹果 | [Apple-001.jpg](https://commons.wikimedia.org/wiki/File:Apple-001.jpg) | Amada44 / 作者释放至公有领域 | 白底完整生苹果原照。 |
+| 俯卧撑、[示例] 俯卧撑 | [Push-ups-1.png](https://commons.wikimedia.org/wiki/File:Push-ups-1.png) | Everkinetic / CC BY-SA 3.0 | 仅一张起始姿势原图。第二姿势下载遇 429，未将其说成完整动作序列。 |
+| 平板支撑、[示例] 平板支撑 | [Plank exercise.svg](https://commons.wikimedia.org/wiki/File:Plank_exercise.svg) | Pk0001 / CC BY-SA 4.0 | 用 Commons 官方预览确认前臂与脚尖支撑；接入未改动的原始 SVG。 |
+| 橄榄油、[示例] 橄榄油 | [Pexels 33783](https://www.pexels.com/photo/bowl-being-poured-with-yellow-liquid-33783/) | Pixabay（Pexels 投稿者）/ [Pexels License](https://www.pexels.com/license/) | 原始 5472 × 3648 照片，玻璃碗倒油与橄榄同画面；应用内展示食材，不作为图库分发。 |
+
+第二批实际接入 **4 个对象、4 个原始文件**。两批合计新增 **6 个对象、6 个原始文件**。库页布局和素材消费者代码没有修改；新对象同时匹配现有种子的 `[示例] ` 前缀。
+
+### 留缺与淘汰
+
+- 豆腐：GTSPACE 的 `ToFu.jpg` 原文件下载遇 429，停止重试；David E Mead 的 `Tofu (marketed).jpg` 虽为 CC0，但市场容器画面有杂物与飞虫，未采用。
+- 橄榄油：`Olio d’oliva.jpg` 微距画面辨识度低；`OliveOil.png` 是实验室式小瓶，未选作食物图。
+- 大米生/熟同名而状态不同，现有素材消费者只按名称匹配，本批不接入会混淆生熟的米图，也不扩大修改消费者。
+- 高脚杯深蹲和哑铃罗马尼亚硬拉继续留占位，未使用杠铃、壶铃或其他硬拉变式顶替。
+
+本轮下载而未采用的候选已移至忽略目录 `.local/`；不会被应用公开提供或进入提交。仅原素材核对，没有测试、构建、类型检查或页面自动化视觉检查。

@@ -14,6 +14,7 @@ foods=[
  ("chicken","File:Grilled Chicken Breast with Sauteed Vegetables.jpg",["鸡胸肉"]),
  ("plain-yogurt","File:Plain Yogurt.jpg",["原味酸奶"]),
  ("cooked-salmon","File:Cooked salmon steak.jpeg",["三文鱼"]),
+ ("apple","File:Apple-001.jpg",["苹果","[示例] 苹果"]),
 ]
 for key,title,match in foods:
  q=urllib.parse.urlencode({"action":"query","titles":title,"prop":"imageinfo","iiprop":"url|extmetadata","format":"json"})
@@ -23,8 +24,25 @@ for key,title,match in foods:
  original=get(url).read();filename=key+suffix
  (DEST/filename).write_bytes(original)
  strip=lambda value:html.unescape(re.sub("<[^>]*>","",value or ""))
- assets.append({"key":key,"kind":"food","match":match,"images":["/library-media/"+filename],"title":title[5:],"author":strip(meta.get("Artist",{}).get("value")),"license":meta.get("LicenseShortName",{}).get("value"),"licenseUrl":meta.get("LicenseUrl",{}).get("value"),"source":im["descriptionurl"],"originalUrl":url,"note":"Original image retained; displayed with CSS object-fit. A reference photo, not a portion measurement."})
+ assets.append({"key":key,"kind":"food","match":match,"images":["/library-media/"+filename],"title":title[5:],"author":strip(meta.get("Artist",{}).get("value")),"license":meta.get("LicenseShortName",{}).get("value"),"licenseUrl":meta.get("LicenseUrl",{}).get("value") or im["descriptionurl"],"source":im["descriptionurl"],"originalUrl":url,"note":"Original image retained; displayed with CSS object-fit. A reference photo, not a portion measurement."})
  print(key,len(original),assets[-1]["license"],flush=True)
+# Verified original Commons exercise assets. Keep single-pose files single.
+for key,title,filename,match,note in [
+ ("push-up","File:Push-ups-1.png","push-up-1.png",["俯卧撑","[示例] 俯卧撑"],"One original starting-position illustration by Everkinetic. No image modifications. This asset contains one pose, not a two-pose sequence."),
+ ("plank","File:Plank exercise.svg","plank.svg",["平板支撑","[示例] 平板支撑"],"Original SVG retained without modification. Forearms and toes support a regular front plank; not a side plank or a straight-arm variant."),
+]:
+ q=urllib.parse.urlencode({"action":"query","titles":title,"prop":"imageinfo","iiprop":"url|extmetadata","format":"json"})
+ d=json.load(get("https://commons.wikimedia.org/w/api.php?"+q))
+ im=next(iter(d["query"]["pages"].values()))["imageinfo"][0];meta=im["extmetadata"]
+ url=im["url"].split("?")[0]
+ (DEST/filename).write_bytes(get(url).read())
+ strip=lambda value:html.unescape(re.sub("<[^>]*>","",value or ""))
+ assets.append({"key":key,"kind":"exercise","match":match,"images":["/library-media/"+filename],"title":title[5:],"author":strip(meta.get("Artist",{}).get("value")),"license":meta.get("LicenseShortName",{}).get("value"),"licenseUrl":meta.get("LicenseUrl",{}).get("value") or im["descriptionurl"],"source":im["descriptionurl"],"originalUrl":url,"note":note})
+ print(key,assets[-1]["license"],flush=True)
+# This original photo is licensed directly by Pexels; no conversion or cropping.
+olive={"key":"olive-oil-pouring","kind":"food","match":["橄榄油","[示例] 橄榄油"],"images":["/library-media/olive-oil-pouring.jpg"],"title":"Bowl Being Poured With Yellow Liquid","author":"Pixabay (Pexels contributor)","license":"Pexels License","licenseUrl":"https://www.pexels.com/license/","source":"https://www.pexels.com/photo/bowl-being-poured-with-yellow-liquid-33783/","originalUrl":"https://images.pexels.com/photos/33783/olive-oil-salad-dressing-cooking-olive.jpg","note":"Original 5472 x 3648 photograph retained without modification. Olive oil pours into a clear glass bowl beside olives. Used to illustrate olive oil inside the app, not redistributed as stock photography."}
+(DEST/"olive-oil-pouring.jpg").write_bytes(get(olive["originalUrl"]).read())
+assets.append(olive)
 images=json.load(get("https://wger.de/api/v2/exerciseimage/?limit=500"))["results"]
 licenses={l["id"]:l for l in json.load(get("https://wger.de/api/v2/license/"))["results"]}
 for key,ids,match in [

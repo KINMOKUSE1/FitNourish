@@ -173,5 +173,77 @@
     "source": "https://commons.wikimedia.org/wiki/File:Cooked_salmon_steak.jpeg",
     "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Cooked_salmon_steak.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
     "note": "Original image retained without modification. Matches cooked salmon; no raw salmon or other fish alias."
+  },
+  {
+    "key": "apple",
+    "kind": "food",
+    "match": [
+      "苹果",
+      "[示例] 苹果"
+    ],
+    "images": [
+      "/library-media/apple.jpg"
+    ],
+    "title": "Apple-001.jpg",
+    "author": "Amada44",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Apple-001.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Apple-001.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Apple-001.jpg",
+    "note": "Original photograph retained without modification. Whole raw apple on white background."
+  },
+  {
+    "key": "push-up",
+    "kind": "exercise",
+    "match": [
+      "俯卧撑",
+      "[示例] 俯卧撑"
+    ],
+    "images": [
+      "/library-media/push-up-1.png"
+    ],
+    "title": "Push-ups-1.png",
+    "author": "Everkinetic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Push-ups-1.png",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/96/Push-ups-1.png",
+    "note": "One original starting-position illustration by Everkinetic. No image modifications. This asset contains one pose, not a two-pose sequence."
+  },
+  {
+    "key": "plank",
+    "kind": "exercise",
+    "match": [
+      "平板支撑",
+      "[示例] 平板支撑"
+    ],
+    "images": [
+      "/library-media/plank.svg"
+    ],
+    "title": "Plank exercise.svg",
+    "author": "Pk0001",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Plank_exercise.svg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/35/Plank_exercise.svg",
+    "note": "Original SVG retained without modification. Forearms and toes support a regular front plank; not a side plank or a straight-arm variant."
+  },
+  {
+    "key": "olive-oil-pouring",
+    "kind": "food",
+    "match": [
+      "橄榄油",
+      "[示例] 橄榄油"
+    ],
+    "images": [
+      "/library-media/olive-oil-pouring.jpg"
+    ],
+    "title": "Bowl Being Poured With Yellow Liquid",
+    "author": "Pixabay (Pexels contributor)",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "source": "https://www.pexels.com/photo/bowl-being-poured-with-yellow-liquid-33783/",
+    "originalUrl": "https://images.pexels.com/photos/33783/olive-oil-salad-dressing-cooking-olive.jpg",
+    "note": "Original 5472 x 3648 photograph retained without modification. Olive oil pours into a clear glass bowl beside olives. Used to illustrate olive oil inside the app, not redistributed as stock photography."
   }
 ]
