@@ -22,7 +22,8 @@ import {
 } from "../../preview/ui/dropdown-menu";
 import { draftQuery, profileQuery } from "../private-queries";
 import { AIPanel } from "../ai/Panel";
-import { useState } from "react";
+import { PlanBlockers, type PlanFix } from "./PlanBlockers";
+import { useRef, useState } from "react";
 import {
   useInfiniteQuery,
   useQuery,
@@ -148,6 +149,7 @@ function DraftEditor({
   const [busy, setBusy] = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
   const [deliveryOpen, setDeliveryOpen] = useState(false);
+  const [riskOpen, setRiskOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(Boolean(params.get("aiReviewId")));
   const [preview, setPreview] = useState<Preview>();
   const [delivered, setDelivered] = useState<Version>();
@@ -226,6 +228,53 @@ function DraftEditor({
     cache.setQueryData(["plan-draft", me.id, draft.id], updated);
     setPreview(undefined);
   };
+  const pendingFocus = useRef<string | null>(null);
+  const knownRisks = [
+    profile.data?.health.status === "known"
+      ? profile.data.health.details || "已记录运动限制"
+      : "",
+    draft.kind === "nutrition" && profile.data?.diet.allergies === "known"
+      ? profile.data.diet.allergyDetails || "已记录食物过敏"
+      : "",
+  ].filter(Boolean);
+  function focusField(id: string) {
+    pendingFocus.current = id;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const element = document.getElementById(id);
+        element?.focus();
+        element?.scrollIntoView({ block: "nearest" });
+      });
+    });
+  }
+  function restoreConflictFocus(event: { preventDefault: () => void }) {
+    const target =
+      pendingFocus.current && document.getElementById(pendingFocus.current);
+    if (target) {
+      event.preventDefault();
+      target.focus();
+      target.scrollIntoView({ block: "nearest" });
+      pendingFocus.current = null;
+    }
+  }
+  function resolvePlanConflict(target: PlanFix) {
+    if (target === "profile") {
+      setAiOpen(false);
+      setDeliveryOpen(false);
+      void navigate(
+        `/coach/students/${draft.studentId}/profile?relationshipId=${draft.relationshipId}`,
+      );
+    } else if (target === "dates") {
+      setAiOpen(false);
+      setDeliveryOpen(false);
+      focusField("draft-start");
+    } else {
+      setAiOpen(false);
+      setDeliveryOpen(true);
+      if (target === "risk") setRiskOpen(true);
+      focusField(target === "replacement" ? "replace-version" : "plan-risk");
+    }
+  }
   return (
     <div className="draft-editor">
       <header className="draft-context-heading">
@@ -363,7 +412,13 @@ function DraftEditor({
       </form>
       {!locked && (
         <Sheet open={aiOpen} onOpenChange={setAiOpen}>
-          <SheetContent className="desk ai-draft-sheet w-[min(1080px,100vw)] sm:max-w-none gap-0 p-0">
+          <SheetContent
+            className="desk ai-draft-sheet w-[min(1080px,100vw)] sm:max-w-none gap-0 p-0"
+            onCloseAutoFocus={(event) => {
+              if (deliveryOpen) event.preventDefault();
+              else restoreConflictFocus(event);
+            }}
+          >
             <SheetHeader className="border-b px-5 py-4 pr-14">
               <SheetTitle>AI 辅助起草</SheetTitle>
               <SheetDescription>
@@ -380,6 +435,7 @@ function DraftEditor({
               adopt={adopt}
               lockEditor={setBusy}
               unavailable={unavailable}
+              onResolveConflict={resolvePlanConflict}
             />
           </SheetContent>
         </Sheet>
@@ -559,12 +615,14 @@ function DraftEditor({
             </details>
           )}
           <Sheet open={deliveryOpen} onOpenChange={setDeliveryOpen}>
-            <SheetContent className="desk draft-delivery-sheet w-[min(760px,100vw)] sm:max-w-none">
+            <SheetContent
+              className="desk draft-delivery-sheet w-[min(760px,100vw)] sm:max-w-none"
+              onOpenAutoFocus={restoreConflictFocus}
+              onCloseAutoFocus={restoreConflictFocus}
+            >
               <SheetHeader>
                 <SheetTitle>预览与交付</SheetTitle>
-                <SheetDescription>
-                  核对版本、学员情况和安排变更
-                </SheetDescription>
+                <SheetDescription>{baseline.name}</SheetDescription>
               </SheetHeader>
               <ErrorNotice error={error} />
               <section id="delivery" className="delivery scroll-mt-16">
@@ -618,18 +676,31 @@ function DraftEditor({
                     新计划从起始日替换所选版本的后续安排；新计划结束后，旧安排不会恢复。
                   </p>
                 )}
-                <label htmlFor="plan-risk">
-                  已知限制或过敏的处理说明（有相关情况时必填）
-                </label>
-                <textarea
-                  id="plan-risk"
-                  maxLength={1000}
-                  value={review}
-                  onChange={(e) => {
-                    setReview(e.target.value);
-                    setPreview(undefined);
-                  }}
-                />
+                {(knownRisks.length > 0 ||
+                  riskOpen ||
+                  preview?.conflicts.some(
+                    (item) => item.code === "RISK_REVIEW_REQUIRED",
+                  )) && (
+                  <>
+                    {knownRisks.length > 0 && (
+                      <div className="draft-risk-context">
+                        {knownRisks.map((risk, index) => (
+                          <span key={index}>{risk}</span>
+                        ))}
+                      </div>
+                    )}
+                    <label htmlFor="plan-risk">本次计划的对应调整</label>
+                    <textarea
+                      id="plan-risk"
+                      maxLength={1000}
+                      value={review}
+                      onChange={(e) => {
+                        setReview(e.target.value);
+                        setPreview(undefined);
+                      }}
+                    />
+                  </>
+                )}
                 {dirty && (
                   <div className="flex items-center justify-between gap-3">
                     <p role="status">有未保存的更改</p>
@@ -643,59 +714,82 @@ function DraftEditor({
                     </Jump>
                   </div>
                 )}
-                <Button
-                  variant="default"
-                  disabled={
-                    dirty ||
-                    mismatch ||
-                    busy ||
-                    isSubmitting ||
-                    !baseline.startsOn
-                  }
-                  onClick={async () => {
-                    setBusy(true);
-                    setError(undefined);
-                    setPreview(undefined);
-                    try {
-                      setPreview(
-                        checked(
-                          await api.POST("/api/v1/drafts/{draftId}/preview", {
-                            params: {
-                              path: { draftId: draft.id },
-                              header: { "X-FitNourish-Request": "web" },
-                            },
-                            body: {
-                              draftRevision: baseline.revision,
-                              effectiveFrom: baseline.startsOn!,
-                              replaceVersionId: replaceVersionId || null,
-                              riskAcknowledgement: review.trim() || null,
-                            },
-                          }),
-                        ),
-                      );
-                    } catch (reason) {
-                      fail(reason);
-                    } finally {
-                      setBusy(false);
+                <div className="draft-delivery-actions">
+                  <Button
+                    variant="default"
+                    disabled={
+                      dirty ||
+                      mismatch ||
+                      busy ||
+                      isSubmitting ||
+                      !baseline.startsOn
                     }
-                  }}
-                >
-                  预览交付
-                </Button>
+                    onClick={async () => {
+                      setBusy(true);
+                      setError(undefined);
+                      setPreview(undefined);
+                      try {
+                        setPreview(
+                          checked(
+                            await api.POST("/api/v1/drafts/{draftId}/preview", {
+                              params: {
+                                path: { draftId: draft.id },
+                                header: { "X-FitNourish-Request": "web" },
+                              },
+                              body: {
+                                draftRevision: baseline.revision,
+                                effectiveFrom: baseline.startsOn!,
+                                replaceVersionId: replaceVersionId || null,
+                                riskAcknowledgement: review.trim() || null,
+                              },
+                            }),
+                          ),
+                        );
+                      } catch (reason) {
+                        fail(reason);
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    {preview ? "更新预览" : "预览交付"}
+                  </Button>
+                </div>
                 {!baseline.startsOn && (
                   <p>交付前需要填写起止日期并保存草稿。</p>
                 )}
               </section>
               {preview && !dirty && (
                 <section aria-label="交付预览">
-                  <h2>确认交付预览</h2>
-                  <p>
-                    学员：
-                    {preview.profileSnapshot.basic.displayName ??
-                      "尚未填写昵称"}{" "}
-                    · 生效日：{preview.effectiveFrom} · 档案体重：
-                    {preview.profileSnapshot.basic.weightKg ?? "暂无"} kg
-                  </p>
+                  <h2>{preview.previewId ? "交付内容" : "待处理问题"}</h2>
+                  <dl className="draft-delivery-summary">
+                    <div>
+                      <dt>学员</dt>
+                      <dd>
+                        {preview.profileSnapshot.basic.displayName ??
+                          "未填姓名"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>生效日</dt>
+                      <dd>{preview.effectiveFrom}</dd>
+                    </div>
+                    <div>
+                      <dt>当前体重</dt>
+                      <dd>
+                        {preview.profileSnapshot.basic.weightKg == null
+                          ? "—"
+                          : preview.profileSnapshot.basic.weightKg + " kg"}
+                      </dd>
+                    </div>
+                  </dl>
+                  <PlanBlockers
+                    conflicts={preview.conflicts}
+                    kind={draft.kind}
+                    action="交付"
+                    onFix={resolvePlanConflict}
+                    disabled={busy || isSubmitting}
+                  />
                   {preview.nutritionSummary?.map((summary, index) => (
                     <NutritionSummary key={index} summary={summary} />
                   ))}
@@ -711,16 +805,8 @@ function DraftEditor({
                       </li>
                     ))}
                   </ul>
-                  {preview.conflicts.map((conflict, index) => (
-                    <p role="alert" key={index}>
-                      {conflict.message}
-                      {conflict.fields &&
-                        ` ${Object.values(conflict.fields).flat().join("、")}`}
-                    </p>
-                  ))}
                   {preview.previewId && (
                     <>
-                      <p>确认后学员可见，计划及本次档案快照保持不变。</p>
                       <Button
                         disabled={busy || mismatch}
                         onClick={async () => {

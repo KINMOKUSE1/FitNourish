@@ -53,6 +53,7 @@ import {
   TableCell,
 } from "../../preview/ui/table";
 import type { Draft } from "../plans/types";
+import { PlanBlockers, type PlanFix } from "../plans/PlanBlockers";
 
 type Review = components["schemas"]["AIReviewView"];
 type Preview = components["schemas"]["AIInputPreview"];
@@ -65,6 +66,7 @@ type Props = {
   adopt: (draft: Draft) => void;
   lockEditor: (locked: boolean) => void;
   unavailable: (reason: unknown) => void;
+  onResolveConflict?: (target: PlanFix) => void;
 };
 
 export function AIPanel({
@@ -95,6 +97,7 @@ function AIContent({
   adopt,
   lockEditor,
   unavailable,
+  onResolveConflict,
 }: Props) {
   const me = useLoaderData<Identity>();
   const cache = useQueryClient();
@@ -323,6 +326,44 @@ function AIContent({
   }
   const configured = preview?.configured;
   const resources = payload ? approvedResources(payload) : [];
+  const acceptBlockers = result
+    ? [
+        ...result.conflicts,
+        ...(result.proposal?.unresolvedIssues ?? [])
+          .filter(
+            (issue) =>
+              !result.conflicts.some((conflict) => conflict.message === issue),
+          )
+          .map((issue) => ({
+            code: "AI_UNRESOLVED_LIMITATION",
+            message: issue,
+          })),
+      ].filter(
+        (item, index, all) =>
+          all.findIndex(
+            (other) =>
+              other.code === item.code && other.message === item.message,
+          ) === index,
+      )
+    : [];
+  function showAcceptBlockers() {
+    document
+      .getElementById("ai-accept-blockers")
+      ?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  const acceptReason = busy
+    ? "正在处理…"
+    : disabled
+      ? "草稿状态已变化，请返回编辑区核对"
+      : dirty
+        ? "先保存草稿中的更改，再重新生成建议"
+        : acceptBlockers.length
+          ? acceptBlockers.length + " 项问题待处理"
+          : draft.revision !== result?.basedOnRevision
+            ? "草稿修订已更新，请重新生成建议"
+            : !safety
+              ? "勾选审核确认后可采纳"
+              : "";
   const canGenerate =
     !controlsDisabled &&
     !dirty &&
@@ -715,36 +756,36 @@ function AIContent({
             {result.state === "rejected" && (
               <p role="status">已拒绝这条建议。</p>
             )}
+            {result.state === "ready" && (
+              <div id="ai-accept-blockers">
+                <PlanBlockers
+                  conflicts={acceptBlockers}
+                  kind={draft.kind}
+                  action="采纳"
+                  onFix={onResolveConflict}
+                  onRestart={() => setView("setup")}
+                  disabled={busy || disabled}
+                />
+              </div>
+            )}
             {result.proposal && (
               <>
-                <p className="ai-proposal-summary">{result.proposal.summary}</p>
+                {result.mode !== "sample" && (
+                  <p className="ai-proposal-summary">
+                    {result.proposal.summary}
+                  </p>
+                )}
                 <div className="ai-comparison">
                   <section aria-label="已载入草稿内容">
                     <h4>当前草稿 · 修订 {draft.revision}</h4>
                     <PlanSummary value={draft} names={names} />
                   </section>
                   <section aria-label="AI建议内容">
-                    <h4>AI 建议</h4>
+                    <h4>{result.mode === "sample" ? "样例方案" : "AI 建议"}</h4>
                     <PlanSummary value={result.proposal} names={names} />
                   </section>
                 </div>
               </>
-            )}
-            {result.conflicts.map((item, index) => (
-              <p role="alert" key={item.code + index}>
-                {item.message}
-              </p>
-            ))}
-            {result.state === "ready" && (
-              <label className="ai-confirm" htmlFor="ai-safety">
-                <Checkbox
-                  id="ai-safety"
-                  checked={safety}
-                  disabled={busy || disabled}
-                  onCheckedChange={(value) => setSafety(value === true)}
-                />
-                已审核日期、计量、资源与限制
-              </label>
             )}
             {result.usage && (
               <details className="ai-raw-input">
@@ -759,15 +800,48 @@ function AIContent({
         )}
       </Tabs.Content>
       <footer className="ai-draft-footer">
-        <span>
-          {busy
-            ? "处理中…"
-            : view === "setup"
-              ? "已选 " + selectionCount + " 项资源"
-              : view === "input"
-                ? "生成前需核对并授权"
-                : "建议经审核后采纳"}
-        </span>
+        {view === "review" && result?.state === "ready" ? (
+          <div className="ai-accept-state" id="ai-accept-state" role="status">
+            {acceptBlockers.length > 0 ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={showAcceptBlockers}
+                className="h-auto justify-start p-0 text-[#95472e]"
+              >
+                {acceptBlockers.length} 项问题待处理 · 查看原因
+              </Button>
+            ) : (
+              !dirty &&
+              !disabled &&
+              draft.revision === result.basedOnRevision && (
+                <label className="ai-confirm" htmlFor="ai-safety">
+                  <Checkbox
+                    id="ai-safety"
+                    checked={safety}
+                    disabled={busy}
+                    onCheckedChange={(value) => setSafety(value === true)}
+                  />
+                  已审核日期、计量和动作内容
+                </label>
+              )
+            )}
+            {acceptReason && !acceptBlockers.length && (
+              <span>{acceptReason}</span>
+            )}
+          </div>
+        ) : (
+          <span>
+            {busy
+              ? "处理中…"
+              : view === "setup"
+                ? "已选 " + selectionCount + " 项资源"
+                : view === "input"
+                  ? "本次资料授权"
+                  : ""}
+          </span>
+        )}
         <div>
           {view === "setup" && (
             <Button
@@ -823,10 +897,10 @@ function AIContent({
                   disabled ||
                   dirty ||
                   !safety ||
-                  result.conflicts.length > 0 ||
-                  (result.proposal?.unresolvedIssues?.length ?? 0) > 0 ||
+                  acceptBlockers.length > 0 ||
                   draft.revision !== result.basedOnRevision
                 }
+                aria-describedby="ai-accept-state"
                 onClick={() => void decide("accept")}
               >
                 采纳到草稿
@@ -1015,10 +1089,6 @@ function PlanSummary({
       ) : (
         <p className="ai-summary-empty">尚未安排营养日</p>
       )}
-      <details className="ai-raw-input">
-        <summary>完整内容与资源标识</summary>
-        <JSONDetails value={value.content} />
-      </details>
     </div>
   );
 }
