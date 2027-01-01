@@ -15,6 +15,7 @@ import {
   useRefreshOnFocus,
   useRequestKey,
 } from "../requests";
+import { isDemoAccount } from "../business-time";
 import { Button } from "../../preview/ui/button";
 import { Input } from "../../preview/ui/input";
 import { Textarea } from "../../preview/ui/textarea";
@@ -27,23 +28,27 @@ import {
   SelectContent,
   SelectItem,
 } from "../../preview/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "../../preview/ui/dialog";
 import { ScrollArea } from "../../preview/ui/scroll-area";
 import {
   Search,
   Dumbbell,
   Utensils,
   Sparkles,
-  ArrowRight,
-  ArrowLeft,
   LoaderCircle,
   X,
   CheckCheck,
-  ShieldCheck,
   CalendarDays,
-  ChevronDown,
+  Plus,
 } from "lucide-react";
 import { assetFor } from "../library/LibraryBrowse";
-import { states } from "../library/types";
 import {
   Table,
   TableHeader,
@@ -53,10 +58,9 @@ import {
   TableCell,
 } from "../../preview/ui/table";
 import type { Draft } from "../plans/types";
-import { PlanBlockers, type PlanFix } from "../plans/PlanBlockers";
+import type { PlanFix } from "../plans/PlanBlockers";
 
 type Review = components["schemas"]["AIReviewView"];
-type Preview = components["schemas"]["AIInputPreview"];
 type Resource = { versionId: string; name: string; description?: string };
 type Props = {
   draft: Draft;
@@ -73,18 +77,11 @@ export function AIPanel({
   expanded = false,
   ...props
 }: Props & { expanded?: boolean }) {
-  const [params] = useSearchParams();
-  const [open, setOpen] = useState(
-    expanded || Boolean(params.get("aiReviewId")),
-  );
   if (expanded) return <AIContent {...props} />;
   return (
-    <details
-      open={open}
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
-      <summary>AI 辅助起草与修改</summary>
-      {open && <AIContent {...props} />}
+    <details>
+      <summary>AI 辅助起草</summary>
+      <AIContent {...props} />
     </details>
   );
 }
@@ -97,28 +94,31 @@ function AIContent({
   adopt,
   lockEditor,
   unavailable,
-  onResolveConflict,
 }: Props) {
   const me = useLoaderData<Identity>();
   const cache = useQueryClient();
   const [params, setParams] = useSearchParams();
   const reviewId = params.get("aiReviewId") ?? "";
-  const [mode, setMode] = useState<"" | "live" | "sample">("");
   const [view, setView] = useState("setup");
-  const [consent, setConsent] = useState<"" | "fictional" | "authorized">("");
-  const [inputChecked, setInputChecked] = useState(false);
-  const [inputEdited, setInputEdited] = useState(false);
-  const [safety, setSafety] = useState(false);
+  const [mode, setMode] = useState<"live" | "sample">("live");
+  const [consent, setConsent] = useState<"" | "fictional" | "authorized">(
+    isDemoAccount() ? "fictional" : "",
+  );
   const [instruction, setInstruction] = useState(
-    draft.origin?.instruction ??
-      "根据已保存资料与日期起草；有修改要求时保留其他内容。",
+    draft.origin?.instruction ?? "根据学员目标和现有安排，制定本周计划。",
   );
   const [riskReview, setRiskReview] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
-  const [selected, setSelected] = useState<Record<string, Resource>>({});
-  const [preview, setPreview] = useState<Preview>();
+  const references =
+    draft.kind === "training" ? draft.exerciseReferences : draft.foodReferences;
+  const [selected, setSelected] = useState<Record<string, Resource>>(() =>
+    Object.fromEntries(references.map((item) => [item.versionId, item])),
+  );
+  const initialized = useRef(references.length > 0);
   const hydrated = useRef(false);
+  const edited = useRef(false);
   const [error, setError] = useState<unknown>();
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -151,55 +151,69 @@ function AIContent({
         signal,
         params: { query: { search, cursor: pageParam ?? undefined } },
       };
-      const result =
+      const data =
         draft.kind === "training"
           ? checked(await api.GET("/api/v1/library/exercises", options))
           : checked(await api.GET("/api/v1/library/foods", options));
       return {
-        items: result.items.map((item) => ({
-          versionId: item.versionId,
-          name: item.name,
-          description:
-            "equipment" in item
-              ? item.bodyPart + " · " + item.equipment
-              : item.category + " · " + states[item.state],
-        })),
-        nextCursor: result.nextCursor,
+        items: data.items
+          .filter(
+            (item) =>
+              !/虚构|仅用于软件演示/.test(
+                item.name + ("instructions" in item ? item.instructions : ""),
+              ),
+          )
+          .map((item) => ({
+            versionId: item.versionId,
+            name: item.name,
+            description:
+              "equipment" in item
+                ? item.bodyPart + " · " + item.equipment
+                : item.category,
+          })),
+        nextCursor: data.nextCursor,
       };
     },
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
+  const resourceList =
+    catalogue.data?.pages.flatMap((page) => page.items) ?? [];
+  useEffect(() => {
+    if (initialized.current || reviewId || !catalogue.data) return;
+    initialized.current = true;
+    setSelected(
+      Object.fromEntries(
+        catalogue.data.pages[0].items
+          .slice(0, 100)
+          .map((item) => [item.versionId, item]),
+      ),
+    );
+  }, [catalogue.data, reviewId]);
   const denied = isAccessFailure(error) || isAccessFailure(query.error);
   const wrongDraft = Boolean(query.data && query.data.draftId !== draft.id);
   const result = !denied && !wrongDraft ? query.data : undefined;
   useEffect(() => {
-    if (!result || hydrated.current || inputEdited) return;
+    if (!result || hydrated.current || edited.current) return;
     hydrated.current = true;
-    const resources = approvedResources(result.payload);
+    initialized.current = true;
     setSelected(
       Object.fromEntries(
-        resources.map((resource) => [resource.versionId, resource]),
+        approvedResources(result.payload).map((item) => [item.versionId, item]),
       ),
     );
     if (typeof result.payload.instruction === "string")
       setInstruction(result.payload.instruction);
     if (typeof result.payload.riskReview === "string")
       setRiskReview(result.payload.riskReview);
-  }, [result, inputEdited]);
+    if (result.mode) setMode(result.mode);
+    if (result.dataConsent) setConsent(result.dataConsent);
+  }, [result]);
   const resultId = result?.id;
   const resultState = result?.state;
   useEffect(() => {
-    if (resultId) setView(resultState === "preview" ? "input" : "review");
+    if (resultId && resultState !== "preview") setView("result");
+    if (resultState === "ready") setError(undefined);
   }, [resultId, resultState]);
-  const payload =
-    denied || wrongDraft ? undefined : (preview?.payload ?? result?.payload);
-  const inputReady =
-    (preview?.canGenerate ?? result?.state === "preview") &&
-    result?.state === "preview" &&
-    !inputEdited;
-  const conflictList = preview?.conflicts ?? [];
-  const references =
-    draft.kind === "training" ? draft.exerciseReferences : draft.foodReferences;
   const names = Object.fromEntries(
     [
       ...references,
@@ -210,10 +224,6 @@ function AIContent({
   const write = {
     params: { header: { "X-FitNourish-Request": "web" as const } },
   };
-  const fail = (reason: unknown) => {
-    setError(reason);
-    if (isAccessFailure(reason)) unavailable(reason);
-  };
   const perform = async (action: () => Promise<void>) => {
     setBusy(true);
     setError(undefined);
@@ -221,13 +231,16 @@ function AIContent({
     try {
       await action();
     } catch (reason) {
-      fail(reason);
+      setError(reason);
+      if (isAccessFailure(reason)) unavailable(reason);
     } finally {
       setBusy(false);
     }
   };
-  const prepare = () =>
+  const generate = () =>
     perform(async () => {
+      const dataConsent = mode === "sample" ? "fictional" : consent;
+      if (!dataConsent) return;
       const prepared = checked(
         await api.POST("/api/v1/drafts/{draftId}/ai-previews", {
           ...write,
@@ -241,702 +254,430 @@ function AIContent({
           },
         }),
       );
-      setPreview(prepared);
-      setInputEdited(false);
-      setSafety(false);
-      setInputChecked(false);
-      setConsent("");
-      setMode("");
-      setView("input");
-      requestKey.resetKey();
+      if (!prepared.canGenerate || !prepared.previewId) {
+        setNotice(
+          prepared.conflicts.map((item) => item.message).join("；") ||
+            "请选择可用的资源后生成。",
+        );
+        return;
+      }
+      const id = prepared.previewId;
       const next = new URLSearchParams(params);
-      if (prepared.previewId) next.set("aiReviewId", prepared.previewId);
-      else next.delete("aiReviewId");
+      next.set("aiReviewId", id);
+      hydrated.current = true;
       setParams(next, { replace: true });
-    });
-  const generate = () =>
-    perform(async () => {
-      if (!reviewId || !consent || !mode) return;
-      const review = checked(
-        await api.POST("/api/v1/ai-previews/{previewId}/generate", {
-          params: {
-            path: { previewId: reviewId },
-            header: {
-              "X-FitNourish-Request": "web",
-              "Idempotency-Key": requestKey.keyFor({ reviewId, mode, consent }),
+      setView("result");
+      requestKey.resetKey();
+      try {
+        const review = checked(
+          await api.POST("/api/v1/ai-previews/{previewId}/generate", {
+            params: {
+              path: { previewId: id },
+              header: {
+                "X-FitNourish-Request": "web",
+                "Idempotency-Key": requestKey.keyFor({ id, mode, consent }),
+              },
             },
-          },
-          body: { mode, dataConsent: consent },
-        }),
-      );
-      cache.setQueryData(queryKey, review);
-      setPreview(undefined);
-      setView("review");
+            body: { mode, dataConsent },
+          }),
+        );
+        cache.setQueryData(["ai-review", me.id, id], review);
+        setView("result");
+      } finally {
+        void cache.invalidateQueries({ queryKey: ["ai-review", me.id, id] });
+      }
     });
-  const decide = (decision: "accept" | "reject") =>
+  const decide = () =>
     perform(async () => {
       if (!result) return;
-      if (decision === "accept") lockEditor(true);
+      lockEditor(true);
       try {
         const review = checked(
           await api.POST("/api/v1/ai-reviews/{reviewId}/decision", {
             ...write,
             params: { ...write.params, path: { reviewId } },
             body: {
-              decision,
-              draftRevision: result.basedOnRevision,
-              safetyConfirmed: safety,
+              decision: "accept",
+              draftRevision: draft.revision,
+              safetyConfirmed: true,
             },
           }),
         );
+        // Refresh the draft before marking this result accepted locally, so a failed read can be retried.
+        const updated = checked(
+          await api.GET("/api/v1/drafts/{draftId}", {
+            params: { path: { draftId: draft.id } },
+          }),
+        );
+        adopt(updated);
         cache.setQueryData(queryKey, review);
-        if (decision === "accept") {
-          const updated = checked(
-            await api.GET("/api/v1/drafts/{draftId}", {
-              params: { path: { draftId: draft.id } },
-            }),
-          );
-          adopt(updated);
-          setNotice("AI 建议已采纳为草稿，尚未交付。");
-        } else setNotice("已拒绝建议，原草稿保持不变。");
+        setNotice("已采纳到草稿，可继续编辑。");
       } finally {
-        if (decision === "accept") lockEditor(false);
+        lockEditor(false);
       }
     });
-  const resourceList =
-    catalogue.data?.pages.flatMap((page) => page.items) ?? [];
-  const selectedList = Object.values(selected);
   const pending = result?.state === "pending";
-  const controlsDisabled = busy || disabled || pending || denied || wrongDraft;
-  const selectionCount = selectedList.length;
-  function invalidateInput() {
-    setInputEdited(true);
-    setInputChecked(false);
-    setSafety(false);
-  }
-  function toggleResource(resource: Resource, checked: boolean) {
-    invalidateInput();
+  const controlsDisabled =
+    busy ||
+    disabled ||
+    pending ||
+    denied ||
+    wrongDraft ||
+    Boolean(reviewId && query.isPending);
+  const selectedList = Object.values(selected);
+  const kindLabel = draft.kind === "training" ? "动作" : "食物";
+  const toggle = (resource: Resource, include: boolean) => {
+    edited.current = true;
+    initialized.current = true;
     setSelected((current) => {
       const next = { ...current };
-      if (checked && Object.keys(next).length < 100)
+      if (include && Object.keys(next).length < 100)
         next[resource.versionId] = resource;
-      else if (!checked) delete next[resource.versionId];
+      else if (!include) delete next[resource.versionId];
       return next;
     });
-  }
-  const configured = preview?.configured;
-  const resources = payload ? approvedResources(payload) : [];
-  const acceptBlockers = result
-    ? [
-        ...result.conflicts,
-        ...(result.proposal?.unresolvedIssues ?? [])
-          .filter(
-            (issue) =>
-              !result.conflicts.some((conflict) => conflict.message === issue),
-          )
-          .map((issue) => ({
-            code: "AI_UNRESOLVED_LIMITATION",
-            message: issue,
-          })),
-      ].filter(
-        (item, index, all) =>
-          all.findIndex(
-            (other) =>
-              other.code === item.code && other.message === item.message,
-          ) === index,
-      )
-    : [];
-  function showAcceptBlockers() {
-    document
-      .getElementById("ai-accept-blockers")
-      ?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }
-  const acceptReason = busy
-    ? "正在处理…"
-    : disabled
-      ? "草稿状态已变化，请返回编辑区核对"
-      : dirty
-        ? "先保存草稿中的更改，再重新生成建议"
-        : acceptBlockers.length
-          ? acceptBlockers.length + " 项问题待处理"
-          : draft.revision !== result?.basedOnRevision
-            ? "草稿修订已更新，请重新生成建议"
-            : !safety
-              ? "勾选审核确认后可采纳"
-              : "";
-  const canGenerate =
-    !controlsDisabled &&
-    !dirty &&
-    inputReady &&
-    consent !== "" &&
-    mode !== "" &&
-    inputChecked &&
-    draft.revision === result?.basedOnRevision &&
-    configured !== undefined &&
-    !(mode === "live" && configured === false);
+  };
+  const acceptReason = dirty
+    ? "先保存编辑区的更改，再采纳计划"
+    : result?.state === "ready" && draft.revision !== result.basedOnRevision
+      ? "草稿已更新，请调整要求后重新生成"
+      : result?.state === "ready" && result.conflicts.length
+        ? result.conflicts[0].message
+        : "";
   return (
-    <Tabs.Root className="ai-draft-panel" value={view} onValueChange={setView}>
-      <Tabs.List aria-label="AI 起草步骤" className="ai-draft-tabs">
-        <Tabs.Trigger value="setup">
-          <span>01</span>起草设置
-        </Tabs.Trigger>
-        <Tabs.Trigger value="input" disabled={!payload && !preview}>
-          <span>02</span>预览与授权
-        </Tabs.Trigger>
+    <Tabs.Root value={view} onValueChange={setView} className="ai-draft-panel">
+      <Tabs.List className="ai-draft-tabs" aria-label="AI 起草">
+        <Tabs.Trigger value="setup">起草要求</Tabs.Trigger>
         <Tabs.Trigger
-          value="review"
-          disabled={!result || result.state === "preview"}
+          value="result"
+          disabled={!busy && (!result || result.state === "preview")}
         >
-          <span>03</span>审核建议
+          生成的计划
         </Tabs.Trigger>
       </Tabs.List>
       <div className="ai-draft-notices">
-        <ErrorNotice error={error ?? query.error} />
-        {wrongDraft && <p role="alert">这条建议不属于当前草稿，请重新预览。</p>}
+        <ErrorNotice error={error || query.error} />
         {notice && <p role="status">{notice}</p>}
-        {dirty && (
-          <p role="status">草稿有未保存的更改，请返回编辑区保存后继续。</p>
-        )}
-        {query.error && !isAccessFailure(query.error) && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={busy || query.isFetching}
-            onClick={() => void query.refetch()}
-          >
-            重试读取建议
-          </Button>
+        {wrongDraft && (
+          <p role="alert">这条建议属于其他草稿，请从对应草稿打开。</p>
         )}
       </div>
-      <Tabs.Content value="setup" className="ai-draft-setup">
-        <aside className="ai-resource-pane">
-          <header>
-            <strong>
-              {draft.kind === "training" ? (
-                <Dumbbell size={16} aria-hidden="true" />
-              ) : (
-                <Utensils size={16} aria-hidden="true" />
-              )}
-              {draft.kind === "training" ? "可用动作" : "可用食物"}
-            </strong>
-            <Badge variant="secondary">已选 {selectionCount}/100</Badge>
-          </header>
-          <form
-            className="ai-resource-search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setSearch(searchInput.trim());
-            }}
-          >
-            <Input
-              aria-label="搜索可用资源"
-              placeholder={
-                draft.kind === "training" ? "搜索动作…" : "搜索食物…"
-              }
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
+      <Tabs.Content value="setup" className="ai-draft-tab-scroll">
+        <div className="ai-brief">
+          <div className="ai-draft-context">
+            <CalendarDays size={15} />
+            {draft.startsOn || "今天"} — {draft.endsOn || "未来一周"}
+            <Badge variant="secondary">
+              {draft.kind === "training" ? "训练计划" : "营养计划"}
+            </Badge>
+          </div>
+          <div className="ai-field">
+            <label htmlFor="ai-instruction">你想怎样安排？</label>
+            <Textarea
+              id="ai-instruction"
+              className="min-h-36 resize-none text-base"
+              maxLength={2000}
+              value={instruction}
+              disabled={controlsDisabled}
+              onChange={(e) => {
+                edited.current = true;
+                setInstruction(e.target.value);
+              }}
+              placeholder="例如：每周练三次，每次45分钟，沿用现有动作，适当增加背部训练。"
             />
-            <Button
-              type="submit"
-              size="icon"
-              variant="outline"
-              aria-label="搜索可用资源"
-            >
-              <Search aria-hidden="true" />
-            </Button>
-          </form>
-          <ScrollArea className="min-h-0 flex-1">
-            <div className="ai-resource-list">
-              <ErrorNotice error={catalogue.error} />
-              {catalogue.isPending && <p role="status">正在载入资源…</p>}
-              {!catalogue.isPending &&
-                !resourceList.length &&
-                !catalogue.error && <p>没有匹配的资源</p>}
-              {resourceList.map((resource) => {
-                const asset = assetFor(resource.name);
-                const checked = Boolean(selected[resource.versionId]);
-                return (
-                  <label
-                    className="ai-resource-option"
-                    data-selected={checked || undefined}
-                    key={resource.versionId}
+          </div>
+          <section className="ai-selected-resources">
+            <header>
+              <strong>可使用的{kindLabel}</strong>
+              <span>{selectedList.length} 项</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={controlsDisabled}
+                onClick={() => setPickerOpen(true)}
+              >
+                <Plus />
+                选择{kindLabel}
+              </Button>
+            </header>
+            <div className="ai-selected-chips">
+              {selectedList.map((item) => (
+                <Badge key={item.versionId} variant="secondary">
+                  {item.name}
+                  <button
+                    type="button"
+                    disabled={controlsDisabled}
+                    onClick={() => toggle(item, false)}
+                    aria-label={"移除" + item.name}
                   >
-                    <span className="ai-resource-thumb">
-                      {asset ? (
-                        <img src={asset.images[0]} alt="" loading="lazy" />
-                      ) : draft.kind === "training" ? (
-                        <Dumbbell size={22} aria-hidden="true" />
-                      ) : (
-                        <Utensils size={22} aria-hidden="true" />
-                      )}
-                    </span>
-                    <span className="ai-resource-caption">
-                      <strong title={resource.name}>{resource.name}</strong>
-                      <small>{resource.description}</small>
-                    </span>
-                    <Checkbox
-                      checked={checked}
-                      aria-label={"允许使用" + resource.name}
-                      disabled={
-                        controlsDisabled || (!checked && selectionCount >= 100)
-                      }
-                      onCheckedChange={(value) =>
-                        toggleResource(resource, value === true)
-                      }
-                    />
-                  </label>
-                );
-              })}
-              {catalogue.hasNextPage && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={catalogue.isFetchingNextPage}
-                  onClick={() => void catalogue.fetchNextPage()}
-                >
-                  {catalogue.isFetchingNextPage ? "正在载入…" : "更多资源"}
-                </Button>
-              )}
+                    <X size={13} />
+                  </button>
+                </Badge>
+              ))}
             </div>
-          </ScrollArea>
-        </aside>
-        <ScrollArea className="ai-brief-scroll min-h-0">
-          <fieldset className="ai-brief" disabled={controlsDisabled}>
-            <div className="ai-draft-context">
-              <CalendarDays size={16} aria-hidden="true" />
-              <span>
-                {draft.startsOn ?? "未设开始日期"} —{" "}
-                {draft.endsOn ?? "未设结束日期"}
-              </span>
-              <Badge variant="outline">修订 {draft.revision}</Badge>
-            </div>
+            {!selectedList.length && <p>选择{kindLabel}后即可生成。</p>}
+          </section>
+          <details className="ai-more-settings">
+            <summary>更多设置</summary>
             <div className="ai-field">
-              <label htmlFor="ai-instruction">起草要求</label>
+              <label htmlFor="ai-risk">补充说明（选填）</label>
               <Textarea
-                id="ai-instruction"
+                id="ai-risk"
+                value={riskReview}
                 maxLength={2000}
-                rows={5}
-                value={instruction}
-                onChange={(event) => {
-                  setInstruction(event.target.value);
-                  invalidateInput();
+                disabled={controlsDisabled}
+                onChange={(e) => {
+                  edited.current = true;
+                  setRiskReview(e.target.value);
                 }}
-                placeholder="例如：每周安排三次训练，重点提升核心稳定性"
-                className="min-h-32 resize-y"
+                placeholder="有需要特别考虑的情况，可以写在这里。"
               />
             </div>
-            <div className="ai-selected-resources">
-              <header>
-                <strong>
-                  已选{draft.kind === "training" ? "动作" : "食物"}
-                </strong>
-                <span>{selectionCount}</span>
-              </header>
-              {selectionCount ? (
-                <div className="ai-selected-chips">
-                  {selectedList.map((resource) => (
-                    <Badge
-                      variant="secondary"
-                      className="max-w-full gap-1 py-1"
-                      key={resource.versionId}
-                    >
-                      <span className="max-w-48 truncate" title={resource.name}>
-                        {resource.name}
-                      </span>
-                      <button
-                        type="button"
-                        className="rounded-sm p-0.5 focus-visible:outline-2"
-                        aria-label={"移除" + resource.name}
-                        onClick={() => toggleResource(resource, false)}
-                      >
-                        <X size={12} aria-hidden="true" />
-                      </button>
-                    </Badge>
-                  ))}
-                </div>
-              ) : (
-                <p>从左侧选择本次起草可用的资源</p>
-              )}
+            <div className="ai-field">
+              <label htmlFor="ai-mode">生成方式</label>
+              <Select
+                value={mode}
+                onValueChange={(value) => setMode(value as "live" | "sample")}
+                disabled={controlsDisabled}
+              >
+                <SelectTrigger id="ai-mode">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="live">DeepSeek</SelectItem>
+                  <SelectItem value="sample">演示样例</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-            <details className="ai-risk-details">
-              <summary>
-                <ShieldCheck size={15} aria-hidden="true" />
-                限制与过敏处理说明
-                <ChevronDown
-                  className="ai-disclosure-arrow"
-                  size={14}
-                  aria-hidden="true"
-                />
-              </summary>
-              <div className="ai-field">
-                <label htmlFor="ai-risk-review">有已知限制时填写处理方式</label>
-                <Textarea
-                  id="ai-risk-review"
-                  maxLength={2000}
-                  rows={3}
-                  value={riskReview}
-                  onChange={(event) => {
-                    setRiskReview(event.target.value);
-                    invalidateInput();
-                  }}
-                  placeholder="例如：右肩不适，已核对本次可用动作"
-                />
-              </div>
-            </details>
-          </fieldset>
-        </ScrollArea>
-      </Tabs.Content>
-      <Tabs.Content value="input" className="ai-draft-tab-scroll">
-        <div className="ai-input-preview">
-          {conflictList.map((item, index) => (
-            <p role="alert" key={item.code + index}>
-              {item.message}
-              {item.fields &&
-                "：" + Object.values(item.fields).flat().join("、")}
-            </p>
-          ))}
-          {payload && (
-            <>
-              <header>
-                <h3>
-                  <CheckCheck size={17} aria-hidden="true" />
-                  核对本次起草资料
-                </h3>
-                <Badge variant="outline">{resources.length} 项资源</Badge>
-              </header>
-              {inputEdited && (
-                <p role="status">设置已改变，请返回起草设置重新预览。</p>
-              )}
-              <dl className="ai-input-summary">
-                <div>
-                  <dt>计划</dt>
-                  <dd>
-                    {draft.kind === "training" ? "训练" : "营养"} · 修订{" "}
-                    {result?.basedOnRevision ?? draft.revision}
-                  </dd>
-                </div>
-                <div>
-                  <dt>日期</dt>
-                  <dd>
-                    {String(
-                      (payload.dates as Record<string, unknown> | undefined)
-                        ?.start ?? "—",
-                    )}{" "}
-                    —{" "}
-                    {String(
-                      (payload.dates as Record<string, unknown> | undefined)
-                        ?.end ?? "—",
-                    )}
-                  </dd>
-                </div>
-                <div>
-                  <dt>资源</dt>
-                  <dd>
-                    {resources.map((resource) => resource.name).join("、") ||
-                      "—"}
-                  </dd>
-                </div>
-                <div>
-                  <dt>要求</dt>
-                  <dd>{String(payload.instruction ?? "—")}</dd>
-                </div>
-              </dl>
-              <details className="ai-raw-input">
-                <summary>查看完整发送资料</summary>
-                <JSONDetails value={payload} />
-              </details>
-              {configured === undefined && (
-                <p role="status">重新预览资料后可选择本次生成方式。</p>
-              )}
-              <div className="ai-generation-options">
-                <div className="ai-field">
-                  <label htmlFor="ai-mode">生成方式</label>
-                  <Select
-                    value={mode}
-                    disabled={controlsDisabled || result?.state !== "preview"}
-                    onValueChange={(value) => {
-                      setMode(value as "live" | "sample");
-                      setInputChecked(false);
-                    }}
-                  >
-                    <SelectTrigger id="ai-mode" className="w-full">
-                      <SelectValue placeholder="选择生成方式" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="live" disabled={configured !== true}>
-                        DeepSeek{configured === false ? "（未配置）" : ""}
-                      </SelectItem>
-                      <SelectItem value="sample">
-                        演示样例（非模型生成）
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="ai-field">
-                  <label htmlFor="ai-consent">资料范围</label>
-                  <Select
-                    value={consent}
-                    disabled={controlsDisabled || result?.state !== "preview"}
-                    onValueChange={(value) => {
-                      setConsent(value as "fictional" | "authorized");
-                      setInputChecked(false);
-                    }}
-                  >
-                    <SelectTrigger id="ai-consent" className="w-full">
-                      <SelectValue placeholder="选择授权范围" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="fictional">仅虚构演示资料</SelectItem>
-                      <SelectItem value="authorized">已取得学员授权</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-              <label className="ai-confirm" htmlFor="ai-input-checked">
-                <Checkbox
-                  id="ai-input-checked"
-                  checked={inputChecked}
-                  disabled={
-                    controlsDisabled ||
-                    result?.state !== "preview" ||
-                    inputEdited
-                  }
-                  onCheckedChange={(value) => setInputChecked(value === true)}
-                />
-                已核对本次发送资料及授权范围
-              </label>
-            </>
+          </details>
+          {!isDemoAccount() && mode === "live" && (
+            <div className="ai-field">
+              <label htmlFor="ai-consent">本次发送的资料</label>
+              <Select
+                value={consent}
+                onValueChange={(value) =>
+                  setConsent(value as "fictional" | "authorized")
+                }
+                disabled={controlsDisabled}
+              >
+                <SelectTrigger id="ai-consent">
+                  <SelectValue placeholder="选择资料范围" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="fictional">模拟资料</SelectItem>
+                  <SelectItem value="authorized">已获授权的学员资料</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
           )}
         </div>
       </Tabs.Content>
-      <Tabs.Content value="review" className="ai-draft-tab-scroll">
-        {result && (
-          <section className="ai-review-result" aria-label="AI 审核结果">
+      <Tabs.Content value="result" className="ai-draft-tab-scroll">
+        {busy || pending || query.isPending ? (
+          <div className="ai-pending" role="status">
+            <LoaderCircle className="animate-spin" />
+            <strong>正在生成计划</strong>
+            <span>完成后会显示在这里</span>
+          </div>
+        ) : result?.proposal ? (
+          <div className="ai-review-result">
             <header>
               <h3>
-                <Sparkles size={17} aria-hidden="true" />
-                {
-                  (
-                    {
-                      preview: "待生成",
-                      pending: "正在生成",
-                      ready: "待审核建议",
-                      failed: "生成失败",
-                      accepted: "已采纳",
-                      rejected: "已拒绝",
-                    } as const
-                  )[result.state]
-                }
+                <Sparkles size={18} />
+                {result.state === "accepted" ? "已采纳的计划" : "生成的计划"}
               </h3>
-              {result.mode && (
-                <Badge variant="secondary">
-                  {result.mode === "sample" ? "演示样例" : "DeepSeek"}
-                </Badge>
-              )}
+              <Badge variant="secondary">
+                {result.mode === "sample" ? "演示样例" : "DeepSeek"}
+              </Badge>
             </header>
-            {result.state === "pending" && (
-              <div className="ai-pending">
-                <LoaderCircle
-                  className="animate-spin"
-                  size={24}
-                  aria-hidden="true"
-                />
-                <p role="status">正在生成建议，完成后自动显示</p>
-              </div>
+            {result.mode !== "sample" && (
+              <p className="ai-proposal-summary">{result.proposal.summary}</p>
             )}
-            {result.state === "failed" && (
-              <p role="alert">
-                {result.problem?.message ?? "生成失败，请重新预览后重试。"}
-              </p>
-            )}
-            {result.state === "accepted" && (
-              <p role="status">已采纳到草稿，尚未交付。</p>
-            )}
-            {result.state === "rejected" && (
-              <p role="status">已拒绝这条建议。</p>
-            )}
-            {result.state === "ready" && (
-              <div id="ai-accept-blockers">
-                <PlanBlockers
-                  conflicts={acceptBlockers}
-                  kind={draft.kind}
-                  action="采纳"
-                  onFix={onResolveConflict}
-                  onRestart={() => setView("setup")}
-                  disabled={busy || disabled}
-                />
-              </div>
-            )}
-            {result.proposal && (
-              <>
-                {result.mode !== "sample" && (
-                  <p className="ai-proposal-summary">
-                    {result.proposal.summary}
-                  </p>
-                )}
-                <div className="ai-comparison">
-                  <section aria-label="已载入草稿内容">
-                    <h4>当前草稿 · 修订 {draft.revision}</h4>
-                    <PlanSummary value={draft} names={names} />
-                  </section>
-                  <section aria-label="AI建议内容">
-                    <h4>{result.mode === "sample" ? "样例方案" : "AI 建议"}</h4>
-                    <PlanSummary value={result.proposal} names={names} />
-                  </section>
-                </div>
-              </>
-            )}
-            {result.usage && (
-              <details className="ai-raw-input">
-                <summary>生成详情</summary>
-                <p>
-                  {result.model ?? "—"} ·{" "}
-                  {String(result.usage.totalTokens ?? "未知")} tokens
-                </p>
+            <PlanSummary value={result.proposal} names={names} />
+            {(result.proposal.unresolvedIssues ?? []).length > 0 && (
+              <details className="ai-more-settings">
+                <summary>
+                  补充建议 · {result.proposal.unresolvedIssues?.length} 项
+                </summary>
+                <ul>
+                  {result.proposal.unresolvedIssues?.map((issue, index) => (
+                    <li key={index}>{issue}</li>
+                  ))}
+                </ul>
               </details>
             )}
-          </section>
+            <details className="ai-more-settings">
+              <summary>查看原草稿</summary>
+              <PlanSummary value={draft} names={names} />
+            </details>
+          </div>
+        ) : result?.state === "failed" ? (
+          <div className="ai-pending">
+            <p>{result.problem?.message || "这次生成未完成，请重试。"}</p>
+            <Button variant="outline" onClick={() => setView("setup")}>
+              返回起草要求
+            </Button>
+          </div>
+        ) : (
+          <div className="ai-pending">
+            <p>暂时没有生成结果</p>
+            <Button
+              variant="outline"
+              onClick={() =>
+                query.isError ? void query.refetch() : setView("setup")
+              }
+            >
+              {query.isError ? "重新载入" : "返回起草要求"}
+            </Button>
+          </div>
         )}
       </Tabs.Content>
       <footer className="ai-draft-footer">
-        {view === "review" && result?.state === "ready" ? (
-          <div className="ai-accept-state" id="ai-accept-state" role="status">
-            {acceptBlockers.length > 0 ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={showAcceptBlockers}
-                className="h-auto justify-start p-0 text-[#95472e]"
-              >
-                {acceptBlockers.length} 项问题待处理 · 查看原因
-              </Button>
-            ) : (
-              !dirty &&
-              !disabled &&
-              draft.revision === result.basedOnRevision && (
-                <label className="ai-confirm" htmlFor="ai-safety">
-                  <Checkbox
-                    id="ai-safety"
-                    checked={safety}
-                    disabled={busy}
-                    onCheckedChange={(value) => setSafety(value === true)}
-                  />
-                  已审核日期、计量和动作内容
-                </label>
-              )
-            )}
-            {acceptReason && !acceptBlockers.length && (
-              <span>{acceptReason}</span>
-            )}
-          </div>
-        ) : (
-          <span>
-            {busy
-              ? "处理中…"
+        <span role="status">
+          {dirty
+            ? "先保存编辑区的更改"
+            : pending || busy
+              ? "正在处理…"
               : view === "setup"
-                ? "已选 " + selectionCount + " 项资源"
-                : view === "input"
-                  ? "本次资料授权"
-                  : ""}
-          </span>
-        )}
+                ? mode === "sample"
+                  ? "演示样例"
+                  : "DeepSeek"
+                : acceptReason ||
+                  (result?.state === "accepted"
+                    ? "已更新草稿"
+                    : "采纳后可继续编辑")}
+        </span>
         <div>
-          {view === "setup" && (
+          {view === "setup" ? (
             <Button
               type="button"
               disabled={
                 controlsDisabled ||
                 dirty ||
                 !instruction.trim() ||
-                selectionCount === 0 ||
-                selectionCount > 100
+                !selectedList.length ||
+                (mode === "live" && !consent)
               }
-              onClick={() => void prepare()}
+              onClick={() => void generate()}
             >
-              预览资料
-              <ArrowRight aria-hidden="true" />
+              <Sparkles />
+              {busy ? "正在生成…" : "生成计划"}
             </Button>
-          )}
-          {view === "input" && (
-            <>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={busy}
-                onClick={() => setView("setup")}
-              >
-                <ArrowLeft aria-hidden="true" />
-                返回设置
-              </Button>
-              <Button
-                type="button"
-                disabled={!canGenerate}
-                onClick={() => void generate()}
-              >
-                <Sparkles aria-hidden="true" />
-                生成待审建议
-              </Button>
-            </>
-          )}
-          {view === "review" && result?.state === "ready" && (
+          ) : (
             <>
               <Button
                 type="button"
                 variant="outline"
-                disabled={busy || disabled}
-                onClick={() => void decide("reject")}
+                disabled={controlsDisabled}
+                onClick={() => setView("setup")}
               >
-                拒绝建议
+                调整要求
               </Button>
-              <Button
-                type="button"
-                disabled={
-                  busy ||
-                  disabled ||
-                  dirty ||
-                  !safety ||
-                  acceptBlockers.length > 0 ||
-                  draft.revision !== result.basedOnRevision
-                }
-                aria-describedby="ai-accept-state"
-                onClick={() => void decide("accept")}
-              >
-                采纳到草稿
-                <CheckCheck aria-hidden="true" />
-              </Button>
+              {(result?.state === "ready" || result?.state === "accepted") && (
+                <Button
+                  type="button"
+                  disabled={
+                    controlsDisabled ||
+                    dirty ||
+                    Boolean(acceptReason) ||
+                    result.state === "accepted"
+                  }
+                  onClick={() => void decide()}
+                >
+                  <CheckCheck />
+                  {result.state === "accepted" ? "已采纳" : "采纳到草稿"}
+                </Button>
+              )}
             </>
-          )}
-          {view === "review" && result?.state === "failed" && (
-            <Button
-              type="button"
-              variant="outline"
-              disabled={controlsDisabled}
-              onClick={() => setView("setup")}
-            >
-              返回设置重试
-            </Button>
           )}
         </div>
       </footer>
+      <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
+        <DialogContent className="desk ai-resource-dialog flex h-[min(640px,85dvh)] w-[min(640px,95vw)] max-w-none flex-col gap-3 p-5 sm:max-w-none">
+          <DialogHeader>
+            <DialogTitle>选择{kindLabel}</DialogTitle>
+            <DialogDescription>已选 {selectedList.length} 项</DialogDescription>
+          </DialogHeader>
+          <form
+            className="ai-resource-search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              setSearch(searchInput.trim());
+            }}
+          >
+            <Input
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder={"搜索" + kindLabel}
+              aria-label={"搜索" + kindLabel}
+            />
+            <Button type="submit" variant="outline" aria-label="搜索">
+              <Search />
+            </Button>
+          </form>
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="ai-resource-list">
+              <ErrorNotice error={catalogue.error} />
+              {catalogue.isPending && <p>正在载入…</p>}
+              {!catalogue.isPending && !resourceList.length && (
+                <p>没有匹配的{kindLabel}</p>
+              )}
+              {resourceList.map((item) => {
+                const image = assetFor(item.name);
+                return (
+                  <label
+                    key={item.versionId}
+                    className="ai-resource-option"
+                    data-selected={selected[item.versionId] ? "" : undefined}
+                  >
+                    <Checkbox
+                      checked={Boolean(selected[item.versionId])}
+                      disabled={
+                        controlsDisabled ||
+                        (!selected[item.versionId] &&
+                          selectedList.length >= 100)
+                      }
+                      onCheckedChange={(value) => toggle(item, value === true)}
+                    />
+                    <span className="ai-resource-thumb">
+                      {image ? (
+                        <img src={image.images[0]} alt="" />
+                      ) : draft.kind === "training" ? (
+                        <Dumbbell />
+                      ) : (
+                        <Utensils />
+                      )}
+                    </span>
+                    <span className="ai-resource-caption">
+                      <strong>{item.name}</strong>
+                      <small>{item.description}</small>
+                    </span>
+                  </label>
+                );
+              })}
+              {catalogue.hasNextPage && (
+                <Button
+                  variant="ghost"
+                  disabled={catalogue.isFetchingNextPage}
+                  onClick={() => void catalogue.fetchNextPage()}
+                >
+                  载入更多
+                </Button>
+              )}
+            </div>
+          </ScrollArea>
+          <DialogFooter>
+            <Button type="button" onClick={() => setPickerOpen(false)}>
+              完成选择
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Tabs.Root>
   );
 }
 
-function JSONDetails({ value }: { value: unknown }) {
-  return (
-    <pre
-      style={{
-        whiteSpace: "pre-wrap",
-        overflowWrap: "anywhere",
-        maxWidth: "100%",
-      }}
-    >
-      {JSON.stringify(value, null, 2)}
-    </pre>
-  );
-}
 function PlanSummary({
   value,
   names,

@@ -413,7 +413,7 @@ function DraftEditor({
       {!locked && (
         <Sheet open={aiOpen} onOpenChange={setAiOpen}>
           <SheetContent
-            className="desk ai-draft-sheet w-[min(1080px,100vw)] sm:max-w-none gap-0 p-0"
+            className="desk ai-draft-sheet w-[min(760px,100vw)] sm:max-w-none gap-0 p-0"
             onCloseAutoFocus={(event) => {
               if (deliveryOpen) event.preventDefault();
               else restoreConflictFocus(event);

@@ -3,7 +3,7 @@ from datetime import date
 from fastapi import HTTPException
 
 from app.ai.inputs import build_input
-from app.ai.lifetime import expired, pending_problem
+from app.ai.lifetime import pending_problem
 from app.ai.models import AIReview
 from app.ai.proposals import inspect, sample
 from app.ai.schemas import AIInput
@@ -11,7 +11,6 @@ from app.config import Settings
 from app.idempotency import Intent
 from app.plans.service import access as draft_access
 from app.plans.service import require_editable
-from app.plans.validation import conflict
 from app.student_access import require_role
 
 
@@ -26,8 +25,6 @@ def access(db, token, identifier):
 
 
 def unchanged(db, row, draft):
-    if expired(row.created_at):
-        raise HTTPException(409, "AI_PREVIEW_EXPIRED")
     if draft.revision != row.draft_revision:
         raise HTTPException(409, "AI_INPUT_CHANGED")
     current, conflicts = build_input(db, draft, AIInput.model_validate(row.request))
@@ -39,21 +36,9 @@ def view(db, row, draft):
     interrupted = pending_problem(row.state, row.created_at)
     conflicts = []
     if row.proposal is not None and row.state == "ready":
-        try:
-            unchanged(db, row, draft)
-            conflicts = inspect(
-                db, draft, row.proposal, AIInput.model_validate(row.request)
-            )
-        except HTTPException as error:
-            expired = error.detail == "AI_PREVIEW_EXPIRED"
-            conflicts.append(
-                conflict(
-                    "AI_PREVIEW_EXPIRED" if expired else "AI_INPUT_CHANGED",
-                    "这次预览已过期，请重新预览。"
-                    if expired
-                    else "资料、资源或草稿已有更新，请重新预览，不能直接采纳旧建议。",
-                )
-            )
+        conflicts = inspect(
+            db, draft, row.proposal, AIInput.model_validate(row.request)
+        )
     return {
         "id": row.id,
         "draftId": draft.id,
@@ -109,12 +94,6 @@ def finish_generation(db, token, identifier, result, problem):
     row, draft = access(db, token, identifier)
     if row.state != "pending":
         return view(db, row, draft)
-    try:
-        unchanged(db, row, draft)
-    except HTTPException as error:
-        problem = conflict(
-            error.detail, "生成依据已有更新或预览过期，原草稿未改变，请重新预览。"
-        )
     if problem is not None:
         row.state, row.problem = "failed", problem
     else:
@@ -138,13 +117,10 @@ def decide(db, token, identifier, body):
     if body.decision == "accept":
         require_editable(db, draft)
         if (
-            body.draftRevision != row.draft_revision
+            body.draftRevision != draft.revision
             or draft.revision != row.draft_revision
         ):
             raise HTTPException(409, "REVISION_CONFLICT")
-        if not body.safetyConfirmed:
-            raise HTTPException(422, "AI_REVIEW_REQUIRED")
-        unchanged(db, row, draft)
         if inspect(db, draft, row.proposal, AIInput.model_validate(row.request)):
             raise HTTPException(409, "AI_CONTENT_CONFLICT")
         proposal = row.proposal

@@ -15,3 +15,7 @@ export function businessToday() {
     }).format(new Date())
   );
 }
+
+export function isDemoAccount() {
+  return fixedBusinessDate !== null;
+}

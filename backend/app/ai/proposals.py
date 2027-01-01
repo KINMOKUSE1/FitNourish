@@ -1,8 +1,6 @@
 from pydantic import TypeAdapter
 
 from app.ai.schemas import AIProposal
-from app.plans.models import PlanDraft
-from app.plans.preview_service import preview_state
 from app.plans.validation import conflict
 
 proposal_adapter = TypeAdapter(AIProposal)
@@ -67,26 +65,7 @@ def inspect(db, draft, proposal, request):
     result = proposal_adapter.validate_python(proposal)
     if result.kind != draft.kind:
         return [conflict("AI_KIND_MISMATCH", "生成内容类别与当前草稿不符。")]
-    candidate = PlanDraft(
-        id=draft.id,
-        author_id=draft.author_id,
-        student_id=draft.student_id,
-        relationship_id=draft.relationship_id,
-        kind=draft.kind,
-        revision=draft.revision,
-        name=draft.name,
-        starts_on=result.startsOn,
-        ends_on=result.endsOn,
-        content=result.content.model_dump(mode="json"),
-    )
-    checked, _ = preview_state(
-        db,
-        candidate,
-        result.startsOn,
-        request.riskReview or None,
-        request.replaceVersionId,
-    )
-    conflicts = checked["conflicts"]
+    conflicts = []
     allowed = {str(identifier) for identifier in request.resourceVersionIds}
     entries = (
         [entry for session in result.content.sessions for entry in session.exercises]
@@ -98,6 +77,8 @@ def inspect(db, draft, proposal, request):
             for item in meal.items
         ]
     )
+    if not entries:
+        return [conflict("AI_EMPTY_PLAN", "这次结果没有具体安排，请调整要求后重新生成。")]
     key = "exerciseVersionId" if result.kind == "training" else "foodVersionId"
     if any(str(getattr(entry, key)) not in allowed for entry in entries):
         conflicts.append(
@@ -106,7 +87,4 @@ def inspect(db, draft, proposal, request):
                 "生成内容使用了本次未批准的资源，不能采纳。",
             )
         )
-    conflicts.extend(
-        conflict("AI_UNRESOLVED_LIMITATION", issue) for issue in result.unresolvedIssues
-    )
     return conflicts

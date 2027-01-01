@@ -1,4 +1,5 @@
 import re
+from datetime import timedelta
 
 from fastapi import HTTPException
 from fastapi.encoders import jsonable_encoder
@@ -30,42 +31,12 @@ def build_input(db, draft, body):
     if draft.revision != body.draftRevision:
         raise HTTPException(409, "REVISION_CONFLICT")
     profile = profile_view(db, draft.student_id)
-    readiness = profile.readiness[draft.kind]
     conflicts = []
-    if not readiness.ready:
-        conflicts.append(
-            conflict(
-                "PROFILE_INCOMPLETE",
-                "请先补齐对应计划所需的资料。",
-                {field.path: [field.label] for field in readiness.missingFields},
-            )
-        )
-    if profile.health.status == "unknown":
-        conflicts.append(
-            conflict("PROFILE_UNCONFIRMED", "伤病和运动限制仍未知，请与学员核实。")
-        )
-    if draft.kind == "nutrition" and profile.diet.allergies == "unknown":
-        conflicts.append(
-            conflict("PROFILE_UNCONFIRMED", "过敏信息尚未核实，不能生成或采用。")
-        )
-    known_risk = profile.health.status == "known" or (
-        draft.kind == "nutrition" and profile.diet.allergies == "known"
-    )
-    if known_risk and not body.riskReview:
-        conflicts.append(
-            conflict("RISK_REVIEW_REQUIRED", "请说明如何核对已知限制及所选资源。")
-        )
     current = today()
-    if (
-        draft.starts_on is None
-        or draft.ends_on is None
-        or draft.starts_on < current
-        or draft.ends_on < draft.starts_on
-        or (draft.ends_on - draft.starts_on).days > 90
-    ):
-        conflicts.append(
-            conflict("INVALID_PLAN_DATES", "先保存今天起最多91天的有效计划日期。")
-        )
+    start = draft.starts_on or current
+    end = draft.ends_on or start + timedelta(days=6)
+    if end < start:
+        end = start + timedelta(days=6)
     kind = "exercise" if draft.kind == "training" else "food"
     model = ExerciseVersion if kind == "exercise" else FoodVersion
     versions = list(
@@ -84,18 +55,6 @@ def build_input(db, draft, body):
         conflicts.append(
             conflict("AI_RESOURCES_REQUIRED", "请选择有效且启用的当前资源版本。")
         )
-    if draft.kind == "training" and profile.training.equipment:
-        available = normalized(profile.training.equipment)
-        free = {"无", "无器械", "自重", "徒手", "none", "bodyweight"}
-        for version in versions:
-            required = normalized(version.equipment)
-            if required not in free and required not in available:
-                conflicts.append(
-                    conflict(
-                        "AI_EQUIPMENT_UNCONFIRMED",
-                        f"所选动作需要「{version.equipment}」，与学员已填器械无法匹配，请核实或改选。",
-                    )
-                )
     if draft.kind == "nutrition" and profile.diet.allergies == "known":
         allergens = {
             normalized(term).removesuffix("过敏")
@@ -156,7 +115,7 @@ def build_input(db, draft, body):
     ]
     payload = {
         "kind": draft.kind,
-        "dates": {"start": draft.starts_on, "end": draft.ends_on},
+        "dates": {"start": start, "end": end},
         "profile": basic,
         "resources": resources,
         "draft": draft.content,
