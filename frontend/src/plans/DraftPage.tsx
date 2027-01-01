@@ -28,6 +28,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "../../preview/ui/dropdown-menu";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "../../preview/ui/select";
 import { draftQuery, profileQuery } from "../private-queries";
 import { AIPanel } from "../ai/Panel";
 import type { PlanFix } from "./PlanBlockers";
@@ -156,6 +163,7 @@ function DraftEditor({
   const [params] = useSearchParams();
   const [busy, setBusy] = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
+  const [nutritionCopyOpen, setNutritionCopyOpen] = useState(false);
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [updateExisting, setUpdateExisting] = useState(
@@ -483,6 +491,18 @@ function DraftEditor({
               }}
               references={baseline.foodReferences}
               day={startsOn || businessToday()}
+              endDay={endsOn || undefined}
+              disabled={locked || busy || isSubmitting}
+              onCopyDay={(source) => {
+                setCopySource(source);
+                let target = addDays(source, 1);
+                if ("days" in content) {
+                  const arranged = new Set(content.days.map((day) => day.day));
+                  while (arranged.has(target)) target = addDays(target, 1);
+                }
+                setCopyTarget(target);
+                setNutritionCopyOpen(true);
+              }}
             />
           )}
           {Object.values(errors).length > 0 && (
@@ -685,80 +705,128 @@ function DraftEditor({
             </Dialog>
           )}
           {baseline.kind === "nutrition" && (
-            <details className="draft-nutrition-copy">
-              <summary>复制营养日</summary>
-
-              <p>
-                先保存当前更改。复制到独立日期，不覆盖已有日期；交付前核对计划起止日期。
-              </p>
-              <label htmlFor="nutrition-copy-source">复制来源日期</label>
-              <select
-                id="nutrition-copy-source"
-                value={copySource}
-                onChange={(e) => setCopySource(e.target.value)}
-              >
-                <option value="">请选择已保存的日期</option>
-                {baseline.content?.days
-                  ?.filter((day) => day.day)
-                  .map((day) => (
-                    <option key={day.id} value={day.day!}>
-                      {day.day}
-                    </option>
-                  ))}
-              </select>
-              <Input
-                id="nutrition-copy-target"
-                label="复制目标日期"
-                type="date"
-                value={copyTarget}
-                onChange={(e) => setCopyTarget(e.target.value)}
-              />
-              <Button
-                disabled={
-                  dirty ||
-                  busy ||
-                  isSubmitting ||
-                  !copySource ||
-                  !copyTarget ||
-                  copySource === copyTarget
-                }
-                onClick={async () => {
-                  setBusy(true);
-                  setError(undefined);
-                  try {
-                    const body = {
-                      draftRevision: baseline.revision,
-                      sourceDay: copySource,
-                      targetDay: copyTarget,
-                    };
-                    const updated = checked(
-                      await api.POST(
-                        "/api/v1/drafts/{draftId}/nutrition-days/copy",
-                        {
-                          params: {
-                            path: { draftId: draft.id },
-                            header: { "X-FitNourish-Request": "web" },
-                          },
-                          headers: {
-                            "Idempotency-Key": nutritionCopyKey.keyFor(body),
-                          },
-                          body,
-                        },
-                      ),
-                    );
-                    adopt(updated);
-                    nutritionCopyKey.resetKey();
-                    setNotice("营养日已复制，来源日期保持不变。");
-                  } catch (reason) {
-                    fail(reason);
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-              >
-                复制营养日到目标日期
-              </Button>
-            </details>
+            <Dialog
+              open={nutritionCopyOpen}
+              onOpenChange={setNutritionCopyOpen}
+            >
+              <DialogContent className="desk nutrition-copy-dialog w-[min(460px,95vw)] sm:max-w-none">
+                <DialogHeader>
+                  <DialogTitle>复制这一天</DialogTitle>
+                  <DialogDescription>
+                    复制每日目标、餐次和食物到另一个日期
+                  </DialogDescription>
+                </DialogHeader>
+                <ErrorNotice error={error} />
+                <div className="nutrition-copy-fields">
+                  <label htmlFor="nutrition-copy-source">复制来源日期</label>
+                  <Select
+                    value={copySource}
+                    disabled={busy || isSubmitting}
+                    onValueChange={setCopySource}
+                  >
+                    <SelectTrigger
+                      id="nutrition-copy-source"
+                      className="w-full"
+                    >
+                      <SelectValue placeholder="选择已保存的日期" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {baseline.content?.days
+                        ?.filter((day) => day.day)
+                        .map((day) => (
+                          <SelectItem key={day.id} value={day.day!}>
+                            {day.day}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                  <Input
+                    id="nutrition-copy-target"
+                    label="复制目标日期"
+                    type="date"
+                    value={copyTarget}
+                    disabled={busy || isSubmitting}
+                    onChange={(e) => setCopyTarget(e.target.value)}
+                  />
+                  <Button
+                    disabled={
+                      dirty ||
+                      busy ||
+                      isSubmitting ||
+                      !copySource ||
+                      !copyTarget ||
+                      copySource === copyTarget ||
+                      (baseline.kind === "nutrition" &&
+                        Boolean(
+                          baseline.content.days?.some(
+                            (day) => day.day === copyTarget,
+                          ),
+                        ))
+                    }
+                    onClick={async () => {
+                      setBusy(true);
+                      setError(undefined);
+                      try {
+                        const body = {
+                          draftRevision: baseline.revision,
+                          sourceDay: copySource,
+                          targetDay: copyTarget,
+                        };
+                        const updated = checked(
+                          await api.POST(
+                            "/api/v1/drafts/{draftId}/nutrition-days/copy",
+                            {
+                              params: {
+                                path: { draftId: draft.id },
+                                header: { "X-FitNourish-Request": "web" },
+                              },
+                              headers: {
+                                "Idempotency-Key":
+                                  nutritionCopyKey.keyFor(body),
+                              },
+                              body,
+                            },
+                          ),
+                        );
+                        adopt(updated);
+                        nutritionCopyKey.resetKey();
+                        setNotice("已复制到 " + copyTarget);
+                        setNutritionCopyOpen(false);
+                      } catch (reason) {
+                        fail(reason);
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >
+                    复制到此日期
+                  </Button>
+                  {baseline.kind === "nutrition" &&
+                    baseline.content.days?.some(
+                      (day) => day.day === copyTarget,
+                    ) && (
+                      <p className="text-sm text-muted-foreground">
+                        这个日期已有安排，请选择其他日期。
+                      </p>
+                    )}
+                  {dirty && (
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-sm text-muted-foreground">
+                        先保存当前更改
+                      </span>
+                      <Jump
+                        type="submit"
+                        form="draft-meta"
+                        variant="outline"
+                        disabled={busy || isSubmitting}
+                      >
+                        保存草稿
+                      </Jump>
+                    </div>
+                  )}
+                </div>
+              </DialogContent>
+            </Dialog>
           )}
           <Sheet open={deliveryOpen} onOpenChange={setDeliveryOpen}>
             <SheetContent

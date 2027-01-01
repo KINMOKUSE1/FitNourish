@@ -263,12 +263,6 @@
     align-items: center;
     gap: 8px;
   }
-  .draft-nutrition-copy {
-    max-height: 160px;
-    overflow: auto;
-    flex-shrink: 0;
-    font-size: 13px;
-  }
   .draft-editor-fields > .step-fields {
     flex: 1;
     min-height: 0;
@@ -744,6 +738,283 @@
     }
     .delivery-fixed-footer > div {
       margin-left: auto;
+    }
+  }
+}
+
+@layer components {
+  .nutrition-day-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #eee8df;
+    flex-shrink: 0;
+  }
+  .nutrition-day-heading > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+  .nutrition-day-heading strong {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .nutrition-day-heading > div:first-child > span {
+    color: #686868;
+    font-size: 12px;
+  }
+  .nutrition-day-heading .field {
+    width: 160px;
+  }
+  .nutrition-day-heading .field > label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .nutrition-day-heading input {
+    height: 32px;
+  }
+  .nutrition-day-content {
+    display: grid;
+    gap: 20px;
+    padding: 16px;
+  }
+  .nutrition-targets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #eee;
+  }
+  .nutrition-targets > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .nutrition-targets label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #686868;
+    font-size: 12px;
+  }
+  .nutrition-targets input {
+    height: 36px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .nutrition-targets > div > span {
+    color: #686868;
+    font-size: 12px;
+  }
+  .nutrition-meals {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+  .nutrition-meals > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .desk .nutrition-meals h2 {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .nutrition-meal-card {
+    border: 1px solid #e8e3d9;
+    border-radius: 10px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .nutrition-meal-card > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #fafafa;
+    border-bottom: 1px solid #eee;
+  }
+  .nutrition-meal-card > header > svg {
+    flex-shrink: 0;
+    color: #777;
+  }
+  .nutrition-meal-card > header > span {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #686868;
+    font-variant-numeric: tabular-nums;
+  }
+  .nutrition-meal-card table {
+    min-width: 620px;
+  }
+  .nutrition-meal-card th {
+    height: 34px;
+    color: #686868;
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .nutrition-meal-card td {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .nutrition-food-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 120px;
+    max-width: 240px;
+    text-align: left;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .nutrition-food-button:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .nutrition-food-button:focus-visible {
+    outline: 2px solid #bb3d21;
+    outline-offset: 2px;
+  }
+  .nutrition-food-button > span:last-child {
+    min-width: 0;
+  }
+  .nutrition-food-button strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nutrition-food-button small {
+    display: block;
+    font-size: 11px;
+    color: #777;
+    margin-top: 3px;
+  }
+  .nutrition-food-thumb {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f6f6f6;
+    color: #888;
+  }
+  .nutrition-food-thumb img,
+  .nutrition-picker-thumb img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+  .nutrition-meal-empty {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    color: #686868;
+    font-size: 13px;
+  }
+  .nutrition-meal-add {
+    padding: 4px 8px 8px;
+  }
+  .nutrition-empty-caption {
+    font-size: 13px;
+    color: #686868;
+  }
+  .nutrition-food-search {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .nutrition-food-search > input {
+    flex: 1;
+    min-width: 0;
+  }
+  .nutrition-food-choices {
+    padding-right: 4px;
+  }
+  .nutrition-food-choices > p {
+    font-size: 13px;
+    padding-block: 16px;
+    color: #686868;
+  }
+  .nutrition-picker-thumb {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f5f5f5;
+    flex-shrink: 0;
+    color: #888;
+  }
+  .nutrition-picker-caption {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .nutrition-picker-caption strong {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .nutrition-picker-caption small {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 11px;
+    font-weight: 400;
+    color: #777;
+  }
+  .nutrition-picker-caption > span {
+    font-size: 12px;
+    font-weight: 400;
+    color: #686868;
+  }
+  .nutrition-copy-fields {
+    display: grid;
+    gap: 12px;
+  }
+  .nutrition-copy-fields label {
+    font-size: 13px;
+  }
+  .nutrition-copy-fields > button:not([data-slot="select-trigger"]) {
+    justify-self: end;
+  }
+  .nutrition-copy-fields .field {
+    display: grid;
+    gap: 6px;
+  }
+  @media (max-width: 1050px) {
+    .nutrition-targets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    .nutrition-workspace .draft-session-sidebar {
+      max-height: 180px;
+    }
+    .nutrition-day-heading {
+      flex-wrap: wrap;
+    }
+    .nutrition-day-heading > div:first-child {
+      flex-basis: 100%;
+    }
+    .nutrition-day-content {
+      padding: 12px;
     }
   }
 }
