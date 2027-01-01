@@ -4,6 +4,25 @@
 
 当前代码已包含趋势图、进度条和左右分栏。这次关注它们如何组合成可扫读、可比较的工作界面，而不是重复添加容器。每个指标按“数值 + 参照 + 图形”组织：比例用环形或进度条，时间变化用趋势图，组成用同单位图形，离散任务用状态点。
 
+## 实施索引（后续落实）
+
+下文保留最初调研时的观察与竞品截图。对应代码已按页面顺序落实，本索引记录源码实现，不代表已经做过浏览器视觉验收。
+
+| 项 | 当前实现与记录 |
+| --- | --- |
+| 1 学员概览宽窄组合 | Overview.tsx/Overview.css 已包含主执行区、侧目标和备注；工作台另见 [独立实施](coach-dashboard-implementation.md)。 |
+| 2 名单可比较执行 | [名单实施](roster-inline-execution.md)：行内训练/营养进度、8人分页、可见行取数，f71bbd5。 |
+| 3 状态矩阵 | [进度复盘实施](progress-week-review.md)：复用WeeklyActivity，近30日按真实周窗口看，f32b67a。 |
+| 4 体测小趋势 | Overview 的 MetricSnapshots 已使用真实测量值、区间变化与 MiniTrend，点击进入体测页。 |
+| 5 目标倒计时 | Overview 的 GoalSnapshot 已包含真实阶段进度、目标/当前体重与截止倒计时，不对非量化目标造百分比。 |
+| 6 每日营养比较带 | [每日营养实施](nutrition-source-insights.md)：实际/目标紧凑一行、领域图标与真实进度，de94a21。 |
+| 7 宏量趋势 | [进度复盘实施](progress-week-review.md)：三项克数实际/目标小趋势，独立于能量坐标，0131a35/f32b67a。 |
+| 8 食物来源 | [每日营养实施](nutrition-source-insights.md)：当日蛋白来源按foodId+state聚合，点击联动餐次和具体食物行，11d2d80/de94a21。 |
+| 9 日历事件 | [计划编排实施](plan-calendar-density.md)：两行事件、状态符号、复用详情、单一计划资源入口，16d89d0/6303f16。 |
+| 10 照片对比 | [照片实施](photo-comparison-refinement.md)：同角度最近两次、有效日期、紧凑时间条，1919e29。 |
+
+用户要求不测试；上述实现均未运行测试、构建、类型检查、lint或自动化页面检查。仍需用户手工验收最终视觉与交互，不能把本索引当作全部体验已通过的结论。
+
 ## 1. 学员概览：宽主区 + 窄辅助列，按任务分配面积
 
 ![Everfit 教练端概览的宽窄模块组合](assets/coach-content-10/01-overview-composition.png)

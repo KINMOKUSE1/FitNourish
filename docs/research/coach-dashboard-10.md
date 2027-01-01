@@ -2,6 +2,8 @@
 
 对象是 /coach 的多人工作台，不是单个学员概览。根据当前 Pages.tsx 的 Dashboard、Stat、Recent、RecentExecution 实现，以及用户提供的 Fitrack 参考图和官方竞品截图分析。未运行应用截图、测试或构建；这里的“当前问题”来自当前源码与本轮用户反馈，不冒充新的浏览器验收结论。
 
+后续已按工作台单页实施并提交，见 [实施记录](coach-dashboard-implementation.md)；下文保留调研时的现状。源码实现与用户手工验收分开记录。
+
 ## 参考图的正确用途
 
 ![用户提供的 Fitrack 看板参考](assets/fitrack-dashboard-reference.png)
