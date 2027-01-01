@@ -12,7 +12,7 @@ import {
 import {Textarea} from "../../preview/ui/textarea";
 import { Button } from "../ui";
 import { messagesQuery, pollWhenVisible } from "./queries";
-import { conversationDestination } from "./links";
+import { recordDestination } from "./links";
 
 export function Thread({ conversationId,embedded=false }: { conversationId: string,embedded?:boolean }) {
   const me = useLoaderData<Identity>(),
@@ -108,7 +108,7 @@ export function Thread({ conversationId,embedded=false }: { conversationId: stri
           {!embedded&&<p><Link to={`/${me.role}/messages`}>返回消息收件箱</Link></p>}
           {conversation.kind === "feedback" && !conversation.recordRemoved && (
             <p>
-              <Link to={conversationDestination(me.role, conversation)}>
+              <Link to={recordDestination(me.role, conversation)}>
                 返回原记录
               </Link>
             </p>

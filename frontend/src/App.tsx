@@ -15,7 +15,7 @@ import { photosQuery } from "./photos/queries";
 import { workoutQuery, workoutsQuery } from "./workouts/queries";
 import { nutritionDayQuery, mealsQuery } from "./meals/queries";
 import { progressQuery } from "./progress/queries";
-import { inboxQuery, messagesQuery } from "./messages/queries";
+import { inboxQuery, messagesQuery, conversationThreadQuery } from "./messages/queries";
 import { businessToday } from "./plans/types";
 import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -325,7 +325,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
             const me = await protect(role);
             const kind = new URL(request.url).searchParams.get("kind") === "feedback"
               ? "feedback" : "private";
-            const options = inboxQuery(me.id, role === "coach" ? kind : undefined);
+            const options = inboxQuery(me.id, kind);
             await cache.cancelQueries({
               queryKey: options.queryKey,
               exact: true,
@@ -334,7 +334,9 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
             return me;
           },
           lazy: async () => ({
-            Component: (await import("./messages/Pages")).InboxPage,
+            Component: role === "student"
+              ? (await import("./student/StudentMessages")).StudentMessages
+              : (await import("./messages/Pages")).InboxPage,
           }),
           errorElement: <Failure />,
         },
@@ -342,16 +344,21 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
           path: `/${role}/conversations/:conversationId`,
           loader: async ({ params }: LoaderFunctionArgs) => {
             const me = await protect(role);
-            const options = messagesQuery(me.id, params.conversationId ?? "");
+            const options = role === "student"
+              ? conversationThreadQuery(me.id, params.conversationId ?? "", "student")
+              : messagesQuery(me.id, params.conversationId ?? "");
             await cache.cancelQueries({
               queryKey: options.queryKey,
               exact: true,
             });
-            await cache.fetchInfiniteQuery(options);
+            if (role === "student") await cache.fetchInfiniteQuery(conversationThreadQuery(me.id, params.conversationId ?? "", "student"));
+            else await cache.fetchInfiniteQuery(messagesQuery(me.id, params.conversationId ?? ""));
             return me;
           },
           lazy: async () => ({
-            Component: (await import("./messages/Pages")).ConversationPage,
+            Component: role === "student"
+              ? (await import("./student/StudentConversation")).StudentConversation
+              : (await import("./messages/Pages")).ConversationPage,
           }),
           errorElement: <Failure />,
         },

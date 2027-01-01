@@ -35,3 +35,43 @@ export const messagesQuery = (actor: string, conversationId: string) =>
   });
 export const pollWhenVisible = () =>
   document.visibilityState === "hidden" ? false : 5000;
+
+// Latest-first window, with earlier pages available through the existing afterSeq API.
+export const conversationThreadQuery = (
+  actor: string,
+  conversationId: string,
+  role: "coach" | "student",
+) =>
+  infiniteQueryOptions({
+    queryKey: [
+      role === "coach" ? "coach-message-thread" : "student-message-thread",
+      actor,
+      conversationId,
+    ],
+    initialPageParam: { after: 0, latest: true },
+    queryFn: async ({ pageParam, signal }) => {
+      const load = async (after: number) =>
+        checked(
+          await api.GET("/api/v1/conversations/{conversationId}/messages", {
+            signal,
+            params: {
+              path: { conversationId },
+              query: { afterSeq: after, limit: 100 },
+            },
+          }),
+        );
+      let after = pageParam.after;
+      let page = await load(after);
+      if (pageParam.latest && page.conversation.lastSeq > 100) {
+        after = page.conversation.lastSeq - 100;
+        page = await load(after);
+      }
+      return { ...page, startAfter: after };
+    },
+    getPreviousPageParam: (page) =>
+      page.startAfter > 0
+        ? { after: Math.max(0, page.startAfter - 100), latest: false }
+        : undefined,
+    getNextPageParam: (page) =>
+      page.hasMore ? { after: page.nextAfterSeq, latest: false } : undefined,
+  });

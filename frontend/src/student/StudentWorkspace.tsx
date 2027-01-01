@@ -54,13 +54,17 @@ export function StudentWorkspace({
   const [account, setAccount] = useState(false);
   const profile = useMyProfile(me);
   const name = profile.data?.basic.displayName || "我的";
+  const chatting = pathname.startsWith("/student/conversations/");
   const focused =
-    /^\/student\/workouts\/[^/]+$/.test(pathname) && !pathname.endsWith("/new");
+    chatting ||
+    (/^\/student\/workouts\/[^/]+$/.test(pathname) &&
+      !pathname.endsWith("/new"));
   const rebuilt =
     pathname === "/student" ||
     pathname === "/student/nutrition" ||
     pathname === "/student/meals" ||
     pathname === "/student/calendar" ||
+    pathname === "/student/messages" ||
     pathname.startsWith("/student/plan-versions/") ||
     focused;
   const active = pathname.startsWith("/student/conversations/")
@@ -74,7 +78,13 @@ export function StudentWorkspace({
         : pathname;
   return (
     <Modern.Provider value>
-      <div className={"student-app" + (focused ? " student-focus" : "")}>
+      <div
+        className={
+          "student-app" +
+          (focused ? " student-focus" : "") +
+          (chatting ? " student-chat-mode" : "")
+        }
+      >
         {!focused && (
           <header className="student-topbar">
             <button

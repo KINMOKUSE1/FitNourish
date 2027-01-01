@@ -1,3 +1,5 @@
+import { openConversation } from "../messages/actions";
+import { conversationReturn } from "./message-display";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -139,6 +141,21 @@ function WorkoutSession({
     return () => window.removeEventListener("beforeunload", warn);
   }, [drafts]);
   const record = !isAccessFailure(query.error) ? query.data : undefined;
+  const requestedComment =
+    search.get("feedback") === "1" && !!record?.canDiscuss;
+  const discussion = useQuery({
+    queryKey: ["record-discussion", me.id, "workout", workoutId],
+    enabled: requestedComment,
+    retry: false,
+    queryFn: () => openConversation({ workoutLogId: workoutId }),
+  });
+  useEffect(() => {
+    if (requestedComment && discussion.data)
+      navigate(
+        `/student/conversations/${discussion.data.id}?kind=feedback&source=workout${fromCalendar ? "&context=calendar" : ""}`,
+        { replace: true },
+      );
+  }, [requestedComment, discussion.data, navigate, fromCalendar]);
   const refreshRelated = () => {
     void cache.invalidateQueries({ queryKey: ["calendar", me.id] });
     void cache.invalidateQueries({ queryKey: ["workouts", me.id] });
@@ -390,14 +407,19 @@ function WorkoutSession({
   };
   const leave = () =>
     navigate(
-      `/${fromCalendar ? "student/calendar" : "student"}?day=${record?.performedOn ?? requestedDay(search.get("day"))}`,
+      conversationReturn(search) ??
+        `/${fromCalendar ? "student/calendar" : "student"}?day=${record?.performedOn ?? requestedDay(search.get("day"))}`,
     );
   if (!record)
     return (
       <div className="student-session-loading">
         <Button variant="ghost" onClick={leave}>
           <ArrowLeft size={18} />
-          {fromCalendar ? "返回日历" : "返回今日"}
+          {conversationReturn(search)
+            ? "返回评论"
+            : fromCalendar
+              ? "返回日历"
+              : "返回今日"}
         </Button>
         <ErrorNotice error={query.error} />
         {query.error ? (
@@ -422,7 +444,13 @@ function WorkoutSession({
         <Button
           variant="ghost"
           size="icon"
-          aria-label={fromCalendar ? "返回日历" : "返回今日"}
+          aria-label={
+            conversationReturn(search)
+              ? "返回评论"
+              : fromCalendar
+                ? "返回日历"
+                : "返回今日"
+          }
           disabled={busy}
           onClick={leave}
         >
@@ -482,7 +510,7 @@ function WorkoutSession({
         ))}
       </div>
       <div className="student-session-body">
-        <ErrorNotice error={error} />
+        <ErrorNotice error={error ?? discussion.error} />
         {notice && (
           <p role="status" className="student-save-notice">
             {notice}
@@ -712,13 +740,10 @@ function WorkoutSession({
               }
               if (!startBusy()) return;
               try {
-                const row = checked(
-                  await api.POST("/api/v1/conversations", {
-                    params: { header: { "X-FitNourish-Request": "web" } },
-                    body: { workoutLogId: record.id },
-                  }),
+                const row = await openConversation({ workoutLogId: record.id });
+                navigate(
+                  `/student/conversations/${row.id}?kind=feedback&source=workout${fromCalendar ? "&context=calendar" : ""}`,
                 );
-                navigate(`/student/conversations/${row.id}`);
               } catch (reason) {
                 await report(reason);
               } finally {

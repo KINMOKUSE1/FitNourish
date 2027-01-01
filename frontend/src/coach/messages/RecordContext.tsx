@@ -13,10 +13,14 @@ export function RecordContext({
   conversation,
   actor,
   onNavigate,
+  className = "chat-record-context",
+  destination,
 }: {
   conversation: components["schemas"]["ConversationView"];
   actor: string;
   onNavigate?: () => void;
+  className?: string;
+  destination?: string;
 }) {
   const workout = useQuery({
     ...workoutQuery(actor, conversation.workoutLogId ?? ""),
@@ -71,11 +75,11 @@ export function RecordContext({
     </>
   );
   return conversation.recordRemoved || workout.error || meal.error ? (
-    <div className="chat-record-context">{content}</div>
+    <div className={className}>{content}</div>
   ) : (
     <Link
-      className="chat-record-context"
-      to={recordDestination("coach", conversation)}
+      className={className}
+      to={destination ?? recordDestination("coach", conversation)}
       onClick={onNavigate}
       aria-label={"查看原记录：" + conversation.recordLabel}
     >

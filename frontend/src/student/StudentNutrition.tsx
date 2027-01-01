@@ -1,3 +1,5 @@
+import { openConversation } from "../messages/actions";
+import { conversationReturn } from "./message-display";
 import { saveMeal } from "../meals/mutations";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -170,18 +172,15 @@ function Diary({ me, day }: { me: Identity; day: string }) {
     queryKey: ["record-discussion", me.id, "meal", feedbackId],
     enabled: !!requested,
     retry: false,
-    queryFn: async () =>
-      checked(
-        await api.POST("/api/v1/conversations", {
-          params: { header: { "X-FitNourish-Request": "web" } },
-          body: { mealLogId: feedbackId! },
-        }),
-      ),
+    queryFn: () => openConversation({ mealLogId: feedbackId! }),
   });
   useEffect(() => {
     if (requested && feedback.data)
-      navigate(`/student/conversations/${feedback.data.id}`, { replace: true });
-  }, [requested, feedback.data, navigate]);
+      navigate(
+        `/student/conversations/${feedback.data.id}?kind=feedback&source=meal${params.get("from") === "calendar" ? "&context=calendar" : ""}`,
+        { replace: true },
+      );
+  }, [requested, feedback.data, navigate, params]);
   const invalidate = () => {
     for (const key of ["calendar", "meals", "progress"])
       void cache.invalidateQueries({ queryKey: [key, me.id] });
@@ -306,13 +305,10 @@ function Diary({ me, day }: { me: Identity; day: string }) {
     });
   const comments = (record: MealRecord) =>
     void mutate(async () => {
-      const row = checked(
-        await api.POST("/api/v1/conversations", {
-          params: { header: { "X-FitNourish-Request": "web" } },
-          body: { mealLogId: record.id },
-        }),
+      const row = await openConversation({ mealLogId: record.id });
+      navigate(
+        `/student/conversations/${row.id}?kind=feedback&source=meal${params.get("from") === "calendar" ? "&context=calendar" : ""}`,
       );
-      navigate(`/student/conversations/${row.id}`);
     });
   const chooseDay = (next: string) => {
     if (!busy)
@@ -331,9 +327,16 @@ function Diary({ me, day }: { me: Identity; day: string }) {
         <Button variant="ghost" size="icon" asChild>
           <Link
             aria-label={
-              params.get("from") === "calendar" ? "返回日历" : "返回今日"
+              conversationReturn(params)
+                ? "返回评论"
+                : params.get("from") === "calendar"
+                  ? "返回日历"
+                  : "返回今日"
             }
-            to={`${params.get("from") === "calendar" ? "/student/calendar" : "/student"}?day=${day}`}
+            to={
+              conversationReturn(params) ??
+              `${params.get("from") === "calendar" ? "/student/calendar" : "/student"}?day=${day}`
+            }
           >
             <ArrowLeft size={21} />
           </Link>

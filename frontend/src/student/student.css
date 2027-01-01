@@ -2363,3 +2363,378 @@
     }
   }
 }
+
+/* Student mobile messaging: shared shadcn chat primitives, full-height conversation. */
+@layer components {
+  .student-inbox {
+    padding-top: 8px;
+  }
+  .student-inbox-search {
+    margin-bottom: 12px;
+  }
+  .student-inbox-loading {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .student-conversation-list {
+    margin-inline: -4px;
+  }
+  .student-conversation-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 17px 4px;
+    border-bottom: 1px solid #eae6dc;
+    min-height: 88px;
+  }
+  .student-message-avatar {
+    flex: 0 0 48px;
+    padding-top: 2px;
+  }
+  .student-conversation-copy {
+    flex: 1;
+    min-width: 0;
+  }
+  .student-conversation-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+  .student-conversation-line h2 {
+    font-size: 15px;
+    font-weight: 600;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .student-conversation-line time {
+    flex-shrink: 0;
+    font-size: 10px;
+    color: #a2947d;
+    font-variant-numeric: tabular-nums;
+  }
+  .student-conversation-source {
+    font-size: 10px;
+    line-height: 1.8;
+    color: #ac9b80;
+    margin-top: 3px;
+  }
+  .student-conversation-preview {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #938572;
+    margin-top: 5px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .student-unread {
+    display: grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 10px;
+    font-size: 10px;
+    background: #bb3d21;
+    color: white;
+    flex-shrink: 0;
+  }
+  .student-message-history {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    margin-top: 5px;
+    font-size: 10px;
+    color: #a99b83;
+  }
+  .student-message-more {
+    margin-top: 15px;
+    min-height: 44px;
+    color: #9d8a6e;
+  }
+  .student-inbox-empty {
+    padding: 44px 16px;
+    text-align: center;
+  }
+  .student-inbox-empty > span {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 24px;
+    background: #eee9df;
+    color: #ae9173;
+    margin: 0 auto 22px;
+  }
+  .student-inbox-empty h2 {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .student-inbox-empty p {
+    font-size: 12px;
+    line-height: 1.9;
+    color: #a3947a;
+    margin-top: 9px;
+  }
+  .student-inbox-empty [data-slot="button"] {
+    min-height: 44px;
+    margin-top: 20px;
+  }
+  .student-contact-body {
+    padding: 20px 22px 26px;
+  }
+  .student-contact-person {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .student-contact-person h2 {
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .student-contact-person p {
+    font-size: 12px;
+    color: #a3947a;
+    margin-top: 6px;
+  }
+  body:has(.student-chat-mode) {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  .student-app.student-chat-mode {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .student-chat-mode .student-content {
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  .student-mobile-chat {
+    position: fixed;
+    z-index: 40;
+    top: var(--student-chat-top, 0px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(100%, 480px);
+    height: var(--student-chat-height, 100dvh);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding-top: env(safe-area-inset-top, 0px);
+    background: #faf9f6;
+  }
+  .student-chat-header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px 9px 8px;
+    min-height: 68px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #eae6de;
+    background: #fff;
+  }
+  .student-chat-header > [data-slot="button"] {
+    min-width: 44px;
+    min-height: 44px;
+    color: #8c7c64;
+  }
+  .student-chat-header > div:not([data-slot]) {
+    min-width: 0;
+  }
+  .student-chat-header h1 {
+    font-size: 17px;
+    font-weight: 650;
+    line-height: 1.5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .student-chat-header p {
+    font-size: 10px;
+    color: #a89980;
+    line-height: 1.6;
+    margin-top: 2px;
+  }
+  .student-chat-record {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e9e4da;
+    background: #f1eee6;
+  }
+  .student-chat-record .record-context-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: #a57653;
+    background: #fff9;
+  }
+  .student-chat-record > span:nth-child(2) {
+    min-width: 0;
+    flex: 1;
+  }
+  .student-chat-record strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .student-chat-record small {
+    display: block;
+    font-size: 10px;
+    margin-top: 4px;
+    color: #a28b6d;
+    line-height: 1.6;
+  }
+  .student-chat-record > svg {
+    color: #ab9677;
+    flex-shrink: 0;
+  }
+  .student-chat-loading {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+    padding: 24px 18px;
+    overflow-y: auto;
+  }
+  .student-chat-scroll-shell {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  .student-chat-scroll {
+    height: 100%;
+    overscroll-behavior: contain;
+  }
+  .student-chat-scroll [data-slot="scroll-area-viewport"] {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .student-chat-timeline {
+    padding: 15px 16px 22px;
+    min-height: 100%;
+  }
+  .student-chat-timeline [data-slot="message-content"] {
+    align-items: flex-start;
+  }
+  .student-chat-timeline
+    [data-slot="message"][data-align="end"]
+    [data-slot="message-content"] {
+    align-items: flex-end;
+  }
+  .student-chat-timeline [data-slot="bubble-content"] {
+    border-color: transparent;
+  }
+  .student-chat-timeline
+    [data-slot="bubble"][data-variant="outline"]
+    [data-slot="bubble-content"] {
+    border-color: #e9e4db;
+    background: #fff;
+  }
+  .student-chat-time {
+    text-align: center;
+    color: #ad9c80;
+    font-size: 10px;
+    margin: 6px 0 0;
+    line-height: 1.7;
+  }
+  .student-chat-history {
+    display: flex;
+    margin: 0 auto 16px;
+    min-height: 40px;
+    color: #9a8667;
+  }
+  .student-chat-latest {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    min-height: 40px;
+    background: white;
+    border: 1px solid #e4ddcf;
+    box-shadow: 0 3px 12px #4f39251a;
+    color: #90714e;
+  }
+  .student-chat-empty {
+    padding: 44px 18px;
+    text-align: center;
+  }
+  .student-chat-empty > svg {
+    color: #b59e7d;
+    margin: 0 auto 17px;
+  }
+  .student-chat-empty h2 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .student-chat-empty p {
+    font-size: 12px;
+    color: #a7977d;
+    line-height: 1.8;
+    margin-top: 8px;
+  }
+  .student-chat-composer {
+    flex-shrink: 0;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: #fff;
+    border-top: 1px solid #ece7de;
+  }
+  .student-chat-composer > p[role="alert"] {
+    font-size: 12px;
+    color: #a24d37;
+    margin: 0 3px 8px;
+    line-height: 1.6;
+  }
+  .student-chat-composer [data-slot="input-group"] {
+    gap: 0;
+  }
+  .student-chat-composer [data-slot="input-group-addon"] {
+    padding-right: 6px;
+    padding-left: 2px;
+  }
+  .student-chat-composer textarea {
+    line-height: 1.5;
+    padding: 12px;
+    overflow-y: auto;
+  }
+  .student-chat-composer textarea:disabled {
+    opacity: 1;
+  }
+  .student-chat-limit {
+    display: block;
+    font-size: 10px;
+    text-align: right;
+    color: #ad9a7c;
+    padding: 5px 3px 0;
+  }
+  .student-chat-readonly {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    color: #a28e70;
+    font-size: 11px;
+    line-height: 1.8;
+  }
+}
