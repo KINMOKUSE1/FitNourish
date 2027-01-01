@@ -1,3 +1,4 @@
+import { StudentWorkout } from "../student/StudentWorkout";
 import {CoachWorkoutDetail} from "../coach/WorkoutDetail";
 import { useEffect, useId, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -29,6 +30,10 @@ const describe = (set: Partial<Pick<Actual, "kg" | "reps" | "seconds">>) =>
       : `${set.seconds} 秒`;
 
 export function WorkoutPage() {
+  const me = useLoaderData<Identity>();
+  return me.role === "student" ? <StudentWorkout /> : <ExistingWorkoutPage />;
+}
+function ExistingWorkoutPage() {
   const me = useLoaderData<Identity>();
   const { workoutId = "" } = useParams();
   const cache = useQueryClient();

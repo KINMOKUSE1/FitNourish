@@ -1,3 +1,4 @@
+import { StudentToday } from "./student/Today";
 import { AccountIdentity, useAccountIdentity } from "./coach/AccountIdentity";
 import { Workspace } from "./coach/Workspace";
 import { Dashboard, Students, Overview } from "./coach/Pages";
@@ -769,6 +770,7 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
 function Home({ cache }: { cache: QueryClient }) {
   const me = useLoaderData<Identity>();
   if (me.role === "coach") return <Dashboard />;
+  if (me.role === "student") return <StudentToday />;
   return <PersonalHome cache={cache} />;
 }
 function PersonalHome({ cache }: { cache: QueryClient }) {

@@ -2,7 +2,7 @@ import { CoachNutritionDay } from "../coach/NutritionDay";
 import { MealSummary } from "../coach/MealSummary";
 import { Utensils } from "lucide-react";
 import { Progress } from "../../preview/ui/progress";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Link,
@@ -95,6 +95,11 @@ function DayContent({
   const options = nutritionDayQuery(me.id, studentId, day, relationshipId);
   const query = useQuery({ ...options, refetchOnMount: false });
   useRefreshOnFocus(query.refetch);
+  useEffect(() => {
+    if (editable && query.data && hash.startsWith("#meal-")) {
+      document.getElementById(hash.slice(1))?.scrollIntoView({ block: "start" });
+    }
+  }, [editable, query.data, hash]);
   const [editor, setEditor] = useState<MealEditorState>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
@@ -398,7 +403,7 @@ function DayContent({
             </div>
           ) : (
             query.data.plannedMeals.map((slot) => (
-              <article className="plan-exercise" key={slot.slot.id}>
+              <article className="plan-exercise" key={slot.slot.id} id={!slot.record ? `meal-${slot.slot.id}` : undefined}>
                 <h2>{slot.slot.name}</h2>
                 <p>
                   本餐计划：{formatted(slot.slot.planned.energyKcal, true)} kcal

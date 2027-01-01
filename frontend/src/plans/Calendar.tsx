@@ -5,7 +5,7 @@ import { CalendarEntry } from "../workouts/CalendarEntry";
 import { statuses } from "../workouts/status";
 import { useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Link, useLoaderData } from "react-router";
+import { Link, useLoaderData, useSearchParams } from "react-router";
 import { api, type Identity } from "../api";
 import { Button, Input } from "../ui";
 import {
@@ -65,7 +65,11 @@ export function Calendar({
   relationshipId?: string;
 }) {
   const me = useLoaderData<Identity>();
-  const [from, setFrom] = useState(weekStart(businessToday()));
+  const [search] = useSearchParams();
+  const [from, setFrom] = useState(() => {
+    const requested = me.role === "student" ? search.get("day") : null;
+    return weekStart(requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) && !Number.isNaN(Date.parse(requested)) && new Date(requested).toISOString().slice(0, 10) === requested ? requested : businessToday());
+  });
   const to = addDays(from, 6);
   const query = useQuery({
     queryKey: ["calendar", me.id, studentId, relationshipId, from, to],

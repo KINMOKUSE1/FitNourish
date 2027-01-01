@@ -1,5 +1,7 @@
 # 学员端前端开发交接
 
+> 已启动第一批：移动外壳、今日与逐组训练记录，见[学员移动端实施记录](research/student-mobile-implementation.md)。下文保留阶段起点与后续范围，实际实现和未验收项以该记录为准。
+
 **开始前先读本页。** 教练端页面建设已阶段收口，基线 `design/shadcn @ 48f5e97`，实际工作目录 `E:\FitNourish-shadcn`。本页是下阶段实施准备，不代表学员端已经重做或新功能已经交付。
 
 [教练端经验总结](coach-frontend-retrospective.md) · [产品边界](product.md) · [现有信息架构](information-architecture.md) · [学员需求](research/student-needs.md) · [旅程](research/student-journey.md) · [概念模型](research/student-concepts.md)

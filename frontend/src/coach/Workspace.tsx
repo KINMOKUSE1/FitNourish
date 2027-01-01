@@ -1,3 +1,4 @@
+import { StudentWorkspace } from "../student/StudentWorkspace";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
 import {
   Outlet,
@@ -183,6 +184,7 @@ export function Workspace({
     if (!hash) document.documentElement.scrollTop = 0;
   }, [pathname, hash]);
   const coach = pathname === "/coach" || pathname.startsWith("/coach/");
+  if (me?.role === "student" && pathname.startsWith("/student")) return <StudentWorkspace me={me} logout={logout} />;
   if (!coach) {
     if (["/login", "/register", "/password"].includes(pathname))
       return (
