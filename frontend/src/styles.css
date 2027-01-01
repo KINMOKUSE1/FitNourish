@@ -6,6 +6,7 @@
 @import "./coach/charts/charts.css";
 @import "./coach/messages/messages.css";
 @import "./plans/templates.css";
+@import "./plans/version-workspace.css";
 @import "./library/library-browse.css";
 @source "./";
 body:has(.legacy) {background:#f2f6f3}

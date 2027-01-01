@@ -1,4 +1,4 @@
-import {CoachPlanVersion} from "../coach/PlanVersion";
+import { CoachPlanVersion } from "../coach/PlanVersion";
 import { versionQuery } from "../private-queries";
 import { NutritionDayDetails } from "./NutritionDetails";
 import { useQuery } from "@tanstack/react-query";
@@ -7,7 +7,6 @@ import { type Identity } from "../api";
 import { Button } from "../ui";
 import { ErrorNotice, isAccessFailure, useRefreshOnFocus } from "../requests";
 import { WorkoutDetails } from "./Calendar";
-import { VersionActions } from "./VersionActions";
 import { useState } from "react";
 export function VersionPage() {
   const me = useLoaderData<Identity>();
@@ -18,7 +17,33 @@ export function VersionPage() {
     refetchOnMount: false,
   });
   useRefreshOnFocus(query.refetch);
-  if(me.role==="coach"&&query.data&&!actionError&&!query.error)return <CoachPlanVersion key={versionId} version={query.data} reload={query.refetch} denied={setActionError}/>;
+  if (me.role === "coach") {
+    const error = actionError ?? query.error;
+    const reload = async () => {
+      setActionError(undefined);
+      return query.refetch();
+    };
+    if (query.data && !isAccessFailure(error))
+      return (
+        <CoachPlanVersion
+          key={versionId}
+          version={query.data}
+          reload={reload}
+          denied={setActionError}
+          error={error}
+        />
+      );
+    return (
+      <section className="version-browser-state">
+        <h1>计划版本</h1>
+        <ErrorNotice error={error} />
+        {query.isPending && <p role="status">正在读取计划…</p>}
+        {Boolean(error) && (
+          <Button onClick={() => void reload()}>重新读取</Button>
+        )}
+      </section>
+    );
+  }
   return (
     <section className="card home">
       <h1>已交付计划版本</h1>
@@ -44,29 +69,13 @@ export function VersionPage() {
             这是交付时的完整版本。当前生效安排见日历，历史版本不会随档案或公共库修改而重算。
           </p>
           <p>
-            <Link
-              to={
-                me.role === "student"
-                  ? "/student/calendar"
-                  : `/coach/students/${query.data.studentId}/plans?relationshipId=${query.data.relationshipId}`
-              }
-            >
-              返回日历与计划
-            </Link>
+            <Link to="/student/calendar">返回日历与计划</Link>
           </p>
           <p>
             {query.data.effectiveFrom && query.data.effectiveTo
               ? `当前生效范围：${query.data.effectiveFrom}—${query.data.effectiveTo}`
               : "当前没有生效安排。"}
           </p>
-          {me.role === "coach" && (
-            <VersionActions
-              key={query.data.id}
-              version={query.data}
-              reload={query.refetch}
-              denied={setActionError}
-            />
-          )}
           <h2>交付时档案摘要</h2>
           <p>
             昵称：{query.data.profileSnapshot.basic.displayName ?? "暂无"} ·
