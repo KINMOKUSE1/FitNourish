@@ -16,7 +16,7 @@
 
 布局参考 [shadcn sidebar-09](https://ui.shadcn.com/blocks/sidebar#sidebar-09) 的并列 Sidebar 结构及[官方源码](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/blocks/sidebar-09/components/app-sidebar.tsx)，继续复用当前 React Router、Lucide、shadcn Button 和学员切换 Popover/Command，不引入第二套导航状态。
 
-主栏选中项以品牌橙红色整块填充，二级栏采用浅暖色选中块。品牌、账号入口、业务字段与操作保持现有实现。
+用户随后要求直接采用所给竞品截图的导航配色，已从截图取色：主栏底色 #141112、选中黄色 #F7CD48；二级栏底色 #FCFCFC、菜单白底 #FFFFFF、灰色分区 #F8F8F8、选中浅蓝 #E1F6FE、左竖条 #4D9CCF，分隔线 #EEEEEE。顶部栏与内容区基底统一为白色，不再沿用暖灰基底或橙红导航选中态。品牌标志、账号元素、业务字段与操作保持现有实现。
 
 ## 顶部面包屑：用户已确认保留
 
