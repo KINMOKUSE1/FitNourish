@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLoaderData, useNavigate } from "react-router";
-import { ChartNoAxesColumn, ChevronsUpDown, Check } from "lucide-react";
+import { ArrowUpRight, ChevronsUpDown, Check, RotateCcw } from "lucide-react";
 import {
   Popover,
   PopoverTrigger,
@@ -15,6 +15,8 @@ import {
   CommandList,
 } from "../../preview/ui/command";
 import { Button } from "../../preview/ui/button";
+import { Progress } from "../../preview/ui/progress";
+import { Skeleton } from "../../preview/ui/skeleton";
 import { Avatar, AvatarFallback } from "../../preview/ui/avatar";
 import { loadRoster, type Student } from "../../preview/roster";
 import { progressQuery } from "../progress/queries";
@@ -126,37 +128,104 @@ export function SwitchStudent({
 export function RecentExecution({
   student,
   compact = false,
+  enabled = true,
 }: {
   student: Student;
   compact?: boolean;
+  enabled?: boolean;
 }) {
   const me = useLoaderData<Identity>();
   const result = useQuery({
     ...progressQuery(me.id, student.studentId, 7, student.id),
+    enabled,
     gcTime: 0,
   });
   if (result.isError)
     return compact ? (
-      <span className="text-xs text-muted-foreground">暂不可用</span>
+      <div className="roster-execution-error">
+        <ErrorNotice error={result.error} />
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={"重新读取" + student.name + "的执行情况"}
+          onClick={() => void result.refetch()}
+        >
+          <RotateCcw aria-hidden="true" />
+        </Button>
+      </div>
     ) : (
       <ErrorNotice error={result.error} />
     );
   if (result.isPending)
-    return <span className="text-xs text-muted-foreground">读取中…</span>;
+    return compact ? (
+      <div
+        className="roster-execution-metrics"
+        role="status"
+        aria-label="正在读取近七日执行"
+      >
+        <Skeleton className="h-7 w-16" />
+        <Skeleton className="h-7 w-16" />
+      </div>
+    ) : (
+      <span className="text-xs text-muted-foreground">读取中…</span>
+    );
   const { training, nutrition, period } = result.data;
   const t = training.ended.plan,
     n = nutrition.ended.recordCompleteness;
   const rate = (v: number | null | undefined) => (v == null ? "—" : v + "%");
-  if (compact)
+  if (compact) {
+    const metrics = [
+      {
+        key: "training",
+        label: "训练",
+        value: t.completionRate,
+        complete: t.completed,
+        scheduled: t.scheduled,
+        unit: "次",
+      },
+      {
+        key: "nutrition",
+        label: "营养",
+        value: n.rate,
+        complete: n.completeDays,
+        scheduled: n.scheduledDays,
+        unit: "天",
+      },
+    ];
     return (
-      <span
-        className="ml-auto grid w-30 shrink-0 grid-cols-2 text-right text-xs tabular-nums text-muted-foreground"
-        title="训练完成率 / 饮食记录完整率"
-      >
-        <span>{rate(t.completionRate)}</span>
-        <span>{rate(n.rate)}</span>
-      </span>
+      <div className="roster-execution-metrics">
+        {metrics.map((metric) => (
+          <div
+            key={metric.key}
+            data-kind={metric.key}
+            title={
+              metric.label +
+              "：" +
+              metric.complete +
+              "/" +
+              metric.scheduled +
+              metric.unit +
+              "，截至" +
+              period.endedThrough
+            }
+          >
+            <span>
+              <small>{metric.label}</small>
+              <strong>{rate(metric.value)}</strong>
+            </span>
+            {metric.value == null ? (
+              <span className="roster-no-plan">无安排</span>
+            ) : (
+              <Progress
+                value={metric.value}
+                aria-label={student.name + (metric.key === "training" ? "训练完成率" : "营养记录齐全率")}
+              />
+            )}
+          </div>
+        ))}
+      </div>
     );
+  }
   return (
     <div className="space-y-3 text-sm">
       <p className="text-xs text-muted-foreground">
@@ -194,30 +263,50 @@ export function RecentExecution({
   );
 }
 export function ExecutionMenu({ student: s }: { student: Student }) {
+  const [visible, setVisible] = useState(false);
+  const [open, setOpen] = useState(false);
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!host.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "80px 0px" },
+    );
+    observer.observe(host.current);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button size="sm" variant="ghost" aria-label={s.name + "的执行摘要"}>
-          <ChartNoAxesColumn aria-hidden="true" />近 7 日
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent className="w-80 space-y-4" align="end">
-        <div className="flex items-center justify-between gap-3 text-sm">
-          <strong className="truncate">{s.name}</strong>
-          <Link
-            className="shrink-0 text-xs underline underline-offset-4"
-            to={
-              "/coach/students/" +
-              s.studentId +
-              "/progress?relationshipId=" +
-              s.id
-            }
+    <div className="roster-execution-cell" ref={host}>
+      <RecentExecution student={s} compact enabled={visible || open} />
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={"查看" + s.name + "的执行明细"}
+            title="执行明细"
           >
-            查看进度与复盘
-          </Link>
-        </div>
-        <RecentExecution student={s} />
-      </PopoverContent>
-    </Popover>
+            <ArrowUpRight aria-hidden="true" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="desk w-80 space-y-4" align="end">
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <strong className="truncate">{s.name}</strong>
+            <Link
+              className="shrink-0 text-xs underline underline-offset-4"
+              to={
+                "/coach/students/" +
+                s.studentId +
+                "/progress?relationshipId=" +
+                s.id
+              }
+            >
+              查看进度与复盘
+            </Link>
+          </div>
+          <RecentExecution student={s} />
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }

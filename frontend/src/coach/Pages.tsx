@@ -36,6 +36,7 @@ export function Students() {
           <DataTable
             columns={columns}
             data={list.data.students}
+            pageSize={8}
             rowId={(s) => s.id}
             toolbar={toolbar}
           />
