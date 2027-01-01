@@ -57,7 +57,31 @@ export function PlanWeek({
   studentId: string;
   relationshipId?: string;
 }) {
-  const [selected, select] = useState<Entry>();
+  const [selection, select] = useState<Entry>();
+  const candidate =
+    selection &&
+    data?.items.find(
+      (item) =>
+        item.versionId === selection.versionId &&
+        item.day === selection.day &&
+        item.kind === selection.kind,
+    );
+  const selected: Entry | undefined =
+    candidate?.kind === "training" && selection?.kind === "training"
+      ? candidate.workouts.some(
+          (workout) => workout.id === selection.workouts[0]?.id,
+        )
+        ? {
+            ...candidate,
+            workouts: candidate.workouts.filter(
+              (workout) => workout.id === selection.workouts[0]?.id,
+            ),
+            actual: candidate.actual?.filter(
+              (actual) => actual.slotId === selection.workouts[0]?.id,
+            ),
+          }
+        : undefined
+      : candidate;
   const days = Array.from({ length: 7 }, (_, i) => addDays(from, i));
   return (
     <div className="plan-week">
