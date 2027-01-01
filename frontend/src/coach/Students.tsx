@@ -55,19 +55,22 @@ export function SwitchStudent({
         <Button
           aria-label="切换学员"
           variant="ghost"
-          className="-ml-2 gap-2 px-2"
+          className="m-0 grid h-12 w-full min-w-0 grid-cols-[28px_minmax(0,1fr)_16px] gap-2 rounded-none px-4 py-0 text-left shadow-none hover:bg-[#f0f0f0] hover:text-[#342f28] has-[>svg]:px-4"
         >
           {name && (
-            <Avatar>
+            <Avatar className="size-7">
               <AvatarFallback>{name.slice(0, 1)}</AvatarFallback>
             </Avatar>
           )}
-          <span className="max-w-32 truncate font-semibold" title={name}>
+          <span
+            className="min-w-0 truncate text-[13px] font-semibold"
+            title={name}
+          >
             {name || "切换学员"}
           </span>
           <ChevronsUpDown
             aria-hidden="true"
-            className="text-muted-foreground"
+            className="size-4 text-muted-foreground"
           />
         </Button>
       </PopoverTrigger>
