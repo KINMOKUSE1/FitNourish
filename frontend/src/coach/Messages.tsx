@@ -49,11 +49,12 @@ import {
 import { conversationDestination } from "../messages/links";
 import { CoachConversation } from "./messages/CoachConversation";
 import { useRoster } from "./Students";
+import { businessToday } from "../business-time";
 
 function shortTime(date: string) {
   const value = new Date(date);
   return value.toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" }) ===
-    new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" })
+    businessToday()
     ? value.toLocaleTimeString("zh-CN", {
         timeZone: "Asia/Shanghai",
         hour: "2-digit",
@@ -145,7 +146,7 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
                 variant="ghost"
                 size="icon-sm"
                 aria-label="新建会话"
-                title="新建会话"
+                title="联系学员，发起私聊"
                 onClick={() => setOpen(true)}
               >
                 <Plus aria-hidden="true" />
@@ -158,7 +159,7 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
                 className="absolute left-3 top-2 text-muted-foreground"
               />
               <Input
-                className="pl-9"
+                className="h-8 pl-9 text-sm"
                 aria-label="搜索会话"
                 placeholder="筛选当前列表…"
                 value={search}
@@ -174,6 +175,7 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
                   key={value}
                   size="sm"
                   variant="ghost"
+                  className="h-8 text-xs"
                   aria-pressed={filter === value}
                   onClick={() => {
                     setSearch("");
@@ -224,15 +226,29 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
                     : row.studentName
                 }
               >
-                <Avatar>
-                  <AvatarFallback>
+                <Avatar
+                  key={row.studentId + ":" + row.studentName}
+                  className="size-8"
+                  aria-hidden="true"
+                >
+                  <AvatarFallback className="bg-[#eeede9] text-xs text-[#756e62]">
                     {(row.studentName || "学员").slice(0, 1)}
                   </AvatarFallback>
                 </Avatar>
                 <span className="message-row-body">
                   <span className="message-row-title">
                     <strong>{row.studentName || "学员"}</strong>
-                    <time>
+                    <time
+                      dateTime={row.lastMessage?.createdAt}
+                      title={
+                        row.lastMessage
+                          ? new Date(row.lastMessage.createdAt).toLocaleString(
+                              "zh-CN",
+                              { timeZone: "Asia/Shanghai" },
+                            )
+                          : undefined
+                      }
+                    >
                       {row.lastMessage
                         ? shortTime(row.lastMessage.createdAt)
                         : ""}
@@ -262,7 +278,14 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
                         <LockKeyhole size={12} aria-label="只读" />
                       )}
                     </span>
-                    {row.unreadCount > 0 && <Badge>{row.unreadCount}</Badge>}
+                    {row.unreadCount > 0 && (
+                      <Badge
+                        aria-label={row.unreadCount + "条未读消息"}
+                        className="bg-[#706556] text-white"
+                      >
+                        {row.unreadCount > 99 ? "99+" : row.unreadCount}
+                      </Badge>
+                    )}
                   </span>
                 </span>
               </Link>

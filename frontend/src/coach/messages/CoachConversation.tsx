@@ -16,10 +16,7 @@ import { Avatar, AvatarFallback } from "../../../preview/ui/avatar";
 import {
   MessageGroup,
   Message,
-  MessageAvatar,
   MessageContent,
-  MessageHeader,
-  MessageFooter,
 } from "../../../preview/ui/message";
 import { Bubble, BubbleContent } from "../../../preview/ui/bubble";
 import {
@@ -32,6 +29,7 @@ import { ScrollArea } from "../../../preview/ui/scroll-area";
 import { Skeleton } from "../../../preview/ui/skeleton";
 import { useCoachConversation } from "./useCoachConversation";
 import { RecordContext } from "./RecordContext";
+import { businessToday } from "../../business-time";
 
 const dayKey = (date: string) =>
   new Date(date).toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" });
@@ -179,7 +177,12 @@ export function CoachConversation({
             </Button>
           )}
           {thread.writable && (
-            <Button asChild variant="ghost" size="icon-sm">
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="gap-1.5 text-xs"
+            >
               <Link
                 title="查看学员档案"
                 aria-label="查看学员档案"
@@ -191,6 +194,7 @@ export function CoachConversation({
                 }
               >
                 <UserRound aria-hidden="true" />
+                学员档案
               </Link>
             </Button>
           )}
@@ -250,78 +254,87 @@ export function CoachConversation({
                 <span>开始和{conversation.studentName}交流</span>
               </div>
             )}
-            <MessageGroup>
-              {groups.map((group, index) => (
-                <Fragment key={group.items[0].id}>
-                  {(index === 0 || groups[index - 1].day !== group.day) && (
-                    <div className="chat-day-divider">
-                      <time>
-                        {group.day === dayKey(new Date().toISOString())
-                          ? "今天"
-                          : new Date(
-                              group.items[0].createdAt,
-                            ).toLocaleDateString("zh-CN", {
-                              timeZone: "Asia/Shanghai",
-                              month: "long",
-                              day: "numeric",
-                            })}
-                      </time>
-                    </div>
-                  )}
-                  <Message
-                    align={group.role === "coach" ? "end" : "start"}
-                    data-sender={group.role}
-                    className="chat-message-turn"
-                  >
-                    <MessageAvatar>
-                      <Avatar className="size-7">
-                        <AvatarFallback>
-                          {group.role === "coach"
-                            ? "我"
-                            : conversation.studentName.slice(0, 1)}
-                        </AvatarFallback>
-                      </Avatar>
-                    </MessageAvatar>
-                    <MessageContent>
-                      {group.role === "student" && (
-                        <MessageHeader>
-                          {conversation.studentName}
-                        </MessageHeader>
-                      )}
-                      {group.items.map((message) => (
-                        <Bubble
-                          key={message.id}
-                          variant="secondary"
-                          align={group.role === "coach" ? "end" : "start"}
-                        >
-                          <BubbleContent>
-                            <span className="sr-only">
-                              {group.role === "coach"
-                                ? "你"
-                                : conversation.studentName}
-                              ：
-                            </span>
-                            <p className="whitespace-pre-wrap break-words">
-                              {message.body}
-                            </p>
-                          </BubbleContent>
-                        </Bubble>
-                      ))}
-                      <MessageFooter>
-                        <time
-                          title={new Date(
-                            group.items.at(-1)!.createdAt,
-                          ).toLocaleString("zh-CN", {
-                            timeZone: "Asia/Shanghai",
-                          })}
-                        >
-                          {clock(group.items.at(-1)!.createdAt)}
+            <MessageGroup className="gap-2.5">
+              {groups.map((group, index) => {
+                const first = group.items[0];
+                const previous = groups[index - 1];
+                const newDay = !previous || previous.day !== group.day;
+                const gap = previous
+                  ? Date.parse(first.createdAt) -
+                    Date.parse(previous.items.at(-1)!.createdAt)
+                  : Infinity;
+                const showTime = newDay || gap >= 5 * 60 * 1000;
+                const dateLabel = new Date(first.createdAt).toLocaleDateString(
+                  "zh-CN",
+                  {
+                    timeZone: "Asia/Shanghai",
+                    month: "long",
+                    day: "numeric",
+                    ...(group.day.slice(0, 4) !== businessToday().slice(0, 4)
+                      ? { year: "numeric" as const }
+                      : {}),
+                  },
+                );
+                return (
+                  <Fragment key={first.id}>
+                    {showTime && (
+                      <div
+                        className={
+                          newDay ? "chat-day-divider" : "chat-time-divider"
+                        }
+                      >
+                        <time dateTime={first.createdAt}>
+                          {newDay
+                            ? (group.day === businessToday() ? "今天 · " : "") +
+                              dateLabel +
+                              "  "
+                            : ""}
+                          {clock(first.createdAt)}
                         </time>
-                      </MessageFooter>
-                    </MessageContent>
-                  </Message>
-                </Fragment>
-              ))}
+                      </div>
+                    )}
+                    <Message
+                      align={group.role === "coach" ? "end" : "start"}
+                      data-sender={group.role}
+                      className="chat-message-turn"
+                    >
+                      <MessageContent className="gap-1.5">
+                        {group.items.map((message) => (
+                          <Bubble
+                            key={message.id}
+                            variant="secondary"
+                            align={group.role === "coach" ? "end" : "start"}
+                            className="max-w-[min(78%,620px)]"
+                          >
+                            <BubbleContent
+                              className="rounded-xl px-3 py-2 text-sm leading-relaxed"
+                              title={new Date(message.createdAt).toLocaleString(
+                                "zh-CN",
+                                { timeZone: "Asia/Shanghai" },
+                              )}
+                            >
+                              <span className="sr-only">
+                                {group.role === "coach"
+                                  ? "你"
+                                  : conversation.studentName}
+                                ，
+                                {new Date(message.createdAt).toLocaleString(
+                                  "zh-CN",
+                                  { timeZone: "Asia/Shanghai" },
+                                )}
+                                ：
+                              </span>
+                              <p className="whitespace-pre-wrap break-words">
+                                {message.body}
+                              </p>
+                            </BubbleContent>
+                          </Bubble>
+                        ))}
+                      </MessageContent>
+                    </Message>
+                  </Fragment>
+                );
+              })}
             </MessageGroup>
             {thread.query.hasNextPage && (
               <Button
@@ -402,6 +415,7 @@ export function CoachConversation({
                   size="icon-sm"
                   aria-label="发送消息"
                   title="发送消息（Enter）；Shift+Enter 换行"
+                  className="disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
                   disabled={thread.busy || !thread.text.trim()}
                 >
                   {thread.busy ? (
