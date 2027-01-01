@@ -9,6 +9,7 @@ import type { components } from "../api.generated";
 import { Textarea } from "../../preview/ui/textarea";
 import { Button } from "../ui";
 import { checked, ErrorNotice, useRefreshOnFocus } from "../requests";
+import { privateNoteQuery } from "../private-queries";
 
 export function PrivateNotePage() {
   const me = useLoaderData<Identity>();
@@ -36,15 +37,7 @@ export function PrivateNoteEditor({
   onDirtyChange?: (dirty: boolean) => void;
 }) {
   const me = useLoaderData<Identity>();
-  const query = useQuery({
-    queryKey: ["private-note", me.id, relationshipId],
-    queryFn: async () =>
-      checked(
-        await api.GET("/api/v1/relationships/{relationshipId}/private-note", {
-          params: { path: { relationshipId } },
-        }),
-      ),
-  });
+  const query = useQuery(privateNoteQuery(me.id, relationshipId));
   useRefreshOnFocus(query.refetch);
   return (
     <section id="private-note" aria-label="教练私人备注">
@@ -95,7 +88,7 @@ function PrivateNoteForm({
   return (
     <>
       <ErrorNotice error={error} />
-      {saved && <p role="status">私人备注已保存，仅你可见。</p>}
+      {saved && <p role="status">备注已保存。</p>}
       {note.revision !== revision && (
         <p role="alert">私人备注已有新版本，当前输入仍保留。</p>
       )}

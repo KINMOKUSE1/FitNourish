@@ -118,3 +118,20 @@ export const goalsQuery = (
       ),
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   });
+
+export const recentMeasurementsQuery = (actor: string, studentId: string, relationshipId: string) =>
+  queryOptions({
+    queryKey: ["body", actor, studentId, relationshipId, "overview"],
+    queryFn: async ({ signal }) => checked(await api.GET("/api/v1/students/{studentId}/measurements", {
+      signal,
+      params: { path: { studentId }, query: { relationshipId, limit: 30 } },
+    })),
+  });
+
+export const privateNoteQuery = (actor: string, relationshipId: string) =>
+  queryOptions({
+    queryKey: ["private-note", actor, relationshipId],
+    queryFn: async ({ signal }) => checked(await api.GET("/api/v1/relationships/{relationshipId}/private-note", {
+      signal, params: { path: { relationshipId } },
+    })),
+  });

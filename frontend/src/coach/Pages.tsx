@@ -1,3 +1,4 @@
+import { OverviewDashboard } from "./Overview";
 import {NoteSheet} from "./NoteSheet";
 import { useMemo,useState } from "react";
 import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
@@ -26,14 +27,9 @@ import { api, type Identity } from "../api";
 import { checked, ErrorNotice } from "../requests";
 import { inboxQuery, pollWhenVisible } from "../messages/queries";
 import { conversationDestination } from "../messages/links";
-import { OpenConversation } from "../messages/Entry";
 import { profileQuery } from "../private-queries";
 import { progressQuery } from "../progress/queries";
-import { completenessLabels } from "../progress/labels";
 import { businessToday, type Version } from "../plans/types";
-import { formatted } from "../plans/nutrition-types";
-import { PreparationStatus } from "../profiles/Readiness";
-import { statuses } from "../workouts/status";
 function StudentFace({ name }: { name: string }) {
   return (
     <Avatar className="size-8">
@@ -478,7 +474,7 @@ export function Overview() {
     return (
       <div className="card">
         <ErrorNotice error={error} />
-        <Button onClick={() => location.reload()}>重新加载</Button>
+        <Button onClick={() => { void Promise.all([profile.refetch(), stats.refetch(), plans.refetch(), cal.refetch()]); }}>重新加载</Button>
       </div>
     );
   if (
@@ -489,129 +485,14 @@ export function Overview() {
     !relationshipId
   )
     return <p role="status">正在核对学员资料与执行记录…</p>;
-  const { training, nutrition, period } = stats.data;
-  const t = training.ended.plan,
-    n = nutrition.ended.recordCompleteness;
-  const url = (path: string) =>
-    "/coach/students/" +
-    studentId +
-    "/" +
-    path +
-    "?relationshipId=" +
-    relationshipId;
-  return (
-    <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h1>学员概览</h1>
-          <p className="mt-1.5 text-muted-foreground wrap-anywhere">
-            {profile.data.goal.primaryGoal || "暂未填写主要目标"}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <OpenConversation relationshipId={relationshipId} />
-          <Button asChild>
-            <Link to={url("plans")}>
-              <Plus aria-hidden="true" />
-              制定计划
-            </Link>
-          </Button>
-        </div>
-      </div>
-      <div className="grid gap-5 lg:grid-cols-2">
-        {(["training", "nutrition"] as const).map((k) => {
-          const plan = plans.data[k],
-            work = k === "training",
-            Icon = work ? Dumbbell : Utensils;
-          return (
-            <section className="panel space-y-5" key={k}>
-              <h2 className="flex items-center gap-2">
-                <Icon aria-hidden="true" size={18} />
-                {work ? "训练" : "营养"}
-                <Badge variant="secondary" className="ml-auto">
-                  今天
-                </Badge>
-              </h2>
-              {plan ? (
-                <Link
-                  className="block truncate font-medium hover:underline"
-                  to={"/coach/plan-versions/" + plan.id}
-                >
-                  {plan.name} · {plan.effectiveFrom} — {plan.effectiveTo} ↗
-                </Link>
-              ) : (
-                <p className="text-muted-foreground">暂无生效计划</p>
-              )}
-              <div className="rounded-lg bg-surface p-4">
-                <p className="mb-2 text-muted-foreground">
-                  {work ? "已完成计划训练" : "已记录摄入"}
-                </p>
-                <strong className="text-2xl font-semibold">
-                  {work
-                    ? training.today.plan.scheduled
-                      ? training.today.plan.completed +
-                        " / " +
-                        training.today.plan.scheduled +
-                        " 次"
-                      : "无安排"
-                    : nutrition.today.actual
-                      ? formatted(nutrition.today.actual.energyKcal, true) +
-                        " kcal"
-                      : "未记录"}
-                </strong>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {work
-                    ? "实际训练 " +
-                      training.today.actual.workoutCount +
-                      " 次 · " +
-                      training.today.actual.savedSets +
-                      " 组"
-                    : nutrition.today.completeness === "missing"
-                      ? "计划餐次尚未填写"
-                      : completenessLabels[nutrition.today.completeness]}
-                </p>
-              </div>
-              {work &&
-                cal.data.actualWorkouts?.map((w) => (
-                  <Link
-                    key={w.id}
-                    className="block hover:underline"
-                    to={"/coach/workouts/" + w.id}
-                  >
-                    {w.title} · {statuses[w.status]} · {w.savedSets} 组 ↗
-                  </Link>
-                ))}
-              <div className="flex items-center justify-between border-t pt-4">
-                <span>{work ? "训练完成率" : "饮食记录完整率"} · 近 7 日</span>
-                <strong className="text-xl">
-                  {work
-                    ? t.completionRate == null
-                      ? "—"
-                      : t.completionRate + "%"
-                    : n.rate == null
-                      ? "—"
-                      : n.rate + "%"}
-                </strong>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {period.start} 至 {period.endedThrough} ·{" "}
-                {work
-                  ? "完成 " + t.completed + " / " + t.scheduled + " 次"
-                  : "齐全 " + n.completeDays + " / " + n.scheduledDays + " 天"}
-              </p>
-              <Button variant="outline" asChild>
-                <Link to={url(work ? "workouts" : "nutrition")}>
-                  {work ? "查看实际训练" : "核对当日饮食"}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            </section>
-          );
-        })}
-      </div>
-      <div className="card">
-        <PreparationStatus profile={profile.data} editable={false} />
-      </div>
-    </section>
-  );
+  return <OverviewDashboard
+    key={studentId + relationshipId}
+    actor={me.id}
+    studentId={studentId}
+    relationshipId={relationshipId}
+    profile={profile.data}
+    data={stats.data}
+    plans={plans.data}
+    calendar={cal.data}
+  />;
 }
