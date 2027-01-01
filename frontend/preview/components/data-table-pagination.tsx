@@ -20,11 +20,20 @@ import { type TasksTableFeatures } from "./data-table-features"
 
 interface DataTablePaginationProps<TData extends RowData> {
   table: ReactTable<TasksTableFeatures, TData>
+  initialPageSize?: number
 }
 
 export function DataTablePagination<TData extends RowData>({
   table,
+  initialPageSize = 25,
 }: DataTablePaginationProps<TData>) {
+  const pageSizes = [
+    ...new Set([
+      10, 20, 25, 30, 40, 50,
+      initialPageSize,
+      table.state.pagination.pageSize,
+    ]),
+  ].sort((a, b) => a - b)
   return (
     <div className="flex items-center justify-between px-2">
       <div className="flex-1 text-sm text-muted-foreground">
@@ -55,7 +64,7 @@ export function DataTablePagination<TData extends RowData>({
               <SelectValue placeholder={table.state.pagination.pageSize} />
             </SelectTrigger>
             <SelectContent side="top">
-              {[10, 20, 25, 30, 40, 50].map((pageSize) => (
+              {pageSizes.map((pageSize) => (
                 <SelectItem key={pageSize} value={`${pageSize}`}>
                   {pageSize}
                 </SelectItem>

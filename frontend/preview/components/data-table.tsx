@@ -30,6 +30,7 @@ interface DataTableProps<TData extends RowData> {
   data: TData[]
   toolbar?: (table: ReactTable<TasksTableFeatures, TData>) => React.ReactNode
   rowId?: (row: TData) => string
+  pageSize?: number
 }
 
 export function DataTable<TData extends RowData>({
@@ -37,6 +38,7 @@ export function DataTable<TData extends RowData>({
   data,
   toolbar,
   rowId,
+  pageSize = 25,
 }: DataTableProps<TData>) {
   const [rowSelection, setRowSelection] = React.useState({})
   const [columnVisibility, setColumnVisibility] =
@@ -60,7 +62,7 @@ export function DataTable<TData extends RowData>({
     initialState: {
       pagination: {
         pageIndex: 0,
-        pageSize: 25,
+        pageSize,
       },
     },
     enableRowSelection: true,
@@ -121,7 +123,7 @@ export function DataTable<TData extends RowData>({
           </TableBody>
         </Table>
       </div>
-      <DataTablePagination table={table} />
+      <DataTablePagination table={table} initialPageSize={pageSize} />
     </div>
   )
 }

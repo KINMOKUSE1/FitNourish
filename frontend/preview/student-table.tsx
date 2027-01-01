@@ -180,7 +180,7 @@ export const makeColumns = (
       ? [
           helper.display({
             id: "执行摘要",
-            header: "执行摘要",
+            header: "近7日执行",
             cell: ({ row }) => summary(row.original),
           }),
         ]
