@@ -9,3 +9,7 @@
 - 新样式集中于 frontend/src/plans/templates.css，由主 Agent 统一加入样式入口，没有在组件中提前导入 CSS 层。
 
 按用户约定，未运行测试、构建、typecheck 或自动化视觉检查，页面由用户手工查看。
+
+## 食物库与动作库页头
+
+移除 FITNOURISH LIBRARY 英文眉题，标题与搜索、分类控件处于同一紧凑行。标题使用既有领域图标，搜索控件收为 32px 高，标题区下方间距从 28px 收到 16px。只改浏览页头，不改变图片卡片、条目详情、接口及权限；两种资料库共用 LibraryBrowse 和相同局部样式。新 CSS 为 frontend/src/library/library-browse.css，由主 Agent 统一导入。主内容顶部原有 utility padding 的修正由主 Agent 在 Workspace 仅针对 library 路由处理。
