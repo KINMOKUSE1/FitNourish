@@ -117,7 +117,6 @@ function StudentNav({
     undefined;
   const q = useQuery({
     ...profileQuery(me.id, id, rel),
-    enabled: section !== "profile",
     refetchOnMount: section === "plans" ? false : "always",
     gcTime: 0,
   });
@@ -216,12 +215,15 @@ export function Workspace({
       ? details.note
       : details[area];
   const today = businessToday();
+  const studentContext = Boolean(match?.params.studentId) || area === "plan-versions" || area === "drafts";
+  const managementContext = ["students", "invitations", "relationships"].includes(area);
+  const showContext = Boolean(me) && (studentContext || managementContext);
   return (
     <Modern.Provider value>
       <div
         className={
           "desk coach-workspace flex min-h-screen text-sm " +
-          (collapsed ? "compact" : "")
+          (collapsed ? "compact " : "") + (showContext ? "has-context" : "")
         }
       >
         <aside className="rail sticky top-0 flex h-dvh shrink-0 flex-col border-r">
@@ -232,17 +234,6 @@ export function Workspace({
           >
             <Brand />
           </Link>
-          {me&&(match?.params.studentId||area==="plan-versions"||area==="drafts")?<div className="min-h-0 flex-1 overflow-y-auto">
-            {me && match?.params.studentId && (
-              <StudentNav
-                key={match.params.studentId}
-                me={me}
-                id={match.params.studentId}
-                section={section}
-              />
-            )}
-            {me&&(area==="plan-versions"||area==="drafts")&&<PlanContext me={me} kind={area} id={section}/>}
-          </div>:(
           <nav
             aria-label="业务导航"
             tabIndex={0}
@@ -254,7 +245,6 @@ export function Workspace({
                   {group}
                 </p>
                 {items.map(([path, text, Icon]) => (
-                  <div key={path}>
                   <Link
                     title={text}
                     key={path}
@@ -266,20 +256,10 @@ export function Workspace({
                     <Icon aria-hidden="true" />
                     <span>{text}</span>
                   </Link>
-                  {path === "students" && active === "students" && (
-                    <nav className="management-subnav" aria-label="学员管理分区">
-                      {managementSections.map(([destination, title, SectionIcon]) => (
-                        <Link key={destination} to={"/coach/" + destination} title={title} aria-label={title} aria-current={area === destination ? "page" : undefined}>
-                          <SectionIcon size={15} aria-hidden="true" /><span>{title}</span>
-                        </Link>
-                      ))}
-                    </nav>
-                  )}
-                  </div>
                 ))}
               </div>
             ))}
-          </nav>)}
+          </nav>
           <div className="account-area border-t px-3 py-4">
             {me && (
               <AccountMenu
@@ -291,6 +271,31 @@ export function Workspace({
             )}
           </div>
         </aside>
+        {me && showContext && (
+          <aside className="context-rail" aria-label={studentContext ? "学员工作区" : "学员管理"}>
+            {match?.params.studentId ? (
+              <StudentNav
+                key={match.params.studentId}
+                me={me}
+                id={match.params.studentId}
+                section={section}
+              />
+            ) : area === "plan-versions" || area === "drafts" ? (
+              <PlanContext me={me} kind={area} id={section} />
+            ) : (
+              <div className="management-context">
+                <h2>学员管理</h2>
+                <nav className="student-context-menu" aria-label="学员管理分区">
+                  {managementSections.map(([destination, title, Icon]) => (
+                    <Link key={destination} to={"/coach/" + destination} className="student-context-link" aria-current={area === destination ? "page" : undefined}>
+                      <Icon size={16} aria-hidden="true" /><span>{title}</span>
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            )}
+          </aside>
+        )}
         <div className="min-w-0 flex-1">
           <header className="workspace-bar flex h-14 items-center gap-3 border-b px-5 lg:px-8">
             <Button
@@ -349,7 +354,7 @@ export function Workspace({
           </header>
           {loading && <div className="h-px animate-pulse bg-primary" />}
           <main
-            className="mx-auto w-full max-w-[1520px] p-5 lg:p-8 2xl:p-10"
+            className="mx-auto w-full min-w-0 max-w-[1520px] p-5 lg:p-8 2xl:p-10"
             data-page={match?.params.studentId ? section : area}
           >
             <Outlet />
