@@ -184,7 +184,7 @@ export function PlanWeek({
                             type="button"
                             className="week-event"
                             aria-label={date + " " + w.title + "：" + label}
-                            title={label}
+                            title={w.title + " · " + label}
                             onClick={() =>
                               select({
                                 ...e,

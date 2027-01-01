@@ -23,25 +23,44 @@
     margin-bottom: 10px;
     min-height: 30px;
   }
+  .coach-plans .week-range,
+  .coach-plans .week-date {
+    font-size: 13px;
+  }
   .coach-plans .week-column > header {
+    justify-content: flex-start;
+    gap: 8px;
     padding: 8px 6px;
   }
+  .coach-plans .week-column > header > span {
+    font-size: 13px;
+  }
   .coach-plans .week-column > header > strong {
-    font-size: 16px;
-    width: 26px;
-    line-height: 26px;
+    order: -1;
+    font-size: 20px;
+    width: 32px;
+    line-height: 32px;
+    font-variant-numeric: tabular-nums;
   }
   .coach-plans .week-entries {
     min-height: 118px;
     padding-block: 8px;
   }
   .coach-plans .week-event {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    align-items: start;
     padding: 8px 6px;
-    gap: 6px;
+    gap: 8px;
+  }
+  .coach-plans .week-event > svg {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
   }
   .coach-plans .week-event > span {
     display: grid;
-    gap: 5px;
+    gap: 4px;
     min-width: 0;
     flex: 1;
   }
@@ -53,24 +72,28 @@
     min-width: 0;
   }
   .coach-plans .week-event-title strong {
-    font-size: 11px;
-    line-height: 16px;
+    font-size: 13px;
+    line-height: 20px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     min-width: 0;
   }
   .coach-plans .week-event-title svg {
-    color: #a49984;
+    width: 14px;
+    height: 14px;
+    color: #8b806b;
     flex-shrink: 0;
   }
   .coach-plans .week-event small {
-    font-size: 10px;
-    line-height: 14px;
+    font-size: 12px;
+    line-height: 18px;
     margin: 0;
+    font-variant-numeric: tabular-nums;
   }
   .coach-plans .week-legend {
     padding-top: 8px;
+    font-size: 12px;
   }
   .coach-plans .week-empty-state {
     padding: 20px 12px;
