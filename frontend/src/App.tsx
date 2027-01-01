@@ -369,7 +369,9 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
           return me;
         },
         lazy: async () => ({
-          Component: (await import("./plans/VersionPage")).VersionPage,
+          Component: role === "student"
+            ? (await import("./student/StudentPlanVersion")).StudentPlanVersion
+            : (await import("./plans/VersionPage")).VersionPage,
         }),
         errorElement: <Failure />,
       })),
@@ -394,7 +396,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
         path: "/student/calendar",
         loader: () => protect("student"),
         lazy: async () => ({
-          Component: (await import("./plans/Calendar")).StudentCalendarPage,
+          Component: (await import("./student/StudentCalendar")).StudentCalendar,
         }),
         errorElement: <Failure />,
       },

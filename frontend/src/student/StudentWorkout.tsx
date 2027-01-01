@@ -5,6 +5,7 @@ import {
   useLoaderData,
   useNavigate,
   useParams,
+  useSearchParams,
 } from "react-router";
 import {
   ArrowLeft,
@@ -41,6 +42,7 @@ import {
 import { businessToday } from "../plans/types";
 import { workoutQuery } from "../workouts/queries";
 import { statuses } from "../workouts/status";
+import { requestedDay } from "./plan-display";
 import { ExercisePicture } from "./ExercisePicture";
 type RecordView = components["schemas"]["WorkoutRecordView"];
 type Exercise = RecordView["exercises"][number];
@@ -97,6 +99,8 @@ function WorkoutSession({
 }) {
   const cache = useQueryClient(),
     navigate = useNavigate();
+  const [search] = useSearchParams();
+  const fromCalendar = search.get("from") === "calendar";
   const options = workoutQuery(me.id, workoutId);
   const query = useQuery({ ...options, refetchOnMount: false });
   const [drafts, setDrafts] = useState<Record<string, Pending>>({});
@@ -385,13 +389,15 @@ function WorkoutSession({
     }
   };
   const leave = () =>
-    navigate(`/student?day=${record?.performedOn ?? businessToday()}`);
+    navigate(
+      `/${fromCalendar ? "student/calendar" : "student"}?day=${record?.performedOn ?? requestedDay(search.get("day"))}`,
+    );
   if (!record)
     return (
       <div className="student-session-loading">
         <Button variant="ghost" onClick={leave}>
           <ArrowLeft size={18} />
-          返回今日
+          {fromCalendar ? "返回日历" : "返回今日"}
         </Button>
         <ErrorNotice error={query.error} />
         {query.error ? (
@@ -416,7 +422,7 @@ function WorkoutSession({
         <Button
           variant="ghost"
           size="icon"
-          aria-label="返回今日"
+          aria-label={fromCalendar ? "返回日历" : "返回今日"}
           disabled={busy}
           onClick={leave}
         >

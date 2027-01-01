@@ -50,7 +50,7 @@ export function StudentWorkspace({
   me: Identity;
   logout: ReactNode;
 }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const [account, setAccount] = useState(false);
   const profile = useMyProfile(me);
   const name = profile.data?.basic.displayName || "我的";
@@ -60,12 +60,18 @@ export function StudentWorkspace({
     pathname === "/student" ||
     pathname === "/student/nutrition" ||
     pathname === "/student/meals" ||
+    pathname === "/student/calendar" ||
+    pathname.startsWith("/student/plan-versions/") ||
     focused;
   const active = pathname.startsWith("/student/conversations/")
     ? "/student/messages"
-    : ["/student/nutrition", "/student/meals"].includes(pathname)
-      ? "/student"
-      : pathname;
+    : pathname.startsWith("/student/plan-versions/")
+      ? "/student/calendar"
+      : ["/student/nutrition", "/student/meals"].includes(pathname)
+        ? new URLSearchParams(search).get("from") === "calendar"
+          ? "/student/calendar"
+          : "/student"
+        : pathname;
   return (
     <Modern.Provider value>
       <div className={"student-app" + (focused ? " student-focus" : "")}>

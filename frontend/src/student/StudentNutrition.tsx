@@ -315,7 +315,11 @@ function Diary({ me, day }: { me: Identity; day: string }) {
       navigate(`/student/conversations/${row.id}`);
     });
   const chooseDay = (next: string) => {
-    if (!busy) setParams(next === businessToday() ? {} : { day: next });
+    if (!busy)
+      setParams({
+        day: next,
+        ...(params.get("from") === "calendar" ? { from: "calendar" } : {}),
+      });
   };
   const recorded = data
     ? data.plannedMeals.filter((m) => !!m.record).length +
@@ -325,7 +329,12 @@ function Diary({ me, day }: { me: Identity; day: string }) {
     <div className="student-diary">
       <div className="student-diary-heading">
         <Button variant="ghost" size="icon" asChild>
-          <Link aria-label="返回今日" to={`/student?day=${day}`}>
+          <Link
+            aria-label={
+              params.get("from") === "calendar" ? "返回日历" : "返回今日"
+            }
+            to={`${params.get("from") === "calendar" ? "/student/calendar" : "/student"}?day=${day}`}
+          >
             <ArrowLeft size={21} />
           </Link>
         </Button>

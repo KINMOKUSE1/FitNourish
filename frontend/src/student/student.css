@@ -1681,3 +1681,685 @@
     min-height: 44px;
   }
 }
+
+/* Student calendar and delivered plans: shadcn Calendar + Radix Tabs/Accordion. */
+@layer components {
+  .student-calendar-page,
+  .student-plan-page {
+    padding-top: 8px;
+  }
+  .student-mobile-title {
+    margin-bottom: 10px;
+  }
+  .student-mobile-title h1 {
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+  }
+  .student-mobile-title [data-slot="button"] {
+    min-height: 40px;
+  }
+  .student-segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: #eeece6;
+    margin-bottom: 16px;
+  }
+  .student-segmented > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    font-size: 14px;
+    font-weight: 550;
+    border-radius: 10px;
+    color: #7e7a70;
+  }
+  .student-segmented > button[data-state="active"] {
+    background: white;
+    color: #38372f;
+    box-shadow: 0 1px 5px #3932230a;
+  }
+  .student-month-card {
+    padding: 12px;
+    border: 1px solid #e8e5de;
+    border-radius: 20px;
+    background: white;
+    margin-bottom: 17px;
+  }
+  .student-month {
+    font-variant-numeric: tabular-nums;
+  }
+  .student-month [data-slot="calendar"] {
+    width: 100%;
+  }
+  .student-month button[data-day] {
+    position: relative;
+  }
+  .student-month .rdp-outside {
+    opacity: 0.4;
+  }
+  .student-calendar-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 4px;
+    gap: 3px;
+  }
+  .student-calendar-dots i,
+  .student-calendar-legend i {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #bb3d21;
+  }
+  .student-calendar-dots i.nutrition,
+  .student-calendar-legend i.nutrition {
+    background: #779264;
+  }
+  .student-month [data-selected-single="true"] .student-calendar-dots i {
+    background: white;
+  }
+  .student-calendar-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 4px 1px;
+    color: #8a857a;
+    font-size: 11px;
+    border-top: 1px solid #f2f0eb;
+    margin-top: 7px;
+  }
+  .student-calendar-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .student-calendar-legend > small {
+    margin-left: auto;
+    font-size: 10px;
+  }
+  .student-calendar-notice {
+    margin-top: 10px;
+  }
+  .student-day-relative {
+    color: #9b9180;
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .student-agenda .student-section-line {
+    margin-bottom: 8px;
+  }
+  .student-agenda-card {
+    border: 1px solid #e8e5de;
+    border-radius: 18px;
+    overflow: hidden;
+    background: white;
+    margin-bottom: 12px;
+    padding: 14px;
+  }
+  .student-agenda-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .student-agenda-kind {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #a14e37;
+    font-size: 12px;
+    font-weight: 550;
+  }
+  .student-agenda-kind.nutrition {
+    color: #71865e;
+  }
+  .student-status-pill {
+    display: inline-block;
+    padding: 3px 8px;
+    font-size: 10px;
+    border-radius: 6px;
+    background: #f2f0ea;
+    color: #827765;
+    line-height: 1.6;
+  }
+  .student-agenda-workout {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+    min-height: 70px;
+  }
+  .student-agenda-art {
+    display: flex;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .student-agenda-art .student-exercise-picture {
+    width: 42px;
+    height: 64px;
+    padding: 3px;
+    border-radius: 8px;
+  }
+  .student-agenda-workout > div:nth-child(2) {
+    min-width: 0;
+    flex: 1;
+  }
+  .student-agenda-workout h3 {
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .student-agenda-workout p {
+    font-size: 11px;
+    line-height: 1.7;
+    color: #9c8f7a;
+    margin-top: 5px;
+  }
+  .student-agenda-workout > svg {
+    color: #a79b88;
+    flex-shrink: 0;
+  }
+  .student-agenda-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid #f1eee7;
+  }
+  .student-agenda-footer > a:first-child {
+    font-size: 11px;
+    color: #928671;
+    padding-block: 8px;
+  }
+  .student-agenda-footer [data-slot="button"] {
+    min-height: 40px;
+  }
+  .student-agenda-energy {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 12px 0;
+  }
+  .student-agenda-energy > svg {
+    color: #b25b3e;
+  }
+  .student-agenda-energy > strong {
+    font-size: 26px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.8px;
+  }
+  .student-agenda-energy > span {
+    font-size: 11px;
+    color: #9c8e78;
+  }
+  .student-agenda-meals {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    overflow-x: auto;
+  }
+  .student-agenda-meals > a {
+    display: flex;
+    flex: 1 0 70px;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    background: #f8f7f3;
+    border-radius: 10px;
+    padding: 5px;
+    font-size: 12px;
+  }
+  .student-calendar-food {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 10px;
+    background: #f5f3ee;
+    overflow: hidden;
+    flex-shrink: 0;
+    color: #a89d87;
+  }
+  .student-calendar-food img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .student-agenda-meals .student-calendar-food {
+    width: 30px;
+    height: 34px;
+    border-radius: 6px;
+  }
+  .student-agenda-extra {
+    background: #fff;
+    border: 1px solid #e8e5de;
+    border-radius: 15px;
+    padding: 14px;
+    margin-block: 10px;
+  }
+  .student-calendar-empty {
+    text-align: center;
+    padding: 35px 15px;
+    color: #a29680;
+  }
+  .student-calendar-empty > svg {
+    margin: 0 auto 15px;
+  }
+  .student-calendar-empty h2 {
+    font-size: 16px;
+    font-weight: 550;
+    color: #746854;
+  }
+  .student-calendar-empty p {
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .student-calendar-empty [data-slot="button"] {
+    margin-top: 18px;
+  }
+  .student-plan-filters {
+    display: flex;
+    gap: 8px;
+    margin: 6px 0 14px;
+  }
+  .student-plan-filters [data-slot="button"] {
+    min-height: 40px;
+    min-width: 80px;
+    border-radius: 20px;
+  }
+  .student-plan-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 13px;
+    margin-bottom: 12px;
+    background: white;
+    border: 1px solid #e8e5de;
+    border-radius: 18px;
+  }
+  .student-plan-icon {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    color: #ae5d41;
+    background: #faeee5;
+    border-radius: 15px;
+  }
+  .student-plan-icon.nutrition {
+    background: #edf2e7;
+    color: #73875c;
+  }
+  .student-plan-link > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .student-plan-link h2 {
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.5;
+    margin-top: 5px;
+    overflow-wrap: anywhere;
+  }
+  .student-plan-link p,
+  .student-plan-link small {
+    font-size: 11px;
+    color: #a0927c;
+    margin-top: 6px;
+    display: block;
+  }
+  .student-plan-link > svg {
+    color: #ac9f89;
+    flex-shrink: 0;
+  }
+  .student-list-footnote {
+    text-align: center;
+    font-size: 11px;
+    color: #a29783;
+    margin: 16px 0;
+    line-height: 1.8;
+  }
+  .student-plan-back {
+    margin: 0 0 6px -10px;
+  }
+  .student-plan-back [data-slot="button"] {
+    min-height: 40px;
+    color: #8f826c;
+  }
+  .student-plan-hero {
+    background: #eeece5;
+    padding: 16px;
+    border-radius: 20px;
+    margin-bottom: 18px;
+  }
+  .student-plan-hero-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .student-plan-hero-top > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .student-plan-hero-top > .student-status-pill {
+    align-self: flex-start;
+    background: #fff9;
+    flex-shrink: 0;
+  }
+  .student-plan-hero-top > .student-plan-icon {
+    width: 44px;
+    height: 48px;
+    background: #fff9;
+    border-radius: 13px;
+  }
+  .student-plan-hero h1 {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-top: 4px;
+    letter-spacing: -0.5px;
+    overflow-wrap: anywhere;
+  }
+  .student-plan-hero p {
+    font-size: 10px;
+    color: #9c8b70;
+  }
+  .student-preview-targets {
+    font-size: 11px;
+    color: #8d806b;
+    line-height: 1.9;
+    margin-top: 5px;
+  }
+  .student-plan-period {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: #84765f;
+    margin-top: 16px;
+  }
+  .student-plan-range {
+    font-size: 11px;
+    line-height: 1.8;
+    color: #9a8c75;
+    margin: -8px 0 18px;
+  }
+  .student-plan-count {
+    font-size: 11px;
+    color: #aa987b;
+    flex-shrink: 0;
+  }
+  .student-plan-dates {
+    position: relative;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px 10px;
+    margin-bottom: 14px;
+    scrollbar-width: thin;
+  }
+  .student-plan-dates > button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    align-items: center;
+    flex: 0 0 54px;
+    min-height: 83px;
+    border-radius: 14px;
+    background: white;
+    border: 1px solid #e9e5dc;
+  }
+  .student-plan-dates > button > span {
+    font-size: 10px;
+    color: #8d826e;
+  }
+  .student-plan-dates strong {
+    font-size: 23px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .student-plan-dates small {
+    font-size: 10px;
+    color: #aa9b82;
+  }
+  .student-plan-dates > button[aria-pressed="true"] {
+    background: #bb3d21;
+    border-color: #bb3d21;
+    color: #fff;
+  }
+  .student-plan-dates > button[aria-pressed="true"] > span,
+  .student-plan-dates > button[aria-pressed="true"] small {
+    color: #ffdfd5;
+  }
+  .student-plan-session {
+    margin-bottom: 18px;
+  }
+  .student-plan-session > .student-section-line h3 {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .student-plan-exercise {
+    background: white;
+    border: 1px solid #e8e5de;
+    border-radius: 16px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .student-plan-exercise-trigger {
+    display: flex;
+    gap: 12px;
+    text-align: left;
+    align-items: center;
+    padding: 13px;
+    width: 100%;
+  }
+  .student-plan-exercise-trigger .student-exercise-picture {
+    width: 62px;
+    height: 76px;
+    padding: 3px;
+  }
+  .student-plan-exercise-trigger > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+  }
+  .student-plan-exercise-trigger strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin: 4px 0;
+  }
+  .student-plan-exercise-trigger small {
+    display: block;
+    font-size: 10px;
+    color: #ac9b7e;
+    line-height: 1.8;
+  }
+  .student-plan-exercise-trigger > span > span {
+    font-size: 12px;
+    color: #8f7f65;
+  }
+  .student-plan-exercise-trigger > svg {
+    flex-shrink: 0;
+    color: #b5a68e;
+    transition: transform 0.2s;
+  }
+  .student-plan-exercise-trigger[data-state="open"] > svg {
+    transform: rotate(180deg);
+  }
+  .student-plan-exercise-body {
+    padding: 0 14px 14px;
+  }
+  .student-plan-set,
+  .student-plan-set-head {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) 65px;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    border-top: 1px solid #f0ece3;
+    font-size: 12px;
+    color: #9c8c72;
+    font-variant-numeric: tabular-nums;
+  }
+  .student-plan-set > :last-child,
+  .student-plan-set-head > :last-child {
+    text-align: right;
+  }
+  .student-plan-set strong {
+    font-weight: 500;
+    color: #514c40;
+  }
+  .student-plan-set-head {
+    min-height: 32px;
+    font-size: 10px;
+  }
+  .student-plan-exercise-body > p {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: #958773;
+  }
+  .student-plan-targets {
+    background: #eeefe7;
+    border-radius: 18px;
+    padding: 15px;
+    margin-bottom: 14px;
+  }
+  .student-plan-targets .student-agenda-energy {
+    margin-top: 0;
+  }
+  .student-plan-macros {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid #dedfd3;
+  }
+  .student-plan-macros > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .student-plan-macros > div > span {
+    font-size: 10px;
+    color: #8f947e;
+  }
+  .student-plan-macros strong {
+    font-size: 19px;
+    font-weight: 600;
+    color: #5e684f;
+  }
+  .student-plan-macros small {
+    font-size: 11px;
+    font-weight: 400;
+  }
+  .student-plan-meal {
+    background: white;
+    border-radius: 18px;
+    border: 1px solid #e8e5de;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .student-plan-meal h3 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .student-plan-meal > .student-section-line > span {
+    font-size: 11px;
+    color: #a3967f;
+  }
+  .student-plan-food {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-block: 10px;
+    border-top: 1px solid #f2eee7;
+  }
+  .student-plan-food > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .student-plan-food strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .student-plan-food > div > span {
+    font-size: 10px;
+    display: block;
+    margin-top: 5px;
+    color: #a4957b;
+  }
+  .student-plan-food > span:last-child {
+    font-size: 15px;
+    font-weight: 550;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .student-plan-food small {
+    display: block;
+    font-size: 10px;
+    color: #ab9b80;
+    font-weight: 400;
+    text-align: right;
+  }
+  .student-plan-about {
+    margin-top: 22px;
+    border-top: 1px solid #e8e3da;
+  }
+  .student-plan-about > button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    font-size: 12px;
+    color: #a09075;
+  }
+  .student-plan-about > div {
+    padding-bottom: 12px;
+  }
+  .student-plan-about p {
+    font-size: 11px;
+    color: #9d8e76;
+    line-height: 1.9;
+  }
+  @media (max-width: 360px) {
+    .student-agenda-art .student-exercise-picture:nth-child(2) {
+      display: none;
+    }
+    .student-agenda-meals > a {
+      flex-direction: column;
+    }
+    .student-plan-link {
+      gap: 9px;
+      padding-inline: 10px;
+    }
+    .student-plan-icon {
+      width: 42px;
+      height: 46px;
+    }
+  }
+}

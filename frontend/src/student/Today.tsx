@@ -1,11 +1,7 @@
+import { WorkoutPreview } from "./WorkoutPreview";
 import { useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Link,
-  useLoaderData,
-  useNavigate,
-  useSearchParams,
-} from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Link, useLoaderData, useSearchParams } from "react-router";
 import {
   ArrowRight,
   Check,
@@ -26,15 +22,9 @@ import {
   SheetTitle,
   SheetDescription,
 } from "../../preview/ui/sheet";
-import { api, type Identity } from "../api";
+import { type Identity } from "../api";
 import type { components } from "../api.generated";
-import {
-  checked,
-  ErrorNotice,
-  isAccessFailure,
-  useRefreshOnFocus,
-  useRequestKey,
-} from "../requests";
+import { ErrorNotice, isAccessFailure, useRefreshOnFocus } from "../requests";
 import { businessToday, addDays } from "../plans/types";
 import { nutritionDayQuery } from "../meals/queries";
 import { useMyProfile } from "../profiles/useMyProfile";
@@ -42,7 +32,6 @@ import { ExercisePicture } from "./ExercisePicture";
 import { studentDayQuery } from "./queries";
 import { statuses } from "../workouts/status";
 type Workout = components["schemas"]["WorkoutView"];
-type Actual = components["schemas"]["CalendarWorkoutActual"];
 const num = (value: number | null | undefined) =>
   value == null ? "—" : Math.round(value).toLocaleString("zh-CN");
 export function StudentToday() {
@@ -359,97 +348,4 @@ export function StudentToday() {
 }
 function ChartIcon() {
   return <Flame size={19} />;
-}
-function WorkoutPreview({
-  workout,
-  day,
-  actual,
-}: {
-  workout: Workout;
-  day: string;
-  actual?: Actual;
-}) {
-  const navigate = useNavigate(),
-    cache = useQueryClient(),
-    me = useLoaderData<Identity>();
-  const key = useRequestKey();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>();
-  const start = async () => {
-    if (busy) return;
-    if (actual) {
-      navigate(`/student/workouts/${actual.id}`);
-      return;
-    }
-    setBusy(true);
-    setError(undefined);
-    try {
-      const body = { slotId: workout.id, performedOn: day };
-      const record = checked(
-        await api.POST("/api/v1/workouts", {
-          params: {
-            header: {
-              "X-FitNourish-Request": "web",
-              "Idempotency-Key": key.keyFor(body),
-            },
-          },
-          body,
-        }),
-      );
-      void cache.invalidateQueries({ queryKey: ["calendar", me.id] });
-      void cache.invalidateQueries({ queryKey: ["workouts", me.id] });
-      navigate(`/student/workouts/${record.id}`);
-    } catch (e) {
-      setError(e);
-      if (e instanceof Error)
-        void cache.invalidateQueries({ queryKey: ["calendar", me.id] });
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <>
-      <div className="student-preview-body">
-        {workout.exercises.map((exercise) => (
-          <div
-            className="student-preview-exercise"
-            key={exercise.exerciseOrder}
-          >
-            <ExercisePicture name={exercise.name} />
-            <div>
-              <strong>{exercise.name}</strong>
-              <p>
-                {exercise.sets.length} 组 ·{" "}
-                {exercise.sets[0]?.reps != null
-                  ? `每组 ${exercise.sets[0].reps} 次`
-                  : exercise.sets[0]?.seconds != null
-                    ? `每组 ${exercise.sets[0].seconds} 秒`
-                    : "按计划练习"}
-              </p>
-              {exercise.instructions && <p>{exercise.instructions}</p>}
-            </div>
-          </div>
-        ))}
-        <ErrorNotice error={error} />
-      </div>
-      <div className="student-sheet-action">
-        <Button
-          className="student-primary w-full"
-          disabled={busy || (!actual && day > businessToday())}
-          onClick={() => void start()}
-        >
-          {busy
-            ? "正在开始…"
-            : actual
-              ? actual.status === "in_progress"
-                ? "继续训练"
-                : "查看实际记录"
-              : day > businessToday()
-                ? "到训练当天再开始"
-                : "开始训练"}
-          <ArrowRight size={18} />
-        </Button>
-      </div>
-    </>
-  );
 }
