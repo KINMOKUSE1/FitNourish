@@ -5,7 +5,7 @@ import {
   SelectContent,
   SelectItem,
 } from "../../preview/ui/select";
-import { Plus } from "lucide-react";
+import { Plus, ArrowRight } from "lucide-react";
 import { Button as Action } from "../../preview/ui/button";
 import {
   Dialog,
@@ -112,13 +112,14 @@ function CoachPlans({
                 </Action>
               </DialogTrigger>
             </div>
-            <DialogContent className="desk card plan-create">
+            <DialogContent className="desk plan-create plan-create-dialog w-[min(560px,95vw)] sm:max-w-none">
               <DialogHeader>
                 <DialogTitle>新建计划</DialogTitle>
                 <DialogDescription className="sr-only">
                   选择计划类别、名称及日期
                 </DialogDescription>
               </DialogHeader>
+              <ErrorNotice error={error} />
               <form
                 onSubmit={handleSubmit(async (values) => {
                   setError(undefined);
@@ -149,7 +150,10 @@ function CoachPlans({
                   }
                 })}
               >
-                <fieldset disabled={isSubmitting} className="form-line">
+                <fieldset
+                  disabled={isSubmitting}
+                  className="form-line plan-create-fields"
+                >
                   <legend className="sr-only">新建计划草稿</legend>
                   <div className="field">
                     <label htmlFor="new-plan-kind">计划类别</label>
@@ -186,19 +190,20 @@ function CoachPlans({
                   />
                   <Input
                     id="new-draft-start"
-                    label="计划开始日期"
+                    label="开始日期"
                     type="date"
                     {...register("startsOn")}
                   />
                   <Input
                     id="new-draft-end"
-                    label="计划结束日期"
+                    label="结束日期"
                     type="date"
                     {...register("endsOn")}
                   />
                   {errors.name && <p role="alert">请填写计划名称。</p>}
-                  <Button>
-                    {kind === "training" ? "创建训练草稿" : "创建营养草稿"}
+                  <Button type="submit">
+                    {isSubmitting ? "创建中…" : "开始编排"}
+                    <ArrowRight aria-hidden="true" />
                   </Button>
                 </fieldset>
               </form>

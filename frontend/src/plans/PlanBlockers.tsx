@@ -57,9 +57,9 @@ export function PlanBlockers({
           } else if (item.code === "PLAN_OVERLAP") {
             title = "所选日期已有" + label + "计划";
             detail =
-              "接替现有计划时，选择要替换的版本；另建计划时，将日期改到空档。";
+              "接替现有安排时，选择“更新已有计划”；另加安排则调整到空闲日期。";
             target = "replacement";
-            button = "选择替换版本";
+            button = "选择已有计划";
           } else if (
             ["INVALID_PLAN_DATES", "PLAN_DATES_REQUIRED"].includes(item.code)
           ) {
@@ -68,10 +68,10 @@ export function PlanBlockers({
             target = "dates";
             button = "修改计划日期";
           } else if (item.code === "REPLACEMENT_UNAVAILABLE") {
-            title = "替换版本已变化";
-            detail = "重新选择当前可替换的版本。";
+            title = "所选计划暂时无法更新";
+            detail = "查看计划的生效日期，重新选择要接替的计划。";
             target = "replacement";
-            button = "重新选择版本";
+            button = "重新选择计划";
           } else if (
             ["PROFILE_INCOMPLETE", "PROFILE_UNCONFIRMED"].includes(item.code)
           ) {

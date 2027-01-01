@@ -1,5 +1,13 @@
 import { Button as Jump } from "../../preview/ui/button";
-import { ArrowLeft, MoreHorizontal, Sparkles, Send, Save } from "lucide-react";
+import {
+  ArrowLeft,
+  MoreHorizontal,
+  Sparkles,
+  Send,
+  Save,
+  Settings2,
+  CalendarDays,
+} from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -22,7 +30,8 @@ import {
 } from "../../preview/ui/dropdown-menu";
 import { draftQuery, profileQuery } from "../private-queries";
 import { AIPanel } from "../ai/Panel";
-import { PlanBlockers, type PlanFix } from "./PlanBlockers";
+import type { PlanFix } from "./PlanBlockers";
+import { DeliveryPanel } from "./DeliveryPanel";
 import { useRef, useState } from "react";
 import {
   useInfiniteQuery,
@@ -51,7 +60,6 @@ import {
 } from "../requests";
 import { TrainingContentEditor } from "./TrainingContentEditor";
 import { NutritionContentEditor } from "./NutritionContentEditor";
-import { NutritionSummary } from "./NutritionDetails";
 import { addDays } from "./types";
 import {
   businessToday,
@@ -149,6 +157,10 @@ function DraftEditor({
   const [busy, setBusy] = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
   const [deliveryOpen, setDeliveryOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [updateExisting, setUpdateExisting] = useState(
+    Boolean(params.get("replaceVersionId")),
+  );
   const [riskOpen, setRiskOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(Boolean(params.get("aiReviewId")));
   const [preview, setPreview] = useState<Preview>();
@@ -189,9 +201,9 @@ function DraftEditor({
   const templateCopyKey = useRequestKey();
   const nutritionCopyKey = useRequestKey();
   const {
-    register,
     handleSubmit,
     reset,
+    setValue,
     control,
     formState: { isDirty: metaDirty, isSubmitting, errors },
   } = useForm({
@@ -199,6 +211,8 @@ function DraftEditor({
     defaultValues: meta(draft),
   });
   const startsOn = useWatch({ control, name: "startsOn" });
+  const endsOn = useWatch({ control, name: "endsOn" });
+  const planName = useWatch({ control, name: "name" });
   const dirty =
     metaDirty || JSON.stringify(content) !== JSON.stringify(savedContent);
   const locked = Boolean(delivered || draft.publishedVersionId);
@@ -267,14 +281,85 @@ function DraftEditor({
     } else if (target === "dates") {
       setAiOpen(false);
       setDeliveryOpen(false);
+      setSettingsOpen(true);
       focusField("draft-start");
     } else {
       setAiOpen(false);
       setDeliveryOpen(true);
       if (target === "risk") setRiskOpen(true);
-      focusField(target === "replacement" ? "replace-version" : "plan-risk");
+      if (target === "replacement") setUpdateExisting(true);
+      focusField(target === "replacement" ? "delivery-plan" : "plan-risk");
     }
   }
+  const previewDelivery = async () => {
+    if (!baseline.startsOn || !baseline.endsOn) return;
+    setBusy(true);
+    setError(undefined);
+    setPreview(undefined);
+    try {
+      setPreview(
+        checked(
+          await api.POST("/api/v1/drafts/{draftId}/preview", {
+            params: {
+              path: { draftId: draft.id },
+              header: { "X-FitNourish-Request": "web" },
+            },
+            body: {
+              draftRevision: baseline.revision,
+              effectiveFrom: baseline.startsOn,
+              replaceVersionId: replaceVersionId || null,
+              riskAcknowledgement: review.trim() || null,
+            },
+          }),
+        ),
+      );
+    } catch (reason) {
+      fail(reason);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const deliverPlan = async () => {
+    if (!preview?.previewId) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      const body = {
+        previewId: preview.previewId!,
+        draftRevision: baseline.revision,
+      };
+      const result = checked(
+        await api.POST("/api/v1/drafts/{draftId}/deliver", {
+          params: {
+            path: { draftId: draft.id },
+            header: {
+              "X-FitNourish-Request": "web",
+              "Idempotency-Key": requestKey.keyFor(body),
+            },
+          },
+          body,
+        }),
+      );
+      setDelivered(result);
+      setPreview(undefined);
+      setNotice("");
+      cache.setQueryData(["plan-draft", me.id, draft.id], {
+        ...baseline,
+        publishedVersionId: result.id,
+      });
+      await cache.invalidateQueries({
+        queryKey: ["calendar", me.id, draft.studentId],
+      });
+      await cache.invalidateQueries({
+        queryKey: ["plan-versions", me.id, draft.studentId],
+      });
+    } catch (reason) {
+      if (reason instanceof ApiFailure) setPreview(undefined);
+      fail(reason);
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <div className="draft-editor">
       <header className="draft-context-heading">
@@ -287,10 +372,29 @@ function DraftEditor({
             <ArrowLeft aria-hidden="true" />
           </Link>
         </Jump>
-        <h1>{draft.kind === "training" ? "训练计划草稿" : "营养计划草稿"}</h1>
-        {!profile.error && profile.data?.basic.displayName && (
-          <span>{profile.data.basic.displayName}</span>
-        )}
+        <div className="draft-plan-identity">
+          <h1 title={planName}>{planName || "未命名计划"}</h1>
+          <span>
+            {draft.kind === "training" ? "训练计划" : "营养计划"} ·{" "}
+            {locked ? "已交付" : "草稿"}
+          </span>
+        </div>
+        <div className="draft-plan-period">
+          <CalendarDays size={15} aria-hidden="true" />
+          <span>
+            {startsOn || "未设置"} — {endsOn || "未设置"}
+          </span>
+        </div>
+        <Jump
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={locked || busy || isSubmitting}
+          onClick={() => setSettingsOpen(true)}
+        >
+          <Settings2 aria-hidden="true" />
+          计划设置
+        </Jump>
       </header>
       <ErrorNotice error={error} />
       {locked && <p>计划已交付。已交付内容保持只读。</p>}
@@ -354,30 +458,6 @@ function DraftEditor({
           disabled={locked || isSubmitting || busy}
           className="draft-editor-fields"
         >
-          <div className="draft-meta-fields">
-            <Input
-              id="draft-name"
-              className="h-8"
-              label="计划名称"
-              required
-              maxLength={200}
-              {...register("name")}
-            />
-            <Input
-              id="draft-start"
-              className="h-8"
-              label="计划开始日期"
-              type="date"
-              {...register("startsOn")}
-            />
-            <Input
-              id="draft-end"
-              className="h-8"
-              label="计划结束日期"
-              type="date"
-              {...register("endsOn")}
-            />
-          </div>
           {baseline.kind === "training" && "sessions" in content && (
             <TrainingContentEditor
               value={content}
@@ -410,6 +490,72 @@ function DraftEditor({
           )}
         </fieldset>
       </form>
+      <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+        <DialogContent
+          className="desk plan-settings-dialog w-[min(520px,95vw)] sm:max-w-none"
+          onOpenAutoFocus={restoreConflictFocus}
+        >
+          <DialogHeader>
+            <DialogTitle>计划设置</DialogTitle>
+            <DialogDescription className="sr-only">
+              修改计划名称和日期
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              const values = new FormData(event.currentTarget);
+              for (const key of ["name", "startsOn", "endsOn"] as const)
+                setValue(key, String(values.get(key) ?? ""), {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                });
+              setPreview(undefined);
+              setSettingsOpen(false);
+            }}
+          >
+            <fieldset
+              disabled={locked || busy || isSubmitting}
+              className="plan-settings-fields"
+            >
+              <Input
+                id="draft-name"
+                name="name"
+                label="计划名称"
+                required
+                maxLength={200}
+                defaultValue={planName}
+              />
+              <div className="plan-settings-dates">
+                <Input
+                  id="draft-start"
+                  name="startsOn"
+                  label="开始日期"
+                  type="date"
+                  defaultValue={startsOn}
+                />
+                <Input
+                  id="draft-end"
+                  name="endsOn"
+                  label="结束日期"
+                  type="date"
+                  defaultValue={endsOn}
+                />
+              </div>
+              <div className="plan-settings-actions">
+                <Jump
+                  type="button"
+                  variant="outline"
+                  onClick={() => setSettingsOpen(false)}
+                >
+                  取消
+                </Jump>
+                <Jump type="submit">应用更改</Jump>
+              </div>
+            </fieldset>
+          </form>
+        </DialogContent>
+      </Dialog>
       {!locked && (
         <Sheet open={aiOpen} onOpenChange={setAiOpen}>
           <SheetContent
@@ -616,37 +762,28 @@ function DraftEditor({
           )}
           <Sheet open={deliveryOpen} onOpenChange={setDeliveryOpen}>
             <SheetContent
-              className="desk draft-delivery-sheet w-[min(760px,100vw)] sm:max-w-none"
+              className="desk draft-delivery-sheet flex h-dvh w-[min(680px,100vw)] flex-col gap-0 overflow-hidden p-0 sm:max-w-none"
               onOpenAutoFocus={restoreConflictFocus}
               onCloseAutoFocus={restoreConflictFocus}
             >
-              <SheetHeader>
-                <SheetTitle>预览与交付</SheetTitle>
-                <SheetDescription>{baseline.name}</SheetDescription>
-              </SheetHeader>
-              <ErrorNotice error={error} />
-              <section id="delivery" className="delivery scroll-mt-16">
-                <label htmlFor="replace-version">替换原版本</label>
-                <select
-                  id="replace-version"
-                  value={replaceVersionId}
-                  onChange={(event) => {
-                    setReplaceVersionId(event.target.value);
-                    setPreview(undefined);
-                  }}
-                >
-                  <option value="">首次交付／不替换</option>
-                  {replaceVersionId &&
-                    !versions.data?.pages.some((page) =>
-                      page.items.some(
-                        (version) => version.id === replaceVersionId,
-                      ),
-                    ) && (
-                      <option value={replaceVersionId}>
-                        复制来源版本（请核对）
-                      </option>
-                    )}
-                  {versions.data?.pages
+              <DeliveryPanel
+                draft={baseline}
+                studentName={profile.data?.basic.displayName || "学员"}
+                preview={preview}
+                error={error}
+                updateExisting={updateExisting}
+                onModeChange={(update) => {
+                  setUpdateExisting(update);
+                  if (!update) setReplaceVersionId("");
+                  setPreview(undefined);
+                }}
+                replacement={replaceVersionId}
+                onReplacementChange={(id) => {
+                  setReplaceVersionId(id);
+                  setPreview(undefined);
+                }}
+                versions={
+                  versions.data?.pages
                     .flatMap((page) => page.items)
                     .filter(
                       (version) =>
@@ -654,220 +791,27 @@ function DraftEditor({
                         version.effectiveFrom &&
                         version.effectiveTo &&
                         version.effectiveTo >= businessToday(),
-                    )
-                    .map((version) => (
-                      <option key={version.id} value={version.id}>
-                        {version.name} · {version.effectiveFrom}—
-                        {version.effectiveTo}
-                      </option>
-                    ))}
-                </select>
-                <ErrorNotice error={versions.error} />
-                {versions.hasNextPage && (
-                  <Button
-                    disabled={versions.isFetchingNextPage}
-                    onClick={() => void versions.fetchNextPage()}
-                  >
-                    更多原版本
-                  </Button>
-                )}
-                {replaceVersionId && (
-                  <p className="draft-delivery-note">
-                    新计划从起始日替换所选版本的后续安排；新计划结束后，旧安排不会恢复。
-                  </p>
-                )}
-                {(knownRisks.length > 0 ||
-                  riskOpen ||
-                  preview?.conflicts.some(
-                    (item) => item.code === "RISK_REVIEW_REQUIRED",
-                  )) && (
-                  <>
-                    {knownRisks.length > 0 && (
-                      <div className="draft-risk-context">
-                        {knownRisks.map((risk, index) => (
-                          <span key={index}>{risk}</span>
-                        ))}
-                      </div>
-                    )}
-                    <label htmlFor="plan-risk">本次计划的对应调整</label>
-                    <textarea
-                      id="plan-risk"
-                      maxLength={1000}
-                      value={review}
-                      onChange={(e) => {
-                        setReview(e.target.value);
-                        setPreview(undefined);
-                      }}
-                    />
-                  </>
-                )}
-                {dirty && (
-                  <div className="flex items-center justify-between gap-3">
-                    <p role="status">有未保存的更改</p>
-                    <Jump
-                      type="submit"
-                      form="draft-meta"
-                      variant="outline"
-                      disabled={busy || isSubmitting}
-                    >
-                      先保存草稿
-                    </Jump>
-                  </div>
-                )}
-                <div className="draft-delivery-actions">
-                  <Button
-                    variant="default"
-                    disabled={
-                      dirty ||
-                      mismatch ||
-                      busy ||
-                      isSubmitting ||
-                      !baseline.startsOn
-                    }
-                    onClick={async () => {
-                      setBusy(true);
-                      setError(undefined);
-                      setPreview(undefined);
-                      try {
-                        setPreview(
-                          checked(
-                            await api.POST("/api/v1/drafts/{draftId}/preview", {
-                              params: {
-                                path: { draftId: draft.id },
-                                header: { "X-FitNourish-Request": "web" },
-                              },
-                              body: {
-                                draftRevision: baseline.revision,
-                                effectiveFrom: baseline.startsOn!,
-                                replaceVersionId: replaceVersionId || null,
-                                riskAcknowledgement: review.trim() || null,
-                              },
-                            }),
-                          ),
-                        );
-                      } catch (reason) {
-                        fail(reason);
-                      } finally {
-                        setBusy(false);
-                      }
-                    }}
-                  >
-                    {preview ? "更新预览" : "预览交付"}
-                  </Button>
-                </div>
-                {!baseline.startsOn && (
-                  <p>交付前需要填写起止日期并保存草稿。</p>
-                )}
-              </section>
-              {preview && !dirty && (
-                <section aria-label="交付预览">
-                  <h2>{preview.previewId ? "交付内容" : "待处理问题"}</h2>
-                  <dl className="draft-delivery-summary">
-                    <div>
-                      <dt>学员</dt>
-                      <dd>
-                        {preview.profileSnapshot.basic.displayName ??
-                          "未填姓名"}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>生效日</dt>
-                      <dd>{preview.effectiveFrom}</dd>
-                    </div>
-                    <div>
-                      <dt>当前体重</dt>
-                      <dd>
-                        {preview.profileSnapshot.basic.weightKg == null
-                          ? "—"
-                          : preview.profileSnapshot.basic.weightKg + " kg"}
-                      </dd>
-                    </div>
-                  </dl>
-                  <PlanBlockers
-                    conflicts={preview.conflicts}
-                    kind={draft.kind}
-                    action="交付"
-                    onFix={resolvePlanConflict}
-                    disabled={busy || isSubmitting}
-                  />
-                  {preview.nutritionSummary?.map((summary, index) => (
-                    <NutritionSummary key={index} summary={summary} />
-                  ))}
-                  <ul>
-                    {preview.changes.map((change, index) => (
-                      <li key={index}>
-                        {change.date} · {change.description} ·{" "}
-                        {change.action === "remove"
-                          ? "移除原安排"
-                          : change.action === "replace"
-                            ? "替换安排"
-                            : "新增安排"}
-                      </li>
-                    ))}
-                  </ul>
-                  {preview.previewId && (
-                    <>
-                      <Button
-                        disabled={busy || mismatch}
-                        onClick={async () => {
-                          setBusy(true);
-                          setError(undefined);
-                          try {
-                            const body = {
-                              previewId: preview.previewId!,
-                              draftRevision: baseline.revision,
-                            };
-                            const result = checked(
-                              await api.POST(
-                                "/api/v1/drafts/{draftId}/deliver",
-                                {
-                                  params: {
-                                    path: { draftId: draft.id },
-                                    header: {
-                                      "X-FitNourish-Request": "web",
-                                      "Idempotency-Key":
-                                        requestKey.keyFor(body),
-                                    },
-                                  },
-                                  body,
-                                },
-                              ),
-                            );
-                            setDelivered(result);
-                            setPreview(undefined);
-                            setNotice("");
-                            cache.setQueryData(
-                              ["plan-draft", me.id, draft.id],
-                              {
-                                ...baseline,
-                                publishedVersionId: result.id,
-                              },
-                            );
-                            await cache.invalidateQueries({
-                              queryKey: ["calendar", me.id, draft.studentId],
-                            });
-                            await cache.invalidateQueries({
-                              queryKey: [
-                                "plan-versions",
-                                me.id,
-                                draft.studentId,
-                              ],
-                            });
-                          } catch (reason) {
-                            if (reason instanceof ApiFailure)
-                              setPreview(undefined);
-                            fail(reason);
-                          } finally {
-                            setBusy(false);
-                          }
-                        }}
-                      >
-                        确认交付给学员
-                      </Button>
-                    </>
-                  )}
-                </section>
-              )}
+                    ) ?? []
+                }
+                versionsError={versions.error}
+                loadingVersions={versions.isPending}
+                moreVersions={Boolean(versions.hasNextPage)}
+                fetchingVersions={versions.isFetchingNextPage}
+                onMoreVersions={() => void versions.fetchNextPage()}
+                risks={knownRisks}
+                riskOpen={riskOpen}
+                review={review}
+                onReviewChange={(value) => {
+                  setReview(value);
+                  setPreview(undefined);
+                }}
+                dirty={dirty}
+                stale={mismatch}
+                disabled={busy || isSubmitting || mismatch}
+                onFix={resolvePlanConflict}
+                onPreview={previewDelivery}
+                onDeliver={deliverPlan}
+              />
             </SheetContent>
           </Sheet>
         </>
@@ -993,7 +937,7 @@ function DraftEditor({
                 onClick={() => setDeliveryOpen(true)}
               >
                 <Send aria-hidden="true" />
-                预览交付
+                交付计划
               </Jump>
             </>
           )}
