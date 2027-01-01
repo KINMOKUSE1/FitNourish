@@ -89,7 +89,7 @@ function PhotosContent({
       setBusy(false);
     }
   };
-  if(String(me.role)==="coach") return <CoachPhotos photos={isAccessFailure(query.error)?[]:items} loading={query.isFetching} error={query.error??error} more={!!query.hasNextPage} onMore={()=>{void query.fetchNextPage()}}/>;
+  if(String(me.role)==="coach") return <CoachPhotos photos={isAccessFailure(query.error)?[]:items} loading={!visible||query.isFetching} error={query.error??error} more={!!query.hasNextPage} onMore={()=>{void query.fetchNextPage()}}/>;
   return (
     <section className="card home">
       <h1>进度照片</h1>
