@@ -66,25 +66,33 @@ function Media({ name, food = false }: { name: string; food?: boolean }) {
     </span>
   );
 }
-function TrainingSession({ workout }: { workout: Workout }) {
+export function TrainingSession({
+  workout,
+  hideHeading = false,
+}: {
+  workout: Workout;
+  hideHeading?: boolean;
+}) {
   const [selected, select] = useState<number>();
   const current =
     workout.exercises.find((exercise) => exercise.exerciseOrder === selected) ||
     workout.exercises[0];
   return (
     <Card className="version-session-browser gap-0 py-0 shadow-none">
-      <header className="version-session-heading">
-        <Dumbbell size={16} aria-hidden="true" />
-        <h2 title={workout.title}>{workout.title}</h2>
-        <span>
-          {workout.exercises.length} 动作 ·{" "}
-          {workout.exercises.reduce(
-            (sum, exercise) => sum + exercise.sets.length,
-            0,
-          )}{" "}
-          组
-        </span>
-      </header>
+      {!hideHeading && (
+        <header className="version-session-heading">
+          <Dumbbell size={16} aria-hidden="true" />
+          <h2 title={workout.title}>{workout.title}</h2>
+          <span>
+            {workout.exercises.length} 动作 ·{" "}
+            {workout.exercises.reduce(
+              (sum, exercise) => sum + exercise.sets.length,
+              0,
+            )}{" "}
+            组
+          </span>
+        </header>
+      )}
       {current ? (
         <div className="version-exercise-layout">
           <ScrollArea className="version-exercise-scroll">
@@ -170,16 +178,26 @@ function TrainingSession({ workout }: { workout: Workout }) {
     </Card>
   );
 }
-function NutritionPlan({ meals, energy }: { meals: Meal[]; energy: number }) {
+export function NutritionPlan({
+  meals,
+  energy,
+  hideHeading = false,
+}: {
+  meals: Meal[];
+  energy: number;
+  hideHeading?: boolean;
+}) {
   const [selection, select] = useState("");
   const current = meals.find((meal) => meal.id === selection) || meals[0];
   return (
     <Card className="version-session-browser gap-0 py-0 shadow-none">
-      <header className="version-session-heading">
-        <Utensils size={16} aria-hidden="true" />
-        <h2>营养安排</h2>
-        <span>目标 {formatted(energy, true)} kcal</span>
-      </header>
+      {!hideHeading && (
+        <header className="version-session-heading">
+          <Utensils size={16} aria-hidden="true" />
+          <h2>营养安排</h2>
+          <span>目标 {formatted(energy, true)} kcal</span>
+        </header>
+      )}
       {current ? (
         <div className="version-exercise-layout">
           <ScrollArea className="version-exercise-scroll">

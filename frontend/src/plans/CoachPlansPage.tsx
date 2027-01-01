@@ -5,7 +5,7 @@ import {
   SelectContent,
   SelectItem,
 } from "../../preview/ui/select";
-import { Plus,Files } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button as Action } from "../../preview/ui/button";
 import {
   Dialog,
@@ -19,7 +19,6 @@ import { draftsQuery, profileQuery } from "../private-queries";
 import { useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
-  Link,
   useLoaderData,
   useNavigate,
   useParams,
@@ -38,7 +37,8 @@ import {
   useRequestKey,
 } from "../requests";
 import { addDays, businessToday, weekStart } from "./types";
-import { Calendar, VersionList } from "./Calendar";
+import { Calendar } from "./Calendar";
+import { PlanResources } from "../coach/plans/PlanResources";
 const schema = z.object({
   name: z.string().trim().min(1).max(200),
   startsOn: z.string(),
@@ -67,7 +67,7 @@ function CoachPlans({
   const me = useLoaderData<Identity>();
   const navigate = useNavigate();
   const key = useRequestKey();
-  const [creating,setCreating]=useState(false);
+  const [creating, setCreating] = useState(false);
   const [kind, setKind] = useState<"training" | "nutrition">("training");
   const [error, setError] = useState<unknown>();
   const query = useInfiniteQuery({
@@ -103,7 +103,6 @@ function CoachPlans({
           <Dialog open={creating} onOpenChange={setCreating}>
             <div className="plan-title">
               <div>
-                <p className="plan-eyebrow">TRAINING & NUTRITION</p>
                 <h1>学员计划</h1>
               </div>
               <DialogTrigger asChild>
@@ -116,8 +115,8 @@ function CoachPlans({
             <DialogContent className="desk card plan-create">
               <DialogHeader>
                 <DialogTitle>新建计划</DialogTitle>
-                <DialogDescription>
-                  选择类别与日期，开始编排。
+                <DialogDescription className="sr-only">
+                  选择计划类别、名称及日期
                 </DialogDescription>
               </DialogHeader>
               <form
@@ -205,46 +204,19 @@ function CoachPlans({
               </form>
             </DialogContent>
           </Dialog>
-          <Calendar onCreate={()=>setCreating(true)}
+          <Calendar
+            onCreate={() => setCreating(true)}
             studentId={studentId}
             relationshipId={query.data.pages[0].relationshipId}
           />
-          <div className="split">
-            <section className="panel">
-              <h2>计划草稿</h2>
-              {query.data.pages.every((p) => p.items.every(draft=>!!draft.publishedVersionId)) && (
-                <div className="plan-list-empty"><Files size={20} aria-hidden="true"/><span>尚无草稿</span></div>
-              )}
-              {query.data.pages
-                .flatMap((p) => p.items).filter(draft=>!draft.publishedVersionId)
-                .map((draft) => (
-                  <div className="draft-row" key={draft.id}>
-                    <span className="rounded-md bg-muted px-2 py-1 text-xs">
-                      {draft.kind === "training" ? "训练" : "营养"}
-                    </span>
-                    <Link to={`/coach/drafts/${draft.id}`}>
-                      {draft.name}
-                      <span className="draft-meta">
-                        {draft.publishedVersionId ? "已交付" : "草稿"} · 修订{" "}
-                        {draft.revision}
-                      </span>
-                    </Link>
-                  </div>
-                ))}
-              {query.hasNextPage && (
-                <Button
-                  disabled={query.isFetchingNextPage}
-                  onClick={() => void query.fetchNextPage()}
-                >
-                  更多草稿
-                </Button>
-              )}
-            </section>{" "}
-            <VersionList
-              studentId={studentId}
-              relationshipId={query.data.pages[0].relationshipId}
-            />
-          </div>{" "}
+          <PlanResources
+            drafts={query.data.pages.flatMap((page) => page.items)}
+            studentId={studentId}
+            relationshipId={query.data.pages[0].relationshipId}
+            moreDrafts={!!query.hasNextPage}
+            fetchingDrafts={query.isFetchingNextPage}
+            onMoreDrafts={() => void query.fetchNextPage()}
+          />
         </>
       )}
     </section>

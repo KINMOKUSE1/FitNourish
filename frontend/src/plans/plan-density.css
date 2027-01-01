@@ -1,0 +1,233 @@
+@layer components {
+  .desk .coach-plans {
+    display: grid;
+    gap: 16px;
+  }
+  .desk .coach-plans > .plan-title {
+    margin: 0;
+    min-height: 36px;
+  }
+  .desk .coach-plans .plan-title h1 {
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .desk .coach-plans .plan-title [data-slot="button"] {
+    height: 34px;
+    font-size: 12px;
+  }
+  .coach-plans .plan-week {
+    padding: 12px 16px;
+    border-radius: 14px;
+  }
+  .coach-plans .week-heading {
+    margin-bottom: 10px;
+    min-height: 30px;
+  }
+  .coach-plans .week-column > header {
+    padding: 8px 6px;
+  }
+  .coach-plans .week-column > header > strong {
+    font-size: 16px;
+    width: 26px;
+    line-height: 26px;
+  }
+  .coach-plans .week-entries {
+    min-height: 118px;
+    padding-block: 8px;
+  }
+  .coach-plans .week-event {
+    padding: 8px 6px;
+    gap: 6px;
+  }
+  .coach-plans .week-event > span {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
+  }
+  .coach-plans .week-event-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    min-width: 0;
+  }
+  .coach-plans .week-event-title strong {
+    font-size: 11px;
+    line-height: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .coach-plans .week-event-title svg {
+    color: #a49984;
+    flex-shrink: 0;
+  }
+  .coach-plans .week-event small {
+    font-size: 10px;
+    line-height: 14px;
+    margin: 0;
+  }
+  .coach-plans .week-legend {
+    padding-top: 8px;
+  }
+  .coach-plans .week-empty-state {
+    padding: 20px 12px;
+  }
+  .plan-event-dialog .version-session-browser {
+    border: 0;
+    border-radius: 0;
+  }
+  .plan-event-dialog > [data-slot="dialog-header"] {
+    border-bottom: 1px solid #ebe6dc;
+    padding-right: 48px;
+  }
+  .plan-event-dialog [data-slot="dialog-title"] {
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .plan-event-dialog [data-slot="dialog-description"] {
+    font-size: 11px;
+  }
+  .plan-event-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 12px 18px;
+    border-top: 1px solid #ebe6dc;
+    flex-shrink: 0;
+  }
+  .plan-event-footer button {
+    height: 32px;
+    font-size: 12px;
+  }
+  .plan-event-no-record {
+    margin-right: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #a08f74;
+  }
+  .plan-event-footer > section {
+    margin-right: auto;
+    font-size: 12px;
+  }
+  .plan-event-footer h3 {
+    display: none;
+  }
+  .plan-resources {
+    border-radius: 14px;
+    border-color: #e7e1d6;
+    box-shadow: none;
+    min-width: 0;
+  }
+  .plan-resources-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+  }
+  .desk .plan-resources-heading h2 {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .plan-resources-heading [data-slot="select-trigger"] {
+    height: 28px;
+    font-size: 11px;
+    width: 130px;
+  }
+  .plan-resources-scroll {
+    max-height: 176px;
+    overflow: hidden;
+  }
+  .plan-resources-scroll [data-slot="scroll-area-viewport"] {
+    max-height: 176px;
+  }
+  .plan-resources [data-slot="scroll-area-scrollbar"] {
+    display: none;
+  }
+  .plan-resource-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-top: 1px solid #eeeae3;
+    min-width: 0;
+  }
+  .plan-resource-row > svg:first-child {
+    width: 16px;
+    height: 16px;
+    color: #9d8b6e;
+    flex-shrink: 0;
+  }
+  .plan-resource-row > svg:last-child {
+    width: 14px;
+    height: 14px;
+    color: #ab9b81;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+  .plan-resource-row:hover {
+    background: #fbf8f2;
+  }
+  .plan-resource-text {
+    min-width: 0;
+    flex: 1;
+    display: grid;
+    gap: 4px;
+  }
+  .plan-resource-text strong {
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+  .plan-resource-text small {
+    font-size: 10px;
+    line-height: 14px;
+    color: #94816a;
+  }
+  .plan-resources-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 6px 12px;
+    border-top: 1px solid #eeeae3;
+  }
+  .plan-resources-footer button {
+    height: 28px;
+    font-size: 11px;
+  }
+  .plan-resources-empty,
+  .plan-resources-error {
+    padding: 16px;
+    font-size: 12px;
+    color: #9c8c73;
+  }
+  .desk .plan-create form .form-line {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .desk .plan-create form .form-line > button {
+    grid-column: 1/-1;
+    justify-self: end;
+  }
+  @media (max-width: 900px) {
+    .coach-plans .week-heading {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .coach-plans .week-controls {
+      gap: 3px;
+    }
+    .coach-plans .week-date {
+      margin-left: 0;
+    }
+  }
+}
