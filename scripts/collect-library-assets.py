@@ -12,6 +12,8 @@ foods=[
  ("rice","File:Bowl of Cooked Brown Rice.jpg",["糙米饭"]),
  ("broccoli","File:Liat Portal for Foodie Disorder - Steamed Broccoli.jpg",["西兰花"]),
  ("chicken","File:Grilled Chicken Breast with Sauteed Vegetables.jpg",["鸡胸肉"]),
+ ("plain-yogurt","File:Plain Yogurt.jpg",["原味酸奶"]),
+ ("cooked-salmon","File:Cooked salmon steak.jpeg",["三文鱼"]),
 ]
 for key,title,match in foods:
  q=urllib.parse.urlencode({"action":"query","titles":title,"prop":"imageinfo","iiprop":"url|extmetadata","format":"json"})

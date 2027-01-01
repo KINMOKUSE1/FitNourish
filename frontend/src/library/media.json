@@ -139,5 +139,39 @@
     "source": "https://wger.de/en/exercise/95/view/",
     "originalUrl": "https://wger.de/media/exercise-images/129/Standing-biceps-curl-1.png",
     "note": "Original two-position exercise illustration by Everkinetic, via wger. No image modifications."
+  },
+  {
+    "key": "plain-yogurt",
+    "kind": "food",
+    "match": [
+      "原味酸奶"
+    ],
+    "images": [
+      "/library-media/plain-yogurt.jpg"
+    ],
+    "title": "Plain Yogurt.jpg",
+    "author": "Alabama Extension",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Plain_Yogurt.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Plain_Yogurt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "note": "Original image retained without modification. Matches plain unflavoured yogurt."
+  },
+  {
+    "key": "cooked-salmon",
+    "kind": "food",
+    "match": [
+      "三文鱼"
+    ],
+    "images": [
+      "/library-media/cooked-salmon.jpeg"
+    ],
+    "title": "Cooked salmon steak.jpeg",
+    "author": "Hermann Kaser from London, United Kingdom",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cooked_salmon_steak.jpeg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Cooked_salmon_steak.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "note": "Original image retained without modification. Matches cooked salmon; no raw salmon or other fish alias."
   }
 ]
