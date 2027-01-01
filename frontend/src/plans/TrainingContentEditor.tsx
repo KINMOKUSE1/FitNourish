@@ -123,6 +123,7 @@ export function TrainingContentEditor({
               <Input
                 id={`session-title-${session.id}`}
                 label="训练名称"
+                className="h-8"
                 maxLength={200}
                 value={session.title}
                 onChange={(e) => replace({ title: e.target.value })}
@@ -130,6 +131,7 @@ export function TrainingContentEditor({
               <Input
                 id={`session-day-${session.id}`}
                 label="训练日期"
+                className="h-8"
                 type="date"
                 value={session.day ?? ""}
                 onChange={(e) => replace({ day: e.target.value || null })}

@@ -86,9 +86,7 @@ function DraftContent({ draftId }: { draftId: string }) {
   useRefreshOnFocus(query.refetch, !blocked);
   return (
     <section className="draft-page">
-      <h1>
-        {query.data?.kind === "nutrition" ? "营养计划草稿" : "训练计划草稿"}
-      </h1>
+      {!query.data && <h1>计划草稿</h1>}
       <ErrorNotice error={blocked ?? query.error} />
       {!blocked && !isAccessFailure(query.error) && query.data?.origin && (
         <details className="draft-origin">
@@ -230,21 +228,22 @@ function DraftEditor({
   };
   return (
     <div className="draft-editor">
-      <div className="draft-context-heading">
-        <Jump asChild size="sm" variant="ghost">
+      <header className="draft-context-heading">
+        <Jump asChild size="icon-sm" variant="ghost">
           <Link
             to={`/coach/students/${draft.studentId}/plans?relationshipId=${draft.relationshipId}`}
+            aria-label="返回学员计划"
+            title="返回学员计划"
           >
             <ArrowLeft aria-hidden="true" />
-            学员计划
           </Link>
         </Jump>
+        <h1>{draft.kind === "training" ? "训练计划草稿" : "营养计划草稿"}</h1>
         {!profile.error && profile.data?.basic.displayName && (
           <span>{profile.data.basic.displayName}</span>
         )}
-      </div>
+      </header>
       <ErrorNotice error={error} />
-      {notice && <p role="status">{notice}</p>}
       {locked && <p>计划已交付。已交付内容保持只读。</p>}
       {(delivered?.id || draft.publishedVersionId) && (
         <p>
@@ -309,6 +308,7 @@ function DraftEditor({
           <div className="draft-meta-fields">
             <Input
               id="draft-name"
+              className="h-8"
               label="计划名称"
               required
               maxLength={200}
@@ -316,12 +316,14 @@ function DraftEditor({
             />
             <Input
               id="draft-start"
+              className="h-8"
               label="计划开始日期"
               type="date"
               {...register("startsOn")}
             />
             <Input
               id="draft-end"
+              className="h-8"
               label="计划结束日期"
               type="date"
               {...register("endsOn")}
@@ -785,14 +787,15 @@ function DraftEditor({
         </>
       )}
       <div id="save-plan" className="draft-editor-footer">
-        <span className="text-muted-foreground">
-          {locked
-            ? "已交付"
-            : isSubmitting
-              ? "保存中…"
-              : dirty
-                ? "有未保存的更改"
-                : "已保存"}{" "}
+        <span className="text-muted-foreground" role="status">
+          {notice ||
+            (locked
+              ? "已交付"
+              : isSubmitting
+                ? "保存中…"
+                : dirty
+                  ? "有未保存的更改"
+                  : "已保存")}{" "}
           · 修订 {baseline.revision}
         </span>
         <div className="draft-footer-actions">

@@ -5,10 +5,10 @@
     gap: 8px;
     height: 100%;
     min-height: 0;
-    padding: 16px 20px 0;
+    padding: 10px 20px 0;
     overflow: hidden;
   }
-  .desk .draft-page > h1 {
+  .desk .draft-page h1 {
     font-size: 21px;
     line-height: 28px;
     flex-shrink: 0;
@@ -23,7 +23,8 @@
   .draft-context-heading {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    min-height: 34px;
     flex-shrink: 0;
     color: #756e62;
     font-size: 13px;
@@ -67,12 +68,12 @@
     grid-template-columns: minmax(180px, 1fr) 170px 170px;
     gap: 12px;
     flex-shrink: 0;
-    padding-bottom: 12px;
+    padding-bottom: 8px;
     border-bottom: 1px solid #eee;
   }
   .draft-page .field {
     display: grid;
-    gap: 6px;
+    gap: 4px;
     min-width: 0;
     font-size: 13px;
   }
@@ -155,9 +156,34 @@
     grid-template-columns: minmax(120px, 1fr) 160px auto;
     gap: 12px;
     align-items: end;
-    padding: 12px 14px;
+    padding: 8px 12px;
     border-bottom: 1px solid #eee8df;
     flex-shrink: 0;
+  }
+  .draft-session-meta .field > label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .draft-session-meta .field:first-child input {
+    font-weight: 500;
+  }
+  .draft-session-canvas .template-canvas table th {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .draft-session-canvas .template-canvas table td {
+    padding: 5px 8px;
+  }
+  .draft-session-canvas .template-canvas input {
+    height: 32px;
+  }
+  .draft-session-canvas .selected-exercises > button {
+    font-size: 12px;
+    padding: 6px 8px;
   }
   .draft-session-canvas .template-workbench {
     flex: 1;
