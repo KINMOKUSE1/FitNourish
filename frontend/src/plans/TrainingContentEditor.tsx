@@ -64,8 +64,8 @@ export function TrainingContentEditor({
       <aside className="draft-session-sidebar">
         <header>
           <Dumbbell size={16} aria-hidden="true" />
-          <strong>训练安排</strong>
-          <span>{value.sessions.length}</span>
+          <strong>本计划</strong>
+          <span>{value.sessions.length} 场</span>
         </header>
         <ScrollArea className="min-h-0 flex-1">
           <nav aria-label="训练安排" className="draft-session-list">
@@ -100,7 +100,7 @@ export function TrainingContentEditor({
             onClick={add}
           >
             <Plus aria-hidden="true" />
-            空白训练
+            安排一次训练
           </Button>
           {onUseTemplate && (
             <Button
@@ -206,6 +206,8 @@ export function TrainingContentEditor({
             </header>
             <TemplateWorkbench
               key={session.id}
+              layout="list"
+              disabled={disabled}
               value={session.exercises}
               references={references}
               onChange={(exercises) => replace({ exercises })}
@@ -218,7 +220,7 @@ export function TrainingContentEditor({
             <div className="flex gap-2">
               <Button type="button" onClick={add}>
                 <Plus aria-hidden="true" />
-                空白训练
+                安排一次训练
               </Button>
               {onUseTemplate && (
                 <Button type="button" variant="outline" onClick={onUseTemplate}>

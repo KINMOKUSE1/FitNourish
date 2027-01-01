@@ -356,6 +356,91 @@
     flex-wrap: wrap;
     gap: 8px;
   }
+  .draft-exercise-editor {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .draft-exercise-editor > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #eee;
+  }
+  .draft-exercise-editor > header > strong {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .draft-exercise-editor > header > strong > span {
+    margin-left: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    color: #756e62;
+  }
+  .draft-exercise-cards {
+    display: grid;
+    gap: 14px;
+    padding: 14px;
+  }
+  .draft-exercise-card {
+    min-width: 0;
+    padding: 0 14px 14px;
+    border: 1px solid #e8e3d9;
+    border-radius: 10px;
+  }
+  .exercise-targets {
+    min-width: 0;
+  }
+  .draft-exercise-card .selected-exercise-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 10px 0;
+  }
+  .draft-exercise-card .selected-exercise-heading h3 {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .draft-exercise-card .template-add-set {
+    margin-top: 10px;
+  }
+  .draft-exercise-card table th {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .draft-exercise-card table td {
+    padding: 5px 8px;
+  }
+  .draft-exercise-card input {
+    height: 32px;
+  }
+  .draft-exercise-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 200px;
+    font-size: 14px;
+    color: #756e62;
+  }
+  .exercise-picker-dialog {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .exercise-picker-dialog .template-catalog {
+    min-height: 0;
+    border: 0;
+  }
+  .exercise-picker-dialog .template-catalog-items {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
   @media (max-width: 1100px) {
     .draft-training-workspace {
       grid-template-columns: 145px minmax(0, 1fr);
