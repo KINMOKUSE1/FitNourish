@@ -10,6 +10,7 @@
 @import "./coach/charts/charts.css";
 @import "./coach/messages/messages.css";
 @import "./plans/templates.css";
+@import "./plans/draft-workspace.css";
 @import "./plans/version-workspace.css";
 @import "./plans/plan-density.css";
 @import "./library/library-browse.css";

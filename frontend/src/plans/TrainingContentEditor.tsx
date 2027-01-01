@@ -1,133 +1,233 @@
-import { Button, Input } from "../ui";
-import { Exercises } from "./Exercises";
+import { useState } from "react";
+import {
+  Plus,
+  Copy,
+  ChevronUp,
+  ChevronDown,
+  Trash2,
+  Dumbbell,
+  Files,
+  MoreHorizontal,
+} from "lucide-react";
+import { Button } from "../../preview/ui/button";
+import { ScrollArea } from "../../preview/ui/scroll-area";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "../../preview/ui/dropdown-menu";
+import { Input } from "../ui";
+import { TemplateWorkbench } from "./TemplateWorkbench";
 import { entries, move, type Content, type Exercise } from "./types";
+
 export function TrainingContentEditor({
   value,
   onChange,
   references,
   day,
   disabled = false,
+  onUseTemplate,
 }: {
   value: Content;
   onChange: (value: Content) => void;
   references: Exercise[];
   day: string;
   disabled?: boolean;
+  onUseTemplate?: () => void;
 }) {
-  const replace = (
-    index: number,
-    change: Partial<Content["sessions"][number]>,
-  ) =>
-    onChange({
-      sessions: value.sessions.map((s, i) =>
-        i === index ? { ...s, ...change } : s,
-      ),
-    });
+  const [active, setActive] = useState(value.sessions[0]?.id ?? "");
+  const session =
+    value.sessions.find((s) => s.id === active) ?? value.sessions[0];
+  const index = value.sessions.findIndex((s) => s.id === session?.id);
+  const replace = (change: Partial<Content["sessions"][number]>) => {
+    if (session)
+      onChange({
+        sessions: value.sessions.map((s) =>
+          s.id === session.id ? { ...s, ...change } : s,
+        ),
+      });
+  };
+  function add() {
+    const next = {
+      id: crypto.randomUUID(),
+      title: `训练 ${value.sessions.length + 1}`,
+      day,
+      exercises: [],
+    };
+    onChange({ sessions: [...value.sessions, next] });
+    setActive(next.id);
+  }
   return (
-    <fieldset disabled={disabled} className="step-fields">
-      <legend>按日编排训练</legend>
-      {value.sessions.map((session, index) => (
-        <article
-          key={session.id}
-          id={"entry-" + session.id}
-          className="plan-session scroll-mt-16"
-        >
-          <h2>训练 {index + 1}</h2>
-          <Input
-            id={`session-title-${session.id}`}
-            label="训练名称"
-            maxLength={200}
-            value={session.title}
-            onChange={(e) => replace(index, { title: e.target.value })}
-          />
-          <Input
-            id={`session-day-${session.id}`}
-            label="训练日期"
-            type="date"
-            value={session.day ?? ""}
-            onChange={(e) => replace(index, { day: e.target.value || null })}
-          />
-          <Exercises
-            value={session.exercises}
-            references={references}
-            onChange={(exercises) => replace(index, { exercises })}
-          />
-          <div className="actions">
+    <fieldset disabled={disabled} className="draft-training-workspace">
+      <legend className="sr-only">按日编排训练</legend>
+      <aside className="draft-session-sidebar">
+        <header>
+          <Dumbbell size={16} aria-hidden="true" />
+          <strong>训练安排</strong>
+          <span>{value.sessions.length}</span>
+        </header>
+        <ScrollArea className="min-h-0 flex-1">
+          <nav aria-label="训练安排" className="draft-session-list">
+            {value.sessions.map((s, i) => (
+              <Button
+                key={s.id}
+                type="button"
+                variant="ghost"
+                className="h-auto w-full justify-start whitespace-normal rounded-md px-3 py-3 text-left"
+                aria-pressed={session?.id === s.id}
+                onClick={() => setActive(s.id)}
+              >
+                <span className="draft-session-index">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="min-w-0">
+                  <strong>{s.title || "未命名训练"}</strong>
+                  <small>
+                    {s.day ?? "未设日期"} · {s.exercises.length} 动作
+                  </small>
+                </span>
+              </Button>
+            ))}
+          </nav>
+        </ScrollArea>
+        <div className="draft-session-add">
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            disabled={value.sessions.length >= 120}
+            onClick={add}
+          >
+            <Plus aria-hidden="true" />
+            空白训练
+          </Button>
+          {onUseTemplate && (
             <Button
               type="button"
-              disabled={index === 0}
-              onClick={() =>
-                onChange({ sessions: move(value.sessions, index, -1) })
-              }
+              variant="ghost"
+              className="w-full"
+              disabled={value.sessions.length >= 120}
+              onClick={onUseTemplate}
             >
-              训练上移
+              <Files aria-hidden="true" />
+              使用私人模板
             </Button>
-            <Button
-              type="button"
-              disabled={index === value.sessions.length - 1}
-              onClick={() =>
-                onChange({ sessions: move(value.sessions, index, 1) })
-              }
-            >
-              训练下移
-            </Button>
-            <Button
-              type="button"
-              onClick={() =>
-                onChange({
-                  sessions: [
-                    ...value.sessions,
-                    {
-                      ...session,
-                      id: crypto.randomUUID(),
-                      exercises: entries(
-                        session.exercises.map((e) => ({
-                          ...e,
-                          id: crypto.randomUUID(),
-                        })),
-                      ),
-                    },
-                  ],
-                })
-              }
-            >
-              复制这次训练
-            </Button>
-            <Button
-              type="button"
-              onClick={() =>
-                onChange({
-                  sessions: value.sessions.filter((_, i) => i !== index),
-                })
-              }
-            >
-              移除训练
-            </Button>
+          )}
+        </div>
+      </aside>
+      <div className="draft-session-canvas">
+        {session ? (
+          <>
+            <header className="draft-session-meta">
+              <Input
+                id={`session-title-${session.id}`}
+                label="训练名称"
+                maxLength={200}
+                value={session.title}
+                onChange={(e) => replace({ title: e.target.value })}
+              />
+              <Input
+                id={`session-day-${session.id}`}
+                label="训练日期"
+                type="date"
+                value={session.day ?? ""}
+                onChange={(e) => replace({ day: e.target.value || null })}
+              />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label="训练操作"
+                    disabled={disabled}
+                  >
+                    <MoreHorizontal aria-hidden="true" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem
+                    disabled={index <= 0 || disabled}
+                    onSelect={() =>
+                      onChange({ sessions: move(value.sessions, index, -1) })
+                    }
+                  >
+                    <ChevronUp aria-hidden="true" />
+                    上移训练
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={index >= value.sessions.length - 1 || disabled}
+                    onSelect={() =>
+                      onChange({ sessions: move(value.sessions, index, 1) })
+                    }
+                  >
+                    <ChevronDown aria-hidden="true" />
+                    下移训练
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={value.sessions.length >= 120 || disabled}
+                    onSelect={() => {
+                      const copy = {
+                        ...session,
+                        id: crypto.randomUUID(),
+                        exercises: entries(
+                          session.exercises.map((e) => ({
+                            ...e,
+                            id: crypto.randomUUID(),
+                          })),
+                        ),
+                      };
+                      onChange({ sessions: [...value.sessions, copy] });
+                      setActive(copy.id);
+                    }}
+                  >
+                    <Copy aria-hidden="true" />
+                    复制训练
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    variant="destructive"
+                    disabled={disabled}
+                    onSelect={() =>
+                      onChange({
+                        sessions: value.sessions.filter(
+                          (s) => s.id !== session.id,
+                        ),
+                      })
+                    }
+                  >
+                    <Trash2 aria-hidden="true" />
+                    移除训练
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </header>
+            <TemplateWorkbench
+              key={session.id}
+              value={session.exercises}
+              references={references}
+              onChange={(exercises) => replace({ exercises })}
+            />
+          </>
+        ) : (
+          <div className="draft-empty-workspace">
+            <Dumbbell size={36} strokeWidth={1.5} aria-hidden="true" />
+            <h2>安排第一次训练</h2>
+            <div className="flex gap-2">
+              <Button type="button" onClick={add}>
+                <Plus aria-hidden="true" />
+                空白训练
+              </Button>
+              {onUseTemplate && (
+                <Button type="button" variant="outline" onClick={onUseTemplate}>
+                  <Files aria-hidden="true" />
+                  使用模板
+                </Button>
+              )}
+            </div>
           </div>
-        </article>
-      ))}
-      {value.sessions.length === 0 && (
-        <p>尚未安排训练。草稿可以不完整，交付前需要补齐。</p>
-      )}
-      <Button
-        type="button"
-        disabled={value.sessions.length >= 120}
-        onClick={() =>
-          onChange({
-            sessions: [
-              ...value.sessions,
-              {
-                id: crypto.randomUUID(),
-                title: `训练 ${value.sessions.length + 1}`,
-                day,
-                exercises: [],
-              },
-            ],
-          })
-        }
-      >
-        添加一次训练
-      </Button>
+        )}
+      </div>
     </fieldset>
   );
 }

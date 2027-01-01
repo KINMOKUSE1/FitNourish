@@ -222,7 +222,7 @@ export function Workspace({
       : details[area];
   const today = businessToday();
   const messagesLayout = area === "messages" || area === "conversations";
-  const viewportLayout = messagesLayout || area === "plan-versions";
+  const viewportLayout = messagesLayout || area === "plan-versions" || area === "drafts";
   const studentContext = Boolean(match?.params.studentId) || area === "plan-versions" || area === "drafts";
   const managementContext = ["students", "invitations", "relationships"].includes(area);
   const showContext = Boolean(me) && (studentContext || managementContext);

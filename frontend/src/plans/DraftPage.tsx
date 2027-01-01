@@ -1,4 +1,25 @@
 import { Button as Jump } from "../../preview/ui/button";
+import { ArrowLeft, MoreHorizontal, Sparkles, Send, Save } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "../../preview/ui/sheet";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "../../preview/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "../../preview/ui/dropdown-menu";
 import { draftQuery, profileQuery } from "../private-queries";
 import { AIPanel } from "../ai/Panel";
 import { useState } from "react";
@@ -64,14 +85,15 @@ function DraftContent({ draftId }: { draftId: string }) {
   });
   useRefreshOnFocus(query.refetch, !blocked);
   return (
-    <section className="card home">
+    <section className="draft-page">
       <h1>
         {query.data?.kind === "nutrition" ? "营养计划草稿" : "训练计划草稿"}
       </h1>
       <ErrorNotice error={blocked ?? query.error} />
       {!blocked && !isAccessFailure(query.error) && query.data?.origin && (
-        <section aria-label="复盘建议来源">
-          <h2>复盘建议来源</h2>
+        <details className="draft-origin">
+          <summary>查看复盘建议来源</summary>
+
           <p>
             {query.data.origin.mode === "sample"
               ? "演示样例建议，非真实模型"
@@ -82,13 +104,13 @@ function DraftContent({ draftId }: { draftId: string }) {
             {query.data.origin.periodStart}—{query.data.origin.periodEnd}
           </p>
           <p>{query.data.origin.instruction}</p>
-          <p>新草稿仍需补齐日期、资源与安排，再通过正常预览和交付。</p>
+
           <Link
             to={`/coach/students/${query.data.studentId}/progress?relationshipId=${query.data.relationshipId}&stageReviewId=${query.data.origin.reviewId}&days=${query.data.origin.periodStart === addDays(query.data.origin.periodEnd, -6) ? 7 : 30}`}
           >
             核对原阶段复盘
           </Link>
-        </section>
+        </details>
       )}
       {query.isPending && <p role="status">正在载入草稿…</p>}
       {!blocked && !isAccessFailure(query.error) && query.data && (
@@ -124,11 +146,14 @@ function DraftEditor({
   const [savedContent, setSavedContent] = useState(() => normalizePlan(draft));
   const [error, setError] = useState<unknown>();
   const [notice, setNotice] = useState("");
+  const [params] = useSearchParams();
   const [busy, setBusy] = useState(false);
+  const [templateOpen, setTemplateOpen] = useState(false);
+  const [deliveryOpen, setDeliveryOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(Boolean(params.get("aiReviewId")));
   const [preview, setPreview] = useState<Preview>();
   const [delivered, setDelivered] = useState<Version>();
   const [review, setReview] = useState("");
-  const [params] = useSearchParams();
   const [replaceVersionId, setReplaceVersionId] = useState(
     params.get("replaceVersionId") ?? "",
   );
@@ -204,23 +229,20 @@ function DraftEditor({
     setPreview(undefined);
   };
   return (
-    <>
-      <p>
-        <Link
-          to={`/coach/students/${draft.studentId}/plans?relationshipId=${draft.relationshipId}`}
-        >
-          返回学员计划
-        </Link>{" "}
-        · <Link to="/coach/templates">私人训练模板</Link>
+    <div className="draft-editor">
+      <div className="draft-context-heading">
+        <Jump asChild size="sm" variant="ghost">
+          <Link
+            to={`/coach/students/${draft.studentId}/plans?relationshipId=${draft.relationshipId}`}
+          >
+            <ArrowLeft aria-hidden="true" />
+            学员计划
+          </Link>
+        </Jump>
         {!profile.error && profile.data?.basic.displayName && (
-          <span className="ml-4 font-medium text-foreground">
-            {profile.data.basic.displayName}
-          </span>
+          <span>{profile.data.basic.displayName}</span>
         )}
-      </p>
-      <p>
-        草稿仅你可见。先保存，再预览资料、日期、动作及变更影响，最后明确确认交付。
-      </p>
+      </div>
       <ErrorNotice error={error} />
       {notice && <p role="status">{notice}</p>}
       {locked && <p>计划已交付。已交付内容保持只读。</p>}
@@ -233,34 +255,6 @@ function DraftEditor({
           </Link>
         </p>
       )}
-      <nav
-        aria-label="草稿定位"
-        className="sticky top-0 z-10 flex items-center gap-2 overflow-x-auto border-b bg-background py-2 whitespace-nowrap"
-      >
-        <Jump variant="ghost" size="sm" asChild>
-          <a href="#draft-meta">基本信息</a>
-        </Jump>
-        {("sessions" in content ? content.sessions : content.days).map(
-          (item, i) => (
-            <Jump variant="outline" size="sm" asChild key={item.id}>
-              <a href={"#entry-" + item.id}>
-                {draft.kind === "training" ? "训练" : "营养日"} {i + 1}
-                {item.day ? " · " + item.day.slice(5) : ""}
-              </a>
-            </Jump>
-          ),
-        )}
-        {!locked && (
-          <>
-            <Jump variant="secondary" size="sm" asChild>
-              <a href="#save-plan">保存与辅助</a>
-            </Jump>
-            <Jump size="sm" asChild>
-              <a href="#delivery">交付设置</a>
-            </Jump>
-          </>
-        )}
-      </nav>
       {mismatch && !locked && (
         <p role="alert">
           服务器已有新的草稿修订，输入已保留，请核对后重新载入。
@@ -273,7 +267,7 @@ function DraftEditor({
       )}
       <form
         id="draft-meta"
-        className="scroll-mt-16"
+        className="draft-form"
         onSubmit={handleSubmit(async (values) => {
           setError(undefined);
           setNotice("");
@@ -310,9 +304,9 @@ function DraftEditor({
       >
         <fieldset
           disabled={locked || isSubmitting || busy}
-          className="step-fields"
+          className="draft-editor-fields"
         >
-          <div className="form-line">
+          <div className="draft-meta-fields">
             <Input
               id="draft-name"
               label="计划名称"
@@ -342,6 +336,11 @@ function DraftEditor({
               }}
               references={baseline.exerciseReferences}
               day={startsOn || businessToday()}
+              disabled={locked || busy || isSubmitting}
+              onUseTemplate={() => {
+                setCopyDay(startsOn || businessToday());
+                setTemplateOpen(true);
+              }}
             />
           )}
           {baseline.kind === "nutrition" && "days" in content && (
@@ -358,172 +357,130 @@ function DraftEditor({
           {Object.values(errors).length > 0 && (
             <p role="alert">请填写有效的计划名称。</p>
           )}
-          <div
-            id="save-plan"
-            className="scroll-mt-16 flex items-center justify-between gap-3 border-t pt-4"
-          >
-            <span className="text-muted-foreground">
-              {locked
-                ? "已交付"
-                : isSubmitting
-                  ? "保存中…"
-                  : dirty
-                    ? "有未保存的更改"
-                    : "已保存"}{" "}
-              · 修订 {baseline.revision}
-            </span>
-            <Button>保存草稿</Button>
-          </div>
         </fieldset>
       </form>
       {!locked && (
-        <AIPanel
-          draft={baseline}
-          dirty={dirty}
-          disabled={busy || isSubmitting || mismatch}
-          replaceVersionId={replaceVersionId}
-          adopt={adopt}
-          lockEditor={setBusy}
-          unavailable={unavailable}
-        />
+        <Sheet open={aiOpen} onOpenChange={setAiOpen}>
+          <SheetContent className="desk draft-support-sheet w-[min(760px,100vw)] sm:max-w-none">
+            <SheetHeader>
+              <SheetTitle>AI 辅助起草</SheetTitle>
+              <SheetDescription>根据已保存的计划生成修改建议</SheetDescription>
+            </SheetHeader>
+            <AIPanel
+              expanded
+              draft={baseline}
+              dirty={dirty}
+              disabled={busy || isSubmitting || mismatch}
+              replaceVersionId={replaceVersionId}
+              adopt={adopt}
+              lockEditor={setBusy}
+              unavailable={unavailable}
+            />
+          </SheetContent>
+        </Sheet>
       )}
       {!locked && (
         <>
-          <Button
-            variant="ghost"
-            className="text-destructive"
-            disabled={busy || isSubmitting || mismatch}
-            onClick={async () => {
-              if (
-                !window.confirm(
-                  "确定丢弃这份草稿及未保存输入？学员不会收到该草稿。",
-                )
-              )
-                return;
-              setBusy(true);
-              setError(undefined);
-              try {
-                checked(
-                  await api.DELETE("/api/v1/drafts/{draftId}", {
-                    params: {
-                      path: { draftId: draft.id },
-                      query: { revision: baseline.revision },
-                      header: { "X-FitNourish-Request": "web" },
-                    },
-                  }),
-                );
-                cache.removeQueries({
-                  queryKey: ["plan-draft", me.id, draft.id],
-                  exact: true,
-                });
-                await navigate(
-                  `/coach/students/${draft.studentId}/plans?relationshipId=${draft.relationshipId}`,
-                );
-              } catch (reason) {
-                fail(reason);
-              } finally {
-                setBusy(false);
-              }
-            }}
-          >
-            丢弃草稿
-          </Button>
-          <Button
-            disabled={busy || isSubmitting}
-            onClick={async () => {
-              if (
-                dirty &&
-                !window.confirm("重新载入会替换未保存输入，确定继续？")
-              )
-                return;
-              const result = await reload();
-              if (result.data) {
-                adopt(result.data);
-                setError(undefined);
-                setNotice("");
-              }
-            }}
-          >
-            重新载入草稿版本
-          </Button>
           {baseline.kind === "training" && (
-            <section>
-              <h2>从私人模板添加训练</h2>
-              <ErrorNotice error={templates.error} />
-              <label htmlFor="draft-template">选择私人模板</label>
-              <select
-                id="draft-template"
-                value={templateId}
-                onChange={(e) => setTemplateId(e.target.value)}
-              >
-                <option value="">请选择模板</option>
-                {templates.data?.pages
-                  .flatMap((p) => p.items)
-                  .map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                      {t.resourceWarnings.length ? "（需替换资源）" : ""}
-                    </option>
-                  ))}
-              </select>
-              {templates.hasNextPage && (
-                <Button
-                  disabled={templates.isFetchingNextPage}
-                  onClick={() => void templates.fetchNextPage()}
+            <Dialog open={templateOpen} onOpenChange={setTemplateOpen}>
+              <DialogContent className="desk draft-template-dialog sm:max-w-lg max-h-[85dvh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>使用私人模板</DialogTitle>
+                  <DialogDescription>选择模板及训练日期</DialogDescription>
+                </DialogHeader>
+                <ErrorNotice error={templates.error ?? error} />
+                <label htmlFor="draft-template">选择私人模板</label>
+                <select
+                  id="draft-template"
+                  value={templateId}
+                  onChange={(e) => setTemplateId(e.target.value)}
                 >
-                  更多模板
-                </Button>
-              )}
-              <Input
-                id="template-copy-day"
-                label="模板训练日期"
-                type="date"
-                value={copyDay}
-                onChange={(e) => setCopyDay(e.target.value)}
-              />
-              <Button
-                disabled={
-                  dirty || busy || isSubmitting || !templateId || !copyDay
-                }
-                onClick={async () => {
-                  setBusy(true);
-                  setError(undefined);
-                  try {
-                    const body = {
-                      draftRevision: baseline.revision,
-                      templateId,
-                      day: copyDay,
-                    };
-                    const updated = checked(
-                      await api.POST("/api/v1/drafts/{draftId}/from-template", {
-                        params: {
-                          path: { draftId: draft.id },
-                          header: { "X-FitNourish-Request": "web" },
-                        },
-                        headers: {
-                          "Idempotency-Key": templateCopyKey.keyFor(body),
-                        },
-                        body,
-                      }),
-                    );
-                    adopt(updated);
-                    templateCopyKey.resetKey();
-                    setNotice("模板已复制，原模板保持不变。");
-                  } catch (reason) {
-                    fail(reason);
-                  } finally {
-                    setBusy(false);
+                  <option value="">请选择模板</option>
+                  {templates.data?.pages
+                    .flatMap((p) => p.items)
+                    .map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                        {t.resourceWarnings.length ? "（需替换资源）" : ""}
+                      </option>
+                    ))}
+                </select>
+                {templates.hasNextPage && (
+                  <Button
+                    disabled={templates.isFetchingNextPage}
+                    onClick={() => void templates.fetchNextPage()}
+                  >
+                    更多模板
+                  </Button>
+                )}
+                <Input
+                  id="template-copy-day"
+                  label="模板训练日期"
+                  type="date"
+                  value={copyDay}
+                  onChange={(e) => setCopyDay(e.target.value)}
+                />
+                <Button
+                  disabled={
+                    dirty || busy || isSubmitting || !templateId || !copyDay
                   }
-                }}
-              >
-                复制模板到此日期
-              </Button>
-              {dirty && <p>有未保存的更改，请先保存再复制模板或预览。</p>}
-            </section>
+                  onClick={async () => {
+                    setBusy(true);
+                    setError(undefined);
+                    try {
+                      const body = {
+                        draftRevision: baseline.revision,
+                        templateId,
+                        day: copyDay,
+                      };
+                      const updated = checked(
+                        await api.POST(
+                          "/api/v1/drafts/{draftId}/from-template",
+                          {
+                            params: {
+                              path: { draftId: draft.id },
+                              header: { "X-FitNourish-Request": "web" },
+                            },
+                            headers: {
+                              "Idempotency-Key": templateCopyKey.keyFor(body),
+                            },
+                            body,
+                          },
+                        ),
+                      );
+                      adopt(updated);
+                      templateCopyKey.resetKey();
+                      setNotice("训练已从模板添加。");
+                      setTemplateOpen(false);
+                    } catch (reason) {
+                      fail(reason);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  复制模板到此日期
+                </Button>
+                {dirty && (
+                  <div className="flex items-center justify-between gap-2">
+                    <p>请先保存当前更改</p>
+                    <Jump
+                      type="submit"
+                      form="draft-meta"
+                      variant="outline"
+                      disabled={busy || isSubmitting}
+                    >
+                      保存草稿
+                    </Jump>
+                  </div>
+                )}
+              </DialogContent>
+            </Dialog>
           )}
           {baseline.kind === "nutrition" && (
-            <section>
-              <h2>复制营养日</h2>
+            <details className="draft-nutrition-copy">
+              <summary>复制营养日</summary>
+
               <p>
                 先保存当前更改。复制到独立日期，不覆盖已有日期；交付前核对计划起止日期。
               </p>
@@ -594,190 +551,363 @@ function DraftEditor({
               >
                 复制营养日到目标日期
               </Button>
-            </section>
+            </details>
           )}
-          <section id="delivery" className="delivery scroll-mt-16">
-            <h2>交付设置</h2>
-            <label htmlFor="replace-version">替换原版本</label>
-            <select
-              id="replace-version"
-              value={replaceVersionId}
-              onChange={(event) => {
-                setReplaceVersionId(event.target.value);
-                setPreview(undefined);
-              }}
-            >
-              <option value="">首次交付／不替换</option>
-              {replaceVersionId &&
-                !versions.data?.pages.some((page) =>
-                  page.items.some((version) => version.id === replaceVersionId),
-                ) && (
-                  <option value={replaceVersionId}>
-                    复制来源版本（请核对）
-                  </option>
-                )}
-              {versions.data?.pages
-                .flatMap((page) => page.items)
-                .filter(
-                  (version) =>
-                    version.kind === draft.kind &&
-                    version.effectiveFrom &&
-                    version.effectiveTo &&
-                    version.effectiveTo >= businessToday(),
-                )
-                .map((version) => (
-                  <option key={version.id} value={version.id}>
-                    {version.name} · {version.effectiveFrom}—
-                    {version.effectiveTo}
-                  </option>
-                ))}
-            </select>
-            <ErrorNotice error={versions.error} />
-            {versions.hasNextPage && (
-              <Button
-                disabled={versions.isFetchingNextPage}
-                onClick={() => void versions.fetchNextPage()}
-              >
-                更多原版本
-              </Button>
-            )}
-            <p>
-              只替换所选同类版本，从草稿起始日截断原版本后续安排。新版本较短时旧安排不会恢复；其他未来版本若冲突须先处理。
-            </p>
-            <label htmlFor="plan-risk">
-              已知限制或过敏的处理说明（有相关情况时必填）
-            </label>
-            <textarea
-              id="plan-risk"
-              maxLength={1000}
-              value={review}
-              onChange={(e) => {
-                setReview(e.target.value);
-                setPreview(undefined);
-              }}
-            />
-            <Button
-              variant="default"
-              disabled={
-                dirty || mismatch || busy || isSubmitting || !baseline.startsOn
-              }
-              onClick={async () => {
-                setBusy(true);
-                setError(undefined);
-                setPreview(undefined);
-                try {
-                  setPreview(
-                    checked(
-                      await api.POST("/api/v1/drafts/{draftId}/preview", {
-                        params: {
-                          path: { draftId: draft.id },
-                          header: { "X-FitNourish-Request": "web" },
-                        },
-                        body: {
-                          draftRevision: baseline.revision,
-                          effectiveFrom: baseline.startsOn!,
-                          replaceVersionId: replaceVersionId || null,
-                          riskAcknowledgement: review.trim() || null,
-                        },
-                      }),
-                    ),
-                  );
-                } catch (reason) {
-                  fail(reason);
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              预览交付
-            </Button>
-            {!baseline.startsOn && <p>交付前需要填写起止日期并保存草稿。</p>}
-          </section>
-          {preview && !dirty && (
-            <section aria-label="交付预览">
-              <h2>确认交付预览</h2>
-              <p>
-                学员：
-                {preview.profileSnapshot.basic.displayName ?? "尚未填写昵称"} ·
-                生效日：{preview.effectiveFrom} · 档案体重：
-                {preview.profileSnapshot.basic.weightKg ?? "暂无"} kg
-              </p>
-              {preview.nutritionSummary?.map((summary, index) => (
-                <NutritionSummary key={index} summary={summary} />
-              ))}
-              <ul>
-                {preview.changes.map((change, index) => (
-                  <li key={index}>
-                    {change.date} · {change.description} ·{" "}
-                    {change.action === "remove"
-                      ? "移除原安排"
-                      : change.action === "replace"
-                        ? "替换安排"
-                        : "新增安排"}
-                  </li>
-                ))}
-              </ul>
-              {preview.conflicts.map((conflict, index) => (
-                <p role="alert" key={index}>
-                  {conflict.message}
-                  {conflict.fields &&
-                    ` ${Object.values(conflict.fields).flat().join("、")}`}
-                </p>
-              ))}
-              {preview.previewId && (
-                <>
-                  <p>确认后学员可见，计划及本次档案快照保持不变。</p>
+          <Sheet open={deliveryOpen} onOpenChange={setDeliveryOpen}>
+            <SheetContent className="desk draft-delivery-sheet w-[min(760px,100vw)] sm:max-w-none">
+              <SheetHeader>
+                <SheetTitle>预览与交付</SheetTitle>
+                <SheetDescription>
+                  核对版本、学员情况和安排变更
+                </SheetDescription>
+              </SheetHeader>
+              <ErrorNotice error={error} />
+              <section id="delivery" className="delivery scroll-mt-16">
+                <label htmlFor="replace-version">替换原版本</label>
+                <select
+                  id="replace-version"
+                  value={replaceVersionId}
+                  onChange={(event) => {
+                    setReplaceVersionId(event.target.value);
+                    setPreview(undefined);
+                  }}
+                >
+                  <option value="">首次交付／不替换</option>
+                  {replaceVersionId &&
+                    !versions.data?.pages.some((page) =>
+                      page.items.some(
+                        (version) => version.id === replaceVersionId,
+                      ),
+                    ) && (
+                      <option value={replaceVersionId}>
+                        复制来源版本（请核对）
+                      </option>
+                    )}
+                  {versions.data?.pages
+                    .flatMap((page) => page.items)
+                    .filter(
+                      (version) =>
+                        version.kind === draft.kind &&
+                        version.effectiveFrom &&
+                        version.effectiveTo &&
+                        version.effectiveTo >= businessToday(),
+                    )
+                    .map((version) => (
+                      <option key={version.id} value={version.id}>
+                        {version.name} · {version.effectiveFrom}—
+                        {version.effectiveTo}
+                      </option>
+                    ))}
+                </select>
+                <ErrorNotice error={versions.error} />
+                {versions.hasNextPage && (
                   <Button
-                    disabled={busy || mismatch}
+                    disabled={versions.isFetchingNextPage}
+                    onClick={() => void versions.fetchNextPage()}
+                  >
+                    更多原版本
+                  </Button>
+                )}
+                {replaceVersionId && (
+                  <p className="draft-delivery-note">
+                    新计划从起始日替换所选版本的后续安排；新计划结束后，旧安排不会恢复。
+                  </p>
+                )}
+                <label htmlFor="plan-risk">
+                  已知限制或过敏的处理说明（有相关情况时必填）
+                </label>
+                <textarea
+                  id="plan-risk"
+                  maxLength={1000}
+                  value={review}
+                  onChange={(e) => {
+                    setReview(e.target.value);
+                    setPreview(undefined);
+                  }}
+                />
+                {dirty && (
+                  <div className="flex items-center justify-between gap-3">
+                    <p role="status">有未保存的更改</p>
+                    <Jump
+                      type="submit"
+                      form="draft-meta"
+                      variant="outline"
+                      disabled={busy || isSubmitting}
+                    >
+                      先保存草稿
+                    </Jump>
+                  </div>
+                )}
+                <Button
+                  variant="default"
+                  disabled={
+                    dirty ||
+                    mismatch ||
+                    busy ||
+                    isSubmitting ||
+                    !baseline.startsOn
+                  }
+                  onClick={async () => {
+                    setBusy(true);
+                    setError(undefined);
+                    setPreview(undefined);
+                    try {
+                      setPreview(
+                        checked(
+                          await api.POST("/api/v1/drafts/{draftId}/preview", {
+                            params: {
+                              path: { draftId: draft.id },
+                              header: { "X-FitNourish-Request": "web" },
+                            },
+                            body: {
+                              draftRevision: baseline.revision,
+                              effectiveFrom: baseline.startsOn!,
+                              replaceVersionId: replaceVersionId || null,
+                              riskAcknowledgement: review.trim() || null,
+                            },
+                          }),
+                        ),
+                      );
+                    } catch (reason) {
+                      fail(reason);
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  预览交付
+                </Button>
+                {!baseline.startsOn && (
+                  <p>交付前需要填写起止日期并保存草稿。</p>
+                )}
+              </section>
+              {preview && !dirty && (
+                <section aria-label="交付预览">
+                  <h2>确认交付预览</h2>
+                  <p>
+                    学员：
+                    {preview.profileSnapshot.basic.displayName ??
+                      "尚未填写昵称"}{" "}
+                    · 生效日：{preview.effectiveFrom} · 档案体重：
+                    {preview.profileSnapshot.basic.weightKg ?? "暂无"} kg
+                  </p>
+                  {preview.nutritionSummary?.map((summary, index) => (
+                    <NutritionSummary key={index} summary={summary} />
+                  ))}
+                  <ul>
+                    {preview.changes.map((change, index) => (
+                      <li key={index}>
+                        {change.date} · {change.description} ·{" "}
+                        {change.action === "remove"
+                          ? "移除原安排"
+                          : change.action === "replace"
+                            ? "替换安排"
+                            : "新增安排"}
+                      </li>
+                    ))}
+                  </ul>
+                  {preview.conflicts.map((conflict, index) => (
+                    <p role="alert" key={index}>
+                      {conflict.message}
+                      {conflict.fields &&
+                        ` ${Object.values(conflict.fields).flat().join("、")}`}
+                    </p>
+                  ))}
+                  {preview.previewId && (
+                    <>
+                      <p>确认后学员可见，计划及本次档案快照保持不变。</p>
+                      <Button
+                        disabled={busy || mismatch}
+                        onClick={async () => {
+                          setBusy(true);
+                          setError(undefined);
+                          try {
+                            const body = {
+                              previewId: preview.previewId!,
+                              draftRevision: baseline.revision,
+                            };
+                            const result = checked(
+                              await api.POST(
+                                "/api/v1/drafts/{draftId}/deliver",
+                                {
+                                  params: {
+                                    path: { draftId: draft.id },
+                                    header: {
+                                      "X-FitNourish-Request": "web",
+                                      "Idempotency-Key":
+                                        requestKey.keyFor(body),
+                                    },
+                                  },
+                                  body,
+                                },
+                              ),
+                            );
+                            setDelivered(result);
+                            setPreview(undefined);
+                            setNotice("");
+                            cache.setQueryData(
+                              ["plan-draft", me.id, draft.id],
+                              {
+                                ...baseline,
+                                publishedVersionId: result.id,
+                              },
+                            );
+                            await cache.invalidateQueries({
+                              queryKey: ["calendar", me.id, draft.studentId],
+                            });
+                            await cache.invalidateQueries({
+                              queryKey: [
+                                "plan-versions",
+                                me.id,
+                                draft.studentId,
+                              ],
+                            });
+                          } catch (reason) {
+                            if (reason instanceof ApiFailure)
+                              setPreview(undefined);
+                            fail(reason);
+                          } finally {
+                            setBusy(false);
+                          }
+                        }}
+                      >
+                        确认交付给学员
+                      </Button>
+                    </>
+                  )}
+                </section>
+              )}
+            </SheetContent>
+          </Sheet>
+        </>
+      )}
+      <div id="save-plan" className="draft-editor-footer">
+        <span className="text-muted-foreground">
+          {locked
+            ? "已交付"
+            : isSubmitting
+              ? "保存中…"
+              : dirty
+                ? "有未保存的更改"
+                : "已保存"}{" "}
+          · 修订 {baseline.revision}
+        </span>
+        <div className="draft-footer-actions">
+          {!locked && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Jump
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="草稿更多操作"
+                  disabled={busy || isSubmitting}
+                >
+                  <MoreHorizontal aria-hidden="true" />
+                </Jump>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="h-auto w-full justify-start rounded-sm border-0 px-2 py-1.5 font-normal text-destructive shadow-none"
+                    disabled={busy || isSubmitting || mismatch}
                     onClick={async () => {
+                      if (
+                        !window.confirm(
+                          "确定丢弃这份草稿及未保存输入？学员不会收到该草稿。",
+                        )
+                      )
+                        return;
                       setBusy(true);
                       setError(undefined);
                       try {
-                        const body = {
-                          previewId: preview.previewId!,
-                          draftRevision: baseline.revision,
-                        };
-                        const result = checked(
-                          await api.POST("/api/v1/drafts/{draftId}/deliver", {
+                        checked(
+                          await api.DELETE("/api/v1/drafts/{draftId}", {
                             params: {
                               path: { draftId: draft.id },
-                              header: {
-                                "X-FitNourish-Request": "web",
-                                "Idempotency-Key": requestKey.keyFor(body),
-                              },
+                              query: { revision: baseline.revision },
+                              header: { "X-FitNourish-Request": "web" },
                             },
-                            body,
                           }),
                         );
-                        setDelivered(result);
-                        setPreview(undefined);
-                        setNotice("");
-                        cache.setQueryData(["plan-draft", me.id, draft.id], {
-                          ...baseline,
-                          publishedVersionId: result.id,
+                        cache.removeQueries({
+                          queryKey: ["plan-draft", me.id, draft.id],
+                          exact: true,
                         });
-                        await cache.invalidateQueries({
-                          queryKey: ["calendar", me.id, draft.studentId],
-                        });
-                        await cache.invalidateQueries({
-                          queryKey: ["plan-versions", me.id, draft.studentId],
-                        });
+                        await navigate(
+                          `/coach/students/${draft.studentId}/plans?relationshipId=${draft.relationshipId}`,
+                        );
                       } catch (reason) {
-                        if (reason instanceof ApiFailure) setPreview(undefined);
                         fail(reason);
                       } finally {
                         setBusy(false);
                       }
                     }}
                   >
-                    确认交付给学员
+                    丢弃草稿
                   </Button>
-                </>
-              )}
-            </section>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="h-auto w-full justify-start rounded-sm border-0 px-2 py-1.5 font-normal shadow-none"
+                    disabled={busy || isSubmitting}
+                    onClick={async () => {
+                      if (
+                        dirty &&
+                        !window.confirm("重新载入会替换未保存输入，确定继续？")
+                      )
+                        return;
+                      const result = await reload();
+                      if (result.data) {
+                        adopt(result.data);
+                        setError(undefined);
+                        setNotice("");
+                      }
+                    }}
+                  >
+                    重新载入草稿版本
+                  </Button>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           )}
-        </>
-      )}
-    </>
+          {!locked && (
+            <>
+              <Jump
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={busy || isSubmitting || mismatch}
+                onClick={() => setAiOpen(true)}
+              >
+                <Sparkles aria-hidden="true" />
+                AI 辅助
+              </Jump>
+              <Jump
+                type="submit"
+                form="draft-meta"
+                variant="outline"
+                disabled={busy || isSubmitting}
+              >
+                <Save aria-hidden="true" />
+                保存草稿
+              </Jump>
+              <Jump
+                type="button"
+                disabled={busy || isSubmitting || mismatch}
+                onClick={() => setDeliveryOpen(true)}
+              >
+                <Send aria-hidden="true" />
+                预览交付
+              </Jump>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

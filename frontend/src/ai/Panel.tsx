@@ -30,9 +30,14 @@ type Props = {
   unavailable: (reason: unknown) => void;
 };
 
-export function AIPanel(props: Props) {
+export function AIPanel({
+  expanded = false,
+  ...props
+}: Props & { expanded?: boolean }) {
   const [params] = useSearchParams();
-  const [open, setOpen] = useState(Boolean(params.get("aiReviewId")));
+  const [open, setOpen] = useState(
+    expanded || Boolean(params.get("aiReviewId")),
+  );
   return (
     <details
       open={open}
