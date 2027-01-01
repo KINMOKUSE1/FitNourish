@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLoaderData, useNavigate } from "react-router";
 import {
@@ -80,8 +80,12 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
         value?.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
       ),
   );
-  const selected =
-    conversationId || rows.find((row) => row.lastMessage)?.id || rows[0]?.id;
+  const defaultConversation = all.find((row) => row.lastMessage)?.id || all[0]?.id;
+  const selected = conversationId || defaultConversation;
+  useEffect(() => {
+    if (!conversationId && defaultConversation)
+      navigate("/coach/conversations/" + defaultConversation, { replace: true });
+  }, [conversationId, defaultConversation, navigate]);
   const start = async (relationshipId: string) => {
     setBusy(true);
     setError(undefined);

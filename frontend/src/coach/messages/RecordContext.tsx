@@ -6,7 +6,7 @@ import { checked } from "../../requests";
 import type { components } from "../../api.generated";
 import { workoutQuery } from "../../workouts/queries";
 import { statuses } from "../../workouts/status";
-import { conversationDestination } from "../../messages/links";
+import { recordDestination } from "../../messages/links";
 import { formatted } from "../../plans/nutrition-types";
 
 export function RecordContext({
@@ -73,7 +73,7 @@ export function RecordContext({
   ) : (
     <Link
       className="chat-record-context"
-      to={conversationDestination("coach", conversation)}
+      to={recordDestination("coach", conversation)}
       aria-label={"查看原记录：" + conversation.recordLabel}
     >
       {content}
