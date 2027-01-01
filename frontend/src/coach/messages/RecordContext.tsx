@@ -12,9 +12,11 @@ import { formatted } from "../../plans/nutrition-types";
 export function RecordContext({
   conversation,
   actor,
+  onNavigate,
 }: {
   conversation: components["schemas"]["ConversationView"];
   actor: string;
+  onNavigate?: () => void;
 }) {
   const workout = useQuery({
     ...workoutQuery(actor, conversation.workoutLogId ?? ""),
@@ -74,6 +76,7 @@ export function RecordContext({
     <Link
       className="chat-record-context"
       to={recordDestination("coach", conversation)}
+      onClick={onNavigate}
       aria-label={"查看原记录：" + conversation.recordLabel}
     >
       {content}

@@ -2,6 +2,7 @@ import { Fragment, useId, useLayoutEffect, useRef, useState } from "react";
 import { useLoaderData, Link } from "react-router";
 import {
   ArrowDown,
+  ArrowUpRight,
   LoaderCircle,
   LockKeyhole,
   MessageSquareText,
@@ -42,8 +43,12 @@ const clock = (date: string) =>
   });
 export function CoachConversation({
   conversationId,
+  inDrawer = false,
+  onRecordNavigate,
 }: {
   conversationId: string;
+  inDrawer?: boolean;
+  onRecordNavigate?: () => void;
 }) {
   const me = useLoaderData<Identity>(),
     fieldId = useId();
@@ -127,11 +132,11 @@ export function CoachConversation({
     );
   return (
     <section
-      className="coach-conversation"
+      className={"coach-conversation" + (inDrawer ? " chat-in-drawer" : "")}
       aria-label={
         conversation.studentName +
         "的" +
-        (conversation.kind === "private" ? "私聊" : "记录反馈")
+        (conversation.kind === "private" ? "私聊" : "记录评论")
       }
     >
       <header className="chat-person-heading">
@@ -146,8 +151,8 @@ export function CoachConversation({
             {conversation.kind === "private"
               ? "私聊"
               : conversation.workoutLogId
-                ? "训练反馈"
-                : "饮食反馈"}
+                ? "训练评论"
+                : "饮食评论"}
           </span>
         </div>
         <div className="chat-person-actions">
@@ -157,24 +162,41 @@ export function CoachConversation({
               只读
             </span>
           )}
-          <Button asChild variant="ghost" size="icon-sm">
-            <Link
-              title="查看学员档案"
-              aria-label="查看学员档案"
-              to={
-                "/coach/students/" +
-                conversation.studentId +
-                "/profile?relationshipId=" +
-                conversation.relationshipId
-              }
-            >
-              <UserRound aria-hidden="true" />
-            </Link>
-          </Button>
+          {inDrawer && (
+            <Button asChild variant="ghost" size="icon-sm">
+              <Link
+                to={"/coach/conversations/" + conversation.id}
+                title="在消息中心打开"
+                aria-label="在消息中心打开此评论"
+              >
+                <ArrowUpRight aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
+          {thread.writable && (
+            <Button asChild variant="ghost" size="icon-sm">
+              <Link
+                title="查看学员档案"
+                aria-label="查看学员档案"
+                to={
+                  "/coach/students/" +
+                  conversation.studentId +
+                  "/profile?relationshipId=" +
+                  conversation.relationshipId
+                }
+              >
+                <UserRound aria-hidden="true" />
+              </Link>
+            </Button>
+          )}
         </div>
       </header>
       {conversation.kind === "feedback" && (
-        <RecordContext actor={me.id} conversation={conversation} />
+        <RecordContext
+          actor={me.id}
+          conversation={conversation}
+          onNavigate={onRecordNavigate}
+        />
       )}
       <div className="chat-messages-container">
         <ScrollArea

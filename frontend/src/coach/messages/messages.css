@@ -1,5 +1,7 @@
 @layer components {
-  .message-layout .workspace-bar { flex-shrink: 0; }
+  .message-layout .workspace-bar {
+    flex-shrink: 0;
+  }
   .message-layout .workspace-body {
     height: 0;
   }
@@ -68,7 +70,8 @@
     height: 100%;
     overflow: hidden;
   }
-  .message-center [data-slot="scroll-area-scrollbar"] {
+  .message-center [data-slot="scroll-area-scrollbar"],
+  .coach-conversation [data-slot="scroll-area-scrollbar"] {
     display: none;
   }
   .message-center-row {
@@ -157,6 +160,23 @@
     height: 100%;
     min-height: 0;
     overflow: hidden;
+  }
+  .feedback-sheet {
+    --primary: #bb3d21;
+    --primary-foreground: #fff;
+  }
+  .chat-in-drawer .chat-person-heading {
+    padding-right: 52px;
+  }
+  .chat-in-drawer .chat-timeline {
+    padding: 16px 18px;
+  }
+  .chat-in-drawer .chat-composer-area {
+    padding: 12px 18px 16px;
+  }
+  .chat-in-drawer .chat-person-heading,
+  .chat-in-drawer .chat-record-context {
+    padding-left: 18px;
   }
   .chat-person-heading {
     display: flex;

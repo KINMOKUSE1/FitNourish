@@ -80,11 +80,14 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
         value?.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
       ),
   );
-  const defaultConversation = all.find((row) => row.lastMessage)?.id || all[0]?.id;
+  const defaultConversation =
+    all.find((row) => row.lastMessage)?.id || all[0]?.id;
   const selected = conversationId || defaultConversation;
   useEffect(() => {
     if (!conversationId && defaultConversation)
-      navigate("/coach/conversations/" + defaultConversation, { replace: true });
+      navigate("/coach/conversations/" + defaultConversation, {
+        replace: true,
+      });
   }, [conversationId, defaultConversation, navigate]);
   const start = async (relationshipId: string) => {
     setBusy(true);
@@ -145,7 +148,7 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
               {[
                 ["all", "全部"],
                 ["private", "私聊"],
-                ["feedback", "记录反馈"],
+                ["feedback", "记录评论"],
               ].map(([value, label]) => (
                 <Button
                   key={value}
@@ -216,9 +219,9 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
                     <span>
                       {row.kind === "feedback" ? (
                         row.workoutLogId ? (
-                          <Dumbbell size={12} aria-label="训练反馈" />
+                          <Dumbbell size={12} aria-label="训练评论" />
                         ) : (
-                          <Utensils size={12} aria-label="饮食反馈" />
+                          <Utensils size={12} aria-label="饮食评论" />
                         )
                       ) : null}
                       <span className="message-preview-text">

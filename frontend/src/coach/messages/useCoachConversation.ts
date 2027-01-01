@@ -9,7 +9,7 @@ import {
 } from "../../requests";
 import { pollWhenVisible } from "../../messages/queries";
 
-// The message-center view reuses the existing API/query contracts. Legacy Thread remains unchanged.
+// Shared by the coach message center and record-comment drawer.
 export function useCoachConversation(
   me: Identity,
   conversationId: string,
