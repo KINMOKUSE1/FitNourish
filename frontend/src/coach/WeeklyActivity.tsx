@@ -92,11 +92,22 @@ const icons = {
 export function WeeklyActivity({
   data,
   link,
+  windowStart,
+  windowSize,
 }: {
   data: Data;
   link: (page: string, day?: string) => string;
+  windowStart?: number;
+  windowSize?: number;
 }) {
-  const days = data.training.daily;
+  const start = windowStart ?? 0;
+  const days =
+    windowStart === undefined && windowSize === undefined
+      ? data.training.daily
+      : data.training.daily.slice(
+          start,
+          windowSize === undefined ? undefined : start + windowSize,
+        );
   return (
     <TooltipProvider delayDuration={250}>
       <Card className="overview-card weekly-activity">
@@ -106,7 +117,9 @@ export function WeeklyActivity({
             一周执行
           </CardTitle>
           <span className="overview-card-meta">
-            {data.period.start.slice(5)} — {data.period.end.slice(5)}
+            {days.length > 0
+              ? days[0].day.slice(5) + " — " + days[days.length - 1].day.slice(5)
+              : "暂无日期"}
           </span>
         </CardHeader>
         <CardContent>
