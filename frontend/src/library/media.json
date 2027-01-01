@@ -245,5 +245,41 @@
     "source": "https://www.pexels.com/photo/bowl-being-poured-with-yellow-liquid-33783/",
     "originalUrl": "https://images.pexels.com/photos/33783/olive-oil-salad-dressing-cooking-olive.jpg",
     "note": "Original 5472 x 3648 photograph retained without modification. Olive oil pours into a clear glass bowl beside olives. Used to illustrate olive oil inside the app, not redistributed as stock photography."
+  },
+  {
+    "key": "goblet-squat",
+    "kind": "exercise",
+    "match": [
+      "哑铃高脚杯深蹲"
+    ],
+    "images": [
+      "/library-media/goblet-squat-1.jpg",
+      "/library-media/goblet-squat-2.jpg"
+    ],
+    "title": "Goblet Squat",
+    "author": "free-exercise-db contributors; individual photographer not supplied by source",
+    "license": "Unlicense",
+    "licenseUrl": "https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE",
+    "source": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Goblet_Squat",
+    "originalUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Goblet_Squat/0.jpg",
+    "note": "Related goblet-squat movement reference, shown with a kettlebell variant. Original photographs retained."
+  },
+  {
+    "key": "dumbbell-deadlift",
+    "kind": "exercise",
+    "match": [
+      "罗马尼亚硬拉"
+    ],
+    "images": [
+      "/library-media/dumbbell-deadlift-1.jpg",
+      "/library-media/dumbbell-deadlift-2.jpg"
+    ],
+    "title": "Stiff-Legged Dumbbell Deadlift",
+    "author": "free-exercise-db contributors; individual photographer not supplied by source",
+    "license": "Unlicense",
+    "licenseUrl": "https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE",
+    "source": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Stiff-Legged_Dumbbell_Deadlift",
+    "originalUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Stiff-Legged_Dumbbell_Deadlift/0.jpg",
+    "note": "Related dumbbell hip-hinge/deadlift reference from the stiff-legged variant. Original photographs retained."
   }
 ]

@@ -60,5 +60,19 @@ for key,ids,match in [
  item=chosen[0];lic=licenses[item["license"]]
  assets.append({"key":key,"kind":"exercise","match":match,"images":local,"title":Path(item["image"]).stem,"author":item["license_author"],"license":lic["short_name"],"licenseUrl":lic["url"],"source":"https://wger.de/en/exercise/"+str(item["exercise"])+"/view/","originalUrl":item["image"],"note":"Original two-position exercise illustration by Everkinetic, via wger. No image modifications."})
  print(key,lic["short_name"],flush=True)
+# Related exercise references; use the first suitable public dataset images.
+for key,folder,match,note in [
+ ("goblet-squat","Goblet_Squat",["哑铃高脚杯深蹲"],"Related goblet-squat movement reference, shown with a kettlebell variant. Original photographs retained."),
+ ("dumbbell-deadlift","Stiff-Legged_Dumbbell_Deadlift",["罗马尼亚硬拉"],"Related dumbbell hip-hinge/deadlift reference from the stiff-legged variant. Original photographs retained."),
+]:
+ base="https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/"+folder
+ local=[]
+ for n in range(2):
+  filename=f"{key}-{n+1}.jpg"
+  (DEST/filename).write_bytes(get(base+f"/{n}.jpg").read())
+  local.append("/library-media/"+filename)
+ assets.append({"key":key,"kind":"exercise","match":match,"images":local,"title":folder.replace("_"," "),"author":"free-exercise-db contributors; individual photographer not supplied by source","license":"Unlicense","licenseUrl":"https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE","source":"https://github.com/yuhonas/free-exercise-db/tree/main/exercises/"+folder,"originalUrl":base+"/0.jpg","note":note})
+ print(key,"Unlicense",flush=True)
+(DEST/"free-exercise-db-LICENSE.txt").write_bytes(get("https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/LICENSE").read())
 (DEST/"credits.json").write_text(json.dumps(assets,ensure_ascii=False,indent=2),encoding="utf8")
 (ROOT/"frontend/src/library/media.json").write_text(json.dumps(assets,ensure_ascii=False,indent=2),encoding="utf8")
