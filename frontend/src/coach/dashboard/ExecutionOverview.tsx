@@ -9,6 +9,7 @@ import { Progress } from "../../../preview/ui/progress";
 import { Skeleton } from "../../../preview/ui/skeleton";
 import type { components } from "../../api.generated";
 import { progressQuery } from "../../progress/queries";
+import { ErrorNotice, isAccessFailure } from "../../requests";
 import { ChartCanvas } from "../charts/ChartCanvas";
 import { CompletionRing } from "../charts/CompletionRing";
 
@@ -85,7 +86,20 @@ function dailyOption(points: DailyPoint[], kind: Kind): EChartsCoreOption {
       {
         name: kind === "training" ? "训练完成率" : "营养记录齐全率",
         type: "bar",
-        data: points.map((point) => point[kind]),
+        data: points.map((point) =>
+          point[kind] === 0
+            ? {
+                value: 0,
+                label: {
+                  show: true,
+                  position: "top",
+                  formatter: "0%",
+                  fontSize: 9,
+                  color: "#8a8881",
+                },
+              }
+            : point[kind],
+        ),
         barMaxWidth: 18,
         itemStyle: {
           color: kind === "training" ? "#bb3d21" : "#55564f",
@@ -180,6 +194,9 @@ export function ExecutionOverview({
   const trainingOption = dailyOption(points, "training");
   const nutritionOption = dailyOption(points, "nutrition");
   const pending = queries.some((query) => query.isPending);
+  const error =
+    queries.find((query) => isAccessFailure(query.error))?.error ??
+    queries.find((query) => query.error)?.error;
   const metrics = [
     {
       kind: "training" as const,
@@ -215,6 +232,11 @@ export function ExecutionOverview({
           )}
         </span>
       </header>
+      {error && (
+        <div className="execution-overview-error px-4 pb-2 text-xs">
+          <ErrorNotice error={error} />
+        </div>
+      )}
       <div className="execution-overview-metrics">
         {metrics.map((metric) => (
           <section className="execution-overview-metric" key={metric.kind}>
@@ -225,8 +247,15 @@ export function ExecutionOverview({
                   label={metric.label}
                   size={56}
                 />
-              ) : (
+              ) : pending ? (
                 <Skeleton className="size-14 rounded-full" />
+              ) : (
+                <span
+                  className="execution-no-plan grid size-14 place-items-center"
+                  aria-hidden="true"
+                >
+                  —
+                </span>
               )}
               <div className="execution-overview-value">
                 <h3>
