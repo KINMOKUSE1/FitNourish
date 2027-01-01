@@ -131,12 +131,13 @@ export function WeeklyActivity({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>
+                <TableHead style={compact ? { paddingBlock: 6 } : undefined}>
                   <span className="sr-only">类别</span>
                 </TableHead>
                 {days.map((day) => (
                   <TableHead
                     key={day.day}
+                    style={compact ? { paddingBlock: 6 } : undefined}
                     className={
                       day.day === data.period.end ? "activity-today" : ""
                     }
@@ -155,7 +156,7 @@ export function WeeklyActivity({
             <TableBody>
               {(["training", "nutrition"] as const).map((kind) => (
                 <TableRow key={kind}>
-                  <TableCell>
+                  <TableCell style={compact ? { paddingBlock: 4 } : undefined}>
                     <span className="activity-row-label">
                       {kind === "training" ? (
                         <Dumbbell size={14} aria-hidden="true" />
@@ -183,7 +184,7 @@ export function WeeklyActivity({
                           );
                     const Icon = icons[state.code];
                     return (
-                      <TableCell key={day.day}>
+                      <TableCell key={day.day} style={compact ? { paddingBlock: 4 } : undefined}>
                         <Tooltip>
                           <Popover>
                             <TooltipTrigger asChild>
