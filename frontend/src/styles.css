@@ -4,6 +4,7 @@
 @import "./coach/Overview.css";
 @import "./coach/dashboard/dashboard.css";
 @import "./coach/roster-execution.css";
+@import "./coach/progress-review.css";
 @import "./coach/charts/charts.css";
 @import "./coach/messages/messages.css";
 @import "./plans/templates.css";

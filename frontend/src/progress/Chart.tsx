@@ -4,7 +4,7 @@ import {LineChart,BarChart} from "echarts/charts";
 import {GridComponent,TooltipComponent,LegendComponent} from "echarts/components";
 import {SVGRenderer} from "echarts/renderers";
 registerCharts([LineChart,BarChart,GridComponent,TooltipComponent,LegendComponent,SVGRenderer]);
-export default function Chart({points,label,unit,kind="line"}:{points:{day:string;actual:number|null;target?:number|null}[],label:string,unit:string,kind?:"line"|"bar"}){
+export default function Chart({points,label,unit,kind="line",height=230}:{points:{day:string;actual:number|null;target?:number|null}[],label:string,unit:string,kind?:"line"|"bar",height?:number}){
  const host=useRef<HTMLDivElement>(null);
  useEffect(()=>{
  if(!host.current?.clientWidth)return;
@@ -26,5 +26,5 @@ export default function Chart({points,label,unit,kind="line"}:{points:{day:strin
  const observer=new ResizeObserver(()=>chart.resize());observer.observe(host.current);
  return()=>{observer.disconnect();chart.dispose()};
  },[points,unit,kind]);
- return <div ref={host} role="img" aria-label={label+(kind==="bar"?"柱状图":"趋势图")+"，详细数值见每日明细"} style={{height:230,width:"100%"}}/>;
+ return <div ref={host} role="img" aria-label={label+(kind==="bar"?"柱状图":"趋势图")+"，详细数值见每日明细"} style={{height,width:"100%"}}/>;
 }
