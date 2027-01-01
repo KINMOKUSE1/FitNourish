@@ -3,6 +3,7 @@
 @import "./coach/coach.css";
 @import "./coach/Overview.css";
 @import "./coach/charts/charts.css";
+@import "./coach/messages/messages.css";
 @source "./";
 body:has(.legacy) {background:#f2f6f3}
 @scope (.legacy) {

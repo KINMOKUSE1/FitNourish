@@ -218,6 +218,7 @@ export function Workspace({
       ? details.note
       : details[area];
   const today = businessToday();
+  const messagesLayout = area === "messages" || area === "conversations";
   const studentContext = Boolean(match?.params.studentId) || area === "plan-versions" || area === "drafts";
   const managementContext = ["students", "invitations", "relationships"].includes(area);
   const showContext = Boolean(me) && (studentContext || managementContext);
@@ -225,7 +226,7 @@ export function Workspace({
     <Modern.Provider value>
       <div
         className={
-          "desk coach-workspace flex min-h-screen text-sm " +
+          "desk coach-workspace flex text-sm " + (messagesLayout ? "message-layout h-dvh min-h-0 overflow-hidden " : "min-h-screen ") +
           (collapsed ? "compact " : "") + (showContext ? "has-context" : "")
         }
       >
@@ -274,7 +275,7 @@ export function Workspace({
             )}
           </div>
         </aside>
-        <div className="workspace-main relative min-w-0 flex-1">
+        <div className={"workspace-main relative min-w-0 flex-1" + (messagesLayout ? " flex h-full flex-col overflow-hidden" : "")}>
           <header className="workspace-bar flex h-14 items-center gap-3 border-b px-5 lg:px-8">
             <Button
               variant="ghost"
@@ -331,7 +332,7 @@ export function Workspace({
             </Button>
           </header>
           {loading && <div className="workspace-loading h-px animate-pulse bg-primary" />}
-          <div className="workspace-body">
+          <div className={"workspace-body" + (messagesLayout ? " min-h-0 flex-1 overflow-hidden" : "")}>
             {me && showContext && (
               <aside className="context-rail" aria-label={studentContext ? "学员工作区" : "学员管理"}>
                 {match?.params.studentId ? (
@@ -358,7 +359,7 @@ export function Workspace({
               </aside>
             )}
             <main
-              className="mx-auto w-full min-w-0 max-w-[1520px] p-5 lg:p-8 2xl:p-10"
+              className={messagesLayout ? "h-full w-full min-w-0 flex-1 overflow-hidden p-0" : "mx-auto w-full min-w-0 max-w-[1520px] p-5 lg:p-8 2xl:p-10"}
               data-page={match?.params.studentId ? section : area}
             >
               <Outlet />
