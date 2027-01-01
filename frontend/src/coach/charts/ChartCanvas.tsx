@@ -4,11 +4,12 @@ import {
   use as registerCharts,
   type EChartsCoreOption,
 } from "echarts/core";
-import { PieChart, LineChart } from "echarts/charts";
+import { BarChart, PieChart, LineChart } from "echarts/charts";
 import { GridComponent, TooltipComponent } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
 
 registerCharts([
+  BarChart,
   PieChart,
   LineChart,
   GridComponent,

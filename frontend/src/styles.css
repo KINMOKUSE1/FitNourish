@@ -2,6 +2,7 @@
 @import "../preview/theme.css";
 @import "./coach/coach.css";
 @import "./coach/Overview.css";
+@import "./coach/dashboard/dashboard.css";
 @import "./coach/charts/charts.css";
 @import "./coach/messages/messages.css";
 @import "./plans/templates.css";
