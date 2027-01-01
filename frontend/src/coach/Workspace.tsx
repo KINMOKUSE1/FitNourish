@@ -360,6 +360,7 @@ export function Workspace({
             )}
             <main
               className={messagesLayout ? "h-full w-full min-w-0 flex-1 overflow-hidden p-0" : "mx-auto w-full min-w-0 max-w-[1520px] p-5 lg:p-8 2xl:p-10"}
+              style={area === "library" ? { paddingTop: 16 } : undefined}
               data-page={match?.params.studentId ? section : area}
             >
               <Outlet />

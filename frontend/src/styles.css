@@ -4,6 +4,8 @@
 @import "./coach/Overview.css";
 @import "./coach/charts/charts.css";
 @import "./coach/messages/messages.css";
+@import "./plans/templates.css";
+@import "./library/library-browse.css";
 @source "./";
 body:has(.legacy) {background:#f2f6f3}
 @scope (.legacy) {
