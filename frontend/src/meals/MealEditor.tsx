@@ -1,3 +1,4 @@
+import { saveMeal } from "./mutations";
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useLoaderData } from "react-router";
@@ -118,18 +119,7 @@ export function MealEditor({
                 grams: Number(entry.grams),
               })),
             };
-            checked(
-              await api.PUT("/api/v1/meals/{mealId}", {
-                params: {
-                  path: { mealId: id },
-                  header: {
-                    "X-FitNourish-Request": "web",
-                    "Idempotency-Key": requestKey.keyFor(body),
-                  },
-                },
-                body,
-              }),
-            );
+            await saveMeal(id, body, requestKey.keyFor(body));
             await saved();
             requestKey.resetKey();
           } catch (reason) {

@@ -926,3 +926,758 @@
 .student-existing .legacy .photo-comparison {
   grid-template-columns: 1fr;
 }
+
+@layer components {
+  .student-diary {
+    padding-bottom: 4px;
+  }
+  .student-diary-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 -8px 6px;
+  }
+  .student-diary-heading h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    flex: 1;
+  }
+  .student-diary-heading [data-slot="button"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .student-diary-history {
+    color: #8c8070;
+    font-size: 12px;
+    padding: 10px 8px;
+  }
+  .student-diary-date {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .student-diary-date [data-slot="button"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .student-diary-date label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 550;
+  }
+  .student-diary-date label > svg {
+    color: #a0957f;
+  }
+  .student-diary-date small {
+    margin-left: 5px;
+    color: #98907f;
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .student-diary-date input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .student-diary-date label:focus-within {
+    outline: 2px solid #bb3d21;
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+  .student-diary-summary {
+    margin-bottom: 18px;
+  }
+  .student-diary-summary-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #f0ede6;
+    color: #8c8373;
+    font-size: 11px;
+  }
+  .student-diary-summary-footer > svg {
+    color: #7d9169;
+  }
+  .student-diary-meals-heading {
+    margin-bottom: 8px;
+  }
+  .student-diary-meals-heading > [data-slot="button"] {
+    color: #a24c32;
+    font-size: 12px;
+    min-height: 40px;
+  }
+  .student-diary-meals {
+    display: grid;
+    gap: 12px;
+  }
+  .student-diary-meal {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e8e5de;
+    border-radius: 16px;
+    background: white;
+    scroll-margin-top: 16px;
+  }
+  .student-diary-meal-heading {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 4px 6px 4px 12px;
+  }
+  .student-diary-meal-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 62px;
+    text-align: left;
+  }
+  .student-diary-meal-trigger > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+  }
+  .student-diary-meal-trigger strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .student-diary-meal-trigger small {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #9a8d78;
+  }
+  .student-diary-meal-trigger > svg {
+    color: #a99b84;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .student-diary-meal-trigger[data-state="open"] > svg {
+    transform: rotate(180deg);
+  }
+  .student-diary-meal-heading > [data-slot="button"] {
+    min-height: 44px;
+    min-width: 36px;
+    color: #96856e;
+  }
+  .student-meal-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    height: 38px;
+    width: 38px;
+    border-radius: 12px;
+    background: #f6f0e6;
+    color: #b9925c;
+  }
+  .student-meal-icon.recorded {
+    color: #7b8d65;
+    background: #eff2e9;
+  }
+  .student-diary-meal-inner {
+    padding: 0 14px 12px;
+    border-top: 1px solid #f3f0eb;
+  }
+  .student-meal-content-label {
+    margin: 12px 0 4px;
+    font-size: 10px;
+    color: #ac9f8a;
+  }
+  .student-meal-food-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 66px;
+    padding: 8px 0;
+  }
+  .student-food-picture {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    overflow: hidden;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    color: #b3a38a;
+    background: #f7f5f0;
+  }
+  .student-food-picture img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .student-meal-food-row > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .student-meal-food-row strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+  }
+  .student-meal-food-row div span {
+    display: block;
+    margin-top: 4px;
+    color: #a0947f;
+    font-size: 11px;
+  }
+  .student-meal-food-row > span:last-child {
+    color: #776b58;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .student-meal-food-row small {
+    color: #a79a84;
+    font-size: 10px;
+  }
+  .student-meal-recommendation {
+    margin-top: 8px;
+    padding: 10px 0;
+    color: #998970;
+    font-size: 11px;
+    border-top: 1px solid #f0ede7;
+  }
+  .student-meal-recommendation summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .student-meal-recommendation p {
+    margin: 8px 0;
+    line-height: 1.8;
+  }
+  .student-meal-recommendation > span {
+    color: #ada08a;
+    font-size: 10px;
+  }
+  .student-meal-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 8px;
+  }
+  .student-meal-card-actions [data-slot="button"] {
+    min-height: 40px;
+    font-size: 12px;
+  }
+  .student-meal-card-actions [data-slot="button"][data-variant="ghost"] {
+    color: #9a8265;
+  }
+  .student-meal-muted {
+    color: #9c907e;
+    font-size: 12px;
+    padding: 16px 0 5px;
+    line-height: 1.7;
+  }
+  .student-meal-menu {
+    font-family: var(--font-sans);
+  }
+  .student-meal-menu [data-slot="dropdown-menu-item"] {
+    min-height: 44px;
+  }
+  .student-diary-empty {
+    text-align: center;
+    padding: 32px 18px;
+    background: #f0eee7;
+    border-radius: 18px;
+  }
+  .student-diary-empty > svg {
+    margin: 0 auto 12px;
+    color: #b8a98d;
+  }
+  .student-diary-empty h2 {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .student-diary-empty p {
+    font-size: 12px;
+    line-height: 1.8;
+    margin: 8px 0 18px;
+    color: #94866e;
+  }
+  .student-diary-confirm {
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid #e9e5da;
+    border-radius: 15px;
+    background: #f2efe7;
+  }
+  .student-diary-confirm > div {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .student-diary-confirm > div > svg {
+    flex-shrink: 0;
+    color: #ab9472;
+  }
+  .student-diary-confirm strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 550;
+  }
+  .student-diary-confirm span {
+    display: block;
+    font-size: 11px;
+    color: #a18f75;
+    margin-top: 4px;
+  }
+  .student-diary-confirm > [data-slot="button"] {
+    width: 100%;
+    margin-top: 12px;
+    min-height: 44px;
+  }
+  .student-diary-confirm.confirmed {
+    background: #eef2e8;
+    border-color: #e2e9d9;
+  }
+  .student-diary-confirm.confirmed > div > svg {
+    color: #809369;
+  }
+  .student-meal-sheet {
+    background: #faf9f6;
+  }
+  .student-meal-sheet > [data-slot="sheet-header"] {
+    flex-shrink: 0;
+    padding: 20px 20px 16px;
+    background: #fff;
+  }
+  .student-meal-sheet > [data-slot="sheet-header"] [data-slot="sheet-title"] {
+    font-size: 20px;
+  }
+  .student-meal-sheet > button:last-child {
+    width: 40px;
+    height: 40px;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+  }
+  .student-meal-form {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 16px 22px;
+    overscroll-behavior: contain;
+  }
+  .student-meal-fields {
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .student-meal-name {
+    margin-bottom: 16px;
+  }
+  .student-meal-name label {
+    display: block;
+    color: #95846d;
+    font-size: 12px;
+    margin-bottom: 7px;
+  }
+  .student-meal-plan-fill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    border-bottom: 1px solid #e8e1d4;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    color: #9d8867;
+  }
+  .student-meal-plan-fill > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+  }
+  .student-meal-plan-fill [data-slot="button"] {
+    min-height: 36px;
+    color: #aa5e3b;
+    font-size: 11px;
+    padding-inline: 8px;
+  }
+  .student-meal-empty {
+    padding: 22px 12px;
+    text-align: center;
+  }
+  .student-meal-empty > svg {
+    margin: 0 auto 10px;
+    color: #bca886;
+  }
+  .student-meal-empty h3 {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .student-meal-empty p {
+    margin: 8px 0 16px;
+    font-size: 12px;
+    color: #a1937c;
+    line-height: 1.7;
+  }
+  .student-meal-empty [data-slot="button"] {
+    min-height: 44px;
+  }
+  .student-meal-entry-list {
+    display: grid;
+    gap: 12px;
+  }
+  .student-meal-entry {
+    min-width: 0;
+    background: #fff;
+    padding: 13px;
+    border: 1px solid #e9e4d9;
+    border-radius: 15px;
+  }
+  .student-meal-entry-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 13px;
+  }
+  .student-meal-entry-title > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .student-meal-entry-title h3 {
+    font-size: 15px;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+  }
+  .student-meal-entry-title p {
+    font-size: 10px;
+    color: #a3947a;
+    margin-top: 5px;
+  }
+  .student-meal-entry-title [data-slot="button"] {
+    min-height: 40px;
+    min-width: 36px;
+    color: #b0a08a;
+  }
+  .student-portion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .student-portion > span {
+    grid-column: 1/-1;
+    font-size: 11px;
+    color: #9b8a72;
+  }
+  .student-portion > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .student-portion > div > [data-slot="button"] {
+    min-width: 38px;
+    width: 38px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .student-portion label {
+    position: relative;
+    width: 100px;
+  }
+  .student-portion label input {
+    width: 100%;
+    text-align: center;
+    padding: 8px 20px 8px 6px;
+    box-shadow: none;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+  }
+  .student-portion label input::-webkit-inner-spin-button {
+    appearance: none;
+  }
+  .student-portion label input:invalid {
+    border-color: #d88967;
+  }
+  .student-portion label > span {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: #b2a38a;
+    pointer-events: none;
+  }
+  .student-portion > strong {
+    font-size: 17px;
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .student-portion small {
+    font-size: 10px;
+    color: #a79478;
+    font-weight: 400;
+  }
+  .student-food-source {
+    margin-top: 10px;
+    color: #b09d7e;
+    font-size: 10px;
+  }
+  .student-food-source summary {
+    cursor: pointer;
+    padding: 5px 0;
+  }
+  .student-food-source p {
+    margin-top: 5px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+  .student-add-food {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 14px;
+  }
+  .student-meal-save {
+    display: flex;
+    flex-shrink: 0;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 18px;
+    background: #fff;
+    border-top: 1px solid #e8e2d7;
+  }
+  .student-meal-save > div {
+    min-width: 0;
+  }
+  .student-meal-save span {
+    display: block;
+    color: #a08b6e;
+    font-size: 10px;
+  }
+  .student-meal-save strong {
+    display: block;
+    margin-top: 3px;
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .student-meal-save small {
+    font-size: 11px;
+    color: #a38f72;
+    font-weight: 400;
+  }
+  .student-meal-save > [data-slot="button"] {
+    min-height: 46px;
+    min-width: 142px;
+  }
+  .student-meal-stale {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    background: #f9eadc;
+    color: #ab6e45;
+    font-size: 11px;
+  }
+  .student-food-picker .nutrition-food-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px;
+    gap: 8px;
+  }
+  .student-food-picker .nutrition-food-search > input {
+    grid-column: 1/-1;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .student-food-picker .nutrition-food-search > [data-slot="select-trigger"] {
+    width: 100%;
+    min-height: 40px;
+  }
+  .student-food-picker .nutrition-food-search > [data-slot="button"] {
+    min-height: 40px;
+  }
+  .student-food-picker .nutrition-picker-thumb {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    overflow: hidden;
+    place-items: center;
+    border-radius: 10px;
+    color: #baa585;
+    background: #f6f2e9;
+  }
+  .student-food-picker .nutrition-picker-thumb img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+  .student-food-picker .nutrition-picker-caption {
+    flex: 1;
+    min-width: 0;
+  }
+  .student-food-picker .nutrition-picker-caption strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .student-food-picker .nutrition-picker-caption small {
+    margin-left: 7px;
+    font-size: 10px;
+    color: #b19a76;
+  }
+  .student-food-picker .nutrition-picker-caption > span {
+    display: block;
+    font-size: 10px;
+    color: #a18e70;
+    margin-top: 5px;
+    line-height: 1.6;
+  }
+  .student-food-picker [data-slot="dialog-close"] {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    top: 12px;
+    right: 12px;
+  }
+  @media (max-width: 360px) {
+    .student-portion label {
+      width: 82px;
+    }
+    .student-meal-entry {
+      padding: 11px;
+    }
+    .student-portion > div {
+      gap: 5px;
+    }
+    .student-meal-save {
+      gap: 8px;
+      padding-inline: 14px;
+    }
+    .student-meal-save > [data-slot="button"] {
+      min-width: 130px;
+      padding-inline: 12px;
+    }
+  }
+}
+
+@layer components {
+  .student-meal-history .student-diary-heading {
+    margin-bottom: 4px;
+  }
+  .student-history-caption {
+    margin: 0 0 20px;
+    color: #9d8d76;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .student-meal-history-day {
+    margin-bottom: 22px;
+  }
+  .student-meal-history-day h2 {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    margin-bottom: 10px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .student-meal-history-day h2 span {
+    font-size: 11px;
+    font-weight: 400;
+    color: #9f8e73;
+  }
+  .student-meal-history-day > div {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e9e4da;
+    border-radius: 16px;
+  }
+  .student-meal-history-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 92px;
+    padding: 12px;
+  }
+  .student-meal-history-row + .student-meal-history-row {
+    border-top: 1px solid #f0ece4;
+  }
+  .student-meal-history-thumb {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    color: #b6a484;
+    background: #f6f2e9;
+    border-radius: 11px;
+    overflow: hidden;
+  }
+  .student-meal-history-row > div {
+    min-width: 0;
+    flex: 1;
+  }
+  .student-meal-history-row strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .student-meal-history-row strong small {
+    margin-left: 7px;
+    font-size: 10px;
+    font-weight: 400;
+    color: #aa977b;
+  }
+  .student-meal-history-row p {
+    margin-top: 6px;
+    color: #a6977f;
+    font-size: 10px;
+    line-height: 1.7;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .student-meal-history-row > span:nth-last-child(2) {
+    flex-shrink: 0;
+    font-size: 16px;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+  }
+  .student-meal-history-row > span:nth-last-child(2) small {
+    display: block;
+    text-align: right;
+    font-size: 10px;
+    font-weight: 400;
+    color: #b3a080;
+  }
+  .student-meal-history-row > svg {
+    flex-shrink: 0;
+    color: #b8a78a;
+  }
+  .student-meal-history-more {
+    width: 100%;
+    min-height: 44px;
+  }
+}

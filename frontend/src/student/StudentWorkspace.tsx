@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { Link, Outlet, useLocation } from "react-router";
 import {
   Bell,
   CalendarDays,
@@ -56,10 +56,16 @@ export function StudentWorkspace({
   const name = profile.data?.basic.displayName || "我的";
   const focused =
     /^\/student\/workouts\/[^/]+$/.test(pathname) && !pathname.endsWith("/new");
-  const rebuilt = pathname === "/student" || focused;
+  const rebuilt =
+    pathname === "/student" ||
+    pathname === "/student/nutrition" ||
+    pathname === "/student/meals" ||
+    focused;
   const active = pathname.startsWith("/student/conversations/")
     ? "/student/messages"
-    : pathname;
+    : ["/student/nutrition", "/student/meals"].includes(pathname)
+      ? "/student"
+      : pathname;
   return (
     <Modern.Provider value>
       <div className={"student-app" + (focused ? " student-focus" : "")}>
@@ -104,19 +110,15 @@ export function StudentWorkspace({
         {!focused && (
           <nav className="student-bottom-nav" aria-label="学员主导航">
             {tabs.map(([to, label, Icon]) => (
-              <NavLink
+              <Link
                 key={to}
                 to={to}
-                end={to === "/student"}
-                className={({ isActive }) =>
-                  isActive || (to === "/student/messages" && active === to)
-                    ? "active"
-                    : ""
-                }
+                aria-current={active === to ? "page" : undefined}
+                className={active === to ? "active" : ""}
               >
                 <Icon size={22} strokeWidth={1.8} />
                 <span>{label}</span>
-              </NavLink>
+              </Link>
             ))}
           </nav>
         )}

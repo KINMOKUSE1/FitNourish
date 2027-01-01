@@ -29,11 +29,13 @@ export function FoodPickerDialog({
   disabled,
   onOpenChange,
   onSelect,
+  purpose = "plan",
 }: {
   open: boolean;
   disabled: boolean;
   onOpenChange: (open: boolean) => void;
   onSelect: (food: Food) => void;
+  purpose?: "plan" | "actual";
 }) {
   const me = useLoaderData<Identity>();
   const [input, setInput] = useState("");
@@ -61,10 +63,20 @@ export function FoodPickerDialog({
   const choices = query.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="desk nutrition-food-dialog flex h-[min(640px,85dvh)] w-[min(680px,95vw)] flex-col gap-4 p-5 sm:max-w-none">
+      <DialogContent
+        className={
+          purpose === "actual"
+            ? "student-dialog student-food-picker flex h-[min(720px,90dvh)] w-[calc(100%-1rem)] flex-col gap-3 p-4 sm:max-w-[480px]"
+            : "desk nutrition-food-dialog flex h-[min(640px,85dvh)] w-[min(680px,95vw)] flex-col gap-4 p-5 sm:max-w-none"
+        }
+      >
         <DialogHeader>
           <DialogTitle>选择食物</DialogTitle>
-          <DialogDescription>选择后填写这一餐的计划份量</DialogDescription>
+          <DialogDescription>
+            {purpose === "actual"
+              ? "选择食物，再填写实际吃下的克数"
+              : "选择后填写这一餐的计划份量"}
+          </DialogDescription>
         </DialogHeader>
         <form
           className="nutrition-food-search"

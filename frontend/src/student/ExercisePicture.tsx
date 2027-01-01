@@ -1,10 +1,10 @@
-import { Dumbbell } from "lucide-react";
-import { assetFor } from "../library/LibraryBrowse";
+import { LibraryPicture } from "./LibraryPicture";
 export function ExercisePicture({ name }: { name: string }) {
-  const src = assetFor(name)?.images[0];
   return (
-    <span className="student-exercise-picture">
-      {src ? <img src={src} alt="" loading="lazy" /> : <Dumbbell size={27} />}
-    </span>
+    <LibraryPicture
+      name={name}
+      kind="exercise"
+      className="student-exercise-picture"
+    />
   );
 }

@@ -1,3 +1,4 @@
+import { StudentNutrition } from "../student/StudentNutrition";
 import { CoachNutritionDay } from "../coach/NutritionDay";
 import { MealSummary } from "../coach/MealSummary";
 import { Utensils } from "lucide-react";
@@ -64,6 +65,10 @@ function ActualMeal({ record }: { record: MealRecord }) {
 }
 
 export function NutritionDayPage() {
+  const me = useLoaderData<Identity>();
+  return me.role === "student" ? <StudentNutrition /> : <ExistingNutritionDayPage />;
+}
+function ExistingNutritionDayPage() {
   const me = useLoaderData<Identity>();
   const { studentId = me.id } = useParams();
   const [params] = useSearchParams();

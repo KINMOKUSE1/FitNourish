@@ -1,3 +1,4 @@
+import { StudentMealHistory } from "../student/StudentMealHistory";
 import {CoachMealHistory} from "../coach/MealHistory";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams, useSearchParams } from "react-router";
@@ -7,6 +8,10 @@ import { Button } from "../ui";
 import { formatted } from "../plans/nutrition-types";
 import { mealsQuery } from "./queries";
 export function MealHistory() {
+  const me = useLoaderData<Identity>();
+  return me.role === "student" ? <StudentMealHistory /> : <ExistingMealHistory />;
+}
+function ExistingMealHistory() {
   const me = useLoaderData<Identity>();
   const { studentId = me.id } = useParams();
   const [params] = useSearchParams();

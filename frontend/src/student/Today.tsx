@@ -17,7 +17,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { Button } from "../../preview/ui/button";
-import { Progress } from "../../preview/ui/progress";
+import { NutritionSummary } from "./NutritionSummary";
 import { Skeleton } from "../../preview/ui/skeleton";
 import {
   Sheet,
@@ -260,48 +260,19 @@ export function StudentToday() {
         )}
         {intake && (
           <div className="student-nutrition-card">
-            <div className="student-energy">
-              <div className="student-energy-icon">
-                <Flame size={27} />
-              </div>
-              <div>
-                <span>已记录能量</span>
-                <p>
-                  <strong>{num(intake.actual?.energyKcal)}</strong>
-                  <small> / {num(intake.targets?.energyKcal)} kcal</small>
-                </p>
-              </div>
-              <Link
-                aria-label={future ? "查看餐次" : "记录一餐"}
-                to={`/student/nutrition?day=${day}`}
-                className="student-add-meal"
-              >
-                <Plus size={21} />
-              </Link>
-            </div>
-            <NutrientBar
-              label="能量"
-              value={intake.actual?.energyKcal}
-              target={intake.targets?.energyKcal}
-              unit="kcal"
+            <NutritionSummary
+              actual={intake.actual}
+              targets={intake.targets}
+              action={
+                <Link
+                  aria-label={future ? "查看餐次" : "记录一餐"}
+                  to={`/student/nutrition?day=${day}`}
+                  className="student-add-meal"
+                >
+                  <Plus size={21} />
+                </Link>
+              }
             />
-            <div className="student-macros">
-              {(
-                [
-                  ["proteinG", "蛋白质"],
-                  ["carbohydrateG", "碳水"],
-                  ["fatG", "脂肪"],
-                ] as const
-              ).map(([key, label]) => (
-                <NutrientBar
-                  key={key}
-                  label={label}
-                  value={intake.actual?.[key]}
-                  target={intake.targets?.[key]}
-                  unit="g"
-                />
-              ))}
-            </div>
             <div className="student-meal-shortcuts">
               {intake.plannedMeals.map(({ slot, record }) => (
                 <Link
@@ -388,37 +359,6 @@ export function StudentToday() {
 }
 function ChartIcon() {
   return <Flame size={19} />;
-}
-function NutrientBar({
-  label,
-  value,
-  target,
-  unit,
-}: {
-  label: string;
-  value?: number | null;
-  target?: number | null;
-  unit: string;
-}) {
-  return (
-    <div className="student-nutrient">
-      <div>
-        <span>{label}</span>
-        <small>
-          {num(value)}
-          {target != null ? ` / ${num(target)}` : ""} {unit}
-        </small>
-      </div>
-      <Progress
-        aria-label={`${label}已记录${num(value)}，目标${num(target)}${unit}`}
-        value={
-          value != null && target && target > 0
-            ? Math.min(100, (value / target) * 100)
-            : 0
-        }
-      />
-    </div>
-  );
 }
 function WorkoutPreview({
   workout,
