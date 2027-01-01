@@ -160,14 +160,10 @@
     width: 100%;
   }
   .weekly-activity :is(td, th) {
-    padding: 5px 2px;
-    text-align: center;
-    height: 36px;
-    font-size: 11px;
+    font-variant-numeric: tabular-nums;
   }
   .weekly-activity :is(td, th):first-child {
-    width: 70px;
-    text-align: left;
+    width: 88px;
   }
   .weekly-activity th {
     font-weight: 400;
@@ -175,10 +171,10 @@
   }
   .weekly-activity th small {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 400;
     margin-top: 2px;
-    color: #948c7f;
+    color: #756e62;
   }
   .weekly-activity th.activity-today {
     color: #bb3d21;
@@ -190,12 +186,6 @@
     align-items: center;
     white-space: nowrap;
     color: #665e50;
-  }
-  .activity-cell {
-    border-radius: 50%;
-    width: 27px;
-    height: 27px;
-    padding: 0;
   }
   .activity-cell.done {
     background: #e9e5dc;

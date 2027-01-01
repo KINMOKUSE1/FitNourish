@@ -117,13 +117,15 @@ export function WeeklyActivity({
         style={compact ? { paddingBlock: 12, gap: 8 } : undefined}
       >
         <CardHeader style={compact ? { paddingInline: 16 } : undefined}>
-          <CardTitle role="heading" aria-level={2}>
+          <CardTitle role="heading" aria-level={2} className="text-sm">
             <CalendarDays size={16} aria-hidden="true" />
             一周执行
           </CardTitle>
-          <span className="overview-card-meta">
+          <span className="overview-card-meta text-xs">
             {days.length > 0
-              ? days[0].day.slice(5) + " — " + days[days.length - 1].day.slice(5)
+              ? days[0].day.slice(5) +
+                " — " +
+                days[days.length - 1].day.slice(5)
               : "暂无日期"}
           </span>
         </CardHeader>
@@ -131,15 +133,15 @@ export function WeeklyActivity({
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead style={compact ? { paddingBlock: 6 } : undefined}>
+                <TableHead className="h-12 px-0 py-1 text-left text-sm">
                   <span className="sr-only">类别</span>
                 </TableHead>
                 {days.map((day) => (
                   <TableHead
                     key={day.day}
-                    style={compact ? { paddingBlock: 6 } : undefined}
                     className={
-                      day.day === data.period.end ? "activity-today" : ""
+                      "h-12 px-1 py-1 text-center text-sm " +
+                      (day.day === data.period.end ? "activity-today" : "")
                     }
                   >
                     <span>
@@ -156,12 +158,12 @@ export function WeeklyActivity({
             <TableBody>
               {(["training", "nutrition"] as const).map((kind) => (
                 <TableRow key={kind}>
-                  <TableCell style={compact ? { paddingBlock: 4 } : undefined}>
+                  <TableCell className="h-11 px-0 py-1 text-left text-sm">
                     <span className="activity-row-label">
                       {kind === "training" ? (
-                        <Dumbbell size={14} aria-hidden="true" />
+                        <Dumbbell size={16} aria-hidden="true" />
                       ) : (
-                        <Utensils size={14} aria-hidden="true" />
+                        <Utensils size={16} aria-hidden="true" />
                       )}
                       {kind === "training" ? "训练" : "营养"}
                     </span>
@@ -184,7 +186,10 @@ export function WeeklyActivity({
                           );
                     const Icon = icons[state.code];
                     return (
-                      <TableCell key={day.day} style={compact ? { paddingBlock: 4 } : undefined}>
+                      <TableCell
+                        key={day.day}
+                        className="h-11 px-1 py-1 text-center"
+                      >
                         <Tooltip>
                           <Popover>
                             <TooltipTrigger asChild>
@@ -192,7 +197,10 @@ export function WeeklyActivity({
                                 <Button
                                   variant="ghost"
                                   size="icon-sm"
-                                  className={"activity-cell " + state.code}
+                                  className={
+                                    "activity-cell size-8 rounded-lg p-0 " +
+                                    state.code
+                                  }
                                   aria-label={
                                     day.day +
                                     " " +
@@ -201,7 +209,7 @@ export function WeeklyActivity({
                                     state.label
                                   }
                                 >
-                                  <Icon size={15} aria-hidden="true" />
+                                  <Icon className="size-4" aria-hidden="true" />
                                 </Button>
                               </PopoverTrigger>
                             </TooltipTrigger>
