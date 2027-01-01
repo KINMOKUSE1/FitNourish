@@ -119,7 +119,7 @@ function StudentRate({
   label: string;
 }) {
   return (
-    <span
+    <div
       className="execution-student-rate"
       title={label + " " + percent(value)}
     >
@@ -128,6 +128,7 @@ function StudentRate({
       ) : (
         <>
           <Progress
+            className="h-1"
             value={value}
             aria-label={label}
             aria-valuenow={value}
@@ -137,7 +138,7 @@ function StudentRate({
           <small>{percent(value)}</small>
         </>
       )}
-    </span>
+    </div>
   );
 }
 

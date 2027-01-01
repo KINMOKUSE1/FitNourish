@@ -217,8 +217,12 @@ export function RecentExecution({
               <span className="roster-no-plan">无安排</span>
             ) : (
               <Progress
+                className="h-1"
                 value={metric.value}
-                aria-label={student.name + (metric.key === "training" ? "训练完成率" : "营养记录齐全率")}
+                aria-label={
+                  student.name +
+                  (metric.key === "training" ? "训练完成率" : "营养记录齐全率")
+                }
               />
             )}
           </div>

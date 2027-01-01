@@ -158,6 +158,7 @@ function PreparationSummary({ students }: { students: Student[] }) {
                 </strong>
               </div>
               <Progress
+                className="h-1"
                 aria-label={
                   (kind === "training" ? "训练" : "营养") + "资料齐全比例"
                 }
