@@ -94,11 +94,13 @@ export function WeeklyActivity({
   link,
   windowStart,
   windowSize,
+  compact = false,
 }: {
   data: Data;
   link: (page: string, day?: string) => string;
   windowStart?: number;
   windowSize?: number;
+  compact?: boolean;
 }) {
   const start = windowStart ?? 0;
   const days =
@@ -110,8 +112,11 @@ export function WeeklyActivity({
         );
   return (
     <TooltipProvider delayDuration={250}>
-      <Card className="overview-card weekly-activity">
-        <CardHeader>
+      <Card
+        className="overview-card weekly-activity"
+        style={compact ? { paddingBlock: 12, gap: 8 } : undefined}
+      >
+        <CardHeader style={compact ? { paddingInline: 16 } : undefined}>
           <CardTitle role="heading" aria-level={2}>
             <CalendarDays size={16} aria-hidden="true" />
             一周执行
@@ -122,7 +127,7 @@ export function WeeklyActivity({
               : "暂无日期"}
           </span>
         </CardHeader>
-        <CardContent>
+        <CardContent style={compact ? { paddingInline: 16 } : undefined}>
           <Table>
             <TableHeader>
               <TableRow>
