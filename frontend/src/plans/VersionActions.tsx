@@ -39,11 +39,18 @@ export function VersionActions({
   const withdrawKey = useRequestKey();
   const [name, setName] = useState(`${version.name.slice(0, 190)}（副本）`);
   const [startsOn, setStartsOn] = useState(addDays(businessToday(), 1));
-  const [stopOn, setStopOn] = useState(
-    version.effectiveFrom && version.effectiveFrom > businessToday()
-      ? version.effectiveFrom
-      : addDays(businessToday(), 1),
-  );
+  const [stopOn, setStopOn] = useState(() => {
+    const next =
+      version.effectiveFrom && version.effectiveFrom > businessToday()
+        ? version.effectiveFrom
+        : addDays(businessToday(), 1);
+    return compact &&
+      version.effectiveTo &&
+      version.effectiveTo >= businessToday() &&
+      next > version.effectiveTo
+      ? version.effectiveTo
+      : next;
+  });
   const [preview, setPreview] =
     useState<components["schemas"]["WithdrawInput"]>();
   const [busy, setBusy] = useState(false);
@@ -75,6 +82,62 @@ export function VersionActions({
         onChange={(event) => setStartsOn(event.target.value)}
         required
       />
+    </>
+  );
+  const confirmationButtons = preview && (
+    <>
+      {compact && (
+        <Button
+          type="button"
+          disabled={busy}
+          onClick={() => setPreview(undefined)}
+        >
+          取消停止
+        </Button>
+      )}
+      <Button
+        disabled={busy}
+        variant={compact ? "destructive" : undefined}
+        onClick={async () => {
+          setBusy(true);
+          setError(undefined);
+          try {
+            checked(
+              await api.POST("/api/v1/plan-versions/{versionId}/withdraw", {
+                params: {
+                  path: { versionId: version.id },
+                  header: {
+                    "X-FitNourish-Request": "web",
+                    "Idempotency-Key": withdrawKey.keyFor(preview),
+                  },
+                },
+                body: preview,
+              }),
+            );
+            setPreview(undefined);
+            await reload();
+            await cache.invalidateQueries({ queryKey: ["calendar"] });
+            await cache.invalidateQueries({
+              queryKey: ["plan-versions"],
+            });
+          } catch (reason) {
+            fail(reason);
+            if (reason instanceof ApiFailure) {
+              setPreview(undefined);
+              await reload();
+            }
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        确认停止后续安排
+      </Button>
+      {!compact && (
+        <Button disabled={busy} onClick={() => setPreview(undefined)}>
+          取消停止
+        </Button>
+      )}
     </>
   );
   return (
@@ -226,64 +289,13 @@ export function VersionActions({
                   的本版本安排。实绩和原版本保留，旧版本不会恢复。当天此类别已开始时最早次日起停止。
                 </p>
               )}
-              <div className={compact ? "version-action-footer" : undefined}>
-                {compact && (
-                  <Button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => setPreview(undefined)}
-                  >
-                    取消停止
-                  </Button>
-                )}
-                <Button
-                  disabled={busy}
-                  variant={compact ? "destructive" : undefined}
-                  onClick={async () => {
-                    setBusy(true);
-                    setError(undefined);
-                    try {
-                      checked(
-                        await api.POST(
-                          "/api/v1/plan-versions/{versionId}/withdraw",
-                          {
-                            params: {
-                              path: { versionId: version.id },
-                              header: {
-                                "X-FitNourish-Request": "web",
-                                "Idempotency-Key": withdrawKey.keyFor(preview),
-                              },
-                            },
-                            body: preview,
-                          },
-                        ),
-                      );
-                      setPreview(undefined);
-                      await reload();
-                      await cache.invalidateQueries({ queryKey: ["calendar"] });
-                      await cache.invalidateQueries({
-                        queryKey: ["plan-versions"],
-                      });
-                    } catch (reason) {
-                      fail(reason);
-                      if (reason instanceof ApiFailure) {
-                        setPreview(undefined);
-                        await reload();
-                      }
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                >
-                  确认停止后续安排
-                </Button>
-                {!compact && (
-                  <Button disabled={busy} onClick={() => setPreview(undefined)}>
-                    取消停止
-                  </Button>
-                )}
-              </div>
+              {!compact && <div>{confirmationButtons}</div>}
             </section>
+          )}
+          {compact && preview && (
+            <footer className="version-action-footer">
+              {confirmationButtons}
+            </footer>
           )}
         </div>
       )}
