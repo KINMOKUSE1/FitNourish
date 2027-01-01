@@ -320,9 +320,11 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       ...(["coach", "student"] as const).flatMap((role) => [
         {
           path: `/${role}/messages`,
-          loader: async () => {
+          loader: async ({ request }: LoaderFunctionArgs) => {
             const me = await protect(role);
-            const options = inboxQuery(me.id);
+            const kind = new URL(request.url).searchParams.get("kind") === "feedback"
+              ? "feedback" : "private";
+            const options = inboxQuery(me.id, role === "coach" ? kind : undefined);
             await cache.cancelQueries({
               queryKey: options.queryKey,
               exact: true,

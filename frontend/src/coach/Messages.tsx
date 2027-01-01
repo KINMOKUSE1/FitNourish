@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useLoaderData, useNavigate } from "react-router";
+import {
+  Link,
+  useLoaderData,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
 import {
   MessageSquareText,
   Plus,
@@ -35,7 +40,13 @@ import {
   isAccessFailure,
   useRefreshOnFocus,
 } from "../requests";
-import { inboxQuery, pollWhenVisible } from "../messages/queries";
+import {
+  inboxQuery,
+  messagesQuery,
+  pollWhenVisible,
+  type ConversationKind,
+} from "../messages/queries";
+import { conversationDestination } from "../messages/links";
 import { CoachConversation } from "./messages/CoachConversation";
 import { useRoster } from "./Students";
 
@@ -58,14 +69,23 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
   const me = useLoaderData<Identity>(),
     navigate = useNavigate(),
     cache = useQueryClient();
+  const [params] = useSearchParams();
+  const loadedConversation = cache.getQueryData(
+    messagesQuery(me.id, conversationId ?? "").queryKey,
+  )?.pages[0]?.conversation;
+  const filter: ConversationKind =
+    params.get("kind") === "feedback"
+      ? "feedback"
+      : params.get("kind") === "private"
+        ? "private"
+        : (loadedConversation?.kind ?? "private");
   const query = useInfiniteQuery({
-    ...inboxQuery(me.id),
+    ...inboxQuery(me.id, filter),
     refetchOnMount: false,
     refetchInterval: pollWhenVisible,
   });
   useRefreshOnFocus(query.refetch);
   const [search, setSearch] = useState(""),
-    [filter, setFilter] = useState("all"),
     [open, setOpen] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>();
@@ -73,22 +93,23 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
   const all = isAccessFailure(query.error)
     ? []
     : query.data?.pages.flatMap((page) => page.items) || [];
-  const rows = all.filter(
-    (row) =>
-      (filter === "all" || row.kind === filter) &&
-      [row.studentName, row.recordLabel, row.lastMessage?.body].some((value) =>
-        value?.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
-      ),
+  const rows = all.filter((row) =>
+    [row.studentName, row.recordLabel, row.lastMessage?.body].some((value) =>
+      value?.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+    ),
   );
   const defaultConversation =
     all.find((row) => row.lastMessage)?.id || all[0]?.id;
   const selected = conversationId || defaultConversation;
   useEffect(() => {
     if (!conversationId && defaultConversation)
-      navigate("/coach/conversations/" + defaultConversation, {
-        replace: true,
-      });
-  }, [conversationId, defaultConversation, navigate]);
+      navigate(
+        "/coach/conversations/" + defaultConversation + "?kind=" + filter,
+        {
+          replace: true,
+        },
+      );
+  }, [conversationId, defaultConversation, filter, navigate]);
   const start = async (relationshipId: string) => {
     setBusy(true);
     setError(undefined);
@@ -101,7 +122,7 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
       );
       setOpen(false);
       await cache.invalidateQueries({ queryKey: ["inbox", me.id] });
-      navigate("/coach/conversations/" + result.id);
+      navigate(conversationDestination("coach", result));
     } catch (reason) {
       setError(reason);
     } finally {
@@ -139,14 +160,13 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
               <Input
                 className="pl-9"
                 aria-label="搜索会话"
-                placeholder="搜索学员或消息…"
+                placeholder="筛选当前列表…"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
             </div>
             <div className="message-center-filters">
               {[
-                ["all", "全部"],
                 ["private", "私聊"],
                 ["feedback", "记录评论"],
               ].map(([value, label]) => (
@@ -155,7 +175,10 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
                   size="sm"
                   variant="ghost"
                   aria-pressed={filter === value}
-                  onClick={() => setFilter(value)}
+                  onClick={() => {
+                    setSearch("");
+                    navigate("/coach/messages?kind=" + value);
+                  }}
                 >
                   {label}
                 </Button>
@@ -174,11 +197,11 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
                 <p>
                   {search
                     ? "没有匹配的会话"
-                    : filter === "all"
-                      ? "尚无会话"
-                      : "暂无此类会话"}
+                    : filter === "private"
+                      ? "暂无私聊"
+                      : "暂无记录评论"}
                 </p>
-                {!search && (
+                {!search && filter === "private" && (
                   <Button
                     variant="outline"
                     size="sm"
@@ -193,7 +216,7 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
               <Link
                 key={row.id}
                 aria-current={selected === row.id ? "page" : undefined}
-                to={"/coach/conversations/" + row.id}
+                to={conversationDestination("coach", row)}
                 className="message-center-row"
                 title={
                   row.kind === "feedback"
@@ -226,7 +249,12 @@ export function CoachMessages({ conversationId }: { conversationId?: string }) {
                       ) : null}
                       <span className="message-preview-text">
                         {row.kind === "feedback"
-                          ? (row.recordLabel || "记录") + " · "
+                          ? [
+                              row.recordDay?.slice(5).replace("-", "/"),
+                              row.recordLabel || "记录",
+                            ]
+                              .filter(Boolean)
+                              .join(" ") + " · "
                           : ""}
                         {row.lastMessage?.body || "尚无消息"}
                       </span>

@@ -11109,6 +11109,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 cursor?: string | null;
+                kind?: ("private" | "feedback") | null;
             };
             header?: never;
             path?: never;

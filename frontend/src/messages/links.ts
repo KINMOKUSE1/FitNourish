@@ -5,7 +5,9 @@ export function conversationDestination(
   role: Identity["role"],
   row: components["schemas"]["ConversationView"],
 ) {
-  if (role === "coach" || row.kind === "private" || row.recordRemoved)
+  if (role === "coach")
+    return `/coach/conversations/${row.id}?kind=${row.kind}`;
+  if (row.kind === "private" || row.recordRemoved)
     return `/${role}/conversations/${row.id}`;
   if (row.workoutLogId)
     return `/${role}/workouts/${row.workoutLogId}?feedback=1`;

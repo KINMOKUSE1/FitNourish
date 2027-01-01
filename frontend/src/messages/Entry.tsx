@@ -20,6 +20,7 @@ import {
 } from "../requests";
 import { Button } from "../ui";
 import { Thread } from "./Thread";
+import { conversationDestination } from "./links";
 
 type Context = components["schemas"]["ConversationCreate"];
 export function OpenConversation({
@@ -48,7 +49,7 @@ export function OpenConversation({
                 body: { relationshipId },
               }),
             );
-            navigate(`/${me.role}/conversations/${row.id}`);
+            navigate(conversationDestination(me.role, row));
           } catch (reason) {
             setError(reason);
           } finally {

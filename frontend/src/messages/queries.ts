@@ -2,15 +2,17 @@ import { infiniteQueryOptions } from "@tanstack/react-query";
 import { api } from "../api";
 import { checked } from "../requests";
 
-export const inboxQuery = (actor: string) =>
+export type ConversationKind = "private" | "feedback";
+
+export const inboxQuery = (actor: string, kind?: ConversationKind) =>
   infiniteQueryOptions({
-    queryKey: ["inbox", actor],
+    queryKey: ["inbox", actor, kind ?? "all"],
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam, signal }) =>
       checked(
         await api.GET("/api/v1/conversations", {
           signal,
-          params: { query: { cursor: pageParam ?? undefined } },
+          params: { query: { cursor: pageParam ?? undefined, kind } },
         }),
       ),
     getNextPageParam: (page) => page.nextCursor ?? undefined,

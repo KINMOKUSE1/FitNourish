@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Security
@@ -105,7 +105,13 @@ def create(body: ConversationCreate, db: DB, token: Token = None):
 @router.get(
     "/conversations", response_model=ConversationPage, operation_id="listConversations"
 )
-def listing(db: DB, token: Token = None, limit: Limit = 20, cursor: Cursor = None):
+def listing(
+    db: DB,
+    token: Token = None,
+    limit: Limit = 20,
+    cursor: Cursor = None,
+    kind: Literal["private", "feedback"] | None = None,
+):
     account = actor(db, token)
     query = (
         select(Conversation)
@@ -124,6 +130,10 @@ def listing(db: DB, token: Token = None, limit: Limit = 20, cursor: Cursor = Non
             )
         )
     )
+    if kind == "private":
+        query = query.where(Conversation.feedback_thread_id.is_(None))
+    elif kind == "feedback":
+        query = query.where(Conversation.feedback_thread_id.is_not(None))
     rows, cursor = inbox_page(db, query, limit, cursor)
     return {
         "items": [

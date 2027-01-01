@@ -165,7 +165,12 @@ export function CoachConversation({
           {inDrawer && (
             <Button asChild variant="ghost" size="icon-sm">
               <Link
-                to={"/coach/conversations/" + conversation.id}
+                to={
+                  "/coach/conversations/" +
+                  conversation.id +
+                  "?kind=" +
+                  conversation.kind
+                }
                 title="在消息中心打开"
                 aria-label="在消息中心打开此评论"
               >
