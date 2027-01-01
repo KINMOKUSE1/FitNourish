@@ -1,0 +1,248 @@
+@layer components {
+  .template-library-page {
+    display: grid;
+    gap: 18px;
+  }
+  .template-library-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 36px;
+  }
+  .template-library-notice {
+    font-size: 12px;
+    color: #746b5d;
+  }
+  .template-library-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  .template-preview-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e6e1d7;
+    border-radius: 12px;
+    background: #fff;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .template-preview-card:hover {
+    border-color: #cfc5b2;
+    box-shadow: 0 3px 14px #55462d0b;
+  }
+  .template-preview-open {
+    width: 100%;
+    display: grid;
+    gap: 10px;
+    text-align: left;
+    padding: 16px 18px 12px;
+  }
+  .template-preview-images {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    height: 88px;
+    margin-bottom: 4px;
+  }
+  .template-preview-images > span {
+    min-width: 0;
+    display: grid;
+    place-items: center;
+    background: #f8f7f3;
+    border-radius: 7px;
+    overflow: hidden;
+    color: #a49a87;
+  }
+  .template-preview-images img {
+    width: 100%;
+    height: 88px;
+    object-fit: contain;
+    padding: 8px;
+  }
+  .template-preview-title {
+    font-size: 15px;
+    line-height: 22px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .template-preview-exercises {
+    font-size: 11px;
+    line-height: 20px;
+    color: #857a67;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .template-preview-footer {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 6px 14px 6px 18px;
+    border-top: 1px solid #f0ece5;
+    min-height: 40px;
+  }
+  .template-preview-footer > span {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    font-size: 11px;
+    color: #887c66;
+  }
+  .template-preview-footer > button {
+    margin-left: auto;
+    color: #82745c;
+  }
+  .template-editor-dialog .template-editor {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  .template-editor-dialog .template-editor-heading {
+    padding: 18px 24px;
+    border-bottom: 1px solid #ebe6db;
+    flex-shrink: 0;
+  }
+  .template-editor-dialog .template-editor-heading h2 {
+    font-size: 17px;
+    line-height: 24px;
+    margin: 0;
+  }
+  .template-editor-dialog .template-editor > [role="alert"] {
+    padding: 12px 24px;
+    max-height: 80px;
+    overflow: auto;
+    flex-shrink: 0;
+  }
+  .template-editor-dialog .template-editor > form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .template-editor-dialog .template-editor form > fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    flex: 1;
+    min-height: 0;
+    border: 0;
+  }
+  .template-editor-dialog .template-editor-meta {
+    padding: 12px 24px;
+    flex-shrink: 0;
+    border-bottom: 1px solid #ebe6db;
+  }
+  .template-editor-meta > .field {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 420px);
+    align-items: center;
+    gap: 12px;
+  }
+  .template-editor-meta label {
+    font-size: 12px;
+    color: #7d715d;
+  }
+  .template-editor-dialog .template-editor-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 24px;
+    border-top: 1px solid #ebe6db;
+    flex-shrink: 0;
+    background: #fff;
+  }
+  .template-editor-footer > span {
+    font-size: 11px;
+    color: #897b61;
+  }
+  .template-editor-dialog .template-workbench {
+    flex: 1;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+  .template-editor-dialog .template-catalog {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .template-editor-dialog .template-catalog-search {
+    padding: 14px;
+    flex-shrink: 0;
+  }
+  .template-editor-dialog .template-catalog-items {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    overflow-y: auto;
+    padding: 0 8px 12px;
+  }
+  .template-editor-dialog .template-catalog-items > button:not([data-slot]) {
+    padding: 9px 6px;
+  }
+  .template-editor-dialog .catalog-thumb {
+    width: 42px;
+    height: 42px;
+  }
+  .template-editor-dialog .template-canvas {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 20px;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .template-editor-dialog .selected-exercises {
+    flex-shrink: 0;
+    padding-bottom: 12px;
+    gap: 4px;
+  }
+  .template-editor-dialog .selected-exercise-heading {
+    margin: 12px 0;
+    flex-shrink: 0;
+  }
+  .template-editor-dialog .template-set-scroll {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .template-editor-dialog .template-set-scroll th {
+    padding: 8px;
+  }
+  .template-editor-dialog .template-set-scroll td {
+    padding: 6px 8px;
+  }
+  .template-editor-dialog .template-add-set {
+    margin-top: 12px;
+    align-self: flex-start;
+    flex-shrink: 0;
+  }
+  .template-editor-dialog .template-canvas-empty {
+    height: auto;
+    flex: 1;
+    min-height: 0;
+    gap: 12px;
+  }
+  @media (max-width: 1400px) {
+    .template-library-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 800px) {
+    .template-library-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .template-editor-dialog .template-workbench {
+      grid-template-columns: 200px minmax(0, 1fr);
+    }
+  }
+}
