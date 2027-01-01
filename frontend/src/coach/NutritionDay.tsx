@@ -11,6 +11,10 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Flame,
+  Dna,
+  Droplet,
+  Wheat,
 } from "lucide-react";
 import { Button } from "../../preview/ui/button";
 import { Input } from "../../preview/ui/input";
@@ -25,7 +29,9 @@ import {
   TableCell,
 } from "../../preview/ui/table";
 import type { RecordingDay } from "../meals/types";
-import { formatted } from "../plans/nutrition-types";
+import { foodStates, formatted } from "../plans/nutrition-types";
+import { assetFor } from "../library/LibraryBrowse";
+import { ProteinSources } from "./nutrition/ProteinSources";
 import { addDays } from "../plans/types";
 import { OpenConversation, RecordDiscussion } from "../messages/Entry";
 import { ErrorNotice } from "../requests";
@@ -47,8 +53,11 @@ export function CoachNutritionDay({
   focusMeal?: string;
 }) {
   const [selection, select] = useState(focusMeal || "");
+  const [source, setSource] = useState<{ foodId: string; state: string }>();
+
   useEffect(() => {
     select(focusMeal || "");
+    setSource(undefined);
   }, [focusMeal]);
   const me = useLoaderData<Identity>();
   const profile = useQuery({
@@ -84,6 +93,8 @@ export function CoachNutritionDay({
       ? current.record.items.map((f) => ({
           id: f.id,
           name: f.name,
+          foodId: f.foodId,
+          state: f.state,
           grams: f.grams,
           values: f.actual,
         }))
@@ -91,6 +102,8 @@ export function CoachNutritionDay({
         ? current?.slot?.items.map((f) => ({
             id: f.id,
             name: f.name,
+            foodId: f.foodId,
+            state: f.state,
             grams: f.grams,
             values: f.planned,
           })) || []
@@ -102,6 +115,8 @@ export function CoachNutritionDay({
     ["carbohydrateG", "碳水", "g"],
   ] as const;
   const icons = [Sunrise, Sun, Moon];
+  const metricIcons = [Flame, Dna, Droplet, Wheat];
+  const records = meals.flatMap((meal) => (meal.record ? [meal.record] : []));
   return (
     <section className="nutrition-day-layout">
       <header className="nutrition-page-header">
@@ -143,35 +158,38 @@ export function CoachNutritionDay({
       {data && !error && (
         <>
           <div className="daily-intake-band">
-            {keys.map(([key, label, unit]) => {
+            {keys.map(([key, label, unit], index) => {
+              const Icon = metricIcons[index];
               const actual = data.actual?.[key],
                 target = data.targets?.[key];
               return (
                 <section key={key}>
-                  <span>{label}</span>
+                  <span>
+                    <Icon size={14} aria-hidden="true" />
+                    {label}
+                  </span>
                   <div>
                     <strong>
                       {actual != null
                         ? formatted(actual, key === "energyKcal")
                         : "—"}
                     </strong>
-                    <small>{unit}</small>
+                    <small>
+                      {target != null
+                        ? "/ " +
+                          formatted(target, key === "energyKcal") +
+                          " " +
+                          unit
+                        : unit}
+                    </small>
                   </div>
                   {actual != null && target != null && target > 0 && (
                     <Progress
                       aria-label={label + "目标比例"}
                       value={Math.min(100, (actual / target) * 100)}
-                      className="h-1.5 mt-3"
+                      className="mt-2 h-1"
                     />
                   )}
-                  <p>
-                    {target != null
-                      ? "目标 " +
-                        formatted(target, key === "energyKcal") +
-                        " " +
-                        unit
-                      : "无目标"}
-                  </p>
                 </section>
               );
             })}
@@ -195,40 +213,52 @@ export function CoachNutritionDay({
           </div>
           {meals.length ? (
             <div className="meal-workbench">
-              <nav aria-label="选择餐次">
-                {meals.map((m, i) => {
-                  const Icon = icons[i % 3];
-                  return (
-                    <button
-                      type="button"
-                      key={m.id}
-                      aria-pressed={current?.id === m.id}
-                      onClick={() => select(m.id)}
-                    >
-                      <Icon size={19} aria-hidden="true" />
-                      <span>
-                        <strong>{m.name}</strong>
-                        <small>
-                          {m.record?.status === "not_eaten"
-                            ? "未进食"
-                            : m.record
-                              ? formatted(m.record.actual.energyKcal, true) +
-                                " kcal"
-                              : "待记录"}
-                        </small>
-                      </span>
-                      {m.record && (
-                        <Check
-                          size={13}
-                          aria-label="已记录"
-                          className="ml-auto"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </nav>
-              <article className="meal-focus">
+              <div className="nutrition-rail">
+                <nav aria-label="选择餐次">
+                  {meals.map((m, i) => {
+                    const Icon = icons[i % 3];
+                    return (
+                      <button
+                        type="button"
+                        key={m.id}
+                        aria-pressed={current?.id === m.id}
+                        onClick={() => {
+                          select(m.id);
+                          setSource(undefined);
+                        }}
+                      >
+                        <Icon size={19} aria-hidden="true" />
+                        <span>
+                          <strong>{m.name}</strong>
+                          <small>
+                            {m.record?.status === "not_eaten"
+                              ? "未进食"
+                              : m.record
+                                ? formatted(m.record.actual.energyKcal, true) +
+                                  " kcal"
+                                : "待记录"}
+                          </small>
+                        </span>
+                        {m.record && (
+                          <Check
+                            size={13}
+                            aria-label="已记录"
+                            className="ml-auto"
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </nav>
+                <ProteinSources
+                  records={records}
+                  onSelect={(recordId, foodId, state) => {
+                    select(recordId);
+                    setSource({ foodId, state });
+                  }}
+                />
+              </div>
+              <article className="meal-focus" aria-label={current?.name}>
                 <header>
                   <div>
                     <h2>{current?.name}</h2>
@@ -294,9 +324,33 @@ export function CoachNutritionDay({
                     </TableHeader>
                     <TableBody>
                       {foodItems.map((f) => (
-                        <TableRow key={f.id}>
-                          <TableCell className="font-medium">
-                            {f.name}
+                        <TableRow
+                          key={f.id}
+                          data-source-selected={
+                            source?.foodId === f.foodId &&
+                            source?.state === f.state
+                              ? "true"
+                              : undefined
+                          }
+                        >
+                          <TableCell>
+                            <span className="nutrition-food-name">
+                              <span className="nutrition-food-media">
+                                {assetFor(f.name) ? (
+                                  <img
+                                    src={assetFor(f.name)!.images[0]}
+                                    alt=""
+                                    loading="lazy"
+                                  />
+                                ) : (
+                                  <Utensils size={15} aria-hidden="true" />
+                                )}
+                              </span>
+                              <span>
+                                <strong>{f.name}</strong>
+                                <small>{foodStates[f.state]}</small>
+                              </span>
+                            </span>
                           </TableCell>
                           <TableCell className="text-right">
                             {formatted(f.grams)}
