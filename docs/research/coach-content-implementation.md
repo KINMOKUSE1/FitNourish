@@ -35,3 +35,11 @@
 5. 计划日历及进度照片：按已记录的竞品参考逐页推进。
 
 研究中第 1 项本轮落地到概览；第 3、4、5 项完成概览层面的呈现，专门业务页后续继续处理。其余项目尚未实施，不将十项调研记为十项已完成。
+
+## 样式入口修正
+
+用户截图显示计划页、档案页和侧栏的标题、边框、margin/padding 同时失效。源码中 App 静态导入 Pages → Overview，Overview 又独立导入 components 层 CSS；main.tsx 原来在 App 之后才导入 styles.css，使 components 首次声明早于 Tailwind 的 base 层，Preflight 的重置因层级靠后而覆盖既有业务组件。
+
+修正：main.tsx 先载入全局样式再载入 App；styles.css 显式声明 theme、base、components、utilities 的固定顺序，并集中导入 coach、Overview 与共享图表样式。组件模块不再独立抢先声明 CSS 层。保留页面设计与用户工作，没有回退已有成果或以逐页重写样式替代入口修正。
+
+依据：[Tailwind Preflight 的层顺序与基础重置说明](https://tailwindcss.com/docs/preflight)。本次通过源码及用户截图定位，没有运行测试、构建或自动化页面检查；修正后的实际画面仍待用户手工确认。

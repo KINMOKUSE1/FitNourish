@@ -1,4 +1,3 @@
-import "./Overview.css";
 import { lazy, Suspense, useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";

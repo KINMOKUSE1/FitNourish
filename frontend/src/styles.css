@@ -1,5 +1,8 @@
+@layer theme, base, components, utilities;
 @import "../preview/theme.css";
 @import "./coach/coach.css";
+@import "./coach/Overview.css";
+@import "./coach/charts/charts.css";
 @source "./";
 body:has(.legacy) {background:#f2f6f3}
 @scope (.legacy) {

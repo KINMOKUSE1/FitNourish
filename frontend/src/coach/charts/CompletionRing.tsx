@@ -1,4 +1,3 @@
-import "./charts.css";
 import { useMemo } from "react";
 import { ChartCanvas } from "./ChartCanvas";
 
