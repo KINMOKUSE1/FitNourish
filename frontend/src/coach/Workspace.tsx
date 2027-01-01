@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import {
   Outlet,
   Link,
@@ -135,8 +135,10 @@ function StudentNav({
       </div>
       <nav aria-label="学员导航" className="student-context-menu">
         {tabs.map(([path, label, Icon]) => (
+          <Fragment key={path}>
+            {path === "plans" && <h2 className="context-section-heading">训练与营养</h2>}
+            {path === "progress" && <h2 className="context-section-heading">进度与档案</h2>}
           <Link
-            key={path}
             aria-current={section === path ? "page" : undefined}
             className="student-context-link" title={label}
             to={
@@ -149,6 +151,7 @@ function StudentNav({
           >
             <Icon size={16} aria-hidden="true"/><span>{label}</span>
           </Link>
+          </Fragment>
         ))}
       </nav>
     </div>
@@ -230,7 +233,7 @@ export function Workspace({
           <Link
             to="/coach"
             aria-label="FitNourish 首页"
-            className="flex h-16 shrink-0 items-center px-5"
+            className="flex shrink-0 items-center px-5"
           >
             <Brand />
           </Link>
@@ -271,32 +274,7 @@ export function Workspace({
             )}
           </div>
         </aside>
-        {me && showContext && (
-          <aside className="context-rail" aria-label={studentContext ? "学员工作区" : "学员管理"}>
-            {match?.params.studentId ? (
-              <StudentNav
-                key={match.params.studentId}
-                me={me}
-                id={match.params.studentId}
-                section={section}
-              />
-            ) : area === "plan-versions" || area === "drafts" ? (
-              <PlanContext me={me} kind={area} id={section} />
-            ) : (
-              <div className="management-context">
-                <h2>学员管理</h2>
-                <nav className="student-context-menu" aria-label="学员管理分区">
-                  {managementSections.map(([destination, title, Icon]) => (
-                    <Link key={destination} to={"/coach/" + destination} className="student-context-link" aria-current={area === destination ? "page" : undefined}>
-                      <Icon size={16} aria-hidden="true" /><span>{title}</span>
-                    </Link>
-                  ))}
-                </nav>
-              </div>
-            )}
-          </aside>
-        )}
-        <div className="min-w-0 flex-1">
+        <div className="workspace-main relative min-w-0 flex-1">
           <header className="workspace-bar flex h-14 items-center gap-3 border-b px-5 lg:px-8">
             <Button
               variant="ghost"
@@ -352,13 +330,40 @@ export function Workspace({
               </Link>
             </Button>
           </header>
-          {loading && <div className="h-px animate-pulse bg-primary" />}
-          <main
-            className="mx-auto w-full min-w-0 max-w-[1520px] p-5 lg:p-8 2xl:p-10"
-            data-page={match?.params.studentId ? section : area}
-          >
-            <Outlet />
-          </main>
+          {loading && <div className="workspace-loading h-px animate-pulse bg-primary" />}
+          <div className="workspace-body">
+            {me && showContext && (
+              <aside className="context-rail" aria-label={studentContext ? "学员工作区" : "学员管理"}>
+                {match?.params.studentId ? (
+                  <StudentNav
+                    key={match.params.studentId}
+                    me={me}
+                    id={match.params.studentId}
+                    section={section}
+                  />
+                ) : area === "plan-versions" || area === "drafts" ? (
+                  <PlanContext me={me} kind={area} id={section} />
+                ) : (
+                  <div className="management-context">
+                    <h2>学员管理</h2>
+                    <nav className="student-context-menu" aria-label="学员管理分区">
+                      {managementSections.map(([destination, title, Icon]) => (
+                        <Link key={destination} to={"/coach/" + destination} className="student-context-link" aria-current={area === destination ? "page" : undefined}>
+                          <Icon size={16} aria-hidden="true" /><span>{title}</span>
+                        </Link>
+                      ))}
+                    </nav>
+                  </div>
+                )}
+              </aside>
+            )}
+            <main
+              className="mx-auto w-full min-w-0 max-w-[1520px] p-5 lg:p-8 2xl:p-10"
+              data-page={match?.params.studentId ? section : area}
+            >
+              <Outlet />
+            </main>
+          </div>
         </div>
       </div>
     </Modern.Provider>
