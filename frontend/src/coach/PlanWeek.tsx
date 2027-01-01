@@ -137,14 +137,6 @@ export function PlanWeek({
             return (
               <section className="week-column" key={date} aria-label={date}>
                 <header>
-                  <span>
-                    周
-                    {
-                      "日一二三四五六"[
-                        new Date(date + "T00:00:00Z").getUTCDay()
-                      ]
-                    }
-                  </span>
                   <strong
                     className={date === businessToday() ? "is-today" : ""}
                   >

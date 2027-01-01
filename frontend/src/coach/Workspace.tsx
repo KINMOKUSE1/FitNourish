@@ -124,22 +124,18 @@ function StudentNav({
   const relation = rel || profile?.relationshipId;
   return (
     <div className="student-context">
-      {section !== "overview" && (
-        <>
-          <Link to="/coach/students" className="student-context-back">
-            <ArrowLeft size={14} aria-hidden="true" />
-            <span>返回学员名单</span>
-          </Link>
-          <div className="student-context-switch">
-            <SwitchStudent
-              me={me}
-              id={id}
-              section={section}
-              name={profile?.basic.displayName || (profile ? "未填姓名" : "学员")}
-            />
-          </div>
-        </>
-      )}
+      <Link to="/coach/students" className="student-context-back">
+        <ArrowLeft size={14} aria-hidden="true" />
+        <span>返回学员名单</span>
+      </Link>
+      <div className="student-context-switch">
+        <SwitchStudent
+          me={me}
+          id={id}
+          section={section}
+          name={profile?.basic.displayName || (profile ? "未填姓名" : "学员")}
+        />
+      </div>
       <nav aria-label="学员导航" className="student-context-menu">
         {tabs.map(([path, label, Icon]) => (
           <Fragment key={path}>
