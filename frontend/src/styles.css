@@ -12,6 +12,7 @@
 @import "./plans/templates.css";
 @import "./plans/draft-workspace.css";
 @import "./ai/stage-review.css";
+@import "./ai/draft-assistant.css";
 @import "./plans/version-workspace.css";
 @import "./plans/plan-density.css";
 @import "./library/library-browse.css";

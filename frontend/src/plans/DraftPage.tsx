@@ -361,10 +361,13 @@ function DraftEditor({
       </form>
       {!locked && (
         <Sheet open={aiOpen} onOpenChange={setAiOpen}>
-          <SheetContent className="desk draft-support-sheet w-[min(760px,100vw)] sm:max-w-none">
-            <SheetHeader>
+          <SheetContent className="desk ai-draft-sheet w-[min(1080px,100vw)] sm:max-w-none gap-0 p-0">
+            <SheetHeader className="border-b px-5 py-4 pr-14">
               <SheetTitle>AI 辅助起草</SheetTitle>
-              <SheetDescription>根据已保存的计划生成修改建议</SheetDescription>
+              <SheetDescription>
+                {baseline.name} ·{" "}
+                {baseline.kind === "training" ? "训练计划" : "营养计划"}
+              </SheetDescription>
             </SheetHeader>
             <AIPanel
               expanded
