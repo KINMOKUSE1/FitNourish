@@ -40,11 +40,13 @@ export function SwitchStudent({
   me,
   id,
   section,
+  placement = "sidebar",
 }: {
   name?: string;
-  me: Identity;
+  me?: Identity;
   id: string;
   section: string;
+  placement?: "sidebar" | "heading";
 }) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -53,9 +55,13 @@ export function SwitchStudent({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
-          aria-label="切换学员"
+          aria-label={name ? "切换学员，当前：" + name : "切换学员"}
           variant="ghost"
-          className="m-0 grid h-12 w-full min-w-0 grid-cols-[28px_minmax(0,1fr)_16px] gap-2 rounded-none px-4 py-0 text-left shadow-none hover:bg-[#f0f0f0] hover:text-[#342f28] has-[>svg]:px-4"
+          className={
+            placement === "heading"
+              ? "h-9 min-w-0 max-w-[220px] gap-2 px-2 text-left shadow-none has-[>svg]:px-2"
+              : "m-0 grid h-12 w-full min-w-0 grid-cols-[28px_minmax(0,1fr)_16px] gap-2 rounded-none px-4 py-0 text-left shadow-none hover:bg-[#f0f0f0] hover:text-[#342f28] has-[>svg]:px-4"
+          }
         >
           {name && (
             <Avatar className="size-7">
@@ -63,7 +69,11 @@ export function SwitchStudent({
             </Avatar>
           )}
           <span
-            className="min-w-0 truncate text-[13px] font-semibold"
+            className={
+              placement === "heading"
+                ? "min-w-0 truncate text-sm font-semibold"
+                : "min-w-0 truncate text-[13px] font-semibold"
+            }
             title={name}
           >
             {name || "切换学员"}

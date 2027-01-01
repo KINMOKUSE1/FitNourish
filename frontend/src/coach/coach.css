@@ -2077,9 +2077,6 @@ body::-webkit-scrollbar,
  .student-context-menu{display:grid;gap:0}
  .student-context-link{display:flex;gap:8px;align-items:center;min-height:38px;margin:0;padding:8px 24px 8px 32px;line-height:20px;border-radius:0;border-left:4px solid transparent;border-bottom:1px solid #eee;background:#fff;color:#514b42;font-size:13px}
  .student-context-link>svg{width:16px;height:16px;flex-shrink:0;color:#817767}
- .student-context .student-context-link{display:grid;grid-template-columns:var(--context-icon-column) minmax(0,1fr);padding-inline:calc(var(--context-inset) - 4px) var(--context-inset)}
- .student-context .student-context-link>svg{justify-self:center}
- .student-context .context-section-heading{padding-inline:var(--context-inset)}
  .student-context-link:hover{background:#f0f0f0;color:#342f28}
  .student-context-link[aria-current=page]{background:#edd0c0;border-left-color:#bb3d21;color:#342f28;font-weight:500}
  .student-context-link[aria-current=page]>svg{color:currentColor}

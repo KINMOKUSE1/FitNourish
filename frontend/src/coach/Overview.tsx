@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import {
+  ArrowLeft,
   ArrowUpRight,
   CalendarClock,
   Check,
@@ -25,6 +26,7 @@ import {
 } from "../../preview/ui/card";
 import { Button } from "../../preview/ui/button";
 import { Progress } from "../../preview/ui/progress";
+import { Separator } from "../../preview/ui/separator";
 import { Skeleton } from "../../preview/ui/skeleton";
 import {
   Tooltip,
@@ -46,6 +48,7 @@ import type { components } from "../api.generated";
 import type { Version } from "../plans/types";
 import { WeeklyActivity } from "./WeeklyActivity";
 import { NoteSheet } from "./NoteSheet";
+import { SwitchStudent } from "./Students";
 
 const CompletionRing = lazy(() =>
   import("./charts/CompletionRing").then((module) => ({
@@ -435,7 +438,26 @@ export function OverviewDashboard({
     <TooltipProvider delayDuration={250}>
       <section className="overview-page">
         <header className="overview-page-heading">
-          <h1>学员概览</h1>
+          <div className="overview-student-heading">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button asChild variant="ghost" size="icon-sm">
+                  <Link to="/coach/students" aria-label="返回学员名单">
+                    <ArrowLeft aria-hidden="true" />
+                  </Link>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>返回学员名单</TooltipContent>
+            </Tooltip>
+            <h1>学员概览</h1>
+            <Separator orientation="vertical" className="mx-1 shrink-0 data-[orientation=vertical]:h-5" />
+            <SwitchStudent
+              id={studentId}
+              section="overview"
+              name={profile.basic.displayName || "未填姓名"}
+              placement="heading"
+            />
+          </div>
           <div>
             <OpenConversation relationshipId={relationshipId} />
             <Button asChild>
