@@ -35,7 +35,8 @@ def historical_delivery(day):
 
     business_time.datetime = DeliveryClock
     try:
-        yield
+        with business_time.historical_day(day):
+            yield
     finally:
         business_time.datetime = original
 

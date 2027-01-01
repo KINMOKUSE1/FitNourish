@@ -24,6 +24,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from app.business_time import identify_account, request_clock
 from app.config import Settings
 from app.models import Account, LoginSession
 from app.schemas import ApiError, Identity, Login, PasswordChange, Signup
@@ -93,12 +94,18 @@ class RequestProtection:
             )(scope, receive, send)
             return
 
-        async def send_private(message):
-            if message["type"] == "http.response.start":
-                message["headers"].append((b"cache-control", b"no-store"))
-            await send(message)
+        with request_clock() as clock:
 
-        await self.app(scope, receive, send_private)
+            async def send_private(message):
+                if message["type"] == "http.response.start":
+                    message["headers"].append((b"cache-control", b"no-store"))
+                    if clock.day is not None:
+                        message["headers"].append(
+                            (b"x-fitnourish-business-date", clock.day.isoformat().encode())
+                        )
+                await send(message)
+
+            await self.app(scope, receive, send_private)
 
 
 app.add_middleware(RequestProtection)
@@ -139,6 +146,7 @@ DB = Annotated[Session, Depends(get_db)]
 
 
 def identity(account: Account) -> Identity:
+    identify_account(account.id)
     return Identity.model_validate(
         {
             "id": account.id,
@@ -253,6 +261,7 @@ def current_account(db: Session, token: str | None, *, lock: bool = True) -> Acc
         or session.expires_at <= datetime.now(UTC)
     ):
         raise HTTPException(401, "SESSION_EXPIRED")
+    identify_account(account.id)
     return account
 
 

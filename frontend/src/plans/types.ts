@@ -65,14 +65,7 @@ export function normalize(
     })),
   };
 }
-export function businessToday() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Shanghai",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
+export { businessToday } from "../business-time";
 export function addDays(day: string, count: number) {
   const date = new Date(day + "T12:00:00Z");
   date.setUTCDate(date.getUTCDate() + count);

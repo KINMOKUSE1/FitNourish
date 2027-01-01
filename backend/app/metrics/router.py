@@ -11,6 +11,7 @@ from fastapi import APIRouter, Header, HTTPException, Query, Security
 from sqlalchemy import select, tuple_
 
 from app.auth import DB, WRITE, current_account, digest, error_responses, session_cookie
+from app.business_time import today
 from app.metrics.models import Goal
 from app.metrics.schemas import (
     GoalCreate,
@@ -267,7 +268,7 @@ def goal_progress(db, student_id, current):
         if value is not None and baseline is not None
         else None,
         "daysRemaining": (
-            current.deadline - datetime.now(ZoneInfo("Asia/Shanghai")).date()
+            current.deadline - today()
         ).days
         if current and current.deadline
         else None,
