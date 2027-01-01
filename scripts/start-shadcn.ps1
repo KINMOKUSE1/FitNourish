@@ -28,11 +28,13 @@ if ((docker port $container 5432/tcp) -ne '127.0.0.1:55478') { throw 'Unexpected
 
 if (-not (Test-PreviewPort 8078)) {
     $password = (Get-Content -Raw $passwordFile).Trim().Split('=')[1]
+    $deepseekKeyFile = Join-Path $root '.local/deepseek.env'
+    $deepseekKey = if (Test-Path $deepseekKeyFile) { (Get-Content -Raw $deepseekKeyFile).Trim().Split('=', 2)[1] } else { '' }
     $apiEnv = @{
         DATABASE_URL = "postgresql+psycopg://postgres:$password@127.0.0.1:55478/postgres"
         PRIVATE_FILES_DIR = Join-Path $root '.local/private'
         TRUSTED_ORIGINS = '["http://127.0.0.78:5178"]'
-        DEEPSEEK_API_KEY = ''
+        DEEPSEEK_API_KEY = $deepseekKey
     }
     Start-Process -WindowStyle Hidden -WorkingDirectory "$root/backend" `
         -FilePath "$root/backend/.venv/Scripts/python.exe" -Environment $apiEnv `
