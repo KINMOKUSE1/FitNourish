@@ -113,6 +113,7 @@ export function ProteinSources({
                     {meals ? " · " + meals : ""}
                   </small>
                   <Progress
+                    className="h-[3px]"
                     value={value}
                     aria-label={source.name + "来源量与最大来源对比"}
                     getValueLabel={() => grams(source.proteinG) + "克蛋白质"}
