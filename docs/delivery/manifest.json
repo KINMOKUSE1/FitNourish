@@ -99,8 +99,8 @@
     },
     {
       "path": "issue-audit.md",
-      "bytes": 4604,
-      "sha256": "14d97334f58a15d731296f3c9fd8450a99b4fffad37a0f6c073829016187d6f7"
+      "bytes": 4514,
+      "sha256": "bf1877ecd23d418c5401cdcb7c46cbe0521118db83ee4ada067cb4420614dbcb"
     },
     {
       "path": "issue-status.json",
@@ -129,8 +129,8 @@
     },
     {
       "path": "spec-and-plan.md",
-      "bytes": 10305,
-      "sha256": "d086c4892a43247e8f365db648ec3801829bb1210d3223864ec8181a700432ce"
+      "bytes": 10320,
+      "sha256": "b729403151dedc1a489f3a8f15d2e2ee4895c69999af2667225cd0738dcae693"
     },
     {
       "path": "template/考核存档模板.docx",

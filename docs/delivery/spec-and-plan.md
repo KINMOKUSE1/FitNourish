@@ -1,6 +1,6 @@
 # FitNourish 产品规格与交付任务
 
-版本依据：产品源码 `9ab7bd1`，当前工作分支 `design/shadcn`。本文件将最终产品能力、验收条件和开发任务统一对应；GitHub [Spec #47](https://github.com/KINMOKUSE1/FitNourish/issues/47) 与本文件保持同步。
+版本依据：产品源码 `9ab7bd1`，正式交付分支 `main`，封版标签 `v1.0.0`。本文件将最终产品能力、验收条件和开发任务统一对应；GitHub [Spec #47](https://github.com/KINMOKUSE1/FitNourish/issues/47) 与本文件保持同步。
 
 ## 产品与主线
 
