@@ -2,9 +2,9 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { api } from "../api";
+import { saveMeasurement } from "./mutations";
 import { Button, Input } from "../ui";
-import { checked, ErrorNotice } from "../requests";
+import { ErrorNotice } from "../requests";
 import { localTime, metrics, type Measurement, type Metric } from "./fields";
 const schema = z.object({
   metric: z.enum([
@@ -67,38 +67,22 @@ export function MeasurementEditor({
                 ...values,
                 measuredAt: new Date(values.measuredAt).toISOString(),
               };
+              const signature = JSON.stringify(body);
+              if (attempt.current.signature !== signature)
+                attempt.current = { signature, key: crypto.randomUUID() };
+              const updated = await saveMeasurement(
+                studentId,
+                body,
+                attempt.current.key,
+                item ? { id: item.id, revision: revision! } : undefined,
+              );
               if (item) {
-                const updated = checked(
-                  await api.PATCH("/api/v1/measurements/{measurementId}", {
-                    params: {
-                      path: { measurementId: item.id },
-                      header: { "X-FitNourish-Request": "web" },
-                    },
-                    body: { ...body, revision: revision! },
-                  }),
-                );
                 setRevision(updated.revision);
                 reset({
                   metric: updated.metric,
                   value: updated.value,
                   measuredAt: localTime(updated.measuredAt),
                 });
-              } else {
-                const signature = JSON.stringify(body);
-                if (attempt.current.signature !== signature)
-                  attempt.current = { signature, key: crypto.randomUUID() };
-                checked(
-                  await api.POST("/api/v1/students/{studentId}/measurements", {
-                    params: {
-                      path: { studentId },
-                      header: {
-                        "X-FitNourish-Request": "web",
-                        "Idempotency-Key": attempt.current.key,
-                      },
-                    },
-                    body,
-                  }),
-                );
               }
               await saved();
               setNotice("测量已保存。");

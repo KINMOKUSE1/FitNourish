@@ -146,7 +146,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
           return me;
         },
         lazy: async () => ({
-          Component: (await import("./progress/ProgressPage")).ProgressPage,
+          Component: role === "student" ? (await import("./student/StudentProgress")).StudentProgress : (await import("./progress/ProgressPage")).ProgressPage,
         }),
         errorElement: <Failure />,
       })),
@@ -274,7 +274,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
           return me;
         },
         lazy: async () => ({
-          Component: (await import("./photos/PhotosPage")).PhotosPage,
+          Component: role === "student" ? (await import("./student/StudentPhotos")).StudentPhotos : (await import("./photos/PhotosPage")).PhotosPage,
         }),
         errorElement: <Failure />,
       })),
@@ -418,7 +418,7 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       {
         path: "/student/body",
         loader: () => protect("student"),
-        element: <BodyPage />,
+        lazy: async () => ({ Component: (await import("./student/StudentBody")).StudentBody }),
         errorElement: <Failure />,
       },
       {

@@ -2738,3 +2738,887 @@
     line-height: 1.8;
   }
 }
+
+/* Student progress, body metrics and progress photos. */
+@layer components {
+  .student-progress-page,
+  .student-body-page,
+  .student-photos-page {
+    padding-top: 8px;
+  }
+  .student-progress-page > section {
+    margin-bottom: 18px;
+  }
+  .student-muted-caption {
+    font-size: 10px;
+    color: #a3947b;
+  }
+  .student-period-buttons {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 12px;
+    background: #eeece5;
+  }
+  .student-period-buttons [data-slot="button"] {
+    min-height: 34px;
+    font-size: 11px;
+    padding-inline: 9px;
+  }
+  .student-period-buttons [aria-pressed="true"] {
+    background: white;
+    color: #6c513a;
+    box-shadow: 0 1px 3px #57412612;
+  }
+  .student-period-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #aa9a7e;
+    margin: 2px 0 15px;
+  }
+  .student-progress-hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    background: #ecebe2;
+    border-radius: 22px;
+    padding: 19px 18px 0;
+    overflow: hidden;
+  }
+  .student-progress-hero > div:first-child > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #958166;
+    font-size: 11px;
+  }
+  .student-progress-hero h2 {
+    font-size: 39px;
+    line-height: 1.5;
+    font-weight: 700;
+    letter-spacing: -1px;
+  }
+  .student-progress-hero h2 small {
+    font-size: 14px;
+    font-weight: 450;
+    letter-spacing: 0;
+  }
+  .student-progress-hero p {
+    color: #a38f73;
+    font-size: 10px;
+  }
+  .student-progress-hero .completion-ring {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .student-progress-hero .completion-ring > span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-size: 18px;
+    font-weight: 650;
+  }
+  .student-progress-hero .completion-ring small {
+    font-size: 10px;
+  }
+  .student-progress-hero-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 0 0 calc(100% + 36px);
+    margin: 0 -18px;
+    padding: 12px 18px;
+    background: #e1e0d5;
+    color: #8d7c62;
+    font-size: 10px;
+  }
+  .student-progress-today {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 0 18px;
+  }
+  .student-today-label {
+    font-size: 10px;
+    color: #a28c6b;
+    flex-basis: 100%;
+  }
+  .student-progress-today > a {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 36px;
+    font-size: 11px;
+    flex: 1;
+    color: #8c7758;
+  }
+  .student-progress-today > a > svg:last-child {
+    margin-left: auto;
+  }
+  .student-progress-panel {
+    background: white;
+    border: 1px solid #e7e3da;
+    border-radius: 19px;
+    padding: 15px 13px 0;
+    overflow: hidden;
+  }
+  .student-panel-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #eee9df;
+    padding: 13px 2px;
+    font-size: 11px;
+    color: #a18a68;
+    min-height: 44px;
+  }
+  .student-progress-completeness {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+    background: #f3f3eb;
+    border-radius: 12px;
+    margin: 2px 0 15px;
+  }
+  .student-progress-completeness strong {
+    display: block;
+    font-size: 23px;
+    font-weight: 650;
+  }
+  .student-progress-completeness strong small {
+    font-size: 12px;
+    font-weight: 400;
+    color: #a29377;
+  }
+  .student-progress-completeness span {
+    display: block;
+    font-size: 10px;
+    color: #a29275;
+    margin-top: 5px;
+  }
+  .student-progress-completeness > svg {
+    color: #899673;
+  }
+  .student-progress-nutrients {
+    display: grid;
+    gap: 13px;
+  }
+  .student-progress-nutrients > div {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) 39px 34px;
+    align-items: center;
+    gap: 9px;
+    font-size: 11px;
+    color: #a08d6e;
+  }
+  .student-progress-nutrients strong {
+    font-size: 11px;
+    font-weight: 550;
+    text-align: right;
+    color: #806b4e;
+  }
+  .student-progress-nutrients small {
+    font-size: 9px;
+    text-align: right;
+  }
+  .student-card-footnote {
+    font-size: 10px;
+    color: #ab9a7d;
+    line-height: 1.8;
+    margin: 14px 0;
+    text-align: center;
+  }
+  .student-goal-card {
+    background: #edf0e5;
+    border: 1px solid #e2e7d7;
+    padding: 16px;
+    border-radius: 19px;
+    margin: 18px 0;
+  }
+  .student-goal-card .student-section-line h2 {
+    color: #697a50;
+    font-size: 15px;
+  }
+  .student-text-action {
+    font-size: 11px;
+    min-height: 36px;
+    color: #8d896a;
+    padding-inline: 4px;
+  }
+  .student-goal-card h3 {
+    font-size: 16px;
+    line-height: 1.65;
+    font-weight: 550;
+  }
+  .student-goal-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    color: #7c8c66;
+    font-size: 11px;
+  }
+  .student-goal-bar > [data-slot="progress"] {
+    flex: 1;
+  }
+  .student-goal-values {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 17px;
+  }
+  .student-goal-values > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .student-goal-values span {
+    font-size: 10px;
+    color: #9ba385;
+  }
+  .student-goal-values strong {
+    font-size: 21px;
+    font-weight: 600;
+    color: #5b6946;
+    font-variant-numeric: tabular-nums;
+  }
+  .student-goal-values small {
+    font-size: 10px;
+    font-weight: 400;
+  }
+  .student-goal-deadline {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #9ba281;
+    font-size: 10px;
+    margin-top: 15px;
+  }
+  .student-goal-change,
+  .student-goal-other {
+    color: #87936f;
+    font-size: 11px;
+    line-height: 1.8;
+    margin-top: 13px;
+  }
+  .student-goal-empty p {
+    font-size: 15px;
+    font-weight: 550;
+  }
+  .student-goal-empty > span {
+    display: block;
+    font-size: 11px;
+    color: #9aa283;
+    line-height: 1.8;
+    margin-top: 8px;
+  }
+  .student-body-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .student-body-shortcuts > a {
+    background: white;
+    border: 1px solid #e7e2d8;
+    padding: 13px 11px;
+    border-radius: 15px;
+    min-width: 0;
+  }
+  .student-body-shortcuts span {
+    display: block;
+    font-size: 10px;
+    color: #a8987b;
+  }
+  .student-body-shortcuts strong {
+    display: block;
+    font-size: 23px;
+    font-weight: 650;
+    letter-spacing: -0.5px;
+    margin: 8px 0;
+  }
+  .student-body-shortcuts small {
+    font-size: 9px;
+    font-weight: 400;
+    margin-left: 2px;
+    letter-spacing: 0;
+  }
+  .student-photo-shortcut {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    border-radius: 17px;
+    padding: 16px;
+    background: #eee7de;
+  }
+  .student-photo-shortcut > span {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 48px;
+    border-radius: 12px;
+    background: #faf6ef;
+    color: #a88361;
+  }
+  .student-photo-shortcut > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .student-photo-shortcut strong {
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .student-photo-shortcut p {
+    font-size: 10px;
+    color: #ac9679;
+    margin-top: 6px;
+    line-height: 1.7;
+  }
+  .student-photo-shortcut > svg {
+    color: #b49b7b;
+    flex-shrink: 0;
+  }
+  .student-progress-days {
+    background: white;
+    border: 1px solid #e9e4da;
+    border-radius: 17px;
+    overflow: hidden;
+  }
+  .student-progress-days > button {
+    display: grid;
+    grid-template-columns: 67px minmax(0, 0.8fr) minmax(0, 1fr) 15px;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 15px 12px;
+    text-align: left;
+    border-bottom: 1px solid #f0ebe2;
+    font-size: 10px;
+    color: #a08a68;
+  }
+  .student-progress-days > button:last-child {
+    border: 0;
+  }
+  .student-progress-days strong {
+    font-size: 12px;
+    font-weight: 550;
+    color: #6c5e46;
+  }
+  .student-progress-days > button > div > span {
+    display: block;
+    font-size: 9px;
+    color: #b7a080;
+    margin-top: 4px;
+  }
+  .student-progress-days > button > span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+  .student-review-day {
+    padding: 20px;
+    overflow: auto;
+  }
+  .student-review-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .student-review-stats strong {
+    display: block;
+    font-size: 21px;
+    font-weight: 600;
+  }
+  .student-review-stats span {
+    display: block;
+    font-size: 10px;
+    color: #a99779;
+    margin-top: 7px;
+  }
+  .student-subpage-heading {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: -10px;
+    margin-bottom: 14px;
+    min-height: 48px;
+  }
+  .student-subpage-heading h1 {
+    flex: 1;
+    font-size: 21px;
+    font-weight: 650;
+  }
+  .student-subpage-heading > [data-slot="button"]:first-child {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .student-saved-notice {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #eaf0e1;
+    color: #7a8967;
+    font-size: 11px;
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .student-metric-tabs {
+    display: flex;
+    gap: 3px;
+    overflow: auto;
+    margin-bottom: 15px;
+    padding-bottom: 2px;
+  }
+  .student-metric-tabs [data-slot="button"] {
+    min-height: 40px;
+    min-width: 58px;
+    font-size: 12px;
+    color: #a28c6b;
+  }
+  .student-metric-tabs [aria-pressed="true"] {
+    background: #e9e5da;
+    color: #7a6244;
+  }
+  .student-measurement-chart {
+    border: 1px solid #e6e1d7;
+    background: white;
+    border-radius: 19px;
+    padding: 17px 10px 0;
+    margin-bottom: 23px;
+    overflow: hidden;
+  }
+  .student-measurement-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-inline: 7px;
+  }
+  .student-measurement-top span {
+    font-size: 11px;
+    color: #ac9676;
+  }
+  .student-measurement-top h2 {
+    font-size: 39px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.7;
+  }
+  .student-measurement-top h2 small {
+    font-size: 14px;
+    font-weight: 450;
+    letter-spacing: 0;
+    margin-left: 6px;
+  }
+  .student-measurement-top time {
+    font-size: 10px;
+    color: #ad9978;
+  }
+  .student-measurement-change {
+    text-align: right;
+  }
+  .student-measurement-change strong {
+    display: block;
+    font-size: 19px;
+    font-weight: 550;
+    color: #9f835b;
+    margin-top: 7px;
+  }
+  .student-measurement-change small {
+    font-size: 10px;
+    font-weight: 400;
+    margin-left: 4px;
+  }
+  .student-measurement-history {
+    border: 1px solid #e8e2d7;
+    border-radius: 17px;
+    overflow: hidden;
+    background: white;
+  }
+  .student-measurement-history > button {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 13px;
+    min-height: 70px;
+    width: 100%;
+    text-align: left;
+    border-bottom: 1px solid #eee7da;
+  }
+  .student-measurement-history > button:last-child {
+    border: 0;
+  }
+  .student-measurement-history > button > div {
+    flex: 1;
+  }
+  .student-measurement-history > button > div > strong {
+    font-size: 12px;
+    font-weight: 450;
+  }
+  .student-measurement-history > button > div > span {
+    display: block;
+    margin-top: 5px;
+    color: #b6a180;
+    font-size: 10px;
+  }
+  .student-measurement-history > button > strong {
+    font-size: 19px;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+  }
+  .student-measurement-history small {
+    font-size: 10px;
+    font-weight: 400;
+    color: #b19a76;
+    margin-left: 4px;
+  }
+  .student-measurement-history svg {
+    color: #b9a583;
+  }
+  .student-measurement-empty {
+    text-align: center;
+    padding: 40px 16px;
+  }
+  .student-measurement-empty > svg {
+    margin: 0 auto 14px;
+    color: #bba581;
+  }
+  .student-measurement-empty h3 {
+    font-size: 15px;
+  }
+  .student-measurement-empty [data-slot="button"] {
+    margin-top: 17px;
+    min-height: 42px;
+  }
+  .student-goal-history > article {
+    display: flex;
+    gap: 13px;
+    padding: 0 0 23px 5px;
+    position: relative;
+  }
+  .student-goal-history > article::before {
+    content: "";
+    position: absolute;
+    left: 9px;
+    top: 12px;
+    bottom: 0;
+    width: 1px;
+    background: #dedfce;
+  }
+  .student-goal-history > article:last-child::before {
+    display: none;
+  }
+  .student-goal-history > article > i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #9ba985;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+  .student-goal-history > article > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .student-goal-history h3 {
+    font-size: 14px;
+    font-weight: 550;
+    line-height: 1.8;
+    margin: 6px 0;
+  }
+  .student-goal-history p {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: #a29b7b;
+  }
+  .student-goal-history article > div > div {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    color: #9e997a;
+    font-size: 11px;
+  }
+  .student-goal-history article span {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .student-goal-history small {
+    display: block;
+    color: #a69d80;
+    font-size: 10px;
+    line-height: 1.8;
+    margin-top: 8px;
+  }
+  .student-editor-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .student-editor-body {
+    padding: 20px 22px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .student-editor-body fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-width: 0;
+  }
+  .student-editor-body fieldset > label {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  .student-editor-body label > span {
+    color: #b4a184;
+    font-size: 10px;
+  }
+  .student-editor-body > p[role="alert"] {
+    margin-top: 12px;
+    font-size: 12px;
+    color: #a4472c;
+    line-height: 1.8;
+  }
+  .student-editor-dates {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .student-editor-dates > div {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .student-editor-dates label {
+    font-size: 11px;
+  }
+  .student-measurement-value {
+    display: flex;
+    align-items: center;
+    position: relative;
+    margin: 9px 0 16px;
+  }
+  .student-measurement-value input {
+    text-align: center;
+    padding-right: 52px;
+  }
+  .student-measurement-value > span {
+    position: absolute;
+    right: 18px;
+    color: #a8916c;
+    font-size: 16px;
+    pointer-events: none;
+  }
+  .student-input-hint {
+    color: #ac9978;
+    font-size: 10px;
+    line-height: 1.9;
+    margin: 0 0 4px;
+  }
+  .student-angle-buttons {
+    display: flex;
+    gap: 6px;
+    margin: 6px 0 18px;
+  }
+  .student-angle-buttons [data-slot="button"] {
+    flex: 1;
+    min-height: 40px;
+    font-size: 12px;
+    color: #a88d65;
+  }
+  .student-angle-buttons [aria-pressed="true"] {
+    background: #e9e3d5;
+    color: #82613b;
+    border-color: #d8c9b0;
+  }
+  .student-photo-comparison {
+    margin-bottom: 24px;
+  }
+  .student-photo-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .student-photo-frame {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 3/4;
+    width: 100%;
+    background: #eae6de;
+    border-radius: 15px;
+    overflow: hidden;
+    color: #b9a586;
+  }
+  .student-photo-pair .student-photo-frame {
+    margin-top: 9px;
+  }
+  .student-photo-frame .private-photo {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    object-fit: contain;
+  }
+  .student-photo-frame > p {
+    font-size: 10px;
+    line-height: 1.8;
+    padding: 10px;
+  }
+  .student-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px 12px;
+  }
+  .student-photo-grid > button {
+    text-align: left;
+    min-width: 0;
+  }
+  .student-photo-grid > button > div:nth-child(2) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    margin-top: 9px;
+  }
+  .student-photo-grid strong {
+    font-size: 12px;
+    font-weight: 550;
+  }
+  .student-photo-grid svg {
+    color: #b49a74;
+  }
+  .student-photo-grid small {
+    display: block;
+    font-size: 9px;
+    color: #b69e7a;
+    margin-top: 4px;
+  }
+  .student-photo-empty {
+    text-align: center;
+    padding: 32px 15px;
+    background: #eeebe3;
+    border-radius: 19px;
+  }
+  .student-photo-empty > svg {
+    margin: 0 auto 14px;
+    color: #b59c76;
+  }
+  .student-photo-empty h3 {
+    font-size: 16px;
+    font-weight: 550;
+  }
+  .student-photo-empty p {
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.8;
+    color: #b09b77;
+  }
+  .student-photo-empty [data-slot="button"] {
+    margin-top: 18px;
+    min-height: 42px;
+  }
+  .student-photo-detail-body {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .student-photo-original {
+    display: grid;
+    place-items: center;
+    min-height: 200px;
+    max-height: 55dvh;
+    background: #ede9e0;
+  }
+  .student-photo-original .private-photo {
+    display: block;
+    object-fit: contain;
+    max-height: 55dvh;
+    width: 100%;
+    height: auto;
+  }
+  .student-photo-sharing {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 22px;
+  }
+  .student-photo-sharing > div {
+    flex: 1;
+  }
+  .student-photo-sharing strong {
+    font-size: 13px;
+    font-weight: 550;
+  }
+  .student-photo-sharing p {
+    margin-top: 6px;
+    color: #b4a07e;
+    font-size: 10px;
+  }
+  .student-photo-file {
+    margin-bottom: 12px;
+  }
+  .student-photo-file label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 190px;
+    border: 1px dashed #d9cbb5;
+    border-radius: 17px;
+    background: #f3f0e9;
+    overflow: hidden;
+    position: relative;
+    color: #ad936a;
+    cursor: pointer;
+  }
+  .student-photo-file strong {
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .student-photo-file label > span {
+    font-size: 10px;
+    color: #ac9471;
+  }
+  .student-photo-file img {
+    max-height: 31dvh;
+    object-fit: contain;
+    display: block;
+    width: 100%;
+  }
+  .student-photo-file label:has(img) > span {
+    padding: 0 10px 10px;
+  }
+  .student-photo-file input:focus-visible + label {
+    outline: 2px solid #bb3d21;
+    outline-offset: 2px;
+  }
+  @media (max-width: 360px) {
+    .student-editor-dates {
+      grid-template-columns: 1fr;
+    }
+    .student-progress-days > button {
+      grid-template-columns: 62px minmax(0, 0.7fr) minmax(0, 1fr) 12px;
+      gap: 5px;
+      padding-inline: 10px;
+    }
+  }
+}

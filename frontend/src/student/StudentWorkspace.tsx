@@ -54,6 +54,7 @@ export function StudentWorkspace({
   const [account, setAccount] = useState(false);
   const profile = useMyProfile(me);
   const name = profile.data?.basic.displayName || "我的";
+  const subpage = ["/student/body", "/student/photos"].includes(pathname);
   const chatting = pathname.startsWith("/student/conversations/");
   const focused =
     chatting ||
@@ -65,17 +66,21 @@ export function StudentWorkspace({
     pathname === "/student/meals" ||
     pathname === "/student/calendar" ||
     pathname === "/student/messages" ||
+    pathname === "/student/progress" ||
+    subpage ||
     pathname.startsWith("/student/plan-versions/") ||
     focused;
   const active = pathname.startsWith("/student/conversations/")
     ? "/student/messages"
-    : pathname.startsWith("/student/plan-versions/")
-      ? "/student/calendar"
-      : ["/student/nutrition", "/student/meals"].includes(pathname)
-        ? new URLSearchParams(search).get("from") === "calendar"
-          ? "/student/calendar"
-          : "/student"
-        : pathname;
+    : subpage
+      ? "/student/progress"
+      : pathname.startsWith("/student/plan-versions/")
+        ? "/student/calendar"
+        : ["/student/nutrition", "/student/meals"].includes(pathname)
+          ? new URLSearchParams(search).get("from") === "calendar"
+            ? "/student/calendar"
+            : "/student"
+          : pathname;
   return (
     <Modern.Provider value>
       <div
@@ -85,7 +90,7 @@ export function StudentWorkspace({
           (chatting ? " student-chat-mode" : "")
         }
       >
-        {!focused && (
+        {!focused && !subpage && (
           <header className="student-topbar">
             <button
               type="button"

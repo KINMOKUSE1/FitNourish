@@ -2,9 +2,9 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { api } from "../api";
+import { saveGoal } from "./mutations";
 import { Button, Input } from "../ui";
-import { checked, ErrorNotice } from "../requests";
+import { ErrorNotice } from "../requests";
 import { businessDate, type Goal } from "./fields";
 const schema = z.object({
   primaryGoal: z.string().trim().min(1).max(200),
@@ -71,18 +71,7 @@ export function GoalEditor({
               const signature = JSON.stringify(body);
               if (attempt.current.signature !== signature)
                 attempt.current = { signature, key: crypto.randomUUID() };
-              const goal = checked(
-                await api.POST("/api/v1/students/{studentId}/goals", {
-                  params: {
-                    path: { studentId },
-                    header: {
-                      "X-FitNourish-Request": "web",
-                      "Idempotency-Key": attempt.current.key,
-                    },
-                  },
-                  body,
-                }),
-              );
+              const goal = await saveGoal(studentId, body, attempt.current.key);
               setExpected(goal.id);
               await saved();
               reset(defaults(goal));

@@ -1,11 +1,11 @@
-import {CoachPhotos} from "../coach/Photos";
+import { uploadPhoto } from "./mutations";
+import { CoachPhotos } from "../coach/Photos";
 import { useEffect, useState } from "react";
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLoaderData, useParams, useSearchParams } from "react-router";
-import { api, type ApiError, type Identity } from "../api";
+import { api, type Identity } from "../api";
 import type { components } from "../api.generated";
 import {
-  ApiFailure,
   checked,
   ErrorNotice,
   isAccessFailure,
@@ -89,7 +89,18 @@ function PhotosContent({
       setBusy(false);
     }
   };
-  if(String(me.role)==="coach") return <CoachPhotos photos={isAccessFailure(query.error)?[]:items} loading={!visible||query.isFetching} error={query.error??error} more={!!query.hasNextPage} onMore={()=>{void query.fetchNextPage()}}/>;
+  if (String(me.role) === "coach")
+    return (
+      <CoachPhotos
+        photos={isAccessFailure(query.error) ? [] : items}
+        loading={!visible || query.isFetching}
+        error={query.error ?? error}
+        more={!!query.hasNextPage}
+        onMore={() => {
+          void query.fetchNextPage();
+        }}
+      />
+    );
   return (
     <section className="card home">
       <h1>进度照片</h1>
@@ -321,30 +332,19 @@ function UploadPhoto({
         setError(undefined);
         setNotice("");
         try {
-          const form = new FormData();
-          form.append("takenOn", day);
-          form.append("angle", angle);
-          form.append("file", file);
-          const response = await fetch(
-            `/api/v1/students/${encodeURIComponent(studentId)}/photos`,
-            {
-              method: "POST",
-              body: form,
-              credentials: "same-origin",
-              headers: {
-                "X-FitNourish-Request": "web",
-                "Idempotency-Key": requestKey.keyFor({
-                  day,
-                  angle,
-                  name: file.name,
-                  size: file.size,
-                  lastModified: file.lastModified,
-                }),
-              },
-            },
+          await uploadPhoto(
+            studentId,
+            day,
+            angle,
+            file,
+            requestKey.keyFor({
+              day,
+              angle,
+              name: file.name,
+              size: file.size,
+              lastModified: file.lastModified,
+            }),
           );
-          const result: unknown = await response.json();
-          if (!response.ok) throw new ApiFailure(result as ApiError);
           requestKey.resetKey();
           setNotice("照片已保存。请核对当前教练可见状态。");
           await saved();

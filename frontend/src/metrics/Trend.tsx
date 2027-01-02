@@ -9,9 +9,11 @@ registerCharts([LineChart, GridComponent, TooltipComponent, SVGRenderer]);
 export default function Trend({
   items,
   label,
+  height = 260,
 }: {
   items: Measurement[];
   label: string;
+  height?: number;
 }) {
   const element = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -60,7 +62,7 @@ export default function Trend({
       ref={element}
       role="img"
       aria-label={`${label}趋势图，详细数值见下方测量历史`}
-      style={{ height: 260, width: "100%" }}
+      style={{ height, width: "100%" }}
     />
   );
 }
