@@ -1,10 +1,12 @@
 """Build the course archive from the supplied template and reviewed Markdown."""
+
 import argparse
 import re
 from pathlib import Path
+
 from docx import Document
-from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.style import WD_STYLE_TYPE
+from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
@@ -60,7 +62,15 @@ def build(template):
         section.left_margin = section.right_margin = Cm(2.2)
         section.top_margin = Cm(2)
         section.bottom_margin = Cm(1.8)
-    for name in ["Normal", "Body Text", "List Paragraph", "Heading 1", "Heading 2", "Heading 3", "Title"]:
+    for name in [
+        "Normal",
+        "Body Text",
+        "List Paragraph",
+        "Heading 1",
+        "Heading 2",
+        "Heading 3",
+        "Title",
+    ]:
         if name not in doc.styles:
             doc.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH)
     if "Table Grid" not in doc.styles:
@@ -115,16 +125,17 @@ def build(template):
     doc.paragraphs[11].text = "项目名称：FitNourish 训练与营养协作系统（第八组）"
     doc.paragraphs[12].text = "项目仓库地址：https://github.com/KINMOKUSE1/FitNourish"
     doc.paragraphs[13].text = "项目演示地址：http://127.0.0.78:5178/login"
-    doc.paragraphs[14].text = "小组成员分工：卢宇轩（240141840，贡献度 50%）；其他成员按实际分工填写。"
+    doc.paragraphs[
+        14
+    ].text = "小组成员分工：卢宇轩（240141840，贡献度 50%）；其他成员按实际分工填写。"
     doc.paragraphs[15].text = ""
     for para in list(doc.paragraphs):
         if not para.text.strip() and not para._p.xpath(".//w:drawing"):
             para._p.getparent().remove(para._p)
-    doc.add_page_break()
-    title = doc.add_paragraph("FitNourish 项目开发与交付报告", "Title")
-    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    doc.add_paragraph("第八组 · 软件工程 · 2026—2027 学年第 1 学期").alignment = WD_ALIGN_PARAGRAPH.CENTER
-    doc.add_paragraph("材料索引：需求与十项任务、系统设计、实现成果、AI 协作、集成验证、运行交接。")
+    basic = next(para for para in doc.paragraphs if para.text == "一、项目基本情况")
+    basic.style = doc.styles["Heading 1"]
+    basic.paragraph_format.page_break_before = True
+    basic.paragraph_format.keep_with_next = True
     lines = (DEST / "project-report.md").read_text(encoding="utf8").splitlines()
     start = next(i for i, line in enumerate(lines) if line.startswith("## 二、"))
     i = start
@@ -143,14 +154,18 @@ def build(template):
             table(doc, rows)
             continue
         if line.startswith("!["):
-            target = re.search(r"\(([^)]+)\)", line).group(1)
-            caption = re.search(r"!\[([^]]+)\]", line).group(1)
+            pictures = re.findall(r"!\[([^]]+)\]\(([^)]+)\)", line)
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            width = Cm(5.2 if "student-" in target else 16)
-            p.add_run().add_picture(str(DEST / target), width=width)
+            for index, (caption, target) in enumerate(pictures):
+                if index:
+                    p.add_run("    ")
+                width = Cm(
+                    6.6 if len(pictures) > 1 else 6.5 if "student-" in target else 15.5
+                )
+                p.add_run().add_picture(str(DEST / target), width=width)
             p.paragraph_format.keep_with_next = True
-            cp = doc.add_paragraph(caption + " · 当前应用模拟数据")
+            cp = doc.add_paragraph("；".join(caption for caption, target in pictures))
             cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
             cp.paragraph_format.space_after = Pt(10)
         elif line.startswith("### "):
@@ -160,7 +175,9 @@ def build(template):
             h.paragraph_format.keep_with_next = True
         else:
             para = doc.add_paragraph(clean(line))
-            following = next((item.strip() for item in lines[i + 1:] if item.strip()), "")
+            following = next(
+                (item.strip() for item in lines[i + 1 :] if item.strip()), ""
+            )
             if following.startswith("!["):
                 para.paragraph_format.keep_with_next = True
         i += 1

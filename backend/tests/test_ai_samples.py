@@ -111,7 +111,7 @@ def test_missing_live_configuration_preserves_preview_for_manual_or_sample_path(
     assert generate(coach, preview).json()["state"] == "ready"
 
 
-def test_profile_change_is_reported_before_adoption_of_old_ai_result():
+def test_profile_update_keeps_generated_snapshot_and_allows_editable_draft_adoption():
     student, _, coach, draft, _, _, preview = review_case()
     review = generate(coach, preview).json()
     profile = student.get("/api/v1/me/profile").json()
@@ -124,12 +124,13 @@ def test_profile_change_is_reported_before_adoption_of_old_ai_result():
     )
     response = coach.get(f"/api/v1/ai-reviews/{review['id']}")
     assert response.status_code == 200
-    assert "AI_INPUT_CHANGED" in [item["code"] for item in response.json()["conflicts"]]
-    assert (
-        coach.post(
-            f"/api/v1/ai-reviews/{review['id']}/decision",
-            json={"decision": "accept", "draftRevision": 1, "safetyConfirmed": True},
-        ).status_code
-        == 409
+    assert response.json()["conflicts"] == []
+    assert response.json()["payload"] == review["payload"]
+    adopted = coach.post(
+        f"/api/v1/ai-reviews/{review['id']}/decision",
+        json={"decision": "accept", "draftRevision": 1, "safetyConfirmed": True},
     )
-    assert coach.get(f"/api/v1/drafts/{draft['id']}").json() == draft
+    assert adopted.status_code == 200 and adopted.json()["state"] == "accepted"
+    saved = coach.get(f"/api/v1/drafts/{draft['id']}").json()
+    assert saved["content"] == review["proposal"]["content"]
+    assert saved["publishedVersionId"] is None

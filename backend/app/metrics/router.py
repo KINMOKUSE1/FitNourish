@@ -267,9 +267,7 @@ def goal_progress(db, student_id, current):
         "actualChangeKg": float(value - baseline)
         if value is not None and baseline is not None
         else None,
-        "daysRemaining": (
-            current.deadline - today()
-        ).days
+        "daysRemaining": (current.deadline - today()).days
         if current and current.deadline
         else None,
     }

@@ -59,20 +59,33 @@ def view(db, row, relation):
 
 def sample():
     return {
-        "summary": "下一阶段以稳定训练节奏和持续记录饮食为重点，沿用当前安排，逐步建立连续记录。",
+        "summary": (
+            "下一阶段以稳定训练节奏和持续记录饮食为重点，沿用当前安排，逐步建立连续记"
+            "录。"
+        ),
         "findings": [
-            {"basisKey": "training", "text": "结合已完成的训练安排下一周，优先保持规律执行。"},
-            {"basisKey": "nutrition", "text": "沿用已有饮食安排，每餐结束后记录实际份量。"},
+            {
+                "basisKey": "training",
+                "text": "结合已完成的训练安排下一周，优先保持规律执行。",
+            },
+            {
+                "basisKey": "nutrition",
+                "text": "沿用已有饮食安排，每餐结束后记录实际份量。",
+            },
         ],
         "adjustments": [
             {
                 "kind": "training",
-                "instruction": "沿用当前训练动作和组次，在下一周均匀安排训练日，优先保持每周训练节奏。",
+                "instruction": (
+                    "沿用当前训练动作和组次，在下一周均匀安排训练日，优先保持每周训练节奏。"
+                ),
                 "basisKeys": ["training"],
             },
             {
                 "kind": "nutrition",
-                "instruction": "沿用当前营养目标和常用食物，按早餐、午餐、晚餐编排，便于记录实际摄入。",
+                "instruction": (
+                    "沿用当前营养目标和常用食物，按早餐、午餐、晚餐编排，便于记录实际摄入。"
+                ),
                 "basisKeys": ["nutrition"],
             },
         ],
@@ -137,10 +150,9 @@ def create_draft(db, token, identifier, body):
         },
     )
     draft.name = "训练调整计划" if suggestion["kind"] == "training" else "营养调整计划"
-    draft.starts_on = max(
-        today(), date.fromisoformat(period["end"]) + timedelta(days=1)
-    )
-    draft.ends_on = draft.starts_on + timedelta(days=6)
+    starts_on = max(today(), date.fromisoformat(period["end"]) + timedelta(days=1))
+    draft.starts_on = starts_on
+    draft.ends_on = starts_on + timedelta(days=6)
     db.commit()
     return draft_view(draft, db)
 
@@ -153,6 +165,7 @@ def finish(db, token, identifier, result, problem):
         unchanged(db, row, relation)
     except HTTPException as error:
         problem = conflict(error.detail, "记录或目标已更新，请重新生成复盘。")
+    problem = pending_problem(row.state, row.created_at) or problem
     if problem is not None:
         row.state, row.problem = "failed", problem
     else:

@@ -167,8 +167,16 @@ def test_manual_edit_completes_during_network_wait_and_stale_result_cannot_overw
             provider.release.set()
         response = result.result(timeout=10)
     assert response.status_code == 200, response.text
-    assert response.json()["state"] == "failed"
-    assert response.json()["problem"]["code"] == "AI_INPUT_CHANGED"
+    review = response.json()
+    assert review["state"] == "ready"
+    assert review["basedOnRevision"] == 1 and review["currentDraftRevision"] == 2
+    decision = coach.post(
+        f"/api/v1/ai-reviews/{review['id']}/decision",
+        json={"decision": "accept", "draftRevision": 2, "safetyConfirmed": True},
+    )
+    assert (
+        decision.status_code == 409 and decision.json()["code"] == "REVISION_CONFLICT"
+    )
     assert coach.get(f"/api/v1/drafts/{draft['id']}").json() == edited
 
 

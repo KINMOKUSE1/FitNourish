@@ -6,7 +6,7 @@ from test_nutrition_plans import nutrition_case
 from test_profiles import account
 
 
-def test_selected_equipment_must_match_explicit_student_equipment():
+def test_coach_selected_resources_allow_drafting_with_optional_equipment_notes():
     student, _, coach, draft, _, body, _ = review_case()
     profile = student.get("/api/v1/me/profile").json()
     assert (
@@ -22,8 +22,11 @@ def test_selected_equipment_must_match_explicit_student_equipment():
     response = coach.post(f"/api/v1/drafts/{draft['id']}/ai-previews", json=body)
     assert response.status_code == 200, response.text
     preview = response.json()
-    assert preview["canGenerate"] is False and preview["previewId"] is None
-    assert "AI_EQUIPMENT_UNCONFIRMED" in [item["code"] for item in preview["conflicts"]]
+    assert preview["canGenerate"] is True and preview["previewId"] is not None
+    assert preview["payload"]["profile"]["training"]["equipment"] == "仅瑜伽垫"
+    assert (
+        preview["payload"]["resources"][0]["versionId"] == body["resourceVersionIds"][0]
+    )
 
 
 def test_named_allergen_in_selected_food_blocks_even_with_review_note():
@@ -64,7 +67,7 @@ def test_named_allergen_in_selected_food_blocks_even_with_review_note():
     ]
 
 
-def test_unknown_allergies_block_even_when_other_nutrition_fields_are_ready():
+def test_optional_unknown_allergy_information_is_retained_in_editable_draft_input():
     student, _, coach, draft, _ = nutrition_case()
     profile = student.get("/api/v1/me/profile").json()
     assert (
@@ -90,7 +93,6 @@ def test_unknown_allergies_block_even_when_other_nutrition_fields_are_ready():
             "instruction": "起草饮食",
         },
     )
-    assert response.status_code == 200 and response.json()["canGenerate"] is False
-    assert "PROFILE_UNCONFIRMED" in [
-        item["code"] for item in response.json()["conflicts"]
-    ]
+    assert response.status_code == 200, response.text
+    assert response.json()["canGenerate"] is True
+    assert response.json()["payload"]["profile"]["diet"]["allergies"] == "unknown"

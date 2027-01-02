@@ -1,15 +1,22 @@
+# Standalone demo setup configures paths before application imports.
+# ruff: noqa: E402
 """Fill the known local fictional cohort with two weeks of mobile preview data.
 Use --main-only before --all. Back up first. No tests, model calls, real accounts,
 or table resets. Existing records remain; obsolete starter placeholders are repaired.
 """
 
-import argparse, copy, json, os, re, sys
+import argparse
+import copy
+import json
+import os
+import re
+import sys
 from collections import Counter
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
-from uuid import UUID, NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,34 +27,34 @@ os.environ["DATABASE_URL"] = (
 )
 os.environ["PRIVATE_FILES_DIR"] = str(LOCAL / "private")
 sys.path.insert(0, str(ROOT / "backend"))
-from sqlalchemy import select, func, update, delete
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import Range
 from sqlalchemy.orm import Session
-from app.main import app
+
 from app.auth import get_engine
+from app.library.models import ExerciseVersion, FoodVersion, LibraryItem
+from app.meals.models import IntakeItem, MealLog, NutritionConfirmation
+from app.meals.service import day_view
+from app.messages.models import Conversation, FeedbackThread, Message
 from app.models import Account, Base
-from app.library.models import LibraryItem, ExerciseVersion, FoodVersion
-from app.plans.models import PlanDraft
+from app.photos.models import Photo, PhotoGrant
+from app.photos.storage import location
+from app.plans import nutrition, training
 from app.plans.delivery_models import (
     PlanVersion,
     PlanWindow,
     PrescribedSet,
     WorkoutSlot,
 )
-from app.plans.nutrition_models import MealItem, MealSlot, NutritionDay
 from app.plans.delivery_service import workout_views
+from app.plans.models import PlanDraft
 from app.plans.nutrition import day_views
-from app.plans import training, nutrition
-from app.plans.schemas import TrainingContent, NutritionContent
-from app.workouts.models import WorkoutLog, WorkoutExercise, SetLog
-from app.meals.models import MealLog, IntakeItem, NutritionConfirmation
-from app.meals.service import day_view
-from app.profiles.models import StudentProfile, Measurement
+from app.plans.nutrition_models import MealItem, MealSlot, NutritionDay
+from app.plans.schemas import NutritionContent, TrainingContent
+from app.profiles.models import Measurement, StudentProfile
 from app.profiles.service import profile_view
-from app.relations.models import Relationship, CoachProfile
-from app.messages.models import Conversation, FeedbackThread, Message
-from app.photos.models import Photo, PhotoGrant
-from app.photos.storage import location
+from app.relations.models import CoachProfile, Relationship
+from app.workouts.models import SetLog, WorkoutExercise, WorkoutLog
 
 META = json.loads((LOCAL / "demo.json").read_text("utf-8"))
 POPULATION = json.loads((LOCAL / "review-population.json").read_text("utf-8"))
@@ -358,7 +365,9 @@ def expand_starter(db, sid, exercises, foods):
             for w in others
         ):
             raise RuntimeError(
-                "A manually delivered plan overlaps the starter. No replacement performed."
+                "A manually delivered plan overlaps t"
+                "he starter. No replacement performed"
+                "."
             )
         version.original_start = START
         version.original_end = END
@@ -887,7 +896,8 @@ def fill_photos(db, sid, relation):
                 continue
             source = candidates[0] if day == START else candidates[-1]
             identifier = ident(sid, day, angle, "photo")
-            # Reuse the existing fictional body illustration, never a photo of another person.
+            # Reuse the existing fictional body illustration,
+            # never a photo of another person.
             for variant in ("original", "thumbnail"):
                 location(identifier, variant).write_bytes(
                     location(source.id, variant).read_bytes()
@@ -962,7 +972,8 @@ def fill_conversations(db, sid, relation, profile, index):
             Message.conversation_id == private.id
         )
     )
-    # Keep old messages and their chronological sequence. New private followups use real time.
+    # Keep old messages and their chronological sequence. New private
+    # followups use real time.
     base = (
         max(datetime.now(UTC) - timedelta(minutes=15), last + timedelta(minutes=1))
         if last

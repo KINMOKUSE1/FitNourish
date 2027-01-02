@@ -78,7 +78,9 @@ def inspect(db, draft, proposal, request):
         ]
     )
     if not entries:
-        return [conflict("AI_EMPTY_PLAN", "这次结果没有具体安排，请调整要求后重新生成。")]
+        return [
+            conflict("AI_EMPTY_PLAN", "这次结果没有具体安排，请调整要求后重新生成。")
+        ]
     key = "exerciseVersionId" if result.kind == "training" else "foodVersionId"
     if any(str(getattr(entry, key)) not in allowed for entry in entries):
         conflicts.append(

@@ -94,6 +94,7 @@ def finish_generation(db, token, identifier, result, problem):
     row, draft = access(db, token, identifier)
     if row.state != "pending":
         return view(db, row, draft)
+    problem = pending_problem(row.state, row.created_at) or problem
     if problem is not None:
         row.state, row.problem = "failed", problem
     else:
@@ -116,10 +117,7 @@ def decide(db, token, identifier, body):
         raise HTTPException(409, "AI_RESULT_NOT_READY")
     if body.decision == "accept":
         require_editable(db, draft)
-        if (
-            body.draftRevision != draft.revision
-            or draft.revision != row.draft_revision
-        ):
+        if body.draftRevision != draft.revision or draft.revision != row.draft_revision:
             raise HTTPException(409, "REVISION_CONFLICT")
         if inspect(db, draft, row.proposal, AIInput.model_validate(row.request)):
             raise HTTPException(409, "AI_CONTENT_CONFLICT")

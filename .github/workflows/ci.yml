@@ -2,18 +2,18 @@ name: CI
 
 on:
   push:
-    branches: [Reconstruct, 'codex/**']
+    branches: [main, Reconstruct, design/shadcn, 'codex/**']
   pull_request:
-    branches: [Reconstruct]
+    branches: [main, Reconstruct, design/shadcn]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  # Supersede feature-branch runs; retain every Reconstruct integration run.
+  # Preserve full integration runs on the product branches.
   group: ci-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/Reconstruct' }}
+  cancel-in-progress: ${{ !contains(fromJSON('["refs/heads/main","refs/heads/Reconstruct","refs/heads/design/shadcn"]'), github.ref) }}
 
 env:
   PYTHON_VERSION: '3.12'
@@ -27,29 +27,21 @@ defaults:
     shell: bash
 
 jobs:
-  changes:
-    name: Select checks
+  checks:
+    name: CI helper tests
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    outputs:
-      backend: ${{ steps.paths.outputs.backend }}
-      frontend: ${{ steps.paths.outputs.frontend }}
-      e2e: ${{ steps.paths.outputs.e2e }}
-      runtime: ${{ steps.paths.outputs.runtime }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Test CI selection and summaries
+      - name: Test CI report summaries
         run: python3 -m unittest discover -s .github/scripts -p test_ci.py
-      - id: paths
-        run: python3 .github/scripts/ci.py changes
 
   backend:
     name: Backend
-    needs: changes
-    if: needs.changes.outputs.backend == 'true'
+    needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
@@ -106,18 +98,17 @@ jobs:
         env:
           CI_STEPS_JSON: ${{ toJSON(steps) }}
         run: python3 .github/scripts/ci.py summary
-      - name: Failure reports
-        if: failure() && steps.checkout.outcome == 'success'
+      - name: Test reports
+        if: always() && steps.checkout.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: backend-failure
+          name: backend-reports
           path: ci-results/
-          retention-days: 7
+          retention-days: 14
 
   frontend:
     name: Frontend and client contract
-    needs: changes
-    if: needs.changes.outputs.frontend == 'true'
+    needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -159,19 +150,19 @@ jobs:
         env:
           CI_STEPS_JSON: ${{ toJSON(steps) }}
         run: python3 .github/scripts/ci.py summary
-      - name: Failure reports
-        if: failure() && steps.checkout.outcome == 'success'
+      - name: Test reports
+        if: always() && steps.checkout.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: frontend-failure
+          name: frontend-reports
           path: ci-results/
-          retention-days: 7
+          retention-days: 14
 
   e2e:
     name: Browser integration
-    needs: [changes, backend, frontend]
+    needs: [checks, backend, frontend]
     if: >-
-      always() && !cancelled() && needs.changes.outputs.e2e == 'true' &&
+      always() && !cancelled() &&
       !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -226,6 +217,9 @@ jobs:
         run: pnpm --dir e2e typecheck 2>&1 | tee ci-results/types.log
       - id: migration
         run: uv run --project backend alembic -c backend/alembic.ini upgrade head 2>&1 | tee ci-results/migration.log
+      - id: build
+        name: Build the production browser application
+        run: pnpm --dir frontend build 2>&1 | tee ci-results/build.log
       - id: tests
         run: pnpm --dir e2e test 2>&1 | tee ci-results/tests.log
       - name: Check summary
@@ -233,21 +227,20 @@ jobs:
         env:
           CI_STEPS_JSON: ${{ toJSON(steps) }}
         run: python3 .github/scripts/ci.py summary
-      - name: Failure reports
-        if: failure() && steps.checkout.outcome == 'success'
+      - name: Test reports
+        if: always() && steps.checkout.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: browser-failure
+          name: browser-reports
           path: |
             ci-results/
             e2e/playwright-report/
             e2e/test-results/
-          retention-days: 7
+          retention-days: 14
 
   runtime:
     name: Container and trusted HTTPS
-    needs: changes
-    if: needs.changes.outputs.runtime == 'true'
+    needs: checks
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -275,18 +268,18 @@ jobs:
         with:
           name: runtime-evidence
           path: ci-results/runtime/
-          retention-days: 7
-      - name: Failure reports
-        if: failure() && steps.checkout.outcome == 'success'
+          retention-days: 14
+      - name: Test reports
+        if: always() && steps.checkout.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: runtime-failure
+          name: runtime-reports
           path: ci-results/
-          retention-days: 7
+          retention-days: 14
 
   ci:
     name: CI result
-    needs: [changes, backend, frontend, e2e, runtime]
+    needs: [checks, backend, frontend, e2e, runtime]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

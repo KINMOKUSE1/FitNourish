@@ -117,15 +117,12 @@ def test_explicit_sample_review_creates_only_new_private_draft_with_persisted_or
     review = response.json()
     assert review["state"] == "ready"
     assert review["model"] == "prebuilt-sample" and review["mode"] == "sample"
-    assert review["proposal"]["findings"][0]["basisKey"] == "samples"
+    assert review["proposal"]["findings"][0]["basisKey"] == "training"
     assert review["payload"] == preview["payload"]
     path = f"/api/v1/stage-reviews/{review['id']}/drafts"
-    assert (
-        coach.post(
-            path, json={"adjustmentIndex": 0, "safetyConfirmed": False}
-        ).status_code
-        == 422
-    )
+    initial = coach.post(path, json={"adjustmentIndex": 0, "safetyConfirmed": False})
+    assert initial.status_code == 201, initial.text
+    assert initial.json()["publishedVersionId"] is None
     body = {"adjustmentIndex": 0, "safetyConfirmed": True}
     response = coach.post(path, json=body)
     assert response.status_code == 201, response.text

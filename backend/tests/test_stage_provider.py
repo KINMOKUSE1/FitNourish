@@ -191,7 +191,9 @@ def test_stage_same_key_during_call_is_pending_and_only_one_provider_call(provid
     assert len(provider.calls) == 1
 
 
-def test_unresolved_stage_issue_prevents_creating_any_adjustment(provider):
+def test_stage_supplementary_note_preserves_suggestion_and_allows_private_draft(
+    provider,
+):
     _, identifier, coach, relation = stage_case()
     preview = preview_stage(coach, identifier, relation).json()
     provider.content = json.dumps({**proposal(), "unresolvedIssues": ["尚未核实过敏"]})
@@ -201,9 +203,9 @@ def test_unresolved_stage_issue_prevents_creating_any_adjustment(provider):
         f"/api/v1/stage-reviews/{review['id']}/drafts",
         json={"adjustmentIndex": 0, "safetyConfirmed": True},
     )
-    assert (
-        response.status_code == 409 and response.json()["code"] == "AI_CONTENT_CONFLICT"
-    )
+    assert response.status_code == 201, response.text
+    assert response.json()["publishedVersionId"] is None
+    assert response.json()["origin"]["reviewId"] == review["id"]
 
 
 def test_stage_timeout_retains_original_draft(provider, monkeypatch):

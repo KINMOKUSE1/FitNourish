@@ -101,7 +101,10 @@ class RequestProtection:
                     message["headers"].append((b"cache-control", b"no-store"))
                     if clock.day is not None:
                         message["headers"].append(
-                            (b"x-fitnourish-business-date", clock.day.isoformat().encode())
+                            (
+                                b"x-fitnourish-business-date",
+                                clock.day.isoformat().encode(),
+                            )
                         )
                 await send(message)
 

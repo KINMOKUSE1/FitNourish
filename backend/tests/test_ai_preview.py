@@ -4,7 +4,7 @@ from test_plans import today, training_case
 from test_profiles import account, connect
 
 
-def test_missing_profile_blocks_ai_preview_and_identifies_required_fields():
+def test_empty_resource_selection_identifies_the_action_needed_for_drafting():
     student, identifier, _ = account()
     coach, _, _ = account("coach")
     relation = connect(coach, student)
@@ -30,11 +30,22 @@ def test_missing_profile_blocks_ai_preview_and_identifies_required_fields():
     assert response.status_code == 200, response.text
     preview = response.json()
     assert preview["previewId"] is None and preview["canGenerate"] is False
-    missing = next(
-        item for item in preview["conflicts"] if item["code"] == "PROFILE_INCOMPLETE"
+    assert [item["code"] for item in preview["conflicts"]] == ["AI_RESOURCES_REQUIRED"]
+    from test_library import exercise
+
+    admin, _, _ = account("admin")
+    resource = admin.post("/api/v1/admin/library/exercises", json=exercise()).json()
+    prepared = coach.post(
+        f"/api/v1/drafts/{draft['id']}/ai-previews",
+        json={
+            "draftRevision": draft["revision"],
+            "resourceVersionIds": [resource["versionId"]],
+            "instruction": "按现有资料起草一次训练",
+        },
     )
-    assert "basic.displayName" in missing["fields"]
-    assert "training.experience" in missing["fields"]
+    assert prepared.status_code == 200, prepared.text
+    assert prepared.json()["canGenerate"] is True
+    assert prepared.json()["payload"]["profile"]["age"] is None
 
 
 def test_ready_ai_preview_exposes_exact_minimal_payload_without_personal_ids():

@@ -49,6 +49,8 @@ def identify_account(account_id):
 
 def today():
     clock = _clock.get()
-    return _override.get() or (clock.day if clock else None) or datetime.now(
-        ZoneInfo("Asia/Shanghai")
-    ).date()
+    return (
+        _override.get()
+        or (clock.day if clock else None)
+        or datetime.now(ZoneInfo("Asia/Shanghai")).date()
+    )
