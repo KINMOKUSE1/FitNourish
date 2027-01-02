@@ -41,7 +41,7 @@ const personal = [
   ["/student/photos", "进度照片", Images],
   ["/student/library/exercises", "动作库", Dumbbell],
   ["/student/library/foods", "食物库", Utensils],
-  ["/password", "修改密码", Settings2],
+  ["/student/account", "账号与设置", Settings2],
 ] as const;
 export function StudentWorkspace({
   me,
@@ -58,6 +58,8 @@ export function StudentWorkspace({
     pathname,
   );
   const personalPage = [
+    "/student/account",
+    "/student/notifications",
     "/student/profile",
     "/student/relationships",
     "/student/workouts",

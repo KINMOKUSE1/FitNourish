@@ -63,6 +63,9 @@ export function StudentProfile() {
     [advice, setAdvice] = useState(false),
     [readiness, setReadiness] = useState<"training" | "nutrition">(),
     [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (params.get("advice") === "1") setAdvice(true);
+  }, [params]);
   const handled = useRef<string | undefined>(undefined),
     requested = params.get("step");
   useEffect(() => {
@@ -303,7 +306,17 @@ export function StudentProfile() {
           </div>
         </SheetContent>
       </Sheet>
-      <Sheet open={advice} onOpenChange={setAdvice}>
+      <Sheet
+        open={advice}
+        onOpenChange={(open) => {
+          setAdvice(open);
+          if (!open) {
+            const next = new URLSearchParams(params);
+            next.delete("advice");
+            setParams(next, { replace: true });
+          }
+        }}
+      >
         <SheetContent
           side="bottom"
           className="student-sheet max-h-[90dvh] gap-0 rounded-t-3xl"

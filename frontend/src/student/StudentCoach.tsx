@@ -4,7 +4,12 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Link, useLoaderData, useNavigate } from "react-router";
+import {
+  Link,
+  useLoaderData,
+  useNavigate,
+  useSearchParams,
+} from "react-router";
 import { Accordion } from "radix-ui";
 import {
   ArrowLeft,
@@ -48,7 +53,8 @@ type Relation = components["schemas"]["RelationshipData"];
 export function StudentCoach() {
   const me = useLoaderData<Identity>(),
     cache = useQueryClient(),
-    navigate = useNavigate();
+    navigate = useNavigate(),
+    [params] = useSearchParams();
   const query = useQuery(currentCoachQuery(me.id)),
     history = useInfiniteQuery(studentRelationshipsQuery(me.id)),
     profile = useMyProfile(me);
@@ -242,9 +248,13 @@ export function StudentCoach() {
           </Link>
         </div>
       )}
-      <section className="student-coaching-history">
+      <section id="history" className="student-coaching-history">
         <ErrorNotice error={history.error} />
-        <Accordion.Root type="single" collapsible>
+        <Accordion.Root
+          type="single"
+          collapsible
+          defaultValue={params.get("history") === "1" ? "history" : undefined}
+        >
           <Accordion.Item value="history">
             <Accordion.Header>
               <Accordion.Trigger>

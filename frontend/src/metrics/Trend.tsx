@@ -23,7 +23,7 @@ export default function Trend({
     chart.setOption({
       animation: false,
       grid: { left: 52, right: 16, bottom: 38, top: 20 },
-      tooltip: { trigger: "axis" },
+      tooltip: { trigger: "axis", confine: true },
       xAxis: {
         type: "time",
         splitNumber: 3,
@@ -45,7 +45,7 @@ export default function Trend({
           data: [...items]
             .sort((a, b) => Date.parse(a.measuredAt) - Date.parse(b.measuredAt))
             .map((item) => [Date.parse(item.measuredAt), item.value]),
-          itemStyle: { color: host.closest(".desk") ? "#171717" : "#23694e" },
+          itemStyle: { color: host.closest(".desk") ? "#171717" : "#bb3d21" },
         },
       ],
     });

@@ -1,3 +1,7 @@
+import { StudentAccount } from "./student/StudentAccount";
+import { StudentPassword } from "./student/StudentPassword";
+import { Auth } from "./auth/AccountAuth";
+import { accountError as errorText } from "./auth/errors";
 import { StudentToday } from "./student/Today";
 import { AccountIdentity, useAccountIdentity } from "./coach/AccountIdentity";
 import { Workspace } from "./coach/Workspace";
@@ -27,7 +31,6 @@ import {
   useLoaderData,
   Link,
   useNavigate,
-  useSearchParams,
   useLocation,
   useRouteError,
   type LoaderFunctionArgs,
@@ -35,7 +38,7 @@ import {
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { api, type Identity, type ApiError } from "./api";
+import { api, type Identity } from "./api";
 import { Input, Button } from "./ui";
 import { AdminAccountsPage } from "./AdminAccounts";
 import { BodyPage } from "./Metrics";
@@ -56,16 +59,6 @@ const writeIntent = {
 };
 const homes = { coach: "/coach", student: "/student", admin: "/admin" };
 const titles = { coach: "教练", student: "学员", admin: "管理员" };
-const messages: Record<string, string> = {
-  EMAIL_TAKEN: "该邮箱已注册，请直接登录。",
-  INVALID_CREDENTIALS: "邮箱或密码不正确。",
-  SESSION_EXPIRED: "登录已过期，请重新登录。",
-  INVALID_PASSWORD: "当前密码不正确。",
-  PASSWORD_UNCHANGED: "新密码必须与临时凭据不同。",
-};
-function errorText(error: ApiError) {
-  return messages[error.code] ?? error.message;
-}
 export function App({ initialEntries }: { initialEntries?: string[] }) {
   const [state] = useState(() => {
     const cache = new QueryClient({
@@ -489,6 +482,12 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
         errorElement: <Failure />,
       },
       {
+        path: "/student/account",
+        loader: () => protect("student"),
+        element: <StudentAccount logout={<Logout cache={cache} />} />,
+        errorElement: <Failure />,
+      },
+      {
         path: "/student/profile",
         loader: () => protect("student"),
         lazy: async () => ({
@@ -532,7 +531,14 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
               {
                 path: `${homes[role]}/notifications`,
                 loader: () => protect(role),
-                element: <NotificationsPage />,
+                ...(role === "student"
+                  ? {
+                      lazy: async () => ({
+                        Component: (await import("./student/StudentNotifications"))
+                          .StudentNotifications,
+                      }),
+                    }
+                  : { element: <NotificationsPage /> }),
                 errorElement: <Failure />,
               },
             ]
@@ -643,157 +649,6 @@ function Failure() {
       <h1>暂时无法连接服务</h1>
       <p role="alert">请检查网络后重新加载页面。</p>
       <a href="/">重新加载</a>
-    </section>
-  );
-}
-const credentials = z.object({
-  email: z.email("请输入有效邮箱"),
-  password: z.string().min(1, "请输入密码"),
-  confirm: z.string(),
-  role: z.enum(["student", "coach"]),
-  remember: z.boolean(),
-});
-function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
-  const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const location = useLocation();
-  const isInvitation = params.get("returnTo") === "/invite";
-  const inviteHash = isInvitation ? location.hash : "";
-  const inviteReturn = isInvitation ? "?returnTo=%2Finvite" + inviteHash : "";
-  const [message, setMessage] = useState("");
-  const {
-    register: field,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm({
-    resolver: zodResolver(
-      credentials.refine((v) => !register || v.password === v.confirm, {
-        message: "两次密码不一致",
-        path: ["confirm"],
-      }),
-    ),
-    defaultValues: {
-      email: "",
-      password: "",
-      confirm: "",
-      role: "student" as "student" | "coach",
-      remember: false,
-    },
-  });
-  const submit = handleSubmit(async (values) => {
-    setMessage("");
-    try {
-      if (register) {
-        const r = await api.POST("/api/v1/accounts", {
-          ...writeIntent,
-          body: {
-            email: values.email,
-            password: values.password,
-            role: values.role,
-          },
-        });
-        if (r.error) {
-          setMessage(errorText(r.error));
-          return;
-        }
-        navigate(
-          "/login?registered=1" +
-            (isInvitation ? "&returnTo=%2Finvite" + inviteHash : ""),
-          { replace: true },
-        );
-      } else {
-        const r = await api.POST("/api/v1/sessions", {
-          ...writeIntent,
-          body: {
-            email: values.email,
-            password: values.password,
-            remember: values.remember,
-          },
-        });
-        if (r.error) {
-          setMessage(errorText(r.error));
-          return;
-        }
-        cache.clear();
-        navigate(
-          r.data.mustChangePassword || params.get("returnTo") === "/password"
-            ? "/password" + inviteReturn
-            : isInvitation && r.data.role === "student"
-              ? "/invite" + inviteHash
-              : homes[r.data.role],
-          {
-            replace: true,
-          },
-        );
-      }
-    } catch {
-      setMessage("无法连接服务，请重试。");
-    }
-  });
-  return (
-    <section className="card">
-      <h1>{register ? "创建账号" : "欢迎回来"}</h1>
-      <p>
-        {register ? "选择身份后将固定使用该角色。" : "登录后继续你的健康计划。"}
-      </p>
-      {!register &&
-        (params.has("registered") || params.has("passwordChanged")) && (
-          <p role="status">
-            {params.has("registered")
-              ? "注册成功，请登录。"
-              : "密码已修改，请重新登录。"}
-          </p>
-        )}
-      <FormErrors messages={[message]} />
-      <form onSubmit={submit} noValidate>
-        <Input
-          id="email"
-          label="邮箱"
-          type="email"
-          autoComplete="email"
-          {...field("email")}
-        />
-        <Input
-          id="password"
-          label="密码"
-          type="password"
-          autoComplete={register ? "new-password" : "current-password"}
-          {...field("password")}
-        />
-        {register ? (
-          <>
-            <Input
-              id="confirm"
-              label="确认密码"
-              type="password"
-              autoComplete="new-password"
-              {...field("confirm")}
-            />
-            <div className="field">
-              <label htmlFor="role">注册身份</label>
-              <select id="role" {...field("role")}>
-                <option value="student">学员</option>
-                <option value="coach">教练</option>
-              </select>
-            </div>
-          </>
-        ) : (
-          <label className="check">
-            <input type="checkbox" {...field("remember")} />
-            记住登录
-          </label>
-        )}
-        <FormErrors messages={Object.values(errors).map((e) => e.message)} />
-        <Button disabled={isSubmitting}>
-          {register ? "注册账号" : "登录"}
-        </Button>
-      </form>
-      <p>
-        {register ? "已有账号？" : "还没有账号？"}{" "}
-        <Link to={(register ? "/login" : "/register") + inviteReturn}>
-          {register ? "前往登录" : "创建账号"}
-        </Link>
-      </p>
     </section>
   );
 }
@@ -986,7 +841,11 @@ function Logout({ cache }: { cache: QueryClient }) {
 
 function PasswordPage({ cache }: { cache: QueryClient }) {
   const me = useLoaderData<Identity>();
-  return <Password key={me.id} cache={cache} />;
+  return me.role === "student" ? (
+    <StudentPassword key={me.id} cache={cache} logout={<Logout cache={cache} />} />
+  ) : (
+    <Password key={me.id} cache={cache} />
+  );
 }
 
 function FormErrors({ messages }: { messages: (string | undefined)[] }) {
