@@ -1,0 +1,1006 @@
+{
+  "coach": {
+    "id": "0b9f044c-d18c-44b0-9c29-06fd3b2a1682",
+    "role": "coach",
+    "email": "profile-98719fe9-9907-4267-910d-cca9bf739ddc@example.com",
+    "mustChangePassword": false
+  },
+  "draft": {
+    "id": "77db36dc-5ebd-4278-be12-3961382f562e",
+    "studentId": "d5e64d3d-6cb0-4406-9939-da7c2f70ddfc",
+    "createdAt": "2026-12-22T07:55:45.798766Z",
+    "resourceWarnings": [],
+    "publishedVersionId": null,
+    "relationshipId": "348a9c82-35fe-465c-a01b-7abfa8a54762",
+    "name": "本周训练",
+    "startsOn": "2026-12-22",
+    "endsOn": "2026-12-22",
+    "kind": "training",
+    "content": {
+      "sessions": [
+        {
+          "id": "1d1e118f-3bf6-4e64-a1ff-51953dc61868",
+          "day": "2026-12-22",
+          "title": "上午训练",
+          "exercises": [
+            {
+              "id": "4b71486c-7183-4846-977e-d59507a2785b",
+              "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+              "sets": [
+                {
+                  "kg": 40.0,
+                  "reps": 10,
+                  "seconds": null,
+                  "restSeconds": 60
+                },
+                {
+                  "kg": 45.0,
+                  "reps": 8,
+                  "seconds": null,
+                  "restSeconds": 60
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "90815fb2-76bb-4fbf-b7c9-634541831e80",
+          "day": "2026-12-22",
+          "title": "下午训练",
+          "exercises": [
+            {
+              "id": "b9df739f-e9c3-4440-9351-e030d7eecf98",
+              "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+              "sets": [
+                {
+                  "kg": 40.0,
+                  "reps": 10,
+                  "seconds": null,
+                  "restSeconds": 60
+                },
+                {
+                  "kg": 45.0,
+                  "reps": 8,
+                  "seconds": null,
+                  "restSeconds": 60
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "revision": 1,
+    "exerciseReferences": [
+      {
+        "id": "d8e6838a-a488-4f52-adbc-c2e2731ab9b5",
+        "versionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+        "revision": 1,
+        "enabled": true,
+        "createdAt": "2026-12-22T07:55:44.939793Z",
+        "name": "深蹲-e6dc8ebd-ae45-4410-a39d-6edf1fa6ac0b",
+        "bodyPart": "腿部",
+        "equipment": "哑铃",
+        "measureKind": "weighted_reps",
+        "instructions": "保持背部稳定，下蹲后站起。",
+        "isDemo": false
+      }
+    ]
+  },
+  "preview": {
+    "previewId": "b8bbffa1-7708-4840-9eba-86514044330a",
+    "canGenerate": true,
+    "configured": true,
+    "conflicts": [],
+    "payload": {
+      "kind": "training",
+      "dates": {
+        "start": "2026-12-22",
+        "end": "2026-12-22"
+      },
+      "profile": {
+        "age": 26,
+        "goal": {
+          "primaryGoal": "提升体能",
+          "targetWeightKg": null,
+          "deadline": null,
+          "otherGoals": null
+        },
+        "health": {
+          "status": "none",
+          "details": null,
+          "precautions": null
+        },
+        "training": {
+          "experience": "beginner",
+          "daysPerWeek": 3,
+          "sessionMinutes": 45,
+          "location": "家中",
+          "availableDays": null,
+          "equipment": null,
+          "preferences": null
+        }
+      },
+      "resources": [
+        {
+          "versionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+          "name": "深蹲-e6dc8ebd-ae45-4410-a39d-6edf1fa6ac0b",
+          "bodyPart": "腿部",
+          "equipment": "哑铃",
+          "measureKind": "weighted_reps",
+          "instructions": "保持背部稳定，下蹲后站起。"
+        }
+      ],
+      "draft": {
+        "sessions": [
+          {
+            "day": "2026-12-22",
+            "title": "上午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          },
+          {
+            "day": "2026-12-22",
+            "title": "下午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          }
+        ]
+      },
+      "instruction": "演示起草",
+      "riskReview": ""
+    }
+  },
+  "previewReview": {
+    "id": "b8bbffa1-7708-4840-9eba-86514044330a",
+    "draftId": "77db36dc-5ebd-4278-be12-3961382f562e",
+    "basedOnRevision": 1,
+    "currentDraftRevision": 1,
+    "state": "preview",
+    "mode": null,
+    "dataConsent": null,
+    "proposal": null,
+    "conflicts": [],
+    "problem": null,
+    "model": null,
+    "usage": null,
+    "payload": {
+      "kind": "training",
+      "dates": {
+        "end": "2026-12-22",
+        "start": "2026-12-22"
+      },
+      "draft": {
+        "sessions": [
+          {
+            "day": "2026-12-22",
+            "title": "上午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          },
+          {
+            "day": "2026-12-22",
+            "title": "下午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          }
+        ]
+      },
+      "profile": {
+        "age": 26,
+        "goal": {
+          "deadline": null,
+          "otherGoals": null,
+          "primaryGoal": "提升体能",
+          "targetWeightKg": null
+        },
+        "health": {
+          "status": "none",
+          "details": null,
+          "precautions": null
+        },
+        "training": {
+          "location": "家中",
+          "equipment": null,
+          "experience": "beginner",
+          "daysPerWeek": 3,
+          "preferences": null,
+          "availableDays": null,
+          "sessionMinutes": 45
+        }
+      },
+      "resources": [
+        {
+          "name": "深蹲-e6dc8ebd-ae45-4410-a39d-6edf1fa6ac0b",
+          "bodyPart": "腿部",
+          "equipment": "哑铃",
+          "versionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+          "measureKind": "weighted_reps",
+          "instructions": "保持背部稳定，下蹲后站起。"
+        }
+      ],
+      "riskReview": "",
+      "instruction": "演示起草"
+    },
+    "createdAt": "2026-12-22T07:55:45.875997Z"
+  },
+  "ready": {
+    "id": "b8bbffa1-7708-4840-9eba-86514044330a",
+    "draftId": "77db36dc-5ebd-4278-be12-3961382f562e",
+    "basedOnRevision": 1,
+    "currentDraftRevision": 1,
+    "state": "ready",
+    "mode": "sample",
+    "dataConsent": "fictional",
+    "proposal": {
+      "startsOn": "2026-12-22",
+      "endsOn": "2026-12-22",
+      "summary": "演示样例：预制单次安排，仅用于走查审核界面，不理解自然语言，不代表真实模型生成。",
+      "unresolvedIssues": [],
+      "kind": "training",
+      "content": {
+        "sessions": [
+          {
+            "id": "b3d6e0b9-e3b3-4b58-9d59-e44efa491008",
+            "day": "2026-12-22",
+            "title": "演示样例训练",
+            "exercises": [
+              {
+                "id": "f77847ca-4b07-45ed-9ac1-f770122311f7",
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+                "sets": [
+                  {
+                    "kg": 10.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "conflicts": [],
+    "problem": null,
+    "model": "prebuilt-sample",
+    "usage": null,
+    "payload": {
+      "kind": "training",
+      "dates": {
+        "end": "2026-12-22",
+        "start": "2026-12-22"
+      },
+      "draft": {
+        "sessions": [
+          {
+            "day": "2026-12-22",
+            "title": "上午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          },
+          {
+            "day": "2026-12-22",
+            "title": "下午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          }
+        ]
+      },
+      "profile": {
+        "age": 26,
+        "goal": {
+          "deadline": null,
+          "otherGoals": null,
+          "primaryGoal": "提升体能",
+          "targetWeightKg": null
+        },
+        "health": {
+          "status": "none",
+          "details": null,
+          "precautions": null
+        },
+        "training": {
+          "location": "家中",
+          "equipment": null,
+          "experience": "beginner",
+          "daysPerWeek": 3,
+          "preferences": null,
+          "availableDays": null,
+          "sessionMinutes": 45
+        }
+      },
+      "resources": [
+        {
+          "name": "深蹲-e6dc8ebd-ae45-4410-a39d-6edf1fa6ac0b",
+          "bodyPart": "腿部",
+          "equipment": "哑铃",
+          "versionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+          "measureKind": "weighted_reps",
+          "instructions": "保持背部稳定，下蹲后站起。"
+        }
+      ],
+      "riskReview": "",
+      "instruction": "演示起草"
+    },
+    "createdAt": "2026-12-22T07:55:45.875997Z"
+  },
+  "rejected": {
+    "id": "b8bbffa1-7708-4840-9eba-86514044330a",
+    "draftId": "77db36dc-5ebd-4278-be12-3961382f562e",
+    "basedOnRevision": 1,
+    "currentDraftRevision": 1,
+    "state": "rejected",
+    "mode": "sample",
+    "dataConsent": "fictional",
+    "proposal": {
+      "startsOn": "2026-12-22",
+      "endsOn": "2026-12-22",
+      "summary": "演示样例：预制单次安排，仅用于走查审核界面，不理解自然语言，不代表真实模型生成。",
+      "unresolvedIssues": [],
+      "kind": "training",
+      "content": {
+        "sessions": [
+          {
+            "id": "b3d6e0b9-e3b3-4b58-9d59-e44efa491008",
+            "day": "2026-12-22",
+            "title": "演示样例训练",
+            "exercises": [
+              {
+                "id": "f77847ca-4b07-45ed-9ac1-f770122311f7",
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+                "sets": [
+                  {
+                    "kg": 10.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "conflicts": [],
+    "problem": null,
+    "model": "prebuilt-sample",
+    "usage": null,
+    "payload": {
+      "kind": "training",
+      "dates": {
+        "end": "2026-12-22",
+        "start": "2026-12-22"
+      },
+      "draft": {
+        "sessions": [
+          {
+            "day": "2026-12-22",
+            "title": "上午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          },
+          {
+            "day": "2026-12-22",
+            "title": "下午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          }
+        ]
+      },
+      "profile": {
+        "age": 26,
+        "goal": {
+          "deadline": null,
+          "otherGoals": null,
+          "primaryGoal": "提升体能",
+          "targetWeightKg": null
+        },
+        "health": {
+          "status": "none",
+          "details": null,
+          "precautions": null
+        },
+        "training": {
+          "location": "家中",
+          "equipment": null,
+          "experience": "beginner",
+          "daysPerWeek": 3,
+          "preferences": null,
+          "availableDays": null,
+          "sessionMinutes": 45
+        }
+      },
+      "resources": [
+        {
+          "name": "深蹲-e6dc8ebd-ae45-4410-a39d-6edf1fa6ac0b",
+          "bodyPart": "腿部",
+          "equipment": "哑铃",
+          "versionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+          "measureKind": "weighted_reps",
+          "instructions": "保持背部稳定，下蹲后站起。"
+        }
+      ],
+      "riskReview": "",
+      "instruction": "演示起草"
+    },
+    "createdAt": "2026-12-22T07:55:45.875997Z"
+  },
+  "nextPreview": {
+    "previewId": "f0909aba-2e8b-4278-a39d-bac5ac145e14",
+    "canGenerate": true,
+    "configured": true,
+    "conflicts": [],
+    "payload": {
+      "kind": "training",
+      "dates": {
+        "start": "2026-12-22",
+        "end": "2026-12-22"
+      },
+      "profile": {
+        "age": 26,
+        "goal": {
+          "primaryGoal": "提升体能",
+          "targetWeightKg": null,
+          "deadline": null,
+          "otherGoals": null
+        },
+        "health": {
+          "status": "none",
+          "details": null,
+          "precautions": null
+        },
+        "training": {
+          "experience": "beginner",
+          "daysPerWeek": 3,
+          "sessionMinutes": 45,
+          "location": "家中",
+          "availableDays": null,
+          "equipment": null,
+          "preferences": null
+        }
+      },
+      "resources": [
+        {
+          "versionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+          "name": "深蹲-e6dc8ebd-ae45-4410-a39d-6edf1fa6ac0b",
+          "bodyPart": "腿部",
+          "equipment": "哑铃",
+          "measureKind": "weighted_reps",
+          "instructions": "保持背部稳定，下蹲后站起。"
+        }
+      ],
+      "draft": {
+        "sessions": [
+          {
+            "day": "2026-12-22",
+            "title": "上午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          },
+          {
+            "day": "2026-12-22",
+            "title": "下午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          }
+        ]
+      },
+      "instruction": "演示起草",
+      "riskReview": ""
+    }
+  },
+  "nextReady": {
+    "id": "f0909aba-2e8b-4278-a39d-bac5ac145e14",
+    "draftId": "77db36dc-5ebd-4278-be12-3961382f562e",
+    "basedOnRevision": 1,
+    "currentDraftRevision": 1,
+    "state": "ready",
+    "mode": "sample",
+    "dataConsent": "fictional",
+    "proposal": {
+      "startsOn": "2026-12-22",
+      "endsOn": "2026-12-22",
+      "summary": "演示样例：预制单次安排，仅用于走查审核界面，不理解自然语言，不代表真实模型生成。",
+      "unresolvedIssues": [],
+      "kind": "training",
+      "content": {
+        "sessions": [
+          {
+            "id": "22319efe-9954-40cf-bdb0-0355f8fc40f2",
+            "day": "2026-12-22",
+            "title": "演示样例训练",
+            "exercises": [
+              {
+                "id": "b4f22619-a4f9-49d1-9e9f-fe9be860a31e",
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+                "sets": [
+                  {
+                    "kg": 10.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "conflicts": [],
+    "problem": null,
+    "model": "prebuilt-sample",
+    "usage": null,
+    "payload": {
+      "kind": "training",
+      "dates": {
+        "end": "2026-12-22",
+        "start": "2026-12-22"
+      },
+      "draft": {
+        "sessions": [
+          {
+            "day": "2026-12-22",
+            "title": "上午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          },
+          {
+            "day": "2026-12-22",
+            "title": "下午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          }
+        ]
+      },
+      "profile": {
+        "age": 26,
+        "goal": {
+          "deadline": null,
+          "otherGoals": null,
+          "primaryGoal": "提升体能",
+          "targetWeightKg": null
+        },
+        "health": {
+          "status": "none",
+          "details": null,
+          "precautions": null
+        },
+        "training": {
+          "location": "家中",
+          "equipment": null,
+          "experience": "beginner",
+          "daysPerWeek": 3,
+          "preferences": null,
+          "availableDays": null,
+          "sessionMinutes": 45
+        }
+      },
+      "resources": [
+        {
+          "name": "深蹲-e6dc8ebd-ae45-4410-a39d-6edf1fa6ac0b",
+          "bodyPart": "腿部",
+          "equipment": "哑铃",
+          "versionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+          "measureKind": "weighted_reps",
+          "instructions": "保持背部稳定，下蹲后站起。"
+        }
+      ],
+      "riskReview": "",
+      "instruction": "演示起草"
+    },
+    "createdAt": "2026-12-22T07:55:46.248716Z"
+  },
+  "accepted": {
+    "id": "f0909aba-2e8b-4278-a39d-bac5ac145e14",
+    "draftId": "77db36dc-5ebd-4278-be12-3961382f562e",
+    "basedOnRevision": 1,
+    "currentDraftRevision": 2,
+    "state": "accepted",
+    "mode": "sample",
+    "dataConsent": "fictional",
+    "proposal": {
+      "startsOn": "2026-12-22",
+      "endsOn": "2026-12-22",
+      "summary": "演示样例：预制单次安排，仅用于走查审核界面，不理解自然语言，不代表真实模型生成。",
+      "unresolvedIssues": [],
+      "kind": "training",
+      "content": {
+        "sessions": [
+          {
+            "id": "22319efe-9954-40cf-bdb0-0355f8fc40f2",
+            "day": "2026-12-22",
+            "title": "演示样例训练",
+            "exercises": [
+              {
+                "id": "b4f22619-a4f9-49d1-9e9f-fe9be860a31e",
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+                "sets": [
+                  {
+                    "kg": 10.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "conflicts": [],
+    "problem": null,
+    "model": "prebuilt-sample",
+    "usage": null,
+    "payload": {
+      "kind": "training",
+      "dates": {
+        "end": "2026-12-22",
+        "start": "2026-12-22"
+      },
+      "draft": {
+        "sessions": [
+          {
+            "day": "2026-12-22",
+            "title": "上午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          },
+          {
+            "day": "2026-12-22",
+            "title": "下午训练",
+            "exercises": [
+              {
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60
+                  }
+                ],
+                "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a"
+              }
+            ]
+          }
+        ]
+      },
+      "profile": {
+        "age": 26,
+        "goal": {
+          "deadline": null,
+          "otherGoals": null,
+          "primaryGoal": "提升体能",
+          "targetWeightKg": null
+        },
+        "health": {
+          "status": "none",
+          "details": null,
+          "precautions": null
+        },
+        "training": {
+          "location": "家中",
+          "equipment": null,
+          "experience": "beginner",
+          "daysPerWeek": 3,
+          "preferences": null,
+          "availableDays": null,
+          "sessionMinutes": 45
+        }
+      },
+      "resources": [
+        {
+          "name": "深蹲-e6dc8ebd-ae45-4410-a39d-6edf1fa6ac0b",
+          "bodyPart": "腿部",
+          "equipment": "哑铃",
+          "versionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+          "measureKind": "weighted_reps",
+          "instructions": "保持背部稳定，下蹲后站起。"
+        }
+      ],
+      "riskReview": "",
+      "instruction": "演示起草"
+    },
+    "createdAt": "2026-12-22T07:55:46.248716Z"
+  },
+  "after": {
+    "id": "77db36dc-5ebd-4278-be12-3961382f562e",
+    "studentId": "d5e64d3d-6cb0-4406-9939-da7c2f70ddfc",
+    "createdAt": "2026-12-22T07:55:45.798766Z",
+    "resourceWarnings": [],
+    "publishedVersionId": null,
+    "relationshipId": "348a9c82-35fe-465c-a01b-7abfa8a54762",
+    "name": "本周训练",
+    "startsOn": "2026-12-22",
+    "endsOn": "2026-12-22",
+    "kind": "training",
+    "content": {
+      "sessions": [
+        {
+          "id": "22319efe-9954-40cf-bdb0-0355f8fc40f2",
+          "day": "2026-12-22",
+          "title": "演示样例训练",
+          "exercises": [
+            {
+              "id": "b4f22619-a4f9-49d1-9e9f-fe9be860a31e",
+              "exerciseVersionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+              "sets": [
+                {
+                  "kg": 10.0,
+                  "reps": 10,
+                  "seconds": null,
+                  "restSeconds": 60
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "revision": 2,
+    "exerciseReferences": [
+      {
+        "id": "d8e6838a-a488-4f52-adbc-c2e2731ab9b5",
+        "versionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+        "revision": 1,
+        "enabled": true,
+        "createdAt": "2026-12-22T07:55:44.939793Z",
+        "name": "深蹲-e6dc8ebd-ae45-4410-a39d-6edf1fa6ac0b",
+        "bodyPart": "腿部",
+        "equipment": "哑铃",
+        "measureKind": "weighted_reps",
+        "instructions": "保持背部稳定，下蹲后站起。",
+        "isDemo": false
+      }
+    ]
+  },
+  "resources": {
+    "items": [
+      {
+        "id": "d8e6838a-a488-4f52-adbc-c2e2731ab9b5",
+        "versionId": "c559bcb2-a8c5-42de-8b0f-2d0ae129f49a",
+        "revision": 1,
+        "enabled": true,
+        "createdAt": "2026-12-22T07:55:44.939793Z",
+        "name": "深蹲-e6dc8ebd-ae45-4410-a39d-6edf1fa6ac0b",
+        "bodyPart": "腿部",
+        "equipment": "哑铃",
+        "measureKind": "weighted_reps",
+        "instructions": "保持背部稳定，下蹲后站起。",
+        "isDemo": false
+      }
+    ],
+    "nextCursor": null
+  }
+}

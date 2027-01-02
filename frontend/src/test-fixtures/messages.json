@@ -1,0 +1,359 @@
+{
+  "student": {
+    "id": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+    "role": "student",
+    "email": "profile-903c26b6-dc9a-4bdd-8a0d-562d8ba8762d@example.com",
+    "mustChangePassword": false
+  },
+  "coach": {
+    "id": "7c9d36d7-ce42-4123-bfe8-f65edfb4b0b6",
+    "role": "coach",
+    "email": "profile-f87351bd-93c9-486b-8f34-826ab7cb3910@example.com",
+    "mustChangePassword": false
+  },
+  "record": {
+    "id": "4eb1a0cb-322e-4973-971e-014b1c87a4be",
+    "slotId": "ba52cb5a-ca5a-4050-9f93-143766d6f542",
+    "performedOn": "2026-12-22",
+    "title": "上午训练",
+    "status": "in_progress",
+    "revision": 1,
+    "notes": "",
+    "startedAt": "2026-12-22T02:32:31.384333Z",
+    "endedAt": null,
+    "isBackfill": false,
+    "exercises": [
+      {
+        "exerciseOrder": 1,
+        "exerciseVersionId": "55f64901-8f62-414b-b8dc-d42cb79dbc29",
+        "exerciseId": "c9e9e886-8391-4ae7-86bd-d25a2db276e1",
+        "name": "深蹲-aa2f8cf0-f674-410b-bf6f-092d2782a459",
+        "measureKind": "weighted_reps",
+        "expectedSets": 2,
+        "targetSets": [
+          {
+            "kg": 40.0,
+            "reps": 10,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "d4f0e9ab-a838-422e-8f84-2cb5f85e8e50",
+            "setNo": 1
+          },
+          {
+            "kg": 45.0,
+            "reps": 8,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "0f2f776d-010e-4072-8c0a-194a79eb0c80",
+            "setNo": 2
+          }
+        ],
+        "sets": [],
+        "previous": null
+      }
+    ],
+    "summary": {
+      "savedSets": 0,
+      "plannedSets": 2,
+      "volumeKg": 0.0,
+      "totalReps": 0,
+      "totalSeconds": 0
+    },
+    "canDiscuss": true
+  },
+  "private": {
+    "id": "08518bf0-0769-4c62-9114-e9e938d15904",
+    "studentId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+    "relationshipId": "706c7536-a5d0-4a1a-86a1-e063658c2979",
+    "kind": "private",
+    "workoutLogId": null,
+    "mealLogId": null,
+    "recordRemoved": false,
+    "recordLabel": null,
+    "recordDay": null,
+    "studentName": "学员",
+    "coachName": "教练",
+    "writable": true,
+    "unreadCount": 0,
+    "lastMessage": null,
+    "lastSeq": 0
+  },
+  "feedback": {
+    "id": "f6df6b6d-d139-447b-9cdf-abc38cc05030",
+    "studentId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+    "relationshipId": "706c7536-a5d0-4a1a-86a1-e063658c2979",
+    "kind": "feedback",
+    "workoutLogId": "4eb1a0cb-322e-4973-971e-014b1c87a4be",
+    "mealLogId": null,
+    "recordRemoved": false,
+    "recordLabel": "上午训练",
+    "recordDay": "2026-12-22",
+    "studentName": "学员",
+    "coachName": "教练",
+    "writable": true,
+    "unreadCount": 0,
+    "lastMessage": null,
+    "lastSeq": 0
+  },
+  "empty": {
+    "conversation": {
+      "id": "08518bf0-0769-4c62-9114-e9e938d15904",
+      "studentId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+      "relationshipId": "706c7536-a5d0-4a1a-86a1-e063658c2979",
+      "kind": "private",
+      "workoutLogId": null,
+      "mealLogId": null,
+      "recordRemoved": false,
+      "recordLabel": null,
+      "recordDay": null,
+      "studentName": "学员",
+      "coachName": "教练",
+      "writable": true,
+      "unreadCount": 0,
+      "lastMessage": null,
+      "lastSeq": 0
+    },
+    "items": [],
+    "nextAfterSeq": 0,
+    "hasMore": false
+  },
+  "sent": {
+    "id": "dde29203-ca3c-4770-8eed-64011dd203fb",
+    "conversationId": "08518bf0-0769-4c62-9114-e9e938d15904",
+    "senderId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+    "clientMessageId": "7675f8b1-a09b-4eae-8c12-1df742f266fd",
+    "authorRole": "student",
+    "seq": 1,
+    "body": "今天已完成",
+    "createdAt": "2026-12-22T02:32:31.696923Z"
+  },
+  "after": {
+    "conversation": {
+      "id": "08518bf0-0769-4c62-9114-e9e938d15904",
+      "studentId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+      "relationshipId": "706c7536-a5d0-4a1a-86a1-e063658c2979",
+      "kind": "private",
+      "workoutLogId": null,
+      "mealLogId": null,
+      "recordRemoved": false,
+      "recordLabel": null,
+      "recordDay": null,
+      "studentName": "学员",
+      "coachName": "教练",
+      "writable": true,
+      "unreadCount": 0,
+      "lastMessage": {
+        "id": "dde29203-ca3c-4770-8eed-64011dd203fb",
+        "conversationId": "08518bf0-0769-4c62-9114-e9e938d15904",
+        "senderId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+        "clientMessageId": "7675f8b1-a09b-4eae-8c12-1df742f266fd",
+        "authorRole": "student",
+        "seq": 1,
+        "body": "今天已完成",
+        "createdAt": "2026-12-22T02:32:31.696923Z"
+      },
+      "lastSeq": 1
+    },
+    "items": [
+      {
+        "id": "dde29203-ca3c-4770-8eed-64011dd203fb",
+        "conversationId": "08518bf0-0769-4c62-9114-e9e938d15904",
+        "senderId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+        "clientMessageId": "7675f8b1-a09b-4eae-8c12-1df742f266fd",
+        "authorRole": "student",
+        "seq": 1,
+        "body": "今天已完成",
+        "createdAt": "2026-12-22T02:32:31.696923Z"
+      }
+    ],
+    "nextAfterSeq": 1,
+    "hasMore": false
+  },
+  "readonly": {
+    "conversation": {
+      "id": "08518bf0-0769-4c62-9114-e9e938d15904",
+      "studentId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+      "relationshipId": "706c7536-a5d0-4a1a-86a1-e063658c2979",
+      "kind": "private",
+      "workoutLogId": null,
+      "mealLogId": null,
+      "recordRemoved": false,
+      "recordLabel": null,
+      "recordDay": null,
+      "studentName": "学员",
+      "coachName": "教练",
+      "writable": false,
+      "unreadCount": 0,
+      "lastMessage": {
+        "id": "dde29203-ca3c-4770-8eed-64011dd203fb",
+        "conversationId": "08518bf0-0769-4c62-9114-e9e938d15904",
+        "senderId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+        "clientMessageId": "7675f8b1-a09b-4eae-8c12-1df742f266fd",
+        "authorRole": "student",
+        "seq": 1,
+        "body": "今天已完成",
+        "createdAt": "2026-12-22T02:32:31.696923Z"
+      },
+      "lastSeq": 1
+    },
+    "items": [
+      {
+        "id": "dde29203-ca3c-4770-8eed-64011dd203fb",
+        "conversationId": "08518bf0-0769-4c62-9114-e9e938d15904",
+        "senderId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+        "clientMessageId": "7675f8b1-a09b-4eae-8c12-1df742f266fd",
+        "authorRole": "student",
+        "seq": 1,
+        "body": "今天已完成",
+        "createdAt": "2026-12-22T02:32:31.696923Z"
+      }
+    ],
+    "nextAfterSeq": 1,
+    "hasMore": false
+  },
+  "feedbackMessages": {
+    "conversation": {
+      "id": "f6df6b6d-d139-447b-9cdf-abc38cc05030",
+      "studentId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+      "relationshipId": "706c7536-a5d0-4a1a-86a1-e063658c2979",
+      "kind": "feedback",
+      "workoutLogId": "4eb1a0cb-322e-4973-971e-014b1c87a4be",
+      "mealLogId": null,
+      "recordRemoved": false,
+      "recordLabel": "上午训练",
+      "recordDay": "2026-12-22",
+      "studentName": "学员",
+      "coachName": "教练",
+      "writable": true,
+      "unreadCount": 1,
+      "lastMessage": {
+        "id": "415c71b6-f90e-4710-8486-f2fa52fa0a63",
+        "conversationId": "f6df6b6d-d139-447b-9cdf-abc38cc05030",
+        "senderId": "7c9d36d7-ce42-4123-bfe8-f65edfb4b0b6",
+        "clientMessageId": "2378c4c9-7940-45e0-9f2e-bdbd30b01631",
+        "authorRole": "coach",
+        "seq": 1,
+        "body": "动作感觉如何？",
+        "createdAt": "2026-12-22T02:32:31.800946Z"
+      },
+      "lastSeq": 1
+    },
+    "items": [
+      {
+        "id": "415c71b6-f90e-4710-8486-f2fa52fa0a63",
+        "conversationId": "f6df6b6d-d139-447b-9cdf-abc38cc05030",
+        "senderId": "7c9d36d7-ce42-4123-bfe8-f65edfb4b0b6",
+        "clientMessageId": "2378c4c9-7940-45e0-9f2e-bdbd30b01631",
+        "authorRole": "coach",
+        "seq": 1,
+        "body": "动作感觉如何？",
+        "createdAt": "2026-12-22T02:32:31.800946Z"
+      }
+    ],
+    "nextAfterSeq": 1,
+    "hasMore": false
+  },
+  "coachFeedbackMessages": {
+    "conversation": {
+      "id": "f6df6b6d-d139-447b-9cdf-abc38cc05030",
+      "studentId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+      "relationshipId": "706c7536-a5d0-4a1a-86a1-e063658c2979",
+      "kind": "feedback",
+      "workoutLogId": "4eb1a0cb-322e-4973-971e-014b1c87a4be",
+      "mealLogId": null,
+      "recordRemoved": false,
+      "recordLabel": "上午训练",
+      "recordDay": "2026-12-22",
+      "studentName": "学员",
+      "coachName": "教练",
+      "writable": true,
+      "unreadCount": 0,
+      "lastMessage": {
+        "id": "415c71b6-f90e-4710-8486-f2fa52fa0a63",
+        "conversationId": "f6df6b6d-d139-447b-9cdf-abc38cc05030",
+        "senderId": "7c9d36d7-ce42-4123-bfe8-f65edfb4b0b6",
+        "clientMessageId": "2378c4c9-7940-45e0-9f2e-bdbd30b01631",
+        "authorRole": "coach",
+        "seq": 1,
+        "body": "动作感觉如何？",
+        "createdAt": "2026-12-22T02:32:31.800946Z"
+      },
+      "lastSeq": 1
+    },
+    "items": [
+      {
+        "id": "415c71b6-f90e-4710-8486-f2fa52fa0a63",
+        "conversationId": "f6df6b6d-d139-447b-9cdf-abc38cc05030",
+        "senderId": "7c9d36d7-ce42-4123-bfe8-f65edfb4b0b6",
+        "clientMessageId": "2378c4c9-7940-45e0-9f2e-bdbd30b01631",
+        "authorRole": "coach",
+        "seq": 1,
+        "body": "动作感觉如何？",
+        "createdAt": "2026-12-22T02:32:31.800946Z"
+      }
+    ],
+    "nextAfterSeq": 1,
+    "hasMore": false
+  },
+  "coachInbox": {
+    "items": [
+      {
+        "id": "08518bf0-0769-4c62-9114-e9e938d15904",
+        "studentId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+        "relationshipId": "706c7536-a5d0-4a1a-86a1-e063658c2979",
+        "kind": "private",
+        "workoutLogId": null,
+        "mealLogId": null,
+        "recordRemoved": false,
+        "recordLabel": null,
+        "recordDay": null,
+        "studentName": "学员",
+        "coachName": "教练",
+        "writable": true,
+        "unreadCount": 1,
+        "lastMessage": {
+          "id": "dde29203-ca3c-4770-8eed-64011dd203fb",
+          "conversationId": "08518bf0-0769-4c62-9114-e9e938d15904",
+          "senderId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+          "clientMessageId": "7675f8b1-a09b-4eae-8c12-1df742f266fd",
+          "authorRole": "student",
+          "seq": 1,
+          "body": "今天已完成",
+          "createdAt": "2026-12-22T02:32:31.696923Z"
+        },
+        "lastSeq": 1
+      },
+      {
+        "id": "f6df6b6d-d139-447b-9cdf-abc38cc05030",
+        "studentId": "74529a19-f4d0-41fe-a592-2eec4237f04f",
+        "relationshipId": "706c7536-a5d0-4a1a-86a1-e063658c2979",
+        "kind": "feedback",
+        "workoutLogId": "4eb1a0cb-322e-4973-971e-014b1c87a4be",
+        "mealLogId": null,
+        "recordRemoved": false,
+        "recordLabel": "上午训练",
+        "recordDay": "2026-12-22",
+        "studentName": "学员",
+        "coachName": "教练",
+        "writable": true,
+        "unreadCount": 0,
+        "lastMessage": {
+          "id": "415c71b6-f90e-4710-8486-f2fa52fa0a63",
+          "conversationId": "f6df6b6d-d139-447b-9cdf-abc38cc05030",
+          "senderId": "7c9d36d7-ce42-4123-bfe8-f65edfb4b0b6",
+          "clientMessageId": "2378c4c9-7940-45e0-9f2e-bdbd30b01631",
+          "authorRole": "coach",
+          "seq": 1,
+          "body": "动作感觉如何？",
+          "createdAt": "2026-12-22T02:32:31.800946Z"
+        },
+        "lastSeq": 1
+      }
+    ],
+    "nextCursor": null
+  },
+  "denied": {
+    "code": "RESOURCE_NOT_FOUND",
+    "message": "RESOURCE_NOT_FOUND"
+  }
+}

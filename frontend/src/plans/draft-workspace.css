@@ -1,0 +1,1020 @@
+@layer components {
+  .desk .draft-page {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    min-height: 0;
+    padding: 10px 20px 0;
+    overflow: hidden;
+  }
+  .desk .draft-page h1 {
+    font-size: 21px;
+    line-height: 28px;
+    flex-shrink: 0;
+  }
+  .draft-editor {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 8px;
+  }
+  .draft-context-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    flex-shrink: 0;
+    color: #756e62;
+    font-size: 13px;
+  }
+  .draft-context-heading > span {
+    border-left: 1px solid #eee;
+    padding-left: 12px;
+    color: #39352e;
+    font-weight: 500;
+  }
+  .draft-origin {
+    flex-shrink: 0;
+    max-height: 100px;
+    overflow: auto;
+    font-size: 12px;
+    color: #756e62;
+  }
+  .draft-editor > :is([role="alert"], [role="status"]) {
+    flex-shrink: 0;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #faf6f1;
+    font-size: 12px;
+  }
+  .draft-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .draft-editor-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+  }
+  .draft-page .field {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    font-size: 13px;
+  }
+  .draft-training-workspace {
+    display: grid;
+    grid-template-columns: 172px minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    border: 1px solid #e8e3da;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .draft-session-sidebar {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    border-right: 1px solid #eee8df;
+    background: #faf9f6;
+  }
+  .draft-session-sidebar > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 12px;
+    color: #706757;
+    font-size: 13px;
+  }
+  .draft-session-sidebar > header > span {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .draft-session-list {
+    padding: 0 6px;
+  }
+  .draft-session-list button[aria-pressed="true"] {
+    background: #eee9df;
+  }
+  .draft-session-list strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .draft-session-list small {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 400;
+    color: #756e62;
+  }
+  .draft-session-index {
+    font-size: 11px;
+    color: #9b907c;
+    align-self: start;
+    padding-top: 2px;
+  }
+  .draft-session-add {
+    display: grid;
+    gap: 6px;
+    padding: 12px 8px;
+    border-top: 1px solid #eee8df;
+  }
+  .draft-session-add button {
+    font-size: 12px;
+  }
+  .draft-session-canvas {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: #fff;
+  }
+  .draft-session-meta {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) 160px auto;
+    gap: 12px;
+    align-items: end;
+    padding: 8px 12px;
+    border-bottom: 1px solid #eee8df;
+    flex-shrink: 0;
+  }
+  .draft-session-meta .field > label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .draft-session-meta .field:first-child input {
+    font-weight: 500;
+  }
+  .draft-session-canvas .template-canvas table th {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .draft-session-canvas .template-canvas table td {
+    padding: 5px 8px;
+  }
+  .draft-session-canvas .template-canvas input {
+    height: 32px;
+  }
+  .draft-session-canvas .selected-exercises > button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .draft-session-canvas .template-workbench {
+    flex: 1;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+  .draft-session-canvas .template-catalog-search {
+    padding: 12px;
+  }
+  .draft-session-canvas .template-catalog-items {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+  .draft-session-canvas .catalog-thumb {
+    width: 36px;
+    height: 36px;
+  }
+  .draft-session-canvas .template-catalog-items > button:not([data-slot]) {
+    padding: 8px 4px;
+  }
+  .draft-session-canvas .template-canvas {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    padding: 12px 14px;
+  }
+  .draft-session-canvas .selected-exercises {
+    flex-shrink: 0;
+    padding-bottom: 10px;
+  }
+  .draft-session-canvas .selected-exercise-heading {
+    margin-block: 10px;
+    flex-shrink: 0;
+  }
+  .draft-session-canvas .template-set-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .draft-session-canvas .template-add-set {
+    margin-top: 10px;
+    align-self: start;
+    flex-shrink: 0;
+  }
+  .draft-session-canvas .template-canvas-empty {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+    gap: 10px;
+  }
+  .draft-empty-workspace {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    color: #8a806d;
+  }
+  .desk .draft-empty-workspace h2 {
+    font-size: 17px;
+    color: #494236;
+  }
+  .draft-editor-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid #eee;
+    background: white;
+    flex-shrink: 0;
+  }
+  .draft-editor-footer > span {
+    font-size: 12px;
+    color: #756e62;
+  }
+  .draft-footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .draft-editor-fields > .step-fields {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .draft-delivery-sheet,
+  .draft-support-sheet {
+    overflow-y: auto;
+    padding: 20px 24px;
+  }
+  .draft-delivery-sheet > [data-slot="sheet-header"],
+  .draft-support-sheet > [data-slot="sheet-header"] {
+    padding: 0 32px 16px 0;
+    border-bottom: 1px solid #eee;
+    flex-shrink: 0;
+  }
+  .draft-delivery-sheet .delivery {
+    display: grid;
+    gap: 12px;
+  }
+  .draft-delivery-sheet section[aria-label="交付预览"] {
+    display: grid;
+    gap: 12px;
+    border-top: 1px solid #eee;
+    padding-top: 16px;
+  }
+  .draft-delivery-sheet section[aria-label="交付预览"] li {
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 13px;
+  }
+  :is(.draft-delivery-sheet, .draft-template-dialog, .draft-support-sheet)
+    :is(select, textarea) {
+    @apply rounded-md border bg-background px-3 py-2 text-sm shadow-xs;
+    width: 100%;
+    min-width: 0;
+  }
+  :is(.draft-delivery-sheet, .draft-template-dialog, .draft-support-sheet)
+    :is(label, .field) {
+    font-size: 13px;
+  }
+  .draft-template-dialog .field {
+    display: grid;
+    gap: 6px;
+  }
+  .draft-delivery-sheet textarea {
+    min-height: 90px;
+  }
+  .draft-delivery-sheet :is(p, li),
+  .draft-template-dialog > p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #756e62;
+  }
+  .draft-delivery-note {
+    padding: 10px 12px;
+    background: #faf6f1;
+    border-radius: 6px;
+  }
+  .draft-support-sheet details {
+    display: grid;
+    gap: 12px;
+  }
+  .draft-support-sheet :is(section, fieldset) {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+  .draft-editor-fields > .step-fields :is(fieldset, article, section) {
+    margin-block: 12px;
+    padding: 12px;
+    border: 1px solid #eee8df;
+    border-radius: 8px;
+  }
+  .draft-page .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .draft-exercise-editor {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .draft-exercise-editor > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #eee;
+  }
+  .draft-exercise-editor > header > strong {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .draft-exercise-editor > header > strong > span {
+    margin-left: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    color: #756e62;
+  }
+  .draft-exercise-cards {
+    display: grid;
+    gap: 14px;
+    padding: 14px;
+  }
+  .draft-exercise-card {
+    min-width: 0;
+    padding: 0 14px 14px;
+    border: 1px solid #e8e3d9;
+    border-radius: 10px;
+  }
+  .exercise-targets {
+    min-width: 0;
+  }
+  .draft-exercise-card .selected-exercise-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 10px 0;
+  }
+  .draft-exercise-card .selected-exercise-heading h3 {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .draft-exercise-card .template-add-set {
+    margin-top: 10px;
+  }
+  .draft-exercise-card table th {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .draft-exercise-card table td {
+    padding: 5px 8px;
+  }
+  .draft-exercise-card input {
+    height: 32px;
+  }
+  .draft-exercise-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 200px;
+    font-size: 14px;
+    color: #756e62;
+  }
+  .exercise-picker-dialog {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .exercise-picker-dialog .template-catalog {
+    min-height: 0;
+    border: 0;
+  }
+  .exercise-picker-dialog .template-catalog-items {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+  @media (max-width: 1100px) {
+    .draft-training-workspace {
+      grid-template-columns: 145px minmax(0, 1fr);
+    }
+    .draft-session-canvas .template-workbench {
+      grid-template-columns: 160px minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 760px) {
+    .draft-training-workspace {
+      grid-template-columns: minmax(0, 1fr);
+      overflow: auto;
+    }
+    .draft-session-sidebar {
+      max-height: 180px;
+      border-right: 0;
+      border-bottom: 1px solid #eee;
+    }
+    .draft-session-canvas {
+      min-height: 380px;
+    }
+    .draft-editor-footer {
+      flex-wrap: wrap;
+    }
+    .draft-footer-actions {
+      margin-left: auto;
+    }
+    .draft-footer-actions button {
+      font-size: 12px;
+      padding-inline: 8px;
+    }
+  }
+}
+
+@layer components {
+  .draft-context-heading {
+    min-height: 44px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eee;
+  }
+  .draft-plan-identity {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+  .desk .draft-page .draft-plan-identity h1 {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .draft-plan-identity > span {
+    font-size: 12px;
+    color: #686868;
+    white-space: nowrap;
+  }
+  .draft-plan-period {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    color: #686868;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .draft-context-heading > button {
+    flex-shrink: 0;
+  }
+  .plan-settings-fields {
+    display: grid;
+    gap: 20px;
+  }
+  .plan-settings-dates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  :is(.plan-settings-dialog, .plan-create-dialog) .field {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .plan-settings-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 4px;
+  }
+  .desk.plan-create-dialog fieldset.plan-create-fields {
+    gap: 16px;
+  }
+  .plan-create-dialog [data-slot="dialog-title"],
+  .plan-settings-dialog [data-slot="dialog-title"] {
+    font-size: 20px;
+  }
+  .draft-delivery-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .desk .draft-delivery-body h2 {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 22px;
+  }
+  .delivery-mode-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .delivery-mode-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 12px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .delivery-mode-option:hover {
+    background: #fafafa;
+  }
+  .delivery-mode-option[data-selected] {
+    border-color: #bb3d21;
+    background: #fdf8f5;
+  }
+  .delivery-mode-option:has(:focus-visible) {
+    outline: 2px solid #bb3d21;
+    outline-offset: 2px;
+  }
+  .delivery-mode-option:has(:disabled) {
+    cursor: default;
+    opacity: 0.6;
+  }
+  .delivery-mode-option > svg {
+    color: #737373;
+    flex-shrink: 0;
+  }
+  .delivery-mode-option > span {
+    min-width: 0;
+  }
+  .delivery-mode-option strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: #262626;
+  }
+  .delivery-mode-option small {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #686868;
+    line-height: 1.5;
+  }
+  .delivery-radio {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border: 1px solid #9a9a9a;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: white;
+  }
+  .delivery-radio[data-state="checked"] {
+    border-color: #bb3d21;
+  }
+  .delivery-radio > span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #bb3d21;
+  }
+  .delivery-replacement,
+  .delivery-risk-field {
+    display: grid;
+    gap: 10px;
+  }
+  .delivery-replacement > label,
+  .delivery-risk-field > label {
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .delivery-plan-option {
+    display: grid;
+    gap: 3px;
+    text-align: left;
+  }
+  .delivery-plan-option strong {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .delivery-plan-option small {
+    color: #686868;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .draft-delivery-body .delivery-replacement-note {
+    font-size: 12px;
+    color: #686868;
+    line-height: 1.7;
+  }
+  .delivery-schedule {
+    min-width: 0;
+    border-top: 1px solid #eee;
+    padding-top: 20px;
+  }
+  .delivery-schedule > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .delivery-schedule ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .delivery-schedule li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #eee;
+  }
+  .delivery-schedule li:last-child {
+    border-bottom: 0;
+  }
+  .delivery-schedule li > svg {
+    flex-shrink: 0;
+    color: #777;
+  }
+  .delivery-schedule li > span {
+    min-width: 0;
+    flex: 1;
+  }
+  .delivery-schedule li strong {
+    display: block;
+    color: #262626;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+  .delivery-schedule li small {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #686868;
+    font-variant-numeric: tabular-nums;
+  }
+  .delivery-schedule li [data-slot="badge"] {
+    flex-shrink: 0;
+  }
+  .delivery-empty {
+    padding-block: 16px;
+  }
+  .delivery-fixed-footer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid #eee;
+    background: white;
+  }
+  .delivery-fixed-footer > span {
+    min-width: 0;
+    color: #686868;
+    font-size: 13px;
+  }
+  .delivery-fixed-footer > div {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  @media (max-width: 800px) {
+    .draft-context-heading {
+      flex-wrap: wrap;
+    }
+    .draft-plan-identity {
+      flex-basis: calc(100% - 44px);
+    }
+    .draft-plan-period {
+      margin-left: 40px;
+      margin-right: auto;
+    }
+  }
+  @media (max-width: 480px) {
+    .delivery-mode-options {
+      grid-template-columns: 1fr;
+    }
+    .draft-delivery-body {
+      padding: 16px;
+    }
+    .delivery-fixed-footer {
+      flex-wrap: wrap;
+      padding: 12px 16px;
+    }
+    .delivery-fixed-footer > div {
+      margin-left: auto;
+    }
+  }
+}
+
+@layer components {
+  .nutrition-day-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid #eee8df;
+    flex-shrink: 0;
+  }
+  .nutrition-day-heading > div:first-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+  .nutrition-day-heading strong {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .nutrition-day-heading > div:first-child > span {
+    color: #686868;
+    font-size: 12px;
+  }
+  .nutrition-day-heading .field {
+    width: 160px;
+  }
+  .nutrition-day-heading .field > label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .nutrition-day-heading input {
+    height: 32px;
+  }
+  .nutrition-day-content {
+    display: grid;
+    gap: 20px;
+    padding: 16px;
+  }
+  .nutrition-targets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #eee;
+  }
+  .nutrition-targets > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .nutrition-targets label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #686868;
+    font-size: 12px;
+  }
+  .nutrition-targets input {
+    height: 36px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  .nutrition-targets > div > span {
+    color: #686868;
+    font-size: 12px;
+  }
+  .nutrition-meals {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+  .nutrition-meals > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .desk .nutrition-meals h2 {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .nutrition-meal-card {
+    border: 1px solid #e8e3d9;
+    border-radius: 10px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .nutrition-meal-card > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: #fafafa;
+    border-bottom: 1px solid #eee;
+  }
+  .nutrition-meal-card > header > svg {
+    flex-shrink: 0;
+    color: #777;
+  }
+  .nutrition-meal-card > header > span {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #686868;
+    font-variant-numeric: tabular-nums;
+  }
+  .nutrition-meal-card table {
+    min-width: 620px;
+  }
+  .nutrition-meal-card th {
+    height: 34px;
+    color: #686868;
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .nutrition-meal-card td {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .nutrition-food-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 120px;
+    max-width: 240px;
+    text-align: left;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .nutrition-food-button:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .nutrition-food-button:focus-visible {
+    outline: 2px solid #bb3d21;
+    outline-offset: 2px;
+  }
+  .nutrition-food-button > span:last-child {
+    min-width: 0;
+  }
+  .nutrition-food-button strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nutrition-food-button small {
+    display: block;
+    font-size: 11px;
+    color: #777;
+    margin-top: 3px;
+  }
+  .nutrition-food-thumb {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f6f6f6;
+    color: #888;
+  }
+  .nutrition-food-thumb img,
+  .nutrition-picker-thumb img {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+  }
+  .nutrition-meal-empty {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    color: #686868;
+    font-size: 13px;
+  }
+  .nutrition-meal-add {
+    padding: 4px 8px 8px;
+  }
+  .nutrition-empty-caption {
+    font-size: 13px;
+    color: #686868;
+  }
+  .nutrition-food-search {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .nutrition-food-search > input {
+    flex: 1;
+    min-width: 0;
+  }
+  .nutrition-food-choices {
+    padding-right: 4px;
+  }
+  .nutrition-food-choices > p {
+    font-size: 13px;
+    padding-block: 16px;
+    color: #686868;
+  }
+  .nutrition-picker-thumb {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #f5f5f5;
+    flex-shrink: 0;
+    color: #888;
+  }
+  .nutrition-picker-caption {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .nutrition-picker-caption strong {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .nutrition-picker-caption small {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 11px;
+    font-weight: 400;
+    color: #777;
+  }
+  .nutrition-picker-caption > span {
+    font-size: 12px;
+    font-weight: 400;
+    color: #686868;
+  }
+  .nutrition-copy-fields {
+    display: grid;
+    gap: 12px;
+  }
+  .nutrition-copy-fields label {
+    font-size: 13px;
+  }
+  .nutrition-copy-fields > button:not([data-slot="select-trigger"]) {
+    justify-self: end;
+  }
+  .nutrition-copy-fields .field {
+    display: grid;
+    gap: 6px;
+  }
+  @media (max-width: 1050px) {
+    .nutrition-targets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 760px) {
+    .nutrition-workspace .draft-session-sidebar {
+      max-height: 180px;
+    }
+    .nutrition-day-heading {
+      flex-wrap: wrap;
+    }
+    .nutrition-day-heading > div:first-child {
+      flex-basis: 100%;
+    }
+    .nutrition-day-content {
+      padding: 12px;
+    }
+  }
+}

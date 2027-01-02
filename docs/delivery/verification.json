@@ -1,0 +1,429 @@
+{
+  "verifiedAt": "2027-01-02T08:18:28.902836+00:00",
+  "productCommit": "9ab7bd130b1d0d9aaf73daf219b6b5b11ea4cba0",
+  "ci": {
+    "id": "53270063046",
+    "url": "https://github.com/KINMOKUSE1/FitNourish/actions/runs/53270063046",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "CI helper tests",
+        "conclusion": "success"
+      },
+      {
+        "name": "Container and trusted HTTPS",
+        "conclusion": "success"
+      },
+      {
+        "name": "Frontend and client contract",
+        "conclusion": "success"
+      },
+      {
+        "name": "Backend",
+        "conclusion": "success"
+      },
+      {
+        "name": "Browser integration",
+        "conclusion": "success"
+      },
+      {
+        "name": "CI result",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "backend": {
+    "passed": 181,
+    "failed": 0,
+    "skipped": 0
+  },
+  "components": {
+    "passed": 93,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "passed": 34,
+    "failed": 0,
+    "skipped": 0,
+    "retries": 0,
+    "cases": [
+      {
+        "file": "acceptance.spec.ts",
+        "title": "可重建五角色主线：反馈、样例复盘、调整训练、换教练与撤权",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "account-menu.spec.ts",
+        "title": "账号设置在当前工作区弹出，资料保存后保持原页面",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "admin.spec.ts",
+        "title": "管理员禁用恢复及重置凭据贯通独立学员会话",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "ai.spec.ts",
+        "title": "教练分别生成两类AI样例并采纳为草稿，人工修改保留且不直接交付",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "auth.spec.ts",
+        "title": "password change revokes both browsers and accepts only the new password",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "auth.spec.ts",
+        "title": "anonymous visitor cannot enter a coach home",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "auth.spec.ts",
+        "title": "教练 registers, enters only own role and logs out",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "auth.spec.ts",
+        "title": "学员 registers, enters only own role and logs out",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "auth.spec.ts",
+        "title": "duplicate email is rejected without changing role",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "auth.spec.ts",
+        "title": "remember=false survives exactly a real browser restart",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "auth.spec.ts",
+        "title": "remember=true survives exactly a real browser restart",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "auth.spec.ts",
+        "title": "anonymous password entry resumes password form after login",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "avatars.spec.ts",
+        "title": "双端头像上传重试、替换清除、邀请预览及解绑失权",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "coach-workspace.spec.ts",
+        "title": "教练从名单按需查看双项执行，切换学员后私聊只使用新关系",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "foundations.spec.ts",
+        "title": "手机测量补录保持76kg，阶段进度40%，教练只读且解绑后不可访问",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "foundations.spec.ts",
+        "title": "管理员界面维护公共库，旧版可见、停用不进入新选择，食物状态不可重复",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "lifecycle.spec.ts",
+        "title": "教练复制版本并从次日仅替换训练，撤回不恢复旧任务且当天实绩保留",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "meals.spec.ts",
+        "title": "手机按餐登记与纠错、加餐、确认及删除，旧食物停用后仍保留原数值",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "messages.spec.ts",
+        "title": "双端记录评论与私聊各自组织，断网重试不重复，解绑后私聊只读",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "mobile-navigation.spec.ts",
+        "title": "学员手机全部导航页面可直达且没有横向溢出或运行错误",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "mobile-navigation.spec.ts",
+        "title": "教练主要业务导航可直达并保留双侧栏上下文",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "photos.spec.ts",
+        "title": "手机上传同角度两日照片，单张分享撤回、解绑和直链都重新检查权限",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "plans.spec.ts",
+        "title": "营养草稿修改份量、复制日期与交付后实绩为空",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "plans.spec.ts",
+        "title": "同日两次训练交付，学员日历及交付时档案快照贯通",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "profiles.spec.ts",
+        "title": "手机分步填档可返回续填，训练与营养分别准备",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "profiles.spec.ts",
+        "title": "独立双端验证只读档案、建议与更换教练后的私人备注隔离",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "profiles.spec.ts",
+        "title": "两台设备旧版本保存保留输入，显式载入后才能继续",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "progress.spec.ts",
+        "title": "无教练学员查看分类型实际进度与饮食历史，切换窗口和图表，教练解绑后失权",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "pwa.spec.ts",
+        "title": "基础PWA清单和图标可读取，退出后私人页面不可恢复且没有持久私人缓存",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "relationships.spec.ts",
+        "title": "教练与独立学员完成邀请注册、显式接受、撤销与解除通知",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "relationships.spec.ts",
+        "title": "已有教练学员取消更换不变，确认后仅有新现任教练",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "stage-review.spec.ts",
+        "title": "教练生成阶段复盘、恢复结果并转私人草稿，解绑后失效",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "templates.spec.ts",
+        "title": "私人模板可创建编辑、复用为独立训练，编辑弹窗不带动页面滚动",
+        "status": "passed",
+        "retry": 0
+      },
+      {
+        "file": "workouts.spec.ts",
+        "title": "手机计划三组录两组可刷新续练，部分结束760kg，并可无计划自主记录",
+        "status": "passed",
+        "retry": 0
+      }
+    ]
+  },
+  "runtime": {
+    "pwa": "passed",
+    "standalone": true,
+    "tls": "TLS 1.3",
+    "ignoresCertificateErrors": false
+  },
+  "screenshots": {
+    "capturedAt": "2027-01-02T08:01:04.618Z",
+    "source": "Current running application; fictional demonstration data",
+    "captures": [
+      {
+        "image": "coach-dashboard.png",
+        "route": "/coach",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "coach-students.png",
+        "route": "/coach/students",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "coach-messages.png",
+        "route": "/coach/messages",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "coach-plan-calendar.png",
+        "route": "/coach/students/0502ddf3-d8e2-4e55-bfee-c085258d84d6/plans?relationshipId=d490d8bb-6633-45ff-8ccc-d6dec96fa16a",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "coach-exercise-library.png",
+        "route": "/coach/library/exercises",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "coach-plan-editor.png",
+        "route": "/coach/drafts/747a509d-f8c8-4f0b-a48b-d48b81291ad5",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "coach-ai-setup.png",
+        "route": "/coach/drafts/747a509d-f8c8-4f0b-a48b-d48b81291ad5",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "coach-ai-result.png",
+        "route": "/coach/drafts/747a509d-f8c8-4f0b-a48b-d48b81291ad5?aiReviewId=ac276529-229e-4da6-b75c-0859dd6d136e",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "coach-ai-stage.png",
+        "route": "/coach/students/0502ddf3-d8e2-4e55-bfee-c085258d84d6/progress?relationshipId=d490d8bb-6633-45ff-8ccc-d6dec96fa16a&stageReviewId=841a92ff-6b76-435b-90e0-8c796d12c9ea",
+        "viewport": {
+          "width": 1440,
+          "height": 900,
+          "documentWidth": 1440
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "student-today.png",
+        "route": "/student",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "student-progress.png",
+        "route": "/student/progress",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "student-messages.png",
+        "route": "/student/messages",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "student-nutrition.png",
+        "route": "/student/nutrition",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "student-body.png",
+        "route": "/student/body",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "student-photos.png",
+        "route": "/student/photos",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "primary": "#bb3d21"
+      },
+      {
+        "image": "student-workout.png",
+        "route": "/student/workouts/b0c2a5fc-33c9-40a1-bc6f-f1a8bf319ff0",
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "documentWidth": 390
+        },
+        "primary": "#bb3d21"
+      }
+    ]
+  }
+}

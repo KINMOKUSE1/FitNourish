@@ -1,0 +1,347 @@
+@layer theme, base, components, utilities;
+@import "../preview/theme.css";
+@import "./coach/coach.css";
+@import "./coach/Overview.css";
+@import "./coach/dashboard/dashboard.css";
+@import "./coach/roster-execution.css";
+@import "./coach/progress-review.css";
+@import "./coach/nutrition-insights.css";
+@import "./coach/photo-comparison.css";
+@import "./coach/charts/charts.css";
+@import "./coach/messages/messages.css";
+@import "./plans/templates.css";
+@import "./plans/draft-workspace.css";
+@import "./plans/plan-blockers.css";
+@import "./ai/stage-review.css";
+@import "./ai/draft-assistant.css";
+@import "./plans/version-workspace.css";
+@import "./plans/plan-density.css";
+@import "./library/library-browse.css";
+/* Add feature imports only after their stylesheet files exist. */
+@import "./student/student.css";
+@source "./";
+body:has(.legacy) {background:#f2f6f3}
+@scope (.legacy) {
+
+.card h2,
+.card h3,
+.card h4,
+.card li {
+  overflow-wrap: anywhere;
+}
+.planned-nutrients {
+  display: grid;
+  gap: 8px;
+}
+.plan-session,
+.plan-exercise,
+.target-row {
+  min-width: 0;
+  border: 1px solid var(--border);
+  padding: 16px;
+  margin: 16px 0;
+  border-radius: 8px;
+}
+.target-row {
+  display: grid;
+  gap: 12px;
+}
+.record-list {
+  list-style: none;
+  padding: 0;
+}
+.record-list li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.record-list button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--primary);
+}
+:scope {
+  font-family: Inter, "Microsoft YaHei", sans-serif;
+  color: #17392f;
+  background: #f2f6f3;
+  font-synthesis: none;
+  --primary: #23694e;
+  --border: #c8d9cf;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+header {
+  padding: 22px max(24px, calc((100vw - 1080px) / 2));
+  background: white;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+header strong {
+  font-size: 22px;
+  letter-spacing: -0.6px;
+}
+main {
+  max-width: 1080px;
+  margin: 48px auto;
+  padding: 0 24px;
+}
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  max-width: 480px;
+  margin: auto;
+  box-shadow: 0 12px 36px #17392f09;
+}
+h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin: 0 0 12px;
+}
+p {
+  color: #587064;
+  line-height: 1.7;
+  margin: 12px 0 24px;
+}
+form {
+  display: grid;
+  gap: 18px;
+}
+.field {
+  display: grid;
+  gap: 8px;
+}
+label {
+  font-size: 14px;
+  font-weight: 600;
+}
+input:not([type="checkbox"]),
+select {
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 8px;
+  width: 100%;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+button {
+  border: 1px solid transparent;
+  background: var(--primary);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+input:focus-visible,
+select:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #91bea4;
+  outline-offset: 3px;
+}
+.actions {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.notice,
+[role="alert"] {
+  background: #fff4e6;
+  color: #844013;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.role {
+  background: #e4f1e8;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.home {
+  max-width: 720px;
+}
+.brand {
+  text-decoration: none;
+  font-weight: 700;
+}
+.step-fields {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 18px;
+}
+.weekday-options {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.profile-readonly > div {
+  margin: 12px 0;
+}
+.profile-readonly dt {
+  font-weight: 600;
+}
+.profile-readonly dd {
+  margin: 4px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.advice-body {
+  white-space: pre-wrap;
+}
+.field small {
+  color: #587064;
+}
+textarea:focus-visible {
+  outline: 3px solid #91bea4;
+  outline-offset: 3px;
+}
+@media (max-width: 520px) {
+  main {
+    margin: 24px auto;
+    padding: 0 16px;
+  }
+  .card {
+    padding: 24px;
+  }
+  header {
+    padding: 18px 20px;
+  }
+}
+p {
+  overflow-wrap: anywhere;
+}
+
+.message-row, .list-item {
+  border-top: 1px solid var(--border);
+  margin-top: 24px;
+  padding-top: 20px;
+}
+textarea {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  min-height: 140px;
+  width: 100%;
+  font: inherit;
+}
+article,
+nav {
+  margin-block: 20px;
+}
+h2 {
+  font-size: 22px;
+  font-weight: 650;
+}
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.admin-accounts {
+  max-width: 1080px;
+  min-width: 0;
+}
+.admin-accounts form {
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  margin-bottom: 24px;
+}
+.account-table {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 24px 0;
+}
+.account-table table {
+  width: 100%;
+  min-width: 700px;
+  border-collapse: collapse;
+  text-align: left;
+}
+.account-table th,
+.account-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.account-table td:first-child {
+  overflow-wrap: anywhere;
+  max-width: 280px;
+}
+.account-table button {
+  padding: 8px 12px;
+  margin: 4px 0;
+}
+.temporary-credential {
+  padding: 20px;
+  margin: 20px 0;
+  border: 2px solid var(--primary);
+  border-radius: 12px;
+}
+.temporary-credential h2 {
+  overflow-wrap: anywhere;
+}
+.temporary-credential button {
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .admin-accounts form {
+    grid-template-columns: 1fr;
+  }
+}
+ .photo-comparison {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;}
+ .private-photo {display:block;max-width:100%;height:auto;object-fit:contain;}
+
+.ai-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.ai-comparison > section {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+@media (max-width: 700px) {
+  .ai-comparison { grid-template-columns: 1fr; }
+}
+
+}

@@ -1,0 +1,287 @@
+@layer components {
+  .nutrition-day-layout {
+    display: grid;
+    gap: 16px;
+  }
+  .nutrition-day-layout .nutrition-page-header {
+    margin-bottom: 0;
+    min-height: 36px;
+  }
+  .desk .nutrition-day-layout .nutrition-page-header h1 {
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .nutrition-day-layout .nutrition-page-header input {
+    height: 34px;
+  }
+  .nutrition-day-layout .nutrition-page-header button {
+    height: 34px;
+    font-size: 12px;
+  }
+  .nutrition-day-layout .daily-intake-band {
+    padding-block: 16px;
+    margin: 0;
+  }
+  .nutrition-day-layout .daily-intake-band > section {
+    padding-inline: 20px;
+  }
+  .nutrition-day-layout .daily-intake-band > section:first-child {
+    padding-left: 0;
+  }
+  .nutrition-day-layout .daily-intake-band > section > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+  }
+  .nutrition-day-layout .daily-intake-band > section > div:not([data-slot]) {
+    margin-top: 8px;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .nutrition-day-layout .daily-intake-band strong {
+    font-size: 26px;
+  }
+  .nutrition-day-layout .daily-intake-band small {
+    font-size: 11px;
+  }
+  .nutrition-day-layout .nutrition-section-heading {
+    margin: 0;
+    min-height: 22px;
+  }
+  .nutrition-day-layout .meal-workbench {
+    grid-template-columns: 184px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .nutrition-rail {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+  }
+  .nutrition-rail > nav {
+    display: grid;
+    gap: 6px;
+  }
+  .nutrition-rail > nav > button {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    text-align: left;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: #9c9079;
+  }
+  .nutrition-rail > nav > button[aria-pressed="true"] {
+    border-color: #e9e1d5;
+    background: #faf8f3;
+    color: #bb3d21;
+  }
+  .nutrition-rail > nav > button:hover {
+    background: #f6f3ed;
+  }
+  .nutrition-rail > nav > button > span {
+    min-width: 0;
+  }
+  .nutrition-day-layout .meal-workbench nav strong {
+    font-size: 12px;
+  }
+  .nutrition-day-layout .meal-workbench nav small {
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  .nutrition-day-layout .meal-focus {
+    padding: 18px;
+    border-radius: 14px;
+  }
+  .nutrition-day-layout .focused-meal-metrics {
+    margin-block: 16px;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .nutrition-day-layout .focused-meal-metrics > div {
+    gap: 6px;
+  }
+  .nutrition-day-layout .focused-meal-metrics strong {
+    font-size: 23px;
+  }
+  .nutrition-day-layout .focused-meal-metrics .macro-value strong {
+    font-size: 15px;
+  }
+  .nutrition-day-layout .meal-focus h2 {
+    font-size: 15px;
+  }
+  .nutrition-day-layout .meal-focus table td {
+    padding-block: 10px;
+  }
+  .nutrition-food-name {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 125px;
+  }
+  .nutrition-food-media {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    background: #f6f3ec;
+    color: #aa997d;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .nutrition-food-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .nutrition-food-name > span:last-child {
+    display: grid;
+    gap: 4px;
+  }
+  .nutrition-food-name strong {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .nutrition-food-name small {
+    font-size: 10px;
+    color: #9b8b73;
+  }
+  .meal-focus tr[data-source-selected="true"] {
+    background: #f7eee5;
+  }
+  .protein-sources {
+    border-top: 1px solid #eae5db;
+    padding-top: 14px;
+  }
+  .protein-sources-heading {
+    display: grid;
+    gap: 4px;
+    padding-inline: 4px;
+    margin-bottom: 10px;
+  }
+  .desk .protein-sources-heading h2 {
+    font-size: 12px;
+    line-height: 18px;
+    font-weight: 500;
+  }
+  .protein-sources-heading small {
+    color: #968975;
+    font-size: 10px;
+  }
+  .protein-source-list {
+    display: grid;
+    gap: 4px;
+  }
+  .protein-source-row {
+    position: relative;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    padding: 8px 4px;
+    border-radius: 8px;
+    min-width: 0;
+  }
+  .protein-source-select {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    border-radius: inherit;
+    background: transparent;
+  }
+  .protein-source-select:focus-visible {
+    outline: 2px solid #bb3d21;
+    outline-offset: 2px;
+  }
+  .protein-source-row:hover {
+    background: #f8f4ec;
+  }
+  .protein-source-media {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 5px;
+    background: #f5f1e8;
+    color: #aa997d;
+    overflow: hidden;
+  }
+  .protein-source-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .protein-source-content {
+    display: grid;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+  .protein-source-content strong {
+    font-size: 11px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .protein-source-content small {
+    font-size: 9px;
+    color: #a09279;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .protein-source-content [data-slot="progress"] {
+    height: 3px;
+    background: #eee7da;
+  }
+  .protein-source-content [data-slot="progress-indicator"] {
+    background: #ad8c65;
+  }
+  .protein-source-value {
+    font-size: 11px;
+    line-height: 16px;
+    color: #7c6241;
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .protein-source-value svg {
+    width: 11px;
+    height: 11px;
+    color: #b1a48b;
+  }
+  .protein-sources-empty {
+    padding: 12px 4px;
+    font-size: 10px;
+    color: #9c8d75;
+  }
+  @media (max-width: 1000px) {
+    .nutrition-day-layout .meal-workbench {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .nutrition-rail {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .nutrition-rail > nav {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .protein-source-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 18px;
+    }
+    .nutrition-day-layout .nutrition-page-header {
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .nutrition-day-layout .daily-intake-band > section {
+      padding-inline: 12px;
+    }
+  }
+}

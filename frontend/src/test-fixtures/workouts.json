@@ -1,0 +1,439 @@
+{
+  "student": {
+    "id": "b1f4d2dd-ecce-4137-adec-b9b597a64852",
+    "role": "student",
+    "email": "profile-77daaea4-495f-4d76-a628-cf24bfbd311a@example.com",
+    "mustChangePassword": false
+  },
+  "coach": {
+    "id": "5f9ca6bf-2e92-4de4-8842-8a0c338a646f",
+    "role": "coach",
+    "email": "profile-d244a396-006a-45a4-9500-be9b747bb0ed@example.com",
+    "mustChangePassword": false
+  },
+  "initial": {
+    "id": "1a02e7c1-830a-49ee-9ca0-eef559de347d",
+    "slotId": "816d4e47-120b-4192-a70c-22e47c9dd2b6",
+    "performedOn": "2026-12-21",
+    "title": "上午训练",
+    "status": "in_progress",
+    "revision": 1,
+    "notes": "",
+    "startedAt": "2026-12-21T14:58:30.386792Z",
+    "endedAt": null,
+    "isBackfill": false,
+    "exercises": [
+      {
+        "exerciseOrder": 1,
+        "exerciseVersionId": "18a4d466-d3ee-47a7-90cb-48afad93cf11",
+        "exerciseId": "41e8bb9e-9c8a-43bb-905c-e29ace11dffc",
+        "name": "深蹲-90d0a3ef-ef0e-4722-a712-d6313cb15e55",
+        "measureKind": "weighted_reps",
+        "expectedSets": 3,
+        "targetSets": [
+          {
+            "kg": 40.0,
+            "reps": 10,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "5aab62d5-fe95-420a-920a-27c73dc6c8fa",
+            "setNo": 1
+          },
+          {
+            "kg": 45.0,
+            "reps": 8,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "bda1f44b-6e2c-475d-abac-2e1dcf685920",
+            "setNo": 2
+          },
+          {
+            "kg": 45.0,
+            "reps": 8,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "b6940677-76ef-49a0-bed7-0dcbfd3c00fb",
+            "setNo": 3
+          }
+        ],
+        "sets": [],
+        "previous": null
+      }
+    ],
+    "summary": {
+      "savedSets": 0,
+      "plannedSets": 3,
+      "volumeKg": 0.0,
+      "totalReps": 0,
+      "totalSeconds": 0
+    }
+  },
+  "first": {
+    "id": "1a02e7c1-830a-49ee-9ca0-eef559de347d",
+    "slotId": "816d4e47-120b-4192-a70c-22e47c9dd2b6",
+    "performedOn": "2026-12-21",
+    "title": "上午训练",
+    "status": "in_progress",
+    "revision": 2,
+    "notes": "",
+    "startedAt": "2026-12-21T14:58:30.386792Z",
+    "endedAt": null,
+    "isBackfill": false,
+    "exercises": [
+      {
+        "exerciseOrder": 1,
+        "exerciseVersionId": "18a4d466-d3ee-47a7-90cb-48afad93cf11",
+        "exerciseId": "41e8bb9e-9c8a-43bb-905c-e29ace11dffc",
+        "name": "深蹲-90d0a3ef-ef0e-4722-a712-d6313cb15e55",
+        "measureKind": "weighted_reps",
+        "expectedSets": 3,
+        "targetSets": [
+          {
+            "kg": 40.0,
+            "reps": 10,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "5aab62d5-fe95-420a-920a-27c73dc6c8fa",
+            "setNo": 1
+          },
+          {
+            "kg": 45.0,
+            "reps": 8,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "bda1f44b-6e2c-475d-abac-2e1dcf685920",
+            "setNo": 2
+          },
+          {
+            "kg": 45.0,
+            "reps": 8,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "b6940677-76ef-49a0-bed7-0dcbfd3c00fb",
+            "setNo": 3
+          }
+        ],
+        "sets": [
+          {
+            "setNo": 1,
+            "kg": 40.0,
+            "reps": 10,
+            "seconds": null
+          }
+        ],
+        "previous": null
+      }
+    ],
+    "summary": {
+      "savedSets": 1,
+      "plannedSets": 3,
+      "volumeKg": 400.0,
+      "totalReps": 10,
+      "totalSeconds": 0
+    }
+  },
+  "second": {
+    "id": "1a02e7c1-830a-49ee-9ca0-eef559de347d",
+    "slotId": "816d4e47-120b-4192-a70c-22e47c9dd2b6",
+    "performedOn": "2026-12-21",
+    "title": "上午训练",
+    "status": "in_progress",
+    "revision": 3,
+    "notes": "",
+    "startedAt": "2026-12-21T14:58:30.386792Z",
+    "endedAt": null,
+    "isBackfill": false,
+    "exercises": [
+      {
+        "exerciseOrder": 1,
+        "exerciseVersionId": "18a4d466-d3ee-47a7-90cb-48afad93cf11",
+        "exerciseId": "41e8bb9e-9c8a-43bb-905c-e29ace11dffc",
+        "name": "深蹲-90d0a3ef-ef0e-4722-a712-d6313cb15e55",
+        "measureKind": "weighted_reps",
+        "expectedSets": 3,
+        "targetSets": [
+          {
+            "kg": 40.0,
+            "reps": 10,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "5aab62d5-fe95-420a-920a-27c73dc6c8fa",
+            "setNo": 1
+          },
+          {
+            "kg": 45.0,
+            "reps": 8,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "bda1f44b-6e2c-475d-abac-2e1dcf685920",
+            "setNo": 2
+          },
+          {
+            "kg": 45.0,
+            "reps": 8,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "b6940677-76ef-49a0-bed7-0dcbfd3c00fb",
+            "setNo": 3
+          }
+        ],
+        "sets": [
+          {
+            "setNo": 1,
+            "kg": 40.0,
+            "reps": 10,
+            "seconds": null
+          },
+          {
+            "setNo": 2,
+            "kg": 45.0,
+            "reps": 8,
+            "seconds": null
+          }
+        ],
+        "previous": null
+      }
+    ],
+    "summary": {
+      "savedSets": 2,
+      "plannedSets": 3,
+      "volumeKg": 760.0,
+      "totalReps": 18,
+      "totalSeconds": 0
+    }
+  },
+  "partial": {
+    "id": "1a02e7c1-830a-49ee-9ca0-eef559de347d",
+    "slotId": "816d4e47-120b-4192-a70c-22e47c9dd2b6",
+    "performedOn": "2026-12-21",
+    "title": "上午训练",
+    "status": "partial",
+    "revision": 4,
+    "notes": "时间不足",
+    "startedAt": "2026-12-21T14:58:30.386792Z",
+    "endedAt": "2026-12-21T14:58:30.507729Z",
+    "isBackfill": false,
+    "exercises": [
+      {
+        "exerciseOrder": 1,
+        "exerciseVersionId": "18a4d466-d3ee-47a7-90cb-48afad93cf11",
+        "exerciseId": "41e8bb9e-9c8a-43bb-905c-e29ace11dffc",
+        "name": "深蹲-90d0a3ef-ef0e-4722-a712-d6313cb15e55",
+        "measureKind": "weighted_reps",
+        "expectedSets": 3,
+        "targetSets": [
+          {
+            "kg": 40.0,
+            "reps": 10,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "5aab62d5-fe95-420a-920a-27c73dc6c8fa",
+            "setNo": 1
+          },
+          {
+            "kg": 45.0,
+            "reps": 8,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "bda1f44b-6e2c-475d-abac-2e1dcf685920",
+            "setNo": 2
+          },
+          {
+            "kg": 45.0,
+            "reps": 8,
+            "seconds": null,
+            "restSeconds": 60,
+            "id": "b6940677-76ef-49a0-bed7-0dcbfd3c00fb",
+            "setNo": 3
+          }
+        ],
+        "sets": [
+          {
+            "setNo": 1,
+            "kg": 40.0,
+            "reps": 10,
+            "seconds": null
+          },
+          {
+            "setNo": 2,
+            "kg": 45.0,
+            "reps": 8,
+            "seconds": null
+          }
+        ],
+        "previous": null
+      }
+    ],
+    "summary": {
+      "savedSets": 2,
+      "plannedSets": 3,
+      "volumeKg": 760.0,
+      "totalReps": 18,
+      "totalSeconds": 0
+    }
+  },
+  "calendar": {
+    "studentId": "b1f4d2dd-ecce-4137-adec-b9b597a64852",
+    "items": [
+      {
+        "kind": "training",
+        "day": "2026-12-21",
+        "versionId": "d7f7b2c2-ff13-4b05-9e6d-b2f58eef07f9",
+        "workouts": [
+          {
+            "id": "816d4e47-120b-4192-a70c-22e47c9dd2b6",
+            "day": "2026-12-21",
+            "ordinal": 1,
+            "title": "上午训练",
+            "exercises": [
+              {
+                "exerciseOrder": 1,
+                "exerciseId": "41e8bb9e-9c8a-43bb-905c-e29ace11dffc",
+                "exerciseVersionId": "18a4d466-d3ee-47a7-90cb-48afad93cf11",
+                "name": "深蹲-90d0a3ef-ef0e-4722-a712-d6313cb15e55",
+                "measureKind": "weighted_reps",
+                "instructions": "保持背部稳定，下蹲后站起。",
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60,
+                    "id": "5aab62d5-fe95-420a-920a-27c73dc6c8fa",
+                    "setNo": 1
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60,
+                    "id": "bda1f44b-6e2c-475d-abac-2e1dcf685920",
+                    "setNo": 2
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60,
+                    "id": "b6940677-76ef-49a0-bed7-0dcbfd3c00fb",
+                    "setNo": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "e2413f2a-5d10-43b4-9542-4f61dd5b6e67",
+            "day": "2026-12-21",
+            "ordinal": 2,
+            "title": "下午训练",
+            "exercises": [
+              {
+                "exerciseOrder": 1,
+                "exerciseId": "41e8bb9e-9c8a-43bb-905c-e29ace11dffc",
+                "exerciseVersionId": "18a4d466-d3ee-47a7-90cb-48afad93cf11",
+                "name": "深蹲-90d0a3ef-ef0e-4722-a712-d6313cb15e55",
+                "measureKind": "weighted_reps",
+                "instructions": "保持背部稳定，下蹲后站起。",
+                "sets": [
+                  {
+                    "kg": 40.0,
+                    "reps": 10,
+                    "seconds": null,
+                    "restSeconds": 60,
+                    "id": "4b13d17a-f534-4a58-ba02-81967f0682d8",
+                    "setNo": 1
+                  },
+                  {
+                    "kg": 45.0,
+                    "reps": 8,
+                    "seconds": null,
+                    "restSeconds": 60,
+                    "id": "ea38d5d7-86aa-4bc1-b664-13366c4e6b52",
+                    "setNo": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "actual": [
+          {
+            "id": "1a02e7c1-830a-49ee-9ca0-eef559de347d",
+            "slotId": "816d4e47-120b-4192-a70c-22e47c9dd2b6",
+            "status": "partial",
+            "savedSets": 2,
+            "plannedSets": 3,
+            "volumeKg": 760.0
+          }
+        ]
+      }
+    ]
+  },
+  "library": {
+    "items": [
+      {
+        "id": "41e8bb9e-9c8a-43bb-905c-e29ace11dffc",
+        "versionId": "18a4d466-d3ee-47a7-90cb-48afad93cf11",
+        "revision": 1,
+        "enabled": true,
+        "createdAt": "2026-12-21T14:58:29.743639Z",
+        "name": "深蹲-90d0a3ef-ef0e-4722-a712-d6313cb15e55",
+        "bodyPart": "腿部",
+        "equipment": "哑铃",
+        "measureKind": "weighted_reps",
+        "instructions": "保持背部稳定，下蹲后站起。",
+        "isDemo": false
+      }
+    ],
+    "nextCursor": null
+  },
+  "autonomous": {
+    "id": "cf77e5d9-4043-4f80-aaa4-c59bc2e67e49",
+    "slotId": null,
+    "performedOn": "2026-12-21",
+    "title": "自主训练",
+    "status": "in_progress",
+    "revision": 1,
+    "notes": "",
+    "startedAt": "2026-12-21T15:04:36.105866Z",
+    "endedAt": null,
+    "isBackfill": false,
+    "exercises": [
+      {
+        "exerciseOrder": 1,
+        "exerciseVersionId": "18a4d466-d3ee-47a7-90cb-48afad93cf11",
+        "exerciseId": "41e8bb9e-9c8a-43bb-905c-e29ace11dffc",
+        "name": "深蹲-90d0a3ef-ef0e-4722-a712-d6313cb15e55",
+        "measureKind": "weighted_reps",
+        "expectedSets": 3,
+        "targetSets": null,
+        "sets": [],
+        "previous": {
+          "performedOn": "2026-12-21",
+          "sets": [
+            {
+              "setNo": 1,
+              "kg": 40.0,
+              "reps": 10,
+              "seconds": null
+            },
+            {
+              "setNo": 2,
+              "kg": 45.0,
+              "reps": 8,
+              "seconds": null
+            }
+          ]
+        }
+      }
+    ],
+    "summary": {
+      "savedSets": 0,
+      "plannedSets": 3,
+      "volumeKg": 0.0,
+      "totalReps": 0,
+      "totalSeconds": 0
+    }
+  }
+}

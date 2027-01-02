@@ -1,0 +1,47 @@
+{
+  "student": {
+    "id": "e9fe4917-76b7-44b1-9cb5-d8f9a8abe7af",
+    "role": "student",
+    "email": "profile-51505481-137d-4e58-9528-c58b619df007@example.com",
+    "mustChangePassword": false
+  },
+  "coach": {
+    "id": "b3ce1b1a-efbe-474c-b3b2-1e438a9d039d",
+    "role": "coach",
+    "email": "profile-b827d3fc-ea70-4da8-9602-12a0c85550b2@example.com",
+    "mustChangePassword": false
+  },
+  "relationship": {
+    "id": "69b9815d-a24f-41b5-ae94-dbfd75a1c55f",
+    "coachId": "b3ce1b1a-efbe-474c-b3b2-1e438a9d039d",
+    "studentId": "e9fe4917-76b7-44b1-9cb5-d8f9a8abe7af",
+    "startedAt": "2026-12-21T14:32:27.664344Z",
+    "endedAt": null,
+    "endedBy": null,
+    "coachDisplayName": "教练"
+  },
+  "list": {
+    "currentRelationshipId": "69b9815d-a24f-41b5-ae94-dbfd75a1c55f",
+    "items": [
+      {
+        "id": "6ab539e2-0eb3-46e0-aecd-f092222881e3",
+        "takenOn": "2026-12-21",
+        "angle": "front",
+        "width": 640,
+        "height": 800,
+        "createdAt": "2026-12-21T14:32:27.914775Z",
+        "sharedWithCurrentCoach": true
+      },
+      {
+        "id": "9289ded0-0d49-4921-822e-15c6735805d4",
+        "takenOn": "2026-12-14",
+        "angle": "front",
+        "width": 640,
+        "height": 800,
+        "createdAt": "2026-12-21T14:32:27.748418Z",
+        "sharedWithCurrentCoach": false
+      }
+    ],
+    "nextCursor": null
+  }
+}

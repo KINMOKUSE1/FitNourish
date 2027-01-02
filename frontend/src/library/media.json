@@ -1,0 +1,285 @@
+[
+  {
+    "key": "oats",
+    "kind": "food",
+    "match": [
+      "燕麦粥"
+    ],
+    "images": [
+      "/library-media/oats.jpg"
+    ],
+    "title": "Elovena oatmeal porridge.jpg",
+    "author": "JIP",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Elovena_oatmeal_porridge.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Elovena_oatmeal_porridge.jpg",
+    "note": "Original image retained; displayed with CSS object-fit. A reference photo, not a portion measurement."
+  },
+  {
+    "key": "rice",
+    "kind": "food",
+    "match": [
+      "糙米饭"
+    ],
+    "images": [
+      "/library-media/rice.jpg"
+    ],
+    "title": "Bowl of Cooked Brown Rice.jpg",
+    "author": "Ceeseven",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bowl_of_Cooked_Brown_Rice.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Bowl_of_Cooked_Brown_Rice.jpg",
+    "note": "Original image retained; displayed with CSS object-fit. A reference photo, not a portion measurement."
+  },
+  {
+    "key": "broccoli",
+    "kind": "food",
+    "match": [
+      "西兰花"
+    ],
+    "images": [
+      "/library-media/broccoli.jpg"
+    ],
+    "title": "Liat Portal for Foodie Disorder - Steamed Broccoli.jpg",
+    "author": "HaJunkiyada",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Steamed_Broccoli.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/29/Liat_Portal_for_Foodie_Disorder_-_Steamed_Broccoli.jpg",
+    "note": "Original image retained; displayed with CSS object-fit. A reference photo, not a portion measurement."
+  },
+  {
+    "key": "chicken",
+    "kind": "food",
+    "match": [
+      "鸡胸肉"
+    ],
+    "images": [
+      "/library-media/chicken.jpg"
+    ],
+    "title": "Grilled Chicken Breast with Sauteed Vegetables.jpg",
+    "author": "Sarkar Sayantan",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Grilled_Chicken_Breast_with_Sauteed_Vegetables.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/17/Grilled_Chicken_Breast_with_Sauteed_Vegetables.jpg",
+    "note": "Original image retained; displayed with CSS object-fit. A reference photo, not a portion measurement."
+  },
+  {
+    "key": "dumbbell-bench",
+    "kind": "exercise",
+    "match": [
+      "哑铃卧推"
+    ],
+    "images": [
+      "/library-media/dumbbell-bench-1.png",
+      "/library-media/dumbbell-bench-2.png"
+    ],
+    "title": "Dumbbell-bench-press-1",
+    "author": "Everkinetic",
+    "license": "CC-BY-SA 3",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "source": "https://wger.de/en/exercise/75/view/",
+    "originalUrl": "https://wger.de/media/exercise-images/97/Dumbbell-bench-press-1.png",
+    "note": "Original two-position exercise illustration by Everkinetic, via wger. No image modifications."
+  },
+  {
+    "key": "dumbbell-press",
+    "kind": "exercise",
+    "match": [
+      "哑铃肩推"
+    ],
+    "images": [
+      "/library-media/dumbbell-press-1.png",
+      "/library-media/dumbbell-press-2.png"
+    ],
+    "title": "dumbbell-shoulder-press-large-1",
+    "author": "Everkinetic",
+    "license": "CC-BY-SA 3",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "source": "https://wger.de/en/exercise/567/view/",
+    "originalUrl": "https://wger.de/media/exercise-images/123/dumbbell-shoulder-press-large-1.png",
+    "note": "Original two-position exercise illustration by Everkinetic, via wger. No image modifications."
+  },
+  {
+    "key": "seated-row",
+    "kind": "exercise",
+    "match": [
+      "坐姿划船"
+    ],
+    "images": [
+      "/library-media/seated-row-1.png",
+      "/library-media/seated-row-2.png"
+    ],
+    "title": "Cable-seated-rows-1",
+    "author": "Everkinetic",
+    "license": "CC-BY-SA 3",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "source": "https://wger.de/en/exercise/394/view/",
+    "originalUrl": "https://wger.de/media/exercise-images/143/Cable-seated-rows-1.png",
+    "note": "Original two-position exercise illustration by Everkinetic, via wger. No image modifications."
+  },
+  {
+    "key": "biceps-curl",
+    "kind": "exercise",
+    "match": [
+      "站姿弯举",
+      "杠铃弯举"
+    ],
+    "images": [
+      "/library-media/biceps-curl-1.png",
+      "/library-media/biceps-curl-2.png"
+    ],
+    "title": "Standing-biceps-curl-1",
+    "author": "Everkinetic",
+    "license": "CC-BY-SA 3",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/deed.en",
+    "source": "https://wger.de/en/exercise/95/view/",
+    "originalUrl": "https://wger.de/media/exercise-images/129/Standing-biceps-curl-1.png",
+    "note": "Original two-position exercise illustration by Everkinetic, via wger. No image modifications."
+  },
+  {
+    "key": "plain-yogurt",
+    "kind": "food",
+    "match": [
+      "原味酸奶"
+    ],
+    "images": [
+      "/library-media/plain-yogurt.jpg"
+    ],
+    "title": "Plain Yogurt.jpg",
+    "author": "Alabama Extension",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "source": "https://commons.wikimedia.org/wiki/File:Plain_Yogurt.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Plain_Yogurt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "note": "Original image retained without modification. Matches plain unflavoured yogurt."
+  },
+  {
+    "key": "cooked-salmon",
+    "kind": "food",
+    "match": [
+      "三文鱼"
+    ],
+    "images": [
+      "/library-media/cooked-salmon.jpeg"
+    ],
+    "title": "Cooked salmon steak.jpeg",
+    "author": "Hermann Kaser from London, United Kingdom",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Cooked_salmon_steak.jpeg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Cooked_salmon_steak.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "note": "Original image retained without modification. Matches cooked salmon; no raw salmon or other fish alias."
+  },
+  {
+    "key": "apple",
+    "kind": "food",
+    "match": [
+      "苹果",
+      "[示例] 苹果"
+    ],
+    "images": [
+      "/library-media/apple.jpg"
+    ],
+    "title": "Apple-001.jpg",
+    "author": "Amada44",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Apple-001.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Apple-001.jpg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Apple-001.jpg",
+    "note": "Original photograph retained without modification. Whole raw apple on white background."
+  },
+  {
+    "key": "push-up",
+    "kind": "exercise",
+    "match": [
+      "俯卧撑",
+      "[示例] 俯卧撑"
+    ],
+    "images": [
+      "/library-media/push-up-1.png"
+    ],
+    "title": "Push-ups-1.png",
+    "author": "Everkinetic",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Push-ups-1.png",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/96/Push-ups-1.png",
+    "note": "One original starting-position illustration by Everkinetic. No image modifications. This asset contains one pose, not a two-pose sequence."
+  },
+  {
+    "key": "plank",
+    "kind": "exercise",
+    "match": [
+      "平板支撑",
+      "[示例] 平板支撑"
+    ],
+    "images": [
+      "/library-media/plank.svg"
+    ],
+    "title": "Plank exercise.svg",
+    "author": "Pk0001",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Plank_exercise.svg",
+    "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/35/Plank_exercise.svg",
+    "note": "Original SVG retained without modification. Forearms and toes support a regular front plank; not a side plank or a straight-arm variant."
+  },
+  {
+    "key": "olive-oil-pouring",
+    "kind": "food",
+    "match": [
+      "橄榄油",
+      "[示例] 橄榄油"
+    ],
+    "images": [
+      "/library-media/olive-oil-pouring.jpg"
+    ],
+    "title": "Bowl Being Poured With Yellow Liquid",
+    "author": "Pixabay (Pexels contributor)",
+    "license": "Pexels License",
+    "licenseUrl": "https://www.pexels.com/license/",
+    "source": "https://www.pexels.com/photo/bowl-being-poured-with-yellow-liquid-33783/",
+    "originalUrl": "https://images.pexels.com/photos/33783/olive-oil-salad-dressing-cooking-olive.jpg",
+    "note": "Original 5472 x 3648 photograph retained without modification. Olive oil pours into a clear glass bowl beside olives. Used to illustrate olive oil inside the app, not redistributed as stock photography."
+  },
+  {
+    "key": "goblet-squat",
+    "kind": "exercise",
+    "match": [
+      "哑铃高脚杯深蹲"
+    ],
+    "images": [
+      "/library-media/goblet-squat-1.jpg",
+      "/library-media/goblet-squat-2.jpg"
+    ],
+    "title": "Goblet Squat",
+    "author": "free-exercise-db contributors; individual photographer not supplied by source",
+    "license": "Unlicense",
+    "licenseUrl": "https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE",
+    "source": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Goblet_Squat",
+    "originalUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Goblet_Squat/0.jpg",
+    "note": "Related goblet-squat movement reference, shown with a kettlebell variant. Original photographs retained."
+  },
+  {
+    "key": "dumbbell-deadlift",
+    "kind": "exercise",
+    "match": [
+      "罗马尼亚硬拉"
+    ],
+    "images": [
+      "/library-media/dumbbell-deadlift-1.jpg",
+      "/library-media/dumbbell-deadlift-2.jpg"
+    ],
+    "title": "Stiff-Legged Dumbbell Deadlift",
+    "author": "free-exercise-db contributors; individual photographer not supplied by source",
+    "license": "Unlicense",
+    "licenseUrl": "https://github.com/yuhonas/free-exercise-db/blob/main/LICENSE",
+    "source": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Stiff-Legged_Dumbbell_Deadlift",
+    "originalUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Stiff-Legged_Dumbbell_Deadlift/0.jpg",
+    "note": "Related dumbbell hip-hinge/deadlift reference from the stiff-legged variant. Original photographs retained."
+  }
+]

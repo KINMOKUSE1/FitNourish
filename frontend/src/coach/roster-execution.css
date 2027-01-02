@@ -1,0 +1,81 @@
+@layer components {
+  .roster-execution-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 180px;
+    min-height: 34px;
+  }
+  .roster-execution-cell > button,
+  .roster-execution-cell > [data-slot="popover-trigger"] {
+    color: #9c917e;
+    width: 24px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+  .roster-execution-cell svg {
+    width: 13px;
+    height: 13px;
+  }
+  .roster-execution-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+  .roster-execution-metrics > div {
+    display: grid;
+    align-content: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .roster-execution-metrics > div > span:first-child {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .roster-execution-metrics small {
+    font-size: 9px;
+    color: #8b8170;
+  }
+  .roster-execution-metrics strong {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 500;
+    color: #514b40;
+    font-variant-numeric: tabular-nums;
+  }
+  .roster-execution-metrics [data-slot="progress"] {
+    height: 4px;
+    background: #eeece7;
+  }
+  .roster-execution-metrics [data-slot="progress-indicator"] {
+    background: #bb3d21;
+  }
+  .roster-execution-metrics
+    [data-kind="nutrition"]
+    [data-slot="progress-indicator"] {
+    background: #74756a;
+  }
+  .roster-no-plan {
+    color: #a59b8a;
+    font-size: 9px;
+    min-height: 10px;
+    line-height: 10px;
+  }
+  .roster-execution-error {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    max-width: 150px;
+    white-space: normal;
+  }
+  .roster-execution-error button {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+}

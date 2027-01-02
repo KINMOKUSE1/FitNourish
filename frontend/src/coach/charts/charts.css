@@ -1,0 +1,24 @@
+@layer components {
+  .completion-ring {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .completion-ring > span {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    font-size: 19px;
+    font-weight: 500;
+    color: #494134;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .completion-ring > span > small {
+    font-size: 10px;
+    font-weight: 400;
+  }
+}

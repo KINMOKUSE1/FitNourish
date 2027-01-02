@@ -1,0 +1,237 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1390" viewBox="0 0 1600 1390" role="img" aria-labelledby="title desc" lang="zh-CN"><title id="title">FitNourish 学员端概念模型</title><desc id="desc">教练与学员通过邀请建立指导关系。训练与营养计划分别交付，实际记录可来自安排，也可自主创建。记录支持反馈和进展回顾，照片逐张授权。</desc>
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8.3" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 5 0 10Z" fill="#526B81"/></marker></defs>
+<rect x="0" y="0" width="1600" height="1390" rx="0" fill="#F7F9FC" stroke="none" stroke-width="1.6" />
+<rect x="60" y="40" width="10" height="45" rx="5" fill="#078979" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="39" font-weight="700" x="89" y="78" text-anchor="start" fill="#142D43">学员端概念模型</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="28" font-weight="600" x="410" y="76" text-anchor="start" fill="#527087">FitNourish</text>
+<path d="M875 64h44" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="500" x="933" y="71" text-anchor="start" fill="#41596C">对象关系</text>
+<path d="M1073 64h44" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" stroke-dasharray="6 6"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="500" x="1131" y="71" text-anchor="start" fill="#41596C">可选关联</text>
+<rect x="1267" y="49" width="41" height="29" rx="6" fill="#ffffff" stroke="#C7B7EA" stroke-width="2" stroke-dasharray="6 4"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="500" x="1321" y="71" text-anchor="start" fill="#41596C">汇总视图</text>
+<path d="M60 111H1540" stroke="#D8E1EC" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<g id="coach">
+<rect x="60" y="146" width="210" height="108" rx="16" fill="#ffffff" stroke="#B7CADC" stroke-width="2" />
+<rect x="79" y="164" width="42" height="42" rx="11" fill="#E6EFF8" stroke="none" stroke-width="1.6" />
+<g transform="translate(86 170) scale(0.9)">
+<path d="M14 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12 M3 29c0-11 16-13 20-6 M21 26l3 3 6-8" stroke="#193653" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="134" y="194" text-anchor="start" fill="#193653">教练</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" x="82" y="232" text-anchor="start" fill="#41596C">制定并交付计划</text>
+</g>
+<g id="invitation">
+<rect x="361" y="146" width="211" height="108" rx="16" fill="#ffffff" stroke="#B7CADC" stroke-width="2" />
+<rect x="380" y="164" width="42" height="42" rx="11" fill="#E6EFF8" stroke="none" stroke-width="1.6" />
+<g transform="translate(387 170) scale(0.9)">
+<path d="M3 6h26v20H3z M3 7l13 10L29 7" stroke="#193653" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="435" y="194" text-anchor="start" fill="#193653">邀请</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" x="383" y="232" text-anchor="start" fill="#41596C">邀请码或链接</text>
+</g>
+<g id="relationship">
+<rect x="666" y="146" width="268" height="108" rx="16" fill="#193653" stroke="#193653" stroke-width="2" />
+<rect x="685" y="164" width="42" height="42" rx="11" fill="#325474" stroke="none" stroke-width="1.6" />
+<g transform="translate(692 170) scale(0.9)">
+<path d="M13 19l6-6 M13 10l4-4c7-7 16 2 9 9l-4 4 M19 22l-4 4c-7 7-16-2-9-9l4-4" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="740" y="194" text-anchor="start" fill="#ffffff">指导关系</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" x="688" y="232" text-anchor="start" fill="#E4EFF9">每位学员至多一位教练</text>
+</g>
+<g id="student">
+<rect x="1028" y="146" width="195" height="108" rx="16" fill="#ffffff" stroke="#B7CADC" stroke-width="2" />
+<rect x="1047" y="164" width="42" height="42" rx="11" fill="#E6EFF8" stroke="none" stroke-width="1.6" />
+<g transform="translate(1054 170) scale(0.9)">
+<path d="M16 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12 M5 29c0-13 22-13 22 0" stroke="#193653" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="1102" y="194" text-anchor="start" fill="#193653">学员</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" x="1050" y="232" text-anchor="start" fill="#41596C">可独立记录</text>
+</g>
+<g id="profile">
+<rect x="1312" y="146" width="228" height="108" rx="16" fill="#ffffff" stroke="#B7CADC" stroke-width="2" />
+<rect x="1331" y="164" width="42" height="42" rx="11" fill="#E6EFF8" stroke="none" stroke-width="1.6" />
+<g transform="translate(1338 170) scale(0.9)">
+<path d="M5 4h22v24H5z M10 12h12 M10 17h9 M10 22h6" stroke="#193653" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="1386" y="194" text-anchor="start" fill="#193653">学员档案</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" x="1334" y="232" text-anchor="start" fill="#41596C">目标、偏好与限制</text>
+</g>
+<path d="M270 200H358" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="315.5" y="185" text-anchor="middle" fill="#41596C">发出</text>
+<path d="M572 200H663" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="619" y="185" text-anchor="middle" fill="#41596C">建立</text>
+<path d="M1028 200H937" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="981" y="185" text-anchor="middle" fill="#41596C">确认</text>
+<path d="M1223 200H1309" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="1267.5" y="185" text-anchor="middle" fill="#41596C">维护</text>
+<path d="M719 255V278Q719 290 707 290H299Q287 290 287 302V328" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="423" y="276" width="94" height="28" rx="8" fill="#F7F9FC" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="470" y="297" text-anchor="middle" fill="#41596C">双方沟通</text>
+<path d="M800 255V328" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="813" y="299" text-anchor="start" fill="#41596C">教练交付</text>
+<path d="M1426 255V278Q1426 290 1414 290H950Q938 290 938 302V328" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="1140" y="276" width="94" height="28" rx="8" fill="#F7F9FC" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="1187" y="297" text-anchor="middle" fill="#41596C">制定依据</text>
+<g id="private-chat">
+<rect x="60" y="331" width="457" height="121" rx="16" fill="#ffffff" stroke="#ACCBF3" stroke-width="2" />
+<rect x="79" y="349" width="42" height="42" rx="11" fill="#E8F1FF" stroke="none" stroke-width="1.6" />
+<g transform="translate(86 355) scale(0.9)">
+<path d="M4 5h24v18H14l-8 6v-6H4z M10 12h12 M10 17h8" stroke="#215CB2" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="134" y="379" text-anchor="start" fill="#215CB2">私聊</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" x="82" y="417" text-anchor="start" fill="#41596C">日常咨询，可找回对应的训练反馈</text>
+</g>
+<g id="version">
+<rect x="576" y="331" width="448" height="121" rx="16" fill="#ffffff" stroke="#ACCBF3" stroke-width="2" />
+<rect x="595" y="349" width="42" height="42" rx="11" fill="#E8F1FF" stroke="none" stroke-width="1.6" />
+<g transform="translate(602 355) scale(0.9)">
+<path d="M16 3L30 10 16 17 2 10Z M2 16l14 7 14-7 M2 22l14 7 14-7" stroke="#215CB2" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="650" y="379" text-anchor="start" fill="#215CB2">计划版本</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" x="598" y="417" text-anchor="start" fill="#41596C">交付时间、生效范围、调整说明</text>
+</g>
+<g id="alerts">
+<rect x="1147" y="331" width="393" height="121" rx="16" fill="#ffffff" stroke="#ACCBF3" stroke-width="2" />
+<rect x="1166" y="349" width="42" height="42" rx="11" fill="#E8F1FF" stroke="none" stroke-width="1.6" />
+<g transform="translate(1173 355) scale(0.9)">
+<path d="M5 24c6-6-1-18 11-18s5 12 11 18Z M13 28q3 3 6 0 M16 3v3" stroke="#215CB2" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="1221" y="379" text-anchor="start" fill="#215CB2">计划通知</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" x="1169" y="417" text-anchor="start" fill="#41596C">首次交付、调整、单独撤回</text>
+</g>
+<path d="M1025 391H1144" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="1085" y="378" text-anchor="middle" fill="#41596C">通知学员</text>
+<path d="M729 453V478Q729 492 715 492H337Q323 492 323 506V529" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M871 453V478Q871 492 885 492H1263Q1277 492 1277 506V529" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="432.5" y="478" width="113" height="28" rx="8" fill="#F7F9FC" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="489" y="499" text-anchor="middle" fill="#41596C">训练类版本</text>
+<rect x="1054.5" y="478" width="113" height="28" rx="8" fill="#F7F9FC" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="1111" y="499" text-anchor="middle" fill="#41596C">营养类版本</text>
+<g id="training">
+<rect x="60" y="532" width="526" height="174" rx="16" fill="#ffffff" stroke="#85CCBB" stroke-width="2" />
+<rect x="79" y="550" width="42" height="42" rx="11" fill="#DCF5ED" stroke="none" stroke-width="1.6" />
+<g transform="translate(86 556) scale(0.9)">
+<path d="M7 7h5v18H7z M20 7h5v18h-5z M3 11v10 M29 11v10 M12 16h8 M3 16h4 M25 16h4" stroke="#05766C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="134" y="580" text-anchor="start" fill="#05766C">训练计划</text>
+</g>
+<rect x="81" y="606" width="100" height="33" rx="7" fill="#DCF5ED" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" x="93" y="630" text-anchor="start" fill="#05766C">训练安排</text>
+<rect x="190" y="606" width="62" height="33" rx="7" fill="#DCF5ED" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" x="202" y="630" text-anchor="start" fill="#05766C">动作</text>
+<rect x="261" y="606" width="100" height="33" rx="7" fill="#DCF5ED" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" x="273" y="630" text-anchor="start" fill="#05766C">目标组次</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="500" x="82" y="680" text-anchor="start" fill="#142D43">周一上肢训练 · 卧推 4 组，每组 60 kg × 10 次</text>
+<g id="nutrition">
+<rect x="1014" y="532" width="526" height="174" rx="16" fill="#ffffff" stroke="#EAC19A" stroke-width="2" />
+<rect x="1033" y="550" width="42" height="42" rx="11" fill="#FFF0DB" stroke="none" stroke-width="1.6" />
+<g transform="translate(1040 556) scale(0.9)">
+<path d="M3 15h26c-2 17-24 17-26 0Z M10 28h12 M16 14q-2-11 11-11-1 10-11 11Z M16 14Q15 5 6 6q1 7 10 8" stroke="#AD4C1A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="1088" y="580" text-anchor="start" fill="#AD4C1A">营养计划</text>
+</g>
+<rect x="1035" y="606" width="100" height="33" rx="7" fill="#FFF0DB" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" x="1047" y="630" text-anchor="start" fill="#AD4C1A">每日目标</text>
+<rect x="1144" y="606" width="62" height="33" rx="7" fill="#FFF0DB" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" x="1156" y="630" text-anchor="start" fill="#AD4C1A">餐次</text>
+<rect x="1215" y="606" width="157" height="33" rx="7" fill="#FFF0DB" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" x="1227" y="630" text-anchor="start" fill="#AD4C1A">计划食物与克数</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="500" x="1036" y="680" text-anchor="start" fill="#142D43">午餐 · 熟米饭 200 g，计入全天计划量</text>
+<path d="M244 707V793" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" stroke-dasharray="7 7"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="261" y="758" text-anchor="start" fill="#41596C">按安排记录</text>
+<path d="M1356 707V793" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" stroke-dasharray="7 7"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="1226" y="758" text-anchor="start" fill="#41596C">按餐次记录</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="700" x="800" y="614" text-anchor="middle" fill="#193653">学员自主记录</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" x="800" y="650" text-anchor="middle" fill="#41596C">没有对应安排时也能记录</text>
+<path d="M800 675V734Q800 750 784 750H504Q488 750 488 766V793" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" stroke-dasharray="7 7"/>
+<path d="M800 734Q800 750 816 750H1096Q1112 750 1112 766V793" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" stroke-dasharray="7 7"/>
+<g id="training-log">
+<rect x="60" y="796" width="526" height="174" rx="16" fill="#ffffff" stroke="#85CCBB" stroke-width="2" />
+<rect x="79" y="814" width="42" height="42" rx="11" fill="#DCF5ED" stroke="none" stroke-width="1.6" />
+<g transform="translate(86 820) scale(0.9)">
+<path d="M6 6h20v23H6z M12 3h8v6h-8z M11 18l4 4 7-8" stroke="#05766C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="134" y="844" text-anchor="start" fill="#05766C">训练记录</text>
+</g>
+<rect x="81" y="870" width="62" height="33" rx="7" fill="#DCF5ED" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" x="93" y="894" text-anchor="start" fill="#05766C">动作</text>
+<rect x="152" y="870" width="100" height="33" rx="7" fill="#DCF5ED" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" x="164" y="894" text-anchor="start" fill="#05766C">各组实绩</text>
+<rect x="261" y="870" width="100" height="33" rx="7" fill="#DCF5ED" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" x="273" y="894" text-anchor="start" fill="#05766C">完成情况</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="500" x="82" y="944" text-anchor="start" fill="#142D43">同一次卧推 · 第 4 组实际完成 60 kg × 8 次</text>
+<g id="meal-log">
+<rect x="1014" y="796" width="526" height="174" rx="16" fill="#ffffff" stroke="#EAC19A" stroke-width="2" />
+<rect x="1033" y="814" width="42" height="42" rx="11" fill="#FFF0DB" stroke="none" stroke-width="1.6" />
+<g transform="translate(1040 820) scale(0.9)">
+<path d="M4 4h24v24H4z M9 11h14 M9 16h14 M9 21h8" stroke="#AD4C1A" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="1088" y="844" text-anchor="start" fill="#AD4C1A">饮食记录</text>
+</g>
+<rect x="1035" y="870" width="157" height="33" rx="7" fill="#FFF0DB" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" x="1047" y="894" text-anchor="start" fill="#AD4C1A">实际食物与克数</text>
+<rect x="1201" y="870" width="62" height="33" rx="7" fill="#FFF0DB" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" x="1213" y="894" text-anchor="start" fill="#AD4C1A">未吃</text>
+<rect x="1272" y="870" width="100" height="33" rx="7" fill="#FFF0DB" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="700" x="1284" y="894" text-anchor="start" fill="#AD4C1A">额外用餐</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="500" x="1036" y="944" text-anchor="start" fill="#142D43">同一顿午餐 · 实际吃了 150 g 熟米饭</text>
+<g id="feedback">
+<rect x="674" y="811" width="252" height="143" rx="16" fill="#ffffff" stroke="#ACCBF3" stroke-width="2" />
+<rect x="693" y="829" width="42" height="42" rx="11" fill="#E8F1FF" stroke="none" stroke-width="1.6" />
+<g transform="translate(700 835) scale(0.9)">
+<path d="M4 5h24v18H14l-8 6v-6H4z M10 12h12 M10 17h8" stroke="#215CB2" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="748" y="859" text-anchor="start" fill="#215CB2">记录反馈</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" x="696" y="897" text-anchor="start" fill="#41596C">围绕一条训练记录</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="400" x="696" y="928" text-anchor="start" fill="#41596C">或一条饮食记录</text>
+</g>
+<path d="M587 882H671" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" stroke-dasharray="7 7"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" x="630" y="868" text-anchor="middle" fill="#41596C">讨论</text>
+<path d="M1013 882H929" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" stroke-dasharray="7 7"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" x="971" y="868" text-anchor="middle" fill="#41596C">讨论</text>
+<path d="M323 971V1009Q323 1025 339 1025H656Q672 1025 672 1041V1074" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M1277 971V1009Q1277 1025 1261 1025H944Q928 1025 928 1041V1074" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="395" y="1011" width="170" height="28" rx="8" fill="#F7F9FC" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="480" y="1032" text-anchor="middle" fill="#41596C">完成率、训练容量</text>
+<rect x="1016" y="1011" width="208" height="28" rx="8" fill="#F7F9FC" stroke="none" stroke-width="1.6" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="500" x="1120" y="1032" text-anchor="middle" fill="#41596C">实际摄入、营养达标率</text>
+<g id="metrics">
+<rect x="60" y="1077" width="355" height="164" rx="16" fill="#ffffff" stroke="#C7B7EA" stroke-width="2" />
+<rect x="79" y="1095" width="42" height="42" rx="11" fill="#EFE9FC" stroke="none" stroke-width="1.6" />
+<g transform="translate(86 1101) scale(0.9)">
+<path d="M3 25h26 M6 22V10 M13 22v-8 M20 22V7 M27 22V3" stroke="#6744A4" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="134" y="1125" text-anchor="start" fill="#6744A4">体测与阶段目标</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" x="82" y="1163" text-anchor="start" fill="#41596C">体重、体脂率、身体围度</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" x="82" y="1194" text-anchor="start" fill="#41596C">与目标体重和期限对照</text>
+</g>
+<g id="summary">
+<rect x="528" y="1077" width="544" height="164" rx="16" fill="#ffffff" stroke="#C7B7EA" stroke-width="2" stroke-dasharray="8 6"/>
+<rect x="547" y="1095" width="42" height="42" rx="11" fill="#EFE9FC" stroke="none" stroke-width="1.6" />
+<g transform="translate(554 1101) scale(0.9)">
+<path d="M4 5v22h25 M8 20l7-8 5 4 9-11 M22 5h7v7" stroke="#6744A4" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="602" y="1125" text-anchor="start" fill="#6744A4">综合进展</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" x="550" y="1163" text-anchor="start" fill="#41596C">近 7 天或 30 天 · 今天单列</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" x="550" y="1194" text-anchor="start" fill="#41596C">综合查看身体变化、训练表现和饮食执行</text>
+</g>
+<g id="photos">
+<rect x="1185" y="1077" width="355" height="164" rx="16" fill="#ffffff" stroke="#C7B7EA" stroke-width="2" />
+<rect x="1204" y="1095" width="42" height="42" rx="11" fill="#EFE9FC" stroke="none" stroke-width="1.6" />
+<g transform="translate(1211 1101) scale(0.9)">
+<path d="M3 5h26v22H3z M3 23l9-9 7 7 4-4 6 6 M22 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4" stroke="#6744A4" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="26" font-weight="700" x="1259" y="1125" text-anchor="start" fill="#6744A4">进度照片</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" x="1207" y="1163" text-anchor="start" fill="#41596C">正面、侧面、背面</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" x="1207" y="1194" text-anchor="start" fill="#41596C">逐张授权给当前教练</text>
+</g>
+<path d="M416 1159H525" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" x="471" y="1144" text-anchor="middle" fill="#41596C">汇总</text>
+<path d="M1184 1159H1075" stroke="#526B81" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" stroke-dasharray="7 7"/>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" font-weight="400" x="1129" y="1144" text-anchor="middle" fill="#41596C">对照</text>
+<path d="M60 1281H1540" stroke="#D8E1EC" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" x="60" y="1329" text-anchor="start" fill="#193653">指导结束后</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" x="205" y="1329" text-anchor="start" fill="#41596C">学员仍可查阅旧版本并自主记录。</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="22" font-weight="700" x="838" y="1329" text-anchor="start" fill="#193653">更换教练后</text>
+<text font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="21" font-weight="400" x="983" y="1329" text-anchor="start" fill="#41596C">历史实绩可回看，旧计划与私聊不共享。</text>
+</svg>

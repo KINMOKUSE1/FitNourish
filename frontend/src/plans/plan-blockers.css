@@ -1,0 +1,123 @@
+@layer components {
+  .plan-blockers {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid #e8d8cb;
+    border-radius: 10px;
+    background: #fffcf8;
+  }
+  .plan-blockers > header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #95472e;
+  }
+  .desk .plan-blockers > header > h3 {
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .plan-blockers > ul {
+    display: grid;
+    gap: 12px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .desk .plan-blockers > ul > li {
+    display: flex;
+    align-items: start;
+    gap: 10px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .plan-blockers > ul > li > svg {
+    color: #89785e;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .plan-blockers > ul > li > div {
+    flex: 1;
+    min-width: 0;
+  }
+  .plan-blockers strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #3f382f;
+  }
+  .desk .plan-blockers li p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #756e62;
+    line-height: 1.6;
+  }
+  .desk .plan-blockers > .plan-blocker-next {
+    border-top: 1px solid #eee3d8;
+    padding-top: 10px;
+    margin: 0;
+    font-size: 12px;
+    color: #756e62;
+  }
+  .plan-blocker-next {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .plan-blocker-next > button {
+    font-size: 12px;
+    color: #95472e;
+  }
+  .plan-blockers > ul > li > button {
+    flex-shrink: 0;
+  }
+  .draft-risk-context {
+    display: grid;
+    gap: 6px;
+    padding: 10px 12px;
+    background: #faf9f6;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .draft-delivery-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .draft-delivery-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .draft-delivery-summary dt {
+    color: #756e62;
+    font-size: 12px;
+  }
+  .draft-delivery-summary dd {
+    font-size: 14px;
+    margin-top: 5px;
+  }
+  .ai-draft-footer .ai-accept-state {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .ai-accept-state > span {
+    font-size: 12px;
+    color: #95472e;
+  }
+  .ai-draft-footer .ai-accept-state > .ai-confirm {
+    color: #37332c;
+  }
+  @media (max-width: 700px) {
+    .desk .plan-blockers > ul > li {
+      flex-wrap: wrap;
+    }
+    .plan-blockers > ul > li > button {
+      margin-left: 26px;
+    }
+  }
+}
