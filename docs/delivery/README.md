@@ -1,36 +1,46 @@
-# 第八组 · FitNourish 交付材料
+# FitNourish 第八组交付材料
 
-当前产品已完成三角色业务和双端界面，统一CI源码基线为 `9ab7bd1`。本目录按课程考核整理需求、计划、过程、验证与运行材料。
+## 正式报告
 
-## 标准存档文档
-
-- [项目考核存档资料 · DOCX](第八组-FitNourish-项目考核存档资料.docx)：正式报告共 23 页，含学校评分页、九章正文及两份附录。后续编辑以此文件为准。
-- [项目考核存档资料 · PDF](第八组-FitNourish-项目考核存档资料.pdf)：固定版式，便于预览与打印。
-- [封版时的旧版报告正文](project-report.md)：需求、十项任务、系统设计、成果、AI协作、验证与交付。
-
-已填写第八组、卢宇轩、240141840、50%。其余成员信息、签名与教师评分保留空白。
-
-## 工程与演示材料
-
-| 材料 | 用途 |
+| 文件 | 用途 |
 | --- | --- |
-| [规格与十项开发任务](spec-and-plan.md) | 23 条 AC、任务依赖、实现与测试对应 |
-| [过程与AI协作证据](process-evidence.md) | 提交、真实历史 PR、规格坏点、AI偏差修正与后续使用 |
-| [验证记录](validation.md)、[结构化结果](verification.json) | 93 项组件、34 个浏览器用例与补充配色回归的批次和结果 |
-| [Issue收口表](issue-audit.md) | 历史任务与当前成果对应 |
-| [演示操作稿](demo-runbook.md) | 三分钟链路、失败分支、现场演示和问答索引 |
-| [运行与数据交接](operations.md) | 已有环境恢复、新库初始化、固定日期、模型配置和备份 |
-| [交付检查表](checklist.md) | 考核要求、材料与最终登记顺序 |
-| [当前界面截图](assets/screenshots.json) | 16张双端截图与采集尺寸、颜色检查 |
+| [项目考核存档资料（PDF）](第八组-FitNourish-项目考核存档资料.pdf) | 预览与打印，共 23 页，含学校评分页、九章正文及两份附录 |
+| [项目考核存档资料（Word）](第八组-FitNourish-项目考核存档资料.docx) | 维护正式报告、补充小组分工与个人信息 |
 
-## 本机私有交接
+附录 A 按验收编号列出 23 条验收条件及测试文件，附录 B 列出历史任务、合并记录和归档路径。打印前按实际情况补齐成员信息及分工，签名和评分栏留作现场填写。
 
-演示账号和成套快照单独放在仓库忽略目录 `.local/delivery-private/`，最新目录由 `latest.json` 指向。包含数据库转储、私有图片、模拟日期和账号元数据，以及文件 SHA-256 清单。只在本机或受控方式交接，不进入公开仓库或 PBL。
+## 演示与运行
 
-## 复用工具
+- **首次运行**按[仓库首页的容器步骤](../../README.md#运行演示)创建五个虚构账号。首次登录可核对训练完成率 66.7% 和部分完成场次的训练容量 760 kg。
+- **答辩演示**使用[演示操作稿](demo-runbook.md)核对讲解顺序、操作前后的数据及失败分支。操作稿中的指定学员与日期来自[28 名学员的固定日期演示库](../student-demo-data.md)。
+- **已有环境恢复与移交**见[运行与数据交接](operations.md)和[容器演示指南](../demo.md)。数据库与私有图片需成套备份和恢复。账号、密钥、数据库快照和私有图片仅在本机或受控环境中传递。
 
-- `scripts/collect-ci-evidence.py`：从整轮成功的GitHub Actions收集API、组件、浏览器和PWA结果。
-- `scripts/capture-delivery.mjs`：通过当前演示账号采集双端截图，检查主色、载入状态与横向溢出。
-- `scripts/build-delivery-report.py`：用于重建旧版报告，直接运行会覆盖同名正式报告。新版维护方式见 [运行与交接](operations.md)。
+## 需求与验证
 
-PPT与录屏按本次约定单独制作，相关操作稿已准备。正式分支、封版标签和旧历史恢复见[封版说明](../release/README.md)。
+| 材料 | 可核对的内容 |
+| --- | --- |
+| [需求规格与开发计划](spec-and-plan.md) | 10 项工作包、23 条验收条件、任务依赖及测试入口 |
+| [开发过程与 AI 协作](process-evidence.md) | 技术决策、规格修订、模型偏差与后续回归 |
+| [任务与合并记录](issue-audit.md) | 历史 Issue、合并请求及当前实现的对应关系 |
+| [集成验收](../implementation/65-acceptance.md) | 五种身份的权限矩阵、跨角色流程、PWA 安装及数据恢复 |
+| [截图清单](assets/screenshots.json) | 16 张界面截图的采集尺寸与页面检查结果 |
+| [交付检查表](checklist.md) | 材料准备、提交要求和封版登记 |
+| [文件校验清单](manifest.json) | 本目录归档文件的字节数和 SHA-256 摘要 |
+
+## 版本与测试记录
+
+正式报告位于 `main` 分支，报告中的封版测试结果对应标签 `v1.0.0`。各阶段使用独立的提交和持续集成记录。
+
+| 阶段 | 提交 | 核验记录 |
+| --- | --- | --- |
+| 产品回归 | `9ab7bd1` | [运行 53270063046](https://github.com/KINMOKUSE1/FitNourish/actions/runs/53270063046) · [验证摘要](validation.md) · [结构化结果](verification.json) |
+| 封版前材料整理 | `dffd53f` | [运行 53271503433](https://github.com/KINMOKUSE1/FitNourish/actions/runs/53271503433) |
+| 正式封版 | `b83ea04` | [运行 53274118986](https://github.com/KINMOKUSE1/FitNourish/actions/runs/53274118986) · [封版说明](../release/README.md) |
+
+封版运行通过 181 项后端测试、93 项组件测试和 34 项浏览器测试。后续文档提交及检查结果可在 [GitHub Actions](https://github.com/KINMOKUSE1/FitNourish/actions/workflows/ci.yml) 查看。
+
+## 报告维护
+
+正式报告以 Word 文件为编辑源。修改后检查分页、图表和签名栏，导出同名 PDF，并更新 `manifest.json` 中相应文件的校验记录。
+
+[旧版 Markdown 正文](project-report.md)与 `scripts/build-delivery-report.py` 配套使用。该脚本会覆盖同名 Word 文件，复现旧稿时请在独立副本中运行。采集截图与整理 CI 报告的命令见[运行与数据交接](operations.md)。

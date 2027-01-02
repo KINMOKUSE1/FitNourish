@@ -1,111 +1,147 @@
 # FitNourish
 
-面向独立健身教练与学员的训练、营养与进度协作应用。
+FitNourish 是面向独立健身教练和学员的训练与营养协作系统。教练在电脑上安排训练和饮食，学员在手机上逐组、逐餐记录实际完成情况。双方可以在具体记录下交流，教练根据阶段进度调整下一周期的计划。
 
-教练在电脑上制定和交付计划，学员在手机上逐组记录训练、按餐记录饮食；双方通过私聊和记录评论交流，再结合身体数据与阶段复盘调整安排。
+[运行演示](#运行演示) · [本地开发](#本地开发) · [测试与验证](#测试与验证) · [项目报告（PDF）](docs/delivery/第八组-FitNourish-项目考核存档资料.pdf) · [交付材料](docs/delivery/README.md)
 
-![教练工作台](docs/delivery/assets/coach-dashboard.png)
+![教练工作台，汇总学员近期训练、营养记录和待跟进事项](docs/delivery/assets/coach-dashboard.png)
 
-| 学员今日 | 进度与目标 | 消息 |
+| 学员今日安排 | 逐组训练记录 | 饮食日志 |
 | --- | --- | --- |
-| ![学员今日](docs/delivery/assets/student-today.png) | ![学员进度](docs/delivery/assets/student-progress.png) | ![学员消息](docs/delivery/assets/student-messages.png) |
+| ![学员查看当天的训练场次和饮食任务](docs/delivery/assets/student-today.png) | ![三组卧推完成两组，保留第三组计划目标](docs/delivery/assets/student-workout.png) | ![早餐和午餐计入当日摄入量，晚餐尚未记录](docs/delivery/assets/student-nutrition.png) |
 
-以上为当前应用的实际页面，使用固定在 2026-12-31 的模拟账号资料。
+截图使用含 28 名虚构学员的[演示数据](docs/student-demo-data.md)。首次运行可用仓库自带的五账号场景体验完整流程。
 
-## 产品能力
+## 主要功能
 
-| 角色 | 主要能力 |
+| 业务 | 使用方式 |
 | --- | --- |
-| 教练 | 学员与邀请管理、档案查看、私人备注、训练模板、训练／营养计划编排与交付、执行分析、私聊与记录评论、AI 起草和阶段复盘 |
-| 学员 | 今日安排与日历、逐组训练与续练、自主训练、饮食登记与纠错、训练饮食历史、进度图表、体测与目标、照片对比、教练与邀请、消息、个人资料与账号设置 |
-| 管理员 | 账号禁用／恢复与临时凭据、指导关系概览、公共动作和食物的版本维护与启停 |
+| 学员与指导关系 | 教练发出邀请，学员确认后分步填写档案。更换教练时保留个人实绩，原计划、私聊和照片按各自权限管理。 |
+| 计划编排 | 教练从私人模板复制训练，按日、按餐安排营养。交付前预览变更范围，后续调整保留历史计划和已执行记录。 |
+| 训练与饮食 | 学员可以逐组保存、刷新续练或部分结束训练。饮食按实际克数计算，更正份量后重新汇总。 |
+| 反馈与进度 | 私聊和记录评论分别统计未读。双方可查看训练、饮食及体测趋势，学员可按日期比较照片并逐张授权。 |
+| AI 辅助 | 支持训练与营养起草、近 7 日或 30 日复盘。教练可核对统计依据，将建议转为私人草稿，编辑后确认交付。 |
+| 管理后台 | 管理员维护账号状态、重置临时凭据，并管理公共动作和食物的版本及启停状态。 |
 
-计划目标与实际记录分别保存。模板复制后独立编辑，计划调整保留历史快照。照片按张分享；更换教练后按数据归属重新控制访问。AI 建议先进入教练私人草稿，由教练编辑并交付。
+## 运行演示
 
-## 技术与目录
+首次运行需要已启动的 Docker（Linux 容器模式）和 Docker Compose。以下命令使用 PowerShell 7，在仓库根目录执行。在 AI 生成设置中选择“演示样例”即可体验起草和复盘，无需模型密钥。
 
-React 19、TypeScript、Vite、Tailwind CSS 4、shadcn/ui／Radix UI、TanStack Query／Table、React Hook Form、Zod、ECharts；Python 3.12、FastAPI、SQLAlchemy 2、Alembic、PostgreSQL 17。DeepSeek 通过服务端适配器接入，Docker Compose 与 Caddy 提供同源演示环境。
-
-```text
-frontend/        三角色页面、共享组件、查询与生成的接口类型
-backend/app/     账号、关系、档案、资源、计划、记录、沟通和 AI
-backend/tests/   API、事务、权限与并发测试
-backend/migrations/  Alembic 数据库迁移
-e2e/             Playwright 跨角色业务与移动端回归
-scripts/         演示恢复、数据准备、备份与截图工具
-infra/           Docker、Caddy 和环境样例
-docs/delivery/   存档文档、规格任务映射、测试证据和操作交接
-```
-
-## 本机快速运行
-
-需要 Python 3.12、uv、Node.js 24、pnpm、PostgreSQL 17；推荐使用 Docker Desktop 管理演示数据库。全部命令从仓库根目录执行。
-
-已有本机演示环境：
+### 1. 配置并启动服务
 
 ```powershell
-pwsh -File scripts/start-shadcn.ps1
+if (-not (Test-Path .env.demo)) { Copy-Item infra/.env.example .env.demo }
 ```
 
-访问 <http://127.0.0.78:5178/login>。账号保存在本机 `.local/demo.json`；凭据通过私有交接文件提供。恢复脚本保留已有数据和账号，不重复初始化。
-
-新环境可使用容器方式：
+首次配置时，将 `.env.demo` 中的 `POSTGRES_PASSWORD` 改为本机专用的长随机密码，避免使用 URL 保留字符。已有数据库请沿用原密码。
 
 ```powershell
-Copy-Item infra/.env.example .env.demo
-# 编辑 .env.demo，设置自己的 POSTGRES_PASSWORD
 docker compose --env-file .env.demo up -d --build --wait
+docker compose --env-file .env.demo ps
 ```
 
-访问 <https://localhost:8443>。首次初始化五角色场景、HTTPS 与备份恢复步骤见 [运行交接](docs/delivery/operations.md)及[容器演示指南](docs/demo.md)。当前丰富的两周模拟数据见[数据说明](docs/student-demo-data.md)。
+数据库、API 和 Web 服务就绪后，打开 [https://localhost:8443/login](https://localhost:8443/login)。Caddy 使用本地证书，端口可通过 `DEMO_HTTPS_PORT` 修改。证书验证、PWA 安装和备份恢复见[容器演示指南](docs/demo.md)。
 
-原生开发方式：
+### 2. 创建演示账号
+
+初始化会创建一组独立的虚构账号、计划、执行记录及进度照片。以下命令将登录资料保存到本机的 `.local/compose-demo.json`，请妥善保管。后续启动同一套数据库时可直接使用已有账号。
+
+```powershell
+$accountFile = '.local/compose-demo.json'
+if (-not (Test-Path $accountFile)) {
+    New-Item -ItemType Directory -Path .local -Force | Out-Null
+    docker compose --env-file .env.demo exec -T api python -m app.demo_seed --output /tmp/compose-demo.json
+    if ($LASTEXITCODE -ne 0) { throw '演示数据初始化失败，请检查上方输出。' }
+    $data = docker compose --env-file .env.demo exec -T api cat /tmp/compose-demo.json
+    if ($LASTEXITCODE -ne 0) { throw '读取容器内的账号文件失败。' }
+    $data | Set-Content -LiteralPath $accountFile -Encoding utf8
+}
+```
+
+### 3. 验证教练与学员协作
+
+从账号文件的 `accounts` 字段读取各自的 `email` 和 `password`，用两个独立浏览器会话分别登录。
+
+1. 用 `coachA` 打开学员的进度页。初始化当天，过去三次计划中两次完整完成，训练完成率为 **66.7%**。
+2. 用 `student` 打开部分完成的训练记录，核对两组实际数据及 **760 kg** 的训练容量，在该记录下发送反馈。
+3. 回到教练会话，从消息中心打开反馈并回复。进入阶段复盘，选择“演示样例”，从建议创建下一周期的训练草稿。
+
+`coachB` 可用于测试更换教练，`outsider` 用于检查非关联学员的访问限制，`admin` 用于维护账号和公共资源。
+
+已有固定日期演示库的 Windows 环境可使用 `pwsh -File scripts/start-shadcn.ps1` 恢复服务，登录地址为 `http://127.0.0.78:5178/login`。该脚本依赖预置的专用数据库和本机配置，详见[运行与数据交接](docs/delivery/operations.md)。
+
+## 技术架构
+
+| 目录 | 技术与职责 |
+| --- | --- |
+| [frontend](frontend/) | React 19、TypeScript、Vite、Tailwind CSS 4 和 shadcn/ui。TanStack Query 管理服务端数据，ECharts 展示趋势。 |
+| [backend/app](backend/app/) | Python 3.12、FastAPI 模块化单体。SQLAlchemy 2 访问 PostgreSQL 17，Alembic 管理迁移。 |
+| [infra](infra/) | Docker 镜像和 Caddy 同源代理。数据库和私有图片分别持久化。 |
+| [scripts](scripts/) | 演示环境恢复、数据准备、备份与交付工具。 |
+
+前端接口类型由 FastAPI 导出的 OpenAPI 描述生成。计划内容与生效区间分别保存，交付与训练开始共用学员级锁，避免过期预览覆盖已开始的训练。设计依据见[架构决策](docs/architecture.md)、[数据模型](docs/database.md)和[接口说明](docs/api.md)。
+
+## 本地开发
+
+准备 Python 3.12、uv、Node.js 24、pnpm 11 和 PostgreSQL 17。先创建空的开发数据库，再安装依赖并配置连接。
 
 ```powershell
 uv sync --project backend --locked
 pnpm --dir frontend install --frozen-lockfile
-# 按 backend/.env.example 设置 backend/.env 的数据库连接
-Push-Location backend
-uv run alembic upgrade head
-uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
-Pop-Location
-# 另一个终端
+if (-not (Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+```
+
+在 `backend/.env` 中填写 `DATABASE_URL`。终端一执行迁移并启动 API。
+
+```powershell
+uv run --directory backend alembic upgrade head
+uv run --directory backend uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+终端二启动前端。
+
+```powershell
 pnpm --dir frontend dev
 ```
 
-访问 <http://127.0.0.1:5173/login>。前端默认把 `/api/v1` 代理至 8000；使用其他后端端口时设置 `FN_API_TARGET`，后端 `TRUSTED_ORIGINS` 对应实际前端来源。管理员通过 `uv run --directory backend python -m app.bootstrap_admin --email admin@example.com` 预置。
+访问 [http://127.0.0.1:5173/login](http://127.0.0.1:5173/login)。Vite 默认将 `/api/v1` 代理到 `http://127.0.0.1:8000`。变更端口时同步调整前端的 `FN_API_TARGET` 和后端的 `TRUSTED_ORIGINS`。
 
-模型配置在后端本地环境设置 `DEEPSEEK_API_KEY`，模型与请求参数见 `backend/.env.example`。界面提供真实生成与显式样例模式，样例有独立来源标识。账号口令、数据库配置、密钥和私有图片均不写入仓库。
+- 创建管理员可执行 `uv run --directory backend python -m app.bootstrap_admin --email admin@example.com`，按提示设置密码。
+- 创建原生开发环境的演示数据可执行 `uv run --directory backend python -m app.demo_seed --output ../.local/demo-native.json`。
+- 使用真实 DeepSeek 服务时，在原生环境的 `backend/.env` 或容器环境的 `.env.demo` 配置 `DEEPSEEK_API_KEY`，原生环境重启 API，容器环境重新执行 `docker compose --env-file .env.demo up -d --wait`。密钥仅由后端读取。
 
-## 验证
+## 测试与验证
 
-```powershell
-pnpm --dir frontend test
-pnpm --dir frontend typecheck
-pnpm --dir frontend lint
-pnpm --dir frontend build
-pnpm --dir e2e install --frozen-lockfile
-pnpm --dir e2e typecheck
-# 使用独立的测试服务与数据库设置 E2E_BASE_URL 后执行
-pnpm --dir e2e test
-```
+[封版运行记录](https://github.com/KINMOKUSE1/FitNourish/actions/runs/53274118986)对应 `v1.0.0`（`b83ea04`），通过 181 项后端测试、93 项组件测试和 34 项浏览器用例。后续提交的运行结果见 [GitHub Actions](https://github.com/KINMOKUSE1/FitNourish/actions/workflows/ci.yml)。
 
-当前测试统一接入[GitHub Actions](https://github.com/KINMOKUSE1/FitNourish/actions)：完整API、组件、生产构建浏览器链路、类型／静态检查、契约同步，以及容器、HTTPS/PWA与备份恢复使用同一套工作流。覆盖181项后端测试、93项组件测试和34项浏览器用例，详细运行与报告见[交付验证](docs/delivery/validation.md)。
-
-后端测试使用名称以 `_test` 结尾的独立 PostgreSQL 数据库：
+**后端测试**需要独立的 PostgreSQL 数据库，库名以 `_test` 结尾。创建测试库后，将示例连接替换为实际连接。
 
 ```powershell
 $env:TEST_DATABASE_URL = 'postgresql+psycopg://USER:PASSWORD@127.0.0.1:5432/fitnourish_test'
 uv run --directory backend pytest
 ```
 
-## 交付与工程资料
+**前端检查**使用本地开发步骤安装的依赖。
 
-- [交付材料入口](docs/delivery/README.md)：第八组标准存档文档、操作稿、检查表。
-- [产品规格与十项任务](docs/delivery/spec-and-plan.md)：23 条 AC、任务与代码测试的对应关系。
-- [开发过程与 AI 协作](docs/delivery/process-evidence.md)：关键决策、真实纠错案例、提交及历史 PR。
-- [演示操作稿](docs/delivery/demo-runbook.md)：三分钟链路、数据变化、失败分支和答辩问答。
-- [系统架构](docs/architecture.md)、[数据模型](docs/database.md)、[接口说明](docs/api.md)。
-- [图片来源](docs/library-media.md)、[shadcn 组件来源](docs/shadcn-preview.md)与 [shadcn 许可](frontend/preview/LICENSE-shadcn.md)。
+```powershell
+pnpm --dir frontend test
+pnpm --dir frontend typecheck
+pnpm --dir frontend lint
+pnpm --dir frontend build
+```
 
-正式交付分支为 `main`，封版标签为 `v1.0.0`。旧版本通过 `archive/20270102/*` 标签保留；分支整合、恢复入口与封版核验见[封版说明](docs/release/README.md)。交付源码基线、测试证据和材料对应关系见[交付检查表](docs/delivery/checklist.md)。
+**浏览器测试**使用 Playwright 和 Chrome，会向数据库写入测试数据。请使用独立的端到端测试库，确保运行测试的终端与测试 API 的 `DATABASE_URL` 指向同一库。先完成迁移并启动测试服务，再将 `E2E_BASE_URL` 设为对应的前端地址。
+
+```powershell
+pnpm --dir e2e install --frozen-lockfile
+pnpm --dir e2e typecheck
+pnpm --dir e2e test
+```
+
+[持续集成说明](docs/ci.md)列出各任务的依赖及报告位置。[工作流](.github/workflows/ci.yml)包含独立数据库、生产构建、浏览器和容器验证的完整配置。
+
+## 项目资料
+
+- [正式报告（Word）](docs/delivery/第八组-FitNourish-项目考核存档资料.docx) · [打印版（PDF）](docs/delivery/第八组-FitNourish-项目考核存档资料.pdf) · [演示操作稿](docs/delivery/demo-runbook.md)
+- [需求规格与十项工作包](docs/delivery/spec-and-plan.md) · [开发过程与 AI 协作](docs/delivery/process-evidence.md) · [交付检查表](docs/delivery/checklist.md)
+- [版本冻结与历史归档](docs/release/README.md) · [图片来源](docs/library-media.md) · [shadcn 组件来源](docs/shadcn-preview.md) · [组件许可](frontend/preview/LICENSE-shadcn.md)
