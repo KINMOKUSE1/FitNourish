@@ -50,7 +50,8 @@ export function StudentWorkspace({
   me: Identity;
   logout: ReactNode;
 }) {
-  const { pathname, search } = useLocation();
+  const { pathname: routePathname, search } = useLocation();
+  const pathname = routePathname.replace(/\/+$/, "") || "/";
   const [account, setAccount] = useState(false);
   const profile = useMyProfile(me);
   const name = profile.data?.basic.displayName || "我的";

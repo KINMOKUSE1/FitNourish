@@ -46,6 +46,8 @@ test("学员手机全部导航页面可直达且没有横向溢出或运行错�
     await expect(
       page.getByText("Unexpected Application Error!", { exact: true }),
     ).toHaveCount(0);
+    await expect(page.locator(".student-app")).toHaveCSS("--primary", "#bb3d21");
+    await expect(page.locator(".student-app .legacy")).toHaveCount(0);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
