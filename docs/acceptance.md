@@ -1,3 +1,7 @@
+# 当前交付验收入口
+
+最终产品规格见 [23 条 AC 与十项工作包](delivery/spec-and-plan.md)，当前界面和回归见 [交付验证](delivery/validation.md)。本页下文保留核心业务集成批次的逐项证据，按原提交追溯；AI 简化流程和完整双端界面以现行规格为准。
+
 # 课程演示版验收
 
 范围为 [规格#47](https://github.com/KINMOKUSE1/FitNourish/issues/47) 的23条AC及#65补充的PWA安装验证。原分支材料不参与验收。下表列出实际自动化入口；独立CI的最终状态在规格和实施Issue补记。

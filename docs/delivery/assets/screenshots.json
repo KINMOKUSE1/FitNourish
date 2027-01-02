@@ -1,0 +1,66 @@
+{
+  "capturedAt": "2027-01-02T05:47:08.626Z",
+  "source": "Current running application; fictional demonstration data",
+  "captures": [
+    {
+      "image": "coach-dashboard.png",
+      "route": "/coach",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "documentWidth": 1440
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "coach-students.png",
+      "route": "/coach/students",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "documentWidth": 1440
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "coach-messages.png",
+      "route": "/coach/messages",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "documentWidth": 1440
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "student-today.png",
+      "route": "/student",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "documentWidth": 390
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "student-progress.png",
+      "route": "/student/progress",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "documentWidth": 390
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "student-messages.png",
+      "route": "/student/messages",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "documentWidth": 390
+      },
+      "primary": "#bb3d21"
+    }
+  ]
+}
