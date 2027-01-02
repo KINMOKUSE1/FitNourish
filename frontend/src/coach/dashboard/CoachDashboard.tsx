@@ -287,6 +287,7 @@ function RecentMessages() {
         .flatMap((page) => page.items)
         .filter((item) => !!item.lastMessage)
         .slice(0, 5) ?? []);
+  const { fetchNextPage } = query;
   useEffect(() => {
     if (
       rows.length < 5 &&
@@ -294,13 +295,13 @@ function RecentMessages() {
       !query.isFetching &&
       !query.error
     )
-      void query.fetchNextPage();
+      void fetchNextPage();
   }, [
     rows.length,
     query.hasNextPage,
     query.isFetching,
     query.error,
-    query.fetchNextPage,
+    fetchNextPage,
   ]);
   return (
     <Card className="dashboard-card dashboard-recent gap-0 py-0 shadow-none">

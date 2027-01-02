@@ -6,7 +6,7 @@ import {
   SheetTitle,
   SheetDescription,
 } from "../../preview/ui/sheet";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CoachConversation } from "../coach/messages/CoachConversation";
 import { useQuery } from "@tanstack/react-query";
 import { useLoaderData, useNavigate, useSearchParams } from "react-router";
@@ -81,9 +81,12 @@ export function RecordDiscussion({
   );
   const open = openTarget === target;
   const setOpen = (value: boolean) => setOpenTarget(value ? target : null);
-  useEffect(() => {
+  const request = target + ":" + requested;
+  const [previousRequest, setPreviousRequest] = useState(request);
+  if (previousRequest !== request) {
+    setPreviousRequest(request);
     setOpenTarget(requested ? target : null);
-  }, [target, requested]);
+  }
   const context: Context =
     kind === "workout" ? { workoutLogId: id } : { mealLogId: id };
   const query = useQuery({

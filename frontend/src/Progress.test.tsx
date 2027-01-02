@@ -1,3 +1,4 @@
+import { shellHandlers } from "./test-fixtures/shell";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
@@ -7,6 +8,7 @@ import { App } from "./App";
 import fixture from "./test-fixtures/progress.json";
 const server = setupServer(
   http.get("*/api/v1/me", () => HttpResponse.json(fixture.student)),
+  ...shellHandlers,
 );
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
@@ -26,17 +28,16 @@ test("进度页显示66.7%且达标1/1与记录齐全1/2分别统计，窗口重
   const user = userEvent.setup();
   render(<App initialEntries={["/student/progress"]} />);
   expect(
-    await screen.findByRole("region", { name: "历史训练完成情况" }),
-  ).toHaveTextContent("完成率 66.7%");
+    await screen.findByRole("img", { name: "历史计划完整训练比例 66.7%" }),
+  ).toBeVisible();
   expect(
-    screen.getByRole("region", { name: "历史营养比较" }),
-  ).toHaveTextContent("记录齐全 1/2");
+    screen.getByRole("progressbar", { name: "能量达标比例" }),
+  ).toHaveAttribute("aria-valuenow", "100");
   expect(
-    screen.getByRole("region", { name: "历史营养比较" }),
-  ).toHaveTextContent(/能量.*达标 1\/1/);
-  await user.selectOptions(screen.getByLabelText("统计区间"), "30");
-  await screen.findByText("近 30 日（今天单列）", { exact: true });
-  expect(requests).toContain("30");
+    document.querySelector(".student-progress-completeness"),
+  ).toHaveTextContent("1/2 天");
+  await user.click(screen.getByRole("button", { name: "近30天" }));
+  await waitFor(() => expect(requests).toContain("30"));
 });
 
 test("无计划不展示虚构的0%完成或达标率", async () => {
@@ -48,15 +49,16 @@ test("无计划不展示虚构的0%完成或达标率", async () => {
   );
   render(<App initialEntries={["/student/progress"]} />);
   expect(
-    await screen.findByText("已结束日期暂无训练安排。", { exact: true }),
+    await screen.findByRole("img", {
+      name: /历史计划完整训练比例，无可统计安排/,
+    }),
   ).toBeVisible();
   expect(
-    screen.getByText("已结束日期暂无营养安排。", { exact: true }),
-  ).toBeVisible();
-  expect(screen.queryByText(/完成率 0%/)).not.toBeInTheDocument();
+    screen.getByRole("progressbar", { name: "能量达标比例，暂无可评估记录" }),
+  ).toHaveAttribute("aria-valuenow", "0");
   expect(
-    screen.getByRole("region", { name: "历史营养比较" }),
-  ).toHaveTextContent("暂无可比较的完整记录");
+    screen.queryByRole("img", { name: /比例 0%/ }),
+  ).not.toBeInTheDocument();
 });
 
 test("教练切回失权进度页后隐藏旧统计", async () => {
@@ -72,13 +74,11 @@ test("教练切回失权进度页后隐藏旧统计", async () => {
   render(
     <App initialEntries={[`/coach/students/${fixture.student.id}/progress`]} />,
   );
-  await screen.findByRole("region", { name: "历史训练完成情况" });
+  await screen.findByText("66.7%", {});
   revoked = true;
   fireEvent(window, new Event("focus"));
-  await screen.findByText("内容不存在或已无权访问。", { exact: true });
-  expect(
-    screen.queryByRole("region", { name: "历史训练完成情况" }),
-  ).not.toBeInTheDocument();
+  await screen.findByText("内容不存在或已无权访问。", {});
+  expect(screen.queryByText("66.7%", {})).not.toBeInTheDocument();
 });
 
 test("训练历史的动作筛选传稳定动作标识", async () => {
@@ -91,9 +91,12 @@ test("训练历史的动作筛选传稳定动作标识", async () => {
   );
   const user = userEvent.setup();
   render(<App initialEntries={["/student/workouts"]} />);
-  const selector = await screen.findByLabelText("筛选已记录的动作");
   const exercise = fixture.workouts.items[0].exercises[0];
-  await user.selectOptions(selector, exercise.exerciseId);
+  await screen.findByText(fixture.workouts.items[0].title, {});
+  await user.click(screen.getByRole("button", { name: "按动作查记录" }));
+  await user.click(
+    await screen.findByRole("button", { name: new RegExp(exercise.name) }),
+  );
   await waitFor(() => expect(selected).toBe(exercise.exerciseId));
 });
 
@@ -104,8 +107,10 @@ test("饮食历史显示实际值并定位实际日期", async () => {
     ),
   );
   render(<App initialEntries={["/student/meals"]} />);
-  expect(await screen.findByText(/180 kcal/)).toBeVisible();
-  expect(screen.getByRole("link", { name: "查看当日记录" })).toHaveAttribute(
+  expect(await screen.findByText("180", {})).toBeVisible();
+  expect(
+    screen.getByRole("link", { name: new RegExp(fixture.meals.items[0].name) }),
+  ).toHaveAttribute(
     "href",
     `/student/nutrition?day=${fixture.meals.items[0].eatenOn}#meal-${fixture.meals.items[0].id}`,
   );

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useLoaderData, useSearchParams } from "react-router";
 import {
@@ -42,10 +42,13 @@ function StudentLibrary({ kind }: { kind: Kind }) {
         : "";
   const [draft, setDraft] = useState(search),
     [selected, setSelected] = useState<Item>();
-  useEffect(() => {
+  const filterKey = search + ":" + state;
+  const [previousFilter, setPreviousFilter] = useState(filterKey);
+  if (previousFilter !== filterKey) {
+    setPreviousFilter(filterKey);
     setDraft(search);
     setSelected(undefined);
-  }, [search, state]);
+  }
   const query = useInfiniteQuery(
     catalogQuery(me.id, kind, {
       ...emptyCatalogFilters,

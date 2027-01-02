@@ -42,8 +42,10 @@ test("管理员禁用恢复及重置凭据贯通独立学员会话", async ({
     await learner.getByLabel("邮箱", { exact: true }).fill(student);
     await learner.getByLabel("密码", { exact: true }).fill(password);
     await learner.getByLabel("确认密码", { exact: true }).fill(password);
-    await learner.getByRole("button", { name: "注册账号" }).click();
-    await expect(learner.getByRole("status")).toBeVisible();
+    await learner.getByRole("button", { name: "创建账号" }).click();
+    await expect(
+      learner.getByText("注册成功，请登录", { exact: true }),
+    ).toBeVisible();
     await login(learner, student);
     await expect(learner).toHaveURL(/\/student$/);
     await page.getByLabel("搜索邮箱").fill(student);
@@ -64,7 +66,7 @@ test("管理员禁用恢复及重置凭据贯通独立学员会话", async ({
       path: info.outputPath("admin-disabled-1440.png"),
       fullPage: true,
     });
-    await learner.getByRole("link", { name: "修改密码", exact: true }).click();
+    await learner.goto("/password");
     await expect(learner).toHaveURL(/\/login(?:\?.*)?$/);
     await confirm(page, row.getByRole("button", { name: "恢复", exact: true }));
     await expect(page.getByRole("status")).toContainText("账号已恢复");
@@ -79,7 +81,7 @@ test("管理员禁用恢复及重置凭据贯通独立学员会话", async ({
     const temporary = await page
       .getByLabel("临时凭据", { exact: true })
       .inputValue();
-    await learner.getByRole("link", { name: "修改密码", exact: true }).click();
+    await learner.goto("/password");
     await expect(learner).toHaveURL(/\/login(?:\?.*)?$/);
     await login(learner, student, temporary);
     await expect(learner).toHaveURL(/\/password$/);
@@ -89,14 +91,14 @@ test("管理员禁用恢复及重置凭据贯通独立学员会话", async ({
     await expect(
       learner.getByRole("link", { name: "返回首页", exact: true }),
     ).toHaveCount(0);
-    await learner.getByLabel("当前密码", { exact: true }).fill(temporary);
+    await learner.getByLabel("当前临时密码", { exact: true }).fill(temporary);
     await learner.getByLabel("新密码", { exact: true }).fill(temporary);
     await learner.getByLabel("确认新密码", { exact: true }).fill(temporary);
     await learner
       .getByRole("button", { name: "保存新密码", exact: true })
       .click();
     await expect(learner.getByRole("alert")).toContainText(
-      "新密码必须与临时凭据不同",
+      "新密码需要与临时密码不同",
     );
     await learner
       .getByLabel("新密码", { exact: true })
@@ -111,7 +113,9 @@ test("管理员禁用恢复及重置凭据贯通独立学员会话", async ({
     await learner
       .getByRole("button", { name: "保存新密码", exact: true })
       .click();
-    await expect(learner.getByRole("status")).toContainText("密码已修改");
+    await expect(
+      learner.getByText("密码已更新，请重新登录", { exact: true }),
+    ).toBeVisible();
     await login(learner, student, temporary);
     await expect(learner.getByRole("alert")).toContainText("邮箱或密码不正确");
     await login(learner, student, "Browser-replacement49!");

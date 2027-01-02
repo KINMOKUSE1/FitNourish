@@ -1,3 +1,5 @@
+import { shellHandlers } from "./test-fixtures/shell";
+import { selectValue } from "./test-select";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
@@ -28,31 +30,62 @@ const server = setupServer(
   http.get("*/api/v1/ai-reviews/:id", () =>
     HttpResponse.json(fixture.previewReview),
   ),
+  ...shellHandlers,
 );
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-test("预览后修改生成要求会使原预览失效，不能带着旧授权发送旧输入", async () => {
+test("AI 生成使用本次最新要求，并明确采纳后才修改草稿", async () => {
+  const requests: { instruction: string }[] = [];
+  let decisions = 0;
+  server.use(
+    http.post("*/api/v1/drafts/:id/ai-previews", async ({ request }) => {
+      requests.push((await request.json()) as { instruction: string });
+      return HttpResponse.json(fixture.preview);
+    }),
+    http.post("*/api/v1/ai-previews/:id/generate", () =>
+      HttpResponse.json(fixture.ready),
+    ),
+    http.get("*/api/v1/ai-reviews/:id", () => HttpResponse.json(fixture.ready)),
+    http.post("*/api/v1/ai-reviews/:id/decision", () => {
+      decisions++;
+      return HttpResponse.json(fixture.accepted);
+    }),
+  );
   const user = userEvent.setup();
   render(<App initialEntries={[`/coach/drafts/${fixture.draft.id}`]} />);
-  await user.click(
-    await screen.findByText("AI 辅助起草与修改", { exact: true }),
+  await user.click(await screen.findByRole("button", { name: "AI 辅助" }));
+  const instruction = await screen.findByLabelText("你想怎样安排？");
+  await user.clear(instruction);
+  await user.type(instruction, "安排两次全身训练");
+  await selectValue(screen.getByLabelText("本次发送的资料"), "fictional");
+  await user.click(screen.getByRole("button", { name: "生成计划" }));
+  await screen.findByRole("heading", { name: "生成的计划" });
+  expect(requests[0].instruction).toBe("安排两次全身训练");
+  expect(decisions).toBe(0);
+  await user.click(screen.getByRole("button", { name: "调整要求" }));
+  await user.clear(screen.getByLabelText("你想怎样安排？"));
+  await user.type(screen.getByLabelText("你想怎样安排？"), "改为三次训练");
+  await user.click(screen.getByRole("button", { name: "生成计划" }));
+  await waitFor(() => expect(requests).toHaveLength(2));
+  expect(requests[1].instruction).toBe("改为三次训练");
+  expect(decisions).toBe(0);
+});
+
+test("已生成建议的直达链接恢复结果页，不停留在起草设置", async () => {
+  server.use(
+    http.get("*/api/v1/ai-reviews/:id", () => HttpResponse.json(fixture.ready)),
   );
-  await user.click(
-    await screen.findByLabelText(`允许使用 ${fixture.resources.items[0].name}`),
+  render(
+    <App
+      initialEntries={[
+        `/coach/drafts/${fixture.draft.id}?aiReviewId=${fixture.ready.id}`,
+      ]}
+    />,
   );
-  await user.clear(screen.getByLabelText("AI 修改要求"));
-  await user.type(screen.getByLabelText("AI 修改要求"), "演示起草");
-  await user.click(screen.getByRole("button", { name: "预览将使用的数据" }));
-  await screen.findByRole("region", { name: "AI 输入预览" });
-  await waitFor(() =>
-    expect(screen.getByLabelText("本次资料授权")).toBeEnabled(),
-  );
-  await user.selectOptions(screen.getByLabelText("本次资料授权"), "fictional");
-  await user.click(screen.getByLabelText("我已核对预览内容"));
-  expect(screen.getByRole("button", { name: "生成待审建议" })).toBeEnabled();
-  await user.type(screen.getByLabelText("AI 修改要求"), "，改到后天");
-  expect(screen.getByRole("button", { name: "生成待审建议" })).toBeDisabled();
-  expect(screen.getByLabelText("我已核对预览内容")).not.toBeChecked();
+  expect(
+    await screen.findByRole("heading", { name: "生成的计划" }),
+  ).toBeVisible();
+  expect(screen.getByRole("button", { name: "采纳到草稿" })).toBeEnabled();
 });

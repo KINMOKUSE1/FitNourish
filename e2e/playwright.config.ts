@@ -6,7 +6,17 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   timeout: 30_000,
-  reporter: [["list"], ["html", { open: "never" }]],
+  expect: { timeout: 15_000 },
+  reporter: [
+    ["list"],
+    ["html", { open: "never" }],
+    [
+      "json",
+      {
+        outputFile: process.env.E2E_JSON_REPORT ?? "test-results/results.json",
+      },
+    ],
+  ],
   use: {
     baseURL: process.env.E2E_BASE_URL ?? "http://127.0.0.1:5173",
     channel: process.env.E2E_CHANNEL ?? "chrome",

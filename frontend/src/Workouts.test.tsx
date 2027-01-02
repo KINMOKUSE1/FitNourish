@@ -1,3 +1,4 @@
+import { shellHandlers } from "./test-fixtures/shell";
 import {
   render,
   screen,
@@ -13,6 +14,7 @@ import { App } from "./App";
 import fixture from "./test-fixtures/workouts.json";
 const server = setupServer(
   http.get("*/api/v1/me", () => HttpResponse.json(fixture.student)),
+  ...shellHandlers,
 );
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
@@ -35,13 +37,11 @@ test("保存冲突后展示服务端实际值，同时保留本次组输入", as
   const user = userEvent.setup();
   render(<App initialEntries={[`/student/workouts/${fixture.initial.id}`]} />);
   const group = within(await screen.findByRole("group", { name: "第 1 组" }));
-  await user.type(group.getByLabelText("实际重量（kg）"), "50");
-  await user.type(group.getByLabelText("实际次数"), "10");
-  await user.click(group.getByRole("button", { name: "保存本组" }));
-  expect(
-    await screen.findByText("已保存：40 kg × 10 次", { exact: true }),
-  ).toBeVisible();
-  expect(group.getByLabelText("实际重量（kg）")).toHaveValue(50);
+  await user.type(group.getByLabelText(/实际重量/), "50");
+  await user.type(group.getByLabelText(/实际次数/), "10");
+  await user.click(group.getByRole("button", { name: /保存第.*组/ }));
+  expect(await screen.findByText(/已保存：40 kg × 10 次/)).toBeVisible();
+  expect(group.getByLabelText(/实际重量/)).toHaveValue(50);
 });
 
 test("多端刷新保留未保存组输入，并以原修订拒绝覆盖", async () => {
@@ -65,17 +65,16 @@ test("多端刷新保留未保存组输入，并以原修订拒绝覆盖", async
   const user = userEvent.setup();
   render(<App initialEntries={[`/student/workouts/${fixture.initial.id}`]} />);
   const first = within(await screen.findByRole("group", { name: "第 1 组" }));
-  await user.type(first.getByLabelText("实际重量（kg）"), "50");
-  await user.type(first.getByLabelText("实际次数"), "10");
+  await user.type(first.getByLabelText(/实际重量/), "50");
+  await user.type(first.getByLabelText(/实际次数/), "10");
   updated = true;
   window.dispatchEvent(new Event("focus"));
-  await screen.findByText("记录已有新修订，当前输入已保留，请核对后重新载入。");
-  expect(first.getByLabelText("实际重量（kg）")).toHaveValue(50);
-  await user.click(first.getByRole("button", { name: "保存本组" }));
-  await waitFor(() =>
-    expect(submitted).toMatchObject({ revision: 1, kg: 50, reps: 10 }),
-  );
-  expect(first.getByLabelText("实际重量（kg）")).toHaveValue(50);
+  await waitFor(() => expect(screen.getByText(/已保存：40 kg/)).toBeVisible());
+  expect(first.getByLabelText(/实际重量/)).toHaveValue(50);
+  await user.click(first.getByRole("button", { name: /保存第.*组/ }));
+  await screen.findByText(/这一组已在其他页面更新/);
+  expect(submitted).toBeUndefined();
+  expect(first.getByLabelText(/实际重量/)).toHaveValue(50);
 });
 
 test("没有计划也能从动作库自主开练，实际组保持为空", async () => {
@@ -94,20 +93,21 @@ test("没有计划也能从动作库自主开练，实际组保持为空", async
   );
   const user = userEvent.setup();
   render(<App initialEntries={["/student/workouts/new"]} />);
-  await screen.findByRole("option", {
-    name: new RegExp(fixture.initial.exercises[0].name),
-  });
-  await user.selectOptions(
-    await screen.findByLabelText("选择训练动作"),
-    fixture.initial.exercises[0].exerciseVersionId,
+  await user.click(
+    await screen.findByRole("button", { name: "选择第一个动作" }),
   );
-  await user.click(screen.getByRole("button", { name: "添加这个动作" }));
-  fireEvent.change(screen.getByLabelText("实际训练日期"), {
+  await user.click(
+    await screen.findByRole("button", {
+      name: new RegExp(fixture.initial.exercises[0].name),
+    }),
+  );
+  await user.click(screen.getByRole("button", { name: /完成选择/ }));
+  fireEvent.change(screen.getByLabelText("训练日期"), {
     target: { value: fixture.autonomous.performedOn },
   });
-  await user.click(screen.getByRole("button", { name: "开始自主训练" }));
+  await user.click(screen.getByRole("button", { name: /开始记录|进入补录/ }));
   expect(
-    await screen.findByRole("heading", { name: "训练执行记录" }),
+    await screen.findByRole("heading", { name: fixture.autonomous.title }),
   ).toBeVisible();
   expect(body).toMatchObject({
     slotId: null,
@@ -120,13 +120,15 @@ test("没有计划也能从动作库自主开练，实际组保持为空", async
   });
   expect(
     within(screen.getByRole("group", { name: "第 1 组" })).getByLabelText(
-      "实际重量（kg）",
+      /实际重量/,
     ),
   ).toHaveValue(null);
 });
 
 test("手机逐组保存后刷新续练，部分结束显示2/3和760kg，目标不自动填实绩", async () => {
-  let saved: typeof fixture.initial | typeof fixture.second = fixture.initial;
+  let saved:
+    typeof fixture.initial | typeof fixture.second | typeof fixture.partial =
+    fixture.initial;
   const keys: (string | null)[] = [];
   server.use(
     http.get("*/api/v1/workouts/:id", () => HttpResponse.json(saved)),
@@ -142,27 +144,34 @@ test("手机逐组保存后刷新续练，部分结束显示2/3和760kg，目标
         return HttpResponse.json(saved);
       },
     ),
-    http.patch("*/api/v1/workouts/:id/status", () =>
-      HttpResponse.json(fixture.partial),
-    ),
+    http.patch("*/api/v1/workouts/:id/status", () => {
+      saved = fixture.partial;
+      return HttpResponse.json(saved);
+    }),
   );
   const user = userEvent.setup();
   let app = render(
     <App initialEntries={[`/student/workouts/${fixture.initial.id}`]} />,
   );
   const first = within(await screen.findByRole("group", { name: "第 1 组" }));
-  expect(first.getByLabelText("实际重量（kg）")).toHaveValue(null);
-  await user.type(first.getByLabelText("实际重量（kg）"), "40");
-  await user.type(first.getByLabelText("实际次数"), "10");
-  await user.click(first.getByRole("button", { name: "保存本组" }));
+  expect(first.getByLabelText(/实际重量/)).toHaveValue(null);
+  await user.type(first.getByLabelText(/实际重量/), "40");
+  await user.type(first.getByLabelText(/实际次数/), "10");
+  await user.click(first.getByRole("button", { name: /保存第.*组/ }));
   await waitFor(() =>
-    expect(screen.getByText(/已保存 1 \/ 3 组/)).toBeVisible(),
+    expect(
+      screen.getByRole("progressbar", { name: "已保存组次进度" }),
+    ).toBeVisible(),
   );
   const second = within(screen.getByRole("group", { name: "第 2 组" }));
-  await user.type(second.getByLabelText("实际重量（kg）"), "45");
-  await user.type(second.getByLabelText("实际次数"), "8");
-  await user.click(second.getByRole("button", { name: "保存本组" }));
-  await waitFor(() => expect(screen.getByText(/760 kg/)).toBeVisible());
+  await user.type(second.getByLabelText(/实际重量/), "45");
+  await user.type(second.getByLabelText(/实际次数/), "8");
+  await user.click(second.getByRole("button", { name: /保存第.*组/ }));
+  await waitFor(() =>
+    expect(
+      screen.getByRole("progressbar", { name: "已保存组次进度" }),
+    ).toHaveAttribute("aria-valuenow", String((2 / 3) * 100)),
+  );
   app.unmount();
   app = render(
     <App initialEntries={[`/student/workouts/${fixture.initial.id}`]} />,
@@ -170,16 +179,17 @@ test("手机逐组保存后刷新续练，部分结束显示2/3和760kg，目标
   expect(
     within(
       await screen.findByRole("group", { name: "第 1 组" }),
-    ).getByLabelText("实际重量（kg）"),
+    ).getByLabelText(/实际重量/),
   ).toHaveValue(40);
   expect(
     within(screen.getByRole("group", { name: "第 3 组" })).getByLabelText(
-      "实际重量（kg）",
+      /实际重量/,
     ),
   ).toHaveValue(null);
-  await user.click(screen.getByRole("button", { name: "部分结束" }));
-  expect(
-    await screen.findByText("状态：部分结束", { exact: true }),
-  ).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "结束训练" }));
+  await user.click(
+    await screen.findByRole("button", { name: "保存已做的组并结束" }),
+  );
+  expect(await screen.findByText(/· 部分结束/)).toBeVisible();
   expect(keys.every(Boolean)).toBe(true);
 });

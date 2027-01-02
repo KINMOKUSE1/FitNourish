@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Tabs } from "radix-ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLoaderData, useSearchParams, useNavigate } from "react-router";
@@ -137,12 +137,14 @@ function Content({ studentId, relationshipId, days, unavailable }: Props) {
     Boolean(reviewId && query.isPending);
   const stale = Boolean(review?.conflicts.length || !sameWindow);
   const state = review?.state;
-  useEffect(() => {
+  const [previousState, setPreviousState] = useState(state);
+  if (previousState !== state) {
+    setPreviousState(state);
     if (state === "ready") {
       setError(undefined);
       setNotice("");
     }
-  }, [state]);
+  }
   async function perform(action: () => Promise<void>) {
     setBusy(true);
     setError(undefined);

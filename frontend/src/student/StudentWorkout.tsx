@@ -278,7 +278,10 @@ function WorkoutSession({
       setNotice(`第 ${number} 组已保存`);
       const seconds =
         exercise.targetSets?.find((s) => s.setNo === number)?.restSeconds ?? 0;
-      setRestUntil(seconds > 0 ? Date.now() + seconds * 1000 : undefined);
+      // Evaluated after a successful save event, never during render.
+      setRestUntil(() =>
+        seconds > 0 ? Date.now() + seconds * 1000 : undefined,
+      );
     } catch (reason) {
       if (reason instanceof Error && reason.message === "set-changed")
         setNotice(
@@ -579,7 +582,7 @@ function WorkoutSession({
                 actual = exercise.sets.find((s) => s.setNo === number),
                 target = exercise.targetSets?.find((s) => s.setNo === number),
                 pending = drafts[position];
-              const values = pending?.values ?? valuesFor(actual ?? target);
+              const values = pending?.values ?? valuesFor(actual);
               const omitted = excluded.has(position) && !actual;
               const change = (field: keyof Values, value: string) =>
                 setDrafts((prev) => ({
@@ -597,6 +600,8 @@ function WorkoutSession({
                     (omitted ? "omitted" : "")
                   }
                   key={position}
+                  role="group"
+                  aria-label={`第 ${number} 组`}
                 >
                   <form
                     className={
@@ -665,7 +670,9 @@ function WorkoutSession({
                   <div className="student-set-caption">
                     <span>
                       {pending
-                        ? "有修改 · 未保存"
+                        ? actual
+                          ? `已保存：${label(actual)} · 有修改未保存`
+                          : "有修改 · 未保存"
                         : actual
                           ? "已保存"
                           : omitted
@@ -711,7 +718,7 @@ function WorkoutSession({
                           })
                         }
                       >
-                        {actual ? "使用已保存值" : "恢复计划值"}
+                        {actual ? "使用已保存值" : "清空输入"}
                       </button>
                     )}
                   </div>
@@ -1012,7 +1019,7 @@ function WorkoutSession({
   );
 }
 function RestCountdown({ until, close }: { until: number; close: () => void }) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);

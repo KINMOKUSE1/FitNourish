@@ -1,4 +1,4 @@
-import {StudentProfile} from "../coach/StudentProfile";
+import { StudentProfile } from "../coach/StudentProfile";
 import { profileQuery } from "../private-queries";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -41,6 +41,19 @@ function CoachStudentContent({ studentId }: { studentId: string }) {
       queryKey: ["profile-suggestions", me.id, studentId],
     });
   };
-  if(!accessError&&!query.error&&query.data)return <StudentProfile key={studentId} profile={query.data} studentId={studentId} onUnavailable={unavailable}/>;
-  return <section><ErrorNotice error={accessError??query.error}/>{query.isPending&&!accessError&&<p role="status">正在载入档案…</p>}</section>;
+  if (!accessError && !query.error && query.data)
+    return (
+      <StudentProfile
+        key={`${studentId}:${query.data.relationshipId}`}
+        profile={query.data}
+        studentId={studentId}
+        onUnavailable={unavailable}
+      />
+    );
+  return (
+    <section>
+      <ErrorNotice error={accessError ?? query.error} />
+      {query.isPending && !accessError && <p role="status">正在载入档案…</p>}
+    </section>
+  );
 }

@@ -78,13 +78,15 @@ type DestructiveAction =
   | { kind: "delete"; record: MealRecord }
   | { kind: "not-eaten"; slot: MealSlot };
 const mealIcon = (name: string) =>
-  name.includes("早")
-    ? Sunrise
-    : name.includes("午")
-      ? Sun
-      : name.includes("晚")
-        ? Moon
-        : Coffee;
+  name.includes("早") ? (
+    <Sunrise size={21} />
+  ) : name.includes("午") ? (
+    <Sun size={21} />
+  ) : name.includes("晚") ? (
+    <Moon size={21} />
+  ) : (
+    <Coffee size={21} />
+  );
 export function StudentNutrition() {
   const me = useLoaderData<Identity>(),
     [params] = useSearchParams();
@@ -119,8 +121,7 @@ function Diary({ me, day }: { me: Identity; day: string }) {
       query.data?.plannedMeals[0];
     return first ? [first.slot.id] : [];
   });
-  const handledHash = useRef(""),
-    notEatenIds = useRef(new Map<string, string>()),
+  const notEatenIds = useRef(new Map<string, string>()),
     requestKey = useRequestKey();
   const future = day > businessToday(),
     busy = saving || operation || reloading;
@@ -139,27 +140,33 @@ function Diary({ me, day }: { me: Identity; day: string }) {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [editorDirty]);
+  const [expandedHash, setExpandedHash] = useState("");
+  const linkedMeal =
+    data && hash.startsWith("#meal-")
+      ? data.plannedMeals.find(
+          (m) => m.slot.id === hash.slice(6) || m.record?.id === hash.slice(6),
+        )
+      : undefined;
+  const linkedRecord =
+    data && hash.startsWith("#meal-")
+      ? data.additionalRecords.find((m) => m.id === hash.slice(6))
+      : undefined;
+  const linkedKey = linkedMeal?.slot.id ?? linkedRecord?.id;
+  if (linkedKey && expandedHash !== hash) {
+    setExpandedHash(hash);
+    setExpanded((prev) =>
+      prev.includes(linkedKey) ? prev : [...prev, linkedKey],
+    );
+  }
   useEffect(() => {
-    if (!data || !hash.startsWith("#meal-") || handledHash.current === hash)
-      return;
-    const wanted = hash.slice(6),
-      slot = data.plannedMeals.find(
-        (m) => m.slot.id === wanted || m.record?.id === wanted,
-      ),
-      record = data.additionalRecords.find((m) => m.id === wanted);
-    if (!slot && !record) return;
-    handledHash.current = hash;
-    const key = slot?.slot.id ?? record!.id;
-    setExpanded((prev) => (prev.includes(key) ? prev : [...prev, key]));
+    if (!linkedKey) return;
     const frame = requestAnimationFrame(() =>
       document
-        .getElementById(
-          `meal-${slot?.record?.id ?? slot?.slot.id ?? record!.id}`,
-        )
+        .getElementById(`meal-${linkedMeal?.record?.id ?? linkedKey}`)
         ?.scrollIntoView({ block: "start" }),
     );
     return () => cancelAnimationFrame(frame);
-  }, [data, hash]);
+  }, [linkedKey, linkedMeal?.record?.id]);
   const feedbackId = params.get("feedbackMeal");
   const requested =
     data && feedbackId
@@ -764,7 +771,7 @@ function MealSection({
   onComments: (record: MealRecord) => void;
 }) {
   const name = slot?.slot.name ?? record!.name,
-    Icon = mealIcon(name),
+    icon = mealIcon(name),
     items =
       record?.status === "recorded"
         ? record.items
@@ -781,7 +788,7 @@ function MealSection({
         <Accordion.Header className="min-w-0 flex-1">
           <Accordion.Trigger className="student-diary-meal-trigger">
             <span className={"student-meal-icon " + (record ? "recorded" : "")}>
-              <Icon size={21} />
+              {icon}
             </span>
             <span>
               <strong>{name}</strong>

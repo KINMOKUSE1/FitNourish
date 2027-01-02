@@ -94,7 +94,7 @@ export function StudentBody() {
     setNotice("测量已保存");
     void refreshRelated();
   };
-  const savedGoal = async (_goal: Goal) => {
+  const savedGoal = async () => {
     setGoalEditing(undefined);
     setNotice("目标阶段已保存");
     await refreshRelated();

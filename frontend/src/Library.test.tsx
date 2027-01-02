@@ -1,3 +1,4 @@
+import { shellHandlers } from "./test-fixtures/shell";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
@@ -14,6 +15,7 @@ const server = setupServer(
       mustChangePassword: false,
     }),
   ),
+  ...shellHandlers,
 );
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
@@ -90,7 +92,8 @@ test("学员食物选择器展示每100g和生熟状态，不提供管理员编�
   );
   render(<App initialEntries={["/student/library/foods"]} />);
   expect(await screen.findByText("示例燕麦")).toBeVisible();
-  expect(screen.getByText(/每 100 g/)).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: /示例燕麦/ }));
+  expect(await screen.findByText(/每100克/)).toBeVisible();
   expect(screen.getByText(/自编教学样例/)).toBeVisible();
   expect(
     screen.queryByRole("button", { name: "编辑" }),

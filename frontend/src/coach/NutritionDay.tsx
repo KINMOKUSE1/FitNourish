@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLoaderData } from "react-router";
 import type { Identity } from "../api";
@@ -55,10 +55,12 @@ export function CoachNutritionDay({
   const [selection, select] = useState(focusMeal || "");
   const [source, setSource] = useState<{ foodId: string; state: string }>();
 
-  useEffect(() => {
+  const [previousFocus, setPreviousFocus] = useState(focusMeal);
+  if (previousFocus !== focusMeal) {
+    setPreviousFocus(focusMeal);
     select(focusMeal || "");
     setSource(undefined);
-  }, [focusMeal]);
+  }
   const me = useLoaderData<Identity>();
   const profile = useQuery({
     ...profileQuery(me.id, studentId),

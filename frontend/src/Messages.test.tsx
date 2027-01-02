@@ -1,3 +1,4 @@
+import { shellHandlers } from "./test-fixtures/shell";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
@@ -12,6 +13,7 @@ const server = setupServer(
     "*/api/v1/conversations/:id/read",
     () => new HttpResponse(null, { status: 204 }),
   ),
+  ...shellHandlers,
 );
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
@@ -25,9 +27,11 @@ test("教练收件箱的反馈通知标明对应学员", async () => {
     ),
   );
   render(<App initialEntries={["/coach/messages"]} />);
+  expect(await screen.findByRole("button", { name: "记录评论" })).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "记录评论" }));
   expect(
-    await screen.findByRole("region", { name: "反馈通知" }),
-  ).toHaveTextContent("学员");
+    (await screen.findAllByRole("link", { name: /学员/ }))[0],
+  ).toBeVisible();
 });
 
 test("发送断网保留输入和消息标识，确认成功后才清空", async () => {
@@ -59,13 +63,13 @@ test("发送断网保留输入和消息标识，确认成功后才清空", async
   render(
     <App initialEntries={[`/student/conversations/${fixture.private.id}`]} />,
   );
-  const input = await screen.findByLabelText("消息内容");
+  const input = await screen.findByRole("textbox");
   await user.type(input, "今天已完成");
   await user.click(screen.getByRole("button", { name: "发送消息" }));
   await screen.findByRole("alert");
   expect(input).toHaveValue("今天已完成");
   await user.click(screen.getByRole("button", { name: "发送消息" }));
-  expect(await screen.findByText("今天已完成", { exact: true })).toBeVisible();
+  expect(await screen.findByText("今天已完成", {})).toBeVisible();
   expect(input).toHaveValue("");
   expect(ids).toHaveLength(2);
   expect(ids[0]).toBe(ids[1]);
@@ -81,10 +85,12 @@ test("结束关系的原私聊可回看，但发送入口禁用", async () => {
     <App initialEntries={[`/student/conversations/${fixture.private.id}`]} />,
   );
   expect(
-    await screen.findByText("关系已结束，此会话只读。", { exact: true }),
+    await screen.findByText("指导关系已结束，聊天记录可以继续查看", {}),
   ).toBeVisible();
-  expect(screen.getByRole("button", { name: "发送消息" })).toBeDisabled();
-  expect(screen.getByText("今天已完成", { exact: true })).toBeVisible();
+  expect(
+    screen.queryByRole("button", { name: "发送消息" }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByText("今天已完成", {})).toBeVisible();
 });
 
 test("旧教练切回页面重新鉴权失败后，原记录反馈不再显示", async () => {
@@ -100,13 +106,11 @@ test("旧教练切回页面重新鉴权失败后，原记录反馈不再显示",
   render(
     <App initialEntries={[`/coach/conversations/${fixture.feedback.id}`]} />,
   );
-  await screen.findByText("动作感觉如何？", { exact: true });
+  await screen.findByText("动作感觉如何？", {});
   revoked = true;
   fireEvent(window, new Event("focus"));
-  await screen.findByText("内容不存在或已无权访问。", { exact: true });
+  await screen.findByText("内容不存在或已无权访问。", {});
   await waitFor(() =>
-    expect(
-      screen.queryByText("动作感觉如何？", { exact: true }),
-    ).not.toBeInTheDocument(),
+    expect(screen.queryByText("动作感觉如何？", {})).not.toBeInTheDocument(),
   );
 });

@@ -1,3 +1,4 @@
+import { logout, selectRole } from "./fixtures/ui.js";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -17,9 +18,9 @@ async function register(page: Page, address: string, role: string) {
   await page.getByLabel("邮箱", { exact: true }).fill(address);
   await page.getByLabel("密码", { exact: true }).fill(password);
   await page.getByLabel("确认密码", { exact: true }).fill(password);
-  await page.getByLabel("注册身份").selectOption({ label: role });
+  await selectRole(page, role);
   await noOverflow(page);
-  await page.getByRole("button", { name: "注册账号" }).click();
+  await page.getByRole("button", { name: "创建账号" }).click();
   await expect(page).toHaveURL(/\/login(?:\?.*)?$/);
 }
 async function login(
@@ -72,7 +73,9 @@ for (const [role, path, viewport] of [
     await login(page, address);
     await expect(page).toHaveURL(new RegExp(`/${path}$`));
     await expect(
-      page.getByRole("heading", { name: `${role}首页` }),
+      page.getByRole("heading", {
+        name: role === "教练" ? "工作台" : /今天的安排|你好，/,
+      }),
     ).toBeVisible();
     await noOverflow(page);
     await page.screenshot({
@@ -81,7 +84,7 @@ for (const [role, path, viewport] of [
     });
     await page.goto(path === "coach" ? "/student" : "/coach");
     await expect(page).toHaveURL(new RegExp(`/${path}$`));
-    await page.getByRole("button", { name: "退出登录" }).click();
+    await logout(page);
     await expect(page).toHaveURL(/\/login(?:\?.*)?$/);
     await page.goto(`/${path}`);
     await expect(page).toHaveURL(/\/login(?:\?.*)?$/);
@@ -94,11 +97,11 @@ test("duplicate email is rejected without changing role", async ({ page }) => {
   await page.getByLabel("邮箱", { exact: true }).fill(address.toUpperCase());
   await page.getByLabel("密码", { exact: true }).fill(password);
   await page.getByLabel("确认密码", { exact: true }).fill(password);
-  await page.getByLabel("注册身份").selectOption({ label: "教练" });
+  await selectRole(page, "教练");
   const response = page.waitForResponse(
     (r) => r.url().endsWith("/accounts") && r.request().method() === "POST",
   );
-  await page.getByRole("button", { name: "注册账号" }).click();
+  await page.getByRole("button", { name: "创建账号" }).click();
   expect((await response).status()).toBe(409);
   await expect(page.getByRole("alert")).toBeVisible();
   await login(page, address);
@@ -131,7 +134,7 @@ for (const remember of [false, true]) {
       );
       if (remember)
         await expect(
-          reopened.getByRole("heading", { name: "学员首页" }),
+          reopened.getByRole("heading", { name: /今天的安排|你好，/ }),
         ).toBeVisible();
     } finally {
       await context.close();
@@ -154,7 +157,7 @@ test.describe("session revocation on focus", () => {
       const other = await second.newPage();
       await login(other, address);
       await expect(other).toHaveURL(/\/student$/);
-      await page.getByRole("link", { name: "修改密码" }).click();
+      await page.goto("/password");
       await expect(page).toHaveURL(/\/password$/);
       await page.getByLabel("当前密码", { exact: true }).fill(password);
       await page.getByLabel("新密码", { exact: true }).fill("ChangedPass48!");

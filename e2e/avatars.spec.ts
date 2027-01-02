@@ -51,7 +51,7 @@ test("双端头像上传重试、替换清除、邀请预览及解绑失权", as
       )
     ).json();
     await page.goto("/student/profile");
-    await expect(page.getByText("暂无头像", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "更换头像", exact: true }).click();
     let dropped = false;
     const keys: (string | undefined)[] = [];
     await page.route("**/api/v1/me/avatar", async (route) => {
@@ -65,7 +65,7 @@ test("双端头像上传重试、替换清除、邀请预览及解绑失权", as
       }
       await route.continue();
     });
-    await page.getByLabel("头像文件").setInputFiles("fixtures/progress.png");
+    await page.getByLabel(/头像文件/).setInputFiles("fixtures/progress.png");
     await page.getByRole("button", { name: "保存头像", exact: true }).click();
     await expect(page.getByRole("alert")).toContainText("无法连接服务");
     await page.getByRole("button", { name: "保存头像", exact: true }).click();
@@ -77,7 +77,7 @@ test("双端头像上传重试、替换清除、邀请预览及解绑失权", as
     const first = await (
       await api(page, "GET", `/accounts/${student.id}/avatar`)
     ).json();
-    await page.getByLabel("头像文件").setInputFiles("fixtures/progress.png");
+    await page.getByLabel(/头像文件/).setInputFiles("fixtures/progress.png");
     await page.getByRole("button", { name: "保存头像", exact: true }).click();
     await expect(
       page.getByRole("status").filter({ hasText: "头像已保存" }),

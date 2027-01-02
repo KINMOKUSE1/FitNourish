@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { shellHandlers } from "./test-fixtures/shell";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
 import { http, HttpResponse } from "msw";
@@ -20,6 +21,7 @@ const server = setupServer(
       { status: 401 },
     ),
   ),
+  ...shellHandlers,
 );
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
@@ -28,7 +30,7 @@ test("邀请注册保留 fragment 入口，登录后回到预览而非自动接�
   render(<App initialEntries={["/invite#code=secret-invite"]} />);
   const u = userEvent.setup();
   await u.click(await screen.findByRole("link", { name: "创建学员账号" }));
-  expect(screen.getByLabelText("注册身份")).toHaveValue("student");
+  expect(screen.getByLabelText("使用身份")).toHaveTextContent("学员");
   server.use(
     http.post("*/api/v1/accounts", () =>
       HttpResponse.json({}, { status: 201 }),
@@ -37,8 +39,8 @@ test("邀请注册保留 fragment 入口，登录后回到预览而非自动接�
   await u.type(screen.getByLabelText("邮箱"), "student@example.com");
   await u.type(screen.getByLabelText("密码"), "Password123!");
   await u.type(screen.getByLabelText("确认密码"), "Password123!");
-  await u.click(screen.getByRole("button", { name: "注册账号" }));
-  await screen.findByText("注册成功，请登录。");
+  await u.click(screen.getByRole("button", { name: "创建账号" }));
+  await screen.findByText("注册成功，请登录");
   server.use(
     http.post("*/api/v1/sessions", () =>
       HttpResponse.json({
@@ -72,7 +74,9 @@ test("邀请注册保留 fragment 入口，登录后回到预览而非自动接�
   await u.type(screen.getByLabelText("密码"), "Password123!");
   await u.click(screen.getByRole("button", { name: "登录" }));
   expect(await screen.findByRole("heading", { name: "林教练" })).toBeVisible();
-  expect(screen.getByRole("button", { name: "确认接受邀请" })).toBeVisible();
+  expect(
+    screen.getByRole("button", { name: /确认加入指导|确认更换指导教练/ }),
+  ).toBeVisible();
 });
 const student = {
   id: "student-id",
@@ -107,12 +111,14 @@ test("取消更换不写关系，确认前关系变化必须重新预览", async
     }),
   );
   render(<App initialEntries={["/invite#code=test-code"]} />);
-  expect(await screen.findByText(/现任教练：原教练/)).toBeVisible();
+  expect(await screen.findByText("原教练")).toBeVisible();
   expect(accepts).toBe(0);
-  await userEvent.click(screen.getByRole("button", { name: "确认接受邀请" }));
-  expect(await screen.findByRole("alert")).toHaveTextContent("请重新预览");
+  await userEvent.click(
+    screen.getByRole("button", { name: /确认加入指导|确认更换指导教练/ }),
+  );
+  expect(await screen.findByRole("alert")).toHaveTextContent("请重新查看邀请");
   expect(
-    screen.queryByRole("button", { name: "确认接受邀请" }),
+    screen.queryByRole("button", { name: /确认加入指导|确认更换指导教练/ }),
   ).not.toBeInTheDocument();
 });
 test("修改邀请码后隐藏旧教练确认，必须重新预览", async () => {
@@ -122,10 +128,13 @@ test("修改邀请码后隐藏旧教练确认，必须重新预览", async () =>
   );
   render(<App initialEntries={["/invite#code=test-code"]} />);
   await screen.findByRole("heading", { name: "陈教练" });
-  await userEvent.clear(screen.getByLabelText("邀请码"));
-  await userEvent.type(screen.getByLabelText("邀请码"), "different-code");
+  await userEvent.clear(screen.getByLabelText("邀请码或邀请链接"));
+  await userEvent.type(
+    screen.getByLabelText("邀请码或邀请链接"),
+    "different-code",
+  );
   expect(
-    screen.queryByRole("button", { name: "确认接受邀请" }),
+    screen.queryByRole("button", { name: /确认加入指导|确认更换指导教练/ }),
   ).not.toBeInTheDocument();
 });
 test("解除指导需要二次确认，取消保持关系，确认后显示已结束", async () => {
@@ -156,13 +165,15 @@ test("解除指导需要二次确认，取消保持关系，确认后显示已�
   );
   render(<App initialEntries={["/student/relationships"]} />);
   const u = userEvent.setup();
-  await u.click(await screen.findByRole("button", { name: "解除指导关系" }));
-  expect(screen.getByText("对方会收到关系通知。")).toBeVisible();
-  await u.click(screen.getByRole("button", { name: "取消解除" }));
+  await u.click(await screen.findByRole("button", { name: "结束这段指导" }));
+  expect(
+    screen.getByText("已有个人记录会保留，你仍可以自主记录。"),
+  ).toBeVisible();
+  await u.click(screen.getByRole("button", { name: "继续指导" }));
   expect(ended).toBe(false);
-  await u.click(screen.getByRole("button", { name: "解除指导关系" }));
-  await u.click(screen.getByRole("button", { name: "确认解除" }));
-  expect(await screen.findByText(/状态：已结束/)).toBeVisible();
+  await u.click(screen.getByRole("button", { name: "结束这段指导" }));
+  await u.click(screen.getByRole("button", { name: "确认结束指导" }));
+  expect(await screen.findByText("指导已结束，个人记录仍然保留")).toBeVisible();
 });
 test("失效邀请不显示接受按钮，并提供索取新邀请说明", async () => {
   server.use(
@@ -179,10 +190,10 @@ test("失效邀请不显示接受按钮，并提供索取新邀请说明", async
     "请向教练索取新邀请",
   );
   expect(
-    screen.queryByRole("button", { name: "确认接受邀请" }),
+    screen.queryByRole("button", { name: /确认加入指导|确认更换指导教练/ }),
   ).not.toBeInTheDocument();
 });
-test("邀请页切换账号清空原邀请码与预览，不自动提交", async () => {
+test("邀请页切换账号重新预览，不沿用前一账号结果或自动提交", async () => {
   server.use(
     http.get("*/api/v1/me", () => HttpResponse.json(student)),
     http.post("*/api/v1/invitations/preview", () => HttpResponse.json(preview)),
@@ -194,9 +205,15 @@ test("邀请页切换账号清空原邀请码与预览，不自动提交", async
       HttpResponse.json({ ...student, id: "another-student" }),
     ),
   );
+  server.use(
+    http.post("*/api/v1/invitations/preview", () =>
+      HttpResponse.json({ ...preview, displayName: "重新验证的教练" }),
+    ),
+  );
   window.dispatchEvent(new Event("focus"));
-  await screen.findByLabelText("邀请码");
-  await waitFor(() => expect(screen.getByLabelText("邀请码")).toHaveValue(""));
+  await screen.findByLabelText("邀请码或邀请链接");
+  await screen.findByRole("heading", { name: "重新验证的教练" });
+  expect(screen.getByLabelText("邀请码或邀请链接")).toHaveValue("private-code");
   expect(
     screen.queryByRole("heading", { name: "陈教练" }),
   ).not.toBeInTheDocument();
@@ -216,6 +233,7 @@ test("首次加入仅说明共享范围，不提示结束不存在的旧关系",
   );
   render(<App initialEntries={["/invite#code=first-invitation"]} />);
   await screen.findByRole("heading", { name: "陈教练" });
+  await userEvent.click(screen.getByRole("button", { name: "完整共享说明" }));
   expect(screen.getByText("共享历史实绩")).toBeVisible();
   expect(screen.queryByText("更换将结束原关系")).not.toBeInTheDocument();
   expect(screen.queryByText(/原计划停止，移除/)).not.toBeInTheDocument();
@@ -240,8 +258,10 @@ test("接受时凭据被重置会进入改密，不自动重放接受请求", as
   );
   render(<App initialEntries={["/invite#code=reset-invitation"]} />);
   await userEvent.click(
-    await screen.findByRole("button", { name: "确认接受邀请" }),
+    await screen.findByRole("button", {
+      name: /确认加入指导|确认更换指导教练/,
+    }),
   );
-  expect(await screen.findByLabelText("当前密码")).toBeVisible();
+  expect(await screen.findByLabelText("当前临时密码")).toBeVisible();
   expect(accepts).toBe(1);
 });

@@ -1,3 +1,4 @@
+import { shellHandlers } from "./test-fixtures/shell";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
@@ -23,6 +24,7 @@ const server = setupServer(
         { headers: { "Content-Type": "image/webp" } },
       ),
   ),
+  ...shellHandlers,
 );
 beforeAll(() => {
   server.listen({ onUnhandledRequest: "error" });
@@ -64,9 +66,9 @@ test("上传结果丢失后即使刷新看见新头像，重试仍保持原预�
   );
   const user = userEvent.setup();
   render(<App initialEntries={["/student/profile"]} />);
-  await screen.findByText("暂无头像", { exact: true });
+  await user.click(await screen.findByRole("button", { name: "更换头像" }));
   await user.upload(
-    screen.getByLabelText("头像文件"),
+    screen.getByLabelText(/头像文件/),
     new NativeFile(["chosen image"], "avatar.png", {
       type: "image/png",
     }) as unknown as File,
@@ -76,7 +78,7 @@ test("上传结果丢失后即使刷新看见新头像，重试仍保持原预�
   fireEvent.focus(window);
   await screen.findByRole("img", { name: "头像" });
   await user.click(screen.getByRole("button", { name: "保存头像" }));
-  await screen.findByText("头像已保存。", { exact: true });
+  await screen.findByText("头像已保存。", {});
   expect(requests).toHaveLength(2);
   expect(requests[0].key).toBeTruthy();
   expect(requests[1]).toEqual(requests[0]);
@@ -101,10 +103,15 @@ test("清除只提交所见头像，刷新为空且原档案完成度保留", as
   const user = userEvent.setup();
   render(<App initialEntries={["/student/profile"]} />);
   await screen.findByRole("img", { name: "头像" });
-  const before = screen.getByText(/档案完成度：/).textContent;
+  const before = document
+    .querySelector('[aria-label="个人资料完成度"]')!
+    .getAttribute("aria-valuenow");
+  await user.click(await screen.findByRole("button", { name: "更换头像" }));
   await user.click(screen.getByRole("button", { name: "清除头像" }));
-  await screen.findByText("暂无头像", { exact: true });
+  await screen.findByText("暂无头像", {});
   await waitFor(() =>
-    expect(screen.getByText(/档案完成度：/)).toHaveTextContent(before!),
+    expect(
+      document.querySelector('[aria-label="个人资料完成度"]')!,
+    ).toHaveAttribute("aria-valuenow", before!),
   );
 });

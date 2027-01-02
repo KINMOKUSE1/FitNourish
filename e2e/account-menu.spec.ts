@@ -1,3 +1,4 @@
+import { logout } from "./fixtures/ui.js";
 import { test, expect } from "@playwright/test";
 import { account } from "./fixtures/records.js";
 test("账号设置在当前工作区弹出，资料保存后保持原页面", async ({
@@ -64,7 +65,6 @@ test("账号设置在当前工作区弹出，资料保存后保持原页面", as
     "林教练",
   );
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "账号菜单" }).click();
-  await page.getByRole("button", { name: "退出登录", exact: true }).click();
+  await logout(page);
   await expect(page).toHaveURL(/\/login$/);
 });

@@ -1,3 +1,4 @@
+import { shellHandlers } from "./test-fixtures/shell";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
@@ -20,6 +21,7 @@ const server = setupServer(
   http.get("*/api/v1/students/:id/goals", () =>
     HttpResponse.json(fixture.goals),
   ),
+  ...shellHandlers,
 );
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
@@ -27,28 +29,44 @@ afterAll(() => server.close());
 
 test("展示真实目标进度，并允许学员更正测量值", async () => {
   let sent: unknown;
+  let current = structuredClone(fixture.measurements);
   server.use(
+    http.get("*/api/v1/students/:id/measurements", () =>
+      HttpResponse.json(current),
+    ),
     http.patch("*/api/v1/measurements/:id", async ({ request }) => {
-      sent = await request.json();
-      return HttpResponse.json({
-        ...fixture.measurements.items[0],
-        value: 75,
-        revision: 2,
-      });
+      const body = (await request.json()) as {
+        value: number;
+        revision: number;
+      };
+      sent = body;
+      current = {
+        ...current,
+        items: [
+          {
+            ...current.items[0],
+            value: body.value,
+            revision: body.revision + 1,
+          },
+        ],
+      };
+      return HttpResponse.json(current.items[0]);
     }),
   );
   const user = userEvent.setup();
   render(<App initialEntries={["/student/body"]} />);
   expect(await screen.findByText("40%")).toBeVisible();
-  await user.click(screen.getAllByRole("button", { name: "更正" })[0]);
-  const input = screen.getByLabelText("测量数值");
+  await user.click((await screen.findAllByRole("button", { name: /kg/ }))[0]);
+  const input = screen.getByLabelText("体重数值");
   await user.clear(input);
   await user.type(input, "75");
   await user.click(screen.getByRole("button", { name: "保存更正" }));
-  expect(await screen.findByText("测量已保存。")).toBeVisible();
+  expect(await screen.findByText("测量已保存")).toBeVisible();
   expect(sent).toMatchObject({ metric: "weight_kg", value: 75, revision: 1 });
-  await user.clear(input);
-  await user.type(input, "74");
+  await user.click((await screen.findAllByRole("button", { name: /kg/ }))[0]);
+  const nextInput = await screen.findByLabelText("体重数值");
+  await user.clear(nextInput);
+  await user.type(nextInput, "74");
   await user.click(screen.getByRole("button", { name: "保存更正" }));
   await waitFor(() => expect(sent).toMatchObject({ value: 74, revision: 2 }));
 });

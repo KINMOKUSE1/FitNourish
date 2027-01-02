@@ -1,4 +1,11 @@
-import { Fragment, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useLoaderData, Link } from "react-router";
 import {
   ArrowDown,
@@ -57,16 +64,19 @@ export function CoachConversation({
     form = useRef<HTMLFormElement>(null);
   const previousSeq = useRef(0),
     following = useRef(true);
-  const viewport = () =>
-    root.current?.querySelector<HTMLElement>(
-      '[data-slot="scroll-area-viewport"]',
-    );
-  const jump = () => {
+  const viewport = useCallback(
+    () =>
+      root.current?.querySelector<HTMLElement>(
+        '[data-slot="scroll-area-viewport"]',
+      ),
+    [],
+  );
+  const jump = useCallback(() => {
     const view = viewport();
     if (view) view.scrollTop = view.scrollHeight;
     following.current = true;
     setAtEnd(true);
-  };
+  }, [viewport]);
   useLayoutEffect(() => {
     if (!thread.lastSeen || previousSeq.current === thread.lastSeen) return;
     if (
@@ -76,7 +86,7 @@ export function CoachConversation({
     )
       jump();
     previousSeq.current = thread.lastSeen;
-  }, [thread.lastSeen, thread.messages, me.id]);
+  }, [thread.lastSeen, thread.messages, me.id, jump]);
   useLayoutEffect(() => {
     if (!input.current) return;
     input.current.style.height = "auto";
@@ -362,7 +372,7 @@ export function CoachConversation({
       </div>
       <div className="chat-composer-area">
         <ErrorNotice error={thread.error ?? thread.readError} />
-        {thread.readError && (
+        {!!thread.readError && (
           <Button size="sm" variant="ghost" onClick={thread.retryRead}>
             重试标记已读
           </Button>

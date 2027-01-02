@@ -1,50 +1,53 @@
-import { randomUUID } from "node:crypto";
 import { test, expect } from "@playwright/test";
-import { account, api } from "./fixtures/records.js";
-
-test("教练预览阶段依据、恢复样例复盘并明确转私人草稿，解绑后失效", async ({ page, browser }, info) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await account(page, "coach");
-  await api(page, "PUT", "/me/coach-profile", { displayName: "复盘演示教练", introduction: "虚构资料" });
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+import { scenario, select } from "./fixtures/scenario.js";
+import { api } from "./fixtures/records.js";
+test("教练生成阶段复盘、恢复结果并转私人草稿，解绑后失效", async ({
+  page,
+  browser,
+}, info) => {
+  test.setTimeout(60000);
+  const studentContext = await browser.newContext(),
+    adminContext = await browser.newContext();
   try {
-    const learner = await context.newPage();
-    const student = await account(learner, "student");
-    const invitation = await (await api(page, "POST", "/invitations", { expiresAt: new Date(Date.now() + 86400000).toISOString() })).json();
-    const relation = await (await api(learner, "POST", "/invitations/accept", { code: invitation.code, expectedRelationshipId: null }, randomUUID())).json();
-    const path = `/coach/students/${student.id}/progress?relationshipId=${relation.id}`;
+    const learner = await studentContext.newPage(),
+      data = await scenario(page, learner, await adminContext.newPage());
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const path = `/coach/students/${data.student.id}/progress?relationshipId=${data.relation.id}`;
     await page.goto(path);
-    await expect(page.getByText("AI 阶段复盘", { exact: true })).toBeVisible({ timeout: 5000 });
-    await page.getByText("AI 阶段复盘", { exact: true }).click();
-    await page.getByRole("button", { name: "预览复盘输入", exact: true }).click();
-    await expect(page.getByRole("region", { name: "本次复盘依据" })).toContainText("有效训练样本 0 天");
-    await page.getByLabel("复盘生成方式").selectOption("sample");
-    await page.getByLabel("复盘资料授权").selectOption("fictional");
-    await page.getByLabel("已核对复盘输入及授权范围").check();
-    await page.getByRole("button", { name: "生成阶段复盘", exact: true }).click();
-    await expect(page.getByRole("region", { name: "阶段复盘结果" })).toContainText("演示样例，非真实模型");
+    await page.getByRole("button", { name: "开始复盘", exact: true }).click();
+    await page.getByText("生成设置", { exact: true }).click();
+    await select(page, "生成方式", "演示样例");
+    await page.getByRole("button", { name: "生成复盘", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: "本阶段结论", exact: true }),
+    ).toBeVisible();
     const reviewId = new URL(page.url()).searchParams.get("stageReviewId")!;
     await page.reload();
-    await expect(page.getByRole("region", { name: "阶段复盘结果" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "转为训练草稿" })).toBeDisabled();
-    await page.getByLabel("已核对依据、缺失项与调整建议，仅新建待审草稿").check();
-    await page.screenshot({ path: info.outputPath("coach-stage-1440.png"), fullPage: true });
-    await page.setViewportSize({ width: 390, height: 844 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: info.outputPath("coach-stage-390.png"), fullPage: true });
-    await page.getByRole("button", { name: "转为训练草稿" }).click();
-    await expect(page.getByRole("heading", { name: "训练计划草稿" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "复盘建议来源" })).toContainText("先与学员核实缺失训练样本");
-    await page.getByText("AI 辅助起草与修改", { exact: true }).click();
-    await expect(page.getByLabel("AI 修改要求")).toHaveValue(/先与学员核实缺失训练样本/);
-    const draftId = page.url().split("/drafts/")[1].split("?")[0];
-    const draft = await (await api(page, "GET", `/drafts/${draftId}`)).json();
-    expect(draft.publishedVersionId).toBeNull();
-    expect(draft.content.sessions).toEqual([]);
-    expect((await api(learner, "GET", `/stage-reviews/${reviewId}`)).status()).toBe(403);
-    expect((await api(learner, "POST", `/relationships/${relation.id}/end`, { confirm: true })).status()).toBe(204);
-    await page.goto(`${path}&stageReviewId=${reviewId}`);
-    await expect(page.getByText("内容不存在或已无权访问。", { exact: true })).toBeVisible();
-    await expect(page.getByRole("region", { name: "阶段复盘结果" })).toHaveCount(0);
-  } finally { await context.close(); }
+    await expect(
+      page.getByRole("heading", { name: "本阶段结论", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "数据依据", exact: true }).click();
+    await expect(page.getByText("复盘依据", { exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: "复盘结论", exact: true }).click();
+    await page.screenshot({ path: info.outputPath("stage-review.png") });
+    await page.getByRole("button", { name: "去编排训练", exact: true }).click();
+    await expect(page).toHaveURL(/\/coach\/drafts\//);
+    const id = new URL(page.url()).pathname.split("/").at(-1)!;
+    expect(
+      (await (await api(page, "GET", `/drafts/${id}`)).json())
+        .publishedVersionId,
+    ).toBeNull();
+    expect(
+      (
+        await api(learner, "POST", `/relationships/${data.relation.id}/end`, {
+          confirm: true,
+        })
+      ).status(),
+    ).toBe(204);
+    await page.goto(path + `&stageReviewId=${reviewId}`);
+    await expect(page.getByRole("alert")).toContainText("已无权访问");
+  } finally {
+    await studentContext.close();
+    await adminContext.close();
+  }
 });

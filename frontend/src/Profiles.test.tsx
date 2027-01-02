@@ -1,3 +1,5 @@
+import { shellHandlers } from "./test-fixtures/shell";
+import { selectValue } from "./test-select";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
@@ -26,6 +28,7 @@ const server = setupServer(
   http.get("*/api/v1/me/profile-suggestions", () =>
     HttpResponse.json({ items: [], nextCursor: null }),
   ),
+  ...shellHandlers,
 );
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => {
@@ -64,13 +67,15 @@ test("同一教练重新绑定后不沿用上一段关系的未发送建议", as
   );
   const user = userEvent.setup();
   render(<App initialEntries={[`/coach/students/${identity.id}/profile`]} />);
+  await user.click(await screen.findByRole("button", { name: "修改建议" }));
   await user.type(
     await screen.findByLabelText("给学员的修改建议"),
     "上一段关系未发送的内容",
   );
   relationId = "00000000-0000-4000-8000-000000000055";
   window.dispatchEvent(new Event("focus"));
-  await screen.findByText("新关系资料");
+  await screen.findAllByText("新关系资料");
+  await user.click(await screen.findByRole("button", { name: "修改建议" }));
   expect(screen.getByLabelText("给学员的修改建议")).toHaveValue("");
 });
 
@@ -107,13 +112,18 @@ test("重新聚焦后关系已解除，旧档案与备注不再显示", async ()
       ]}
     />,
   );
-  expect(await screen.findByText("小林")).toBeVisible();
+  expect((await screen.findAllByText("小林"))[0]).toBeVisible();
+  await userEvent.click(
+    await screen.findByRole("button", { name: "私人备注" }),
+  );
   await screen.findByLabelText("我的私人备注");
   ended = true;
   window.dispatchEvent(new Event("focus"));
   await screen.findByRole("alert");
   await waitFor(() =>
-    expect(screen.queryByText("小林")).not.toBeInTheDocument(),
+    expect(
+      screen.queryByRole("heading", { name: "小林" }),
+    ).not.toBeInTheDocument(),
   );
   expect(screen.queryByLabelText("我的私人备注")).not.toBeInTheDocument();
 });
@@ -137,27 +147,23 @@ test("中途被要求改密后离开档案且不重放保存", async () => {
   const user = userEvent.setup();
   render(<App initialEntries={["/student/profile?step=basic"]} />);
   await user.type(await screen.findByLabelText("昵称"), "等待保存");
-  await user.click(screen.getByRole("button", { name: "保存本步" }));
+  await user.click(screen.getByRole("button", { name: "保存资料" }));
   expect(
-    await screen.findByText("当前使用临时凭据，请先修改密码。"),
+    await screen.findByText("当前是临时密码，请先换成自己的密码。"),
   ).toBeVisible();
   expect(screen.queryByLabelText("昵称")).not.toBeInTheDocument();
   expect(writes).toBe(1);
 });
 
-test("未保存内容切换步骤可取消，条件描述随答案显示", async () => {
-  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+test("关闭未保存资料可取消，条件描述随答案显示", async () => {
   const user = userEvent.setup();
   render(<App initialEntries={["/student/profile?step=health"]} />);
-  await user.selectOptions(
-    await screen.findByLabelText("伤病或运动限制"),
-    "known",
-  );
+  await selectValue(await screen.findByLabelText("伤病或运动限制"), "known");
   await user.type(screen.getByLabelText("伤病或运动限制描述"), "本人描述");
-  await user.click(screen.getByRole("button", { name: "基础资料" }));
-  expect(confirm).toHaveBeenCalled();
+  await user.keyboard("{Escape}");
+  await user.click(await screen.findByRole("button", { name: "继续编辑" }));
   expect(screen.getByLabelText("伤病或运动限制描述")).toHaveValue("本人描述");
-  await user.selectOptions(screen.getByLabelText("伤病或运动限制"), "none");
+  await selectValue(screen.getByLabelText("伤病或运动限制"), "none");
   expect(screen.queryByLabelText("伤病或运动限制描述")).not.toBeInTheDocument();
 });
 
@@ -191,13 +197,16 @@ test("关系变化导致建议被拒时立即隐藏旧档案", async () => {
       ]}
     />,
   );
+  await user.click(await screen.findByRole("button", { name: "修改建议" }));
   await user.type(
     await screen.findByLabelText("给学员的修改建议"),
     "过期页面上的建议",
   );
   await user.click(screen.getByRole("button", { name: "发送修改建议" }));
   await screen.findByRole("alert");
-  expect(screen.queryByText("小林")).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("heading", { name: "小林" }),
+  ).not.toBeInTheDocument();
   expect(screen.queryByLabelText("我的私人备注")).not.toBeInTheDocument();
 });
 
@@ -239,11 +248,12 @@ test("教练发送修改建议，学员自述保持只读", async () => {
   );
   const user = userEvent.setup();
   render(<App initialEntries={[`/coach/students/${identity.id}/profile`]} />);
+  await user.click(await screen.findByRole("button", { name: "修改建议" }));
   await user.type(
     await screen.findByLabelText("给学员的修改建议"),
     "请核对饮食条件",
   );
-  await user.selectOptions(screen.getByLabelText("建议对应步骤"), "diet");
+  await selectValue(screen.getByLabelText("建议对应步骤"), "diet");
   await user.click(screen.getByRole("button", { name: "发送修改建议" }));
   expect(
     await screen.findByText("建议已发送，档案仍由学员本人修改。"),
@@ -253,6 +263,10 @@ test("教练发送修改建议，学员自述保持只读", async () => {
 
 test("学员从通知进入档案建议后自行补充，不显示私人备注", async () => {
   server.use(
+    http.put(
+      "*/api/v1/notifications/:id/read",
+      () => new HttpResponse(null, { status: 204 }),
+    ),
     http.get("*/api/v1/notifications", () =>
       HttpResponse.json({
         items: [
@@ -286,10 +300,8 @@ test("学员从通知进入档案建议后自行补充，不显示私人备注",
   );
   const user = userEvent.setup();
   render(<App initialEntries={["/student/notifications"]} />);
-  expect(
-    await screen.findByRole("heading", { name: "档案修改建议" }),
-  ).toBeVisible();
-  await user.click(screen.getByRole("link", { name: "查看档案建议" }));
+  expect(await screen.findByRole("heading", { name: "通知" })).toBeVisible();
+  await user.click(await screen.findByRole("button", { name: "查看建议" }));
   expect(await screen.findByText("请补充每周训练天数")).toBeVisible();
   await user.click(screen.getByRole("link", { name: "去补充训练条件" }));
   expect(await screen.findByLabelText("每周可练天数")).toBeVisible();
@@ -323,13 +335,14 @@ test("教练查看学员自述只读，私人备注单独保存", async () => {
   const user = userEvent.setup();
   render(<App initialEntries={[`/coach/students/${identity.id}/profile`]} />);
   expect(
-    await screen.findByRole("heading", { name: "学员档案（只读）" }),
+    await screen.findByRole("heading", { name: "学员档案" }),
   ).toBeVisible();
-  expect(await screen.findByText("小林")).toBeVisible();
+  expect((await screen.findAllByText("小林"))[0]).toBeVisible();
   expect(screen.queryByLabelText("昵称")).not.toBeInTheDocument();
+  await user.click(await screen.findByRole("button", { name: "私人备注" }));
   await user.type(await screen.findByLabelText("我的私人备注"), "仅自己可见");
   await user.click(screen.getByRole("button", { name: "保存私人备注" }));
-  expect(await screen.findByText("私人备注已保存，仅你可见。")).toBeVisible();
+  expect(await screen.findByText("备注已保存。")).toBeVisible();
 });
 
 test("保存失败和版本冲突都保留输入，不自动重复提交", async () => {
@@ -343,7 +356,7 @@ test("保存失败和版本冲突都保留输入，不自动重复提交", async
   const user = userEvent.setup();
   render(<App initialEntries={["/student/profile?step=basic"]} />);
   await user.type(await screen.findByLabelText("昵称"), "未保存的自述");
-  await user.click(screen.getByRole("button", { name: "保存本步" }));
+  await user.click(screen.getByRole("button", { name: "保存资料" }));
   expect(await screen.findByRole("alert")).toHaveTextContent(
     "无法连接服务，请重试。",
   );
@@ -358,7 +371,7 @@ test("保存失败和版本冲突都保留输入，不自动重复提交", async
       );
     }),
   );
-  await user.click(screen.getByRole("button", { name: "保存本步" }));
+  await user.click(screen.getByRole("button", { name: "保存资料" }));
   expect(await screen.findByRole("alert")).toHaveTextContent("输入已保留");
   expect(screen.getByLabelText("昵称")).toHaveValue("未保存的自述");
   expect(writes).toBe(2);
@@ -380,14 +393,12 @@ test("训练资料已齐时单独补齐饮食，切换步骤保留先前填写",
   );
   const user = userEvent.setup();
   render(<App initialEntries={["/student/profile?step=diet"]} />);
-  expect(await screen.findByText("训练资料：已齐全")).toBeVisible();
-  expect(screen.getByText("营养资料：尚缺 3 项")).toBeVisible();
+  await screen.findByLabelText("饮食类型");
   await user.type(screen.getByLabelText("饮食类型"), "普通饮食");
   await user.type(screen.getByLabelText("每日餐次"), "3");
-  await user.selectOptions(screen.getByLabelText("过敏情况"), "none");
-  await user.click(screen.getByRole("button", { name: "保存本步" }));
-  expect(await screen.findByText("营养资料：已齐全")).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "训练条件" }));
+  await selectValue(screen.getByLabelText("过敏情况"), "none");
+  await user.click(screen.getByRole("button", { name: "保存资料" }));
+  await user.click(await screen.findByRole("button", { name: /我的训练/ }));
   expect(await screen.findByLabelText("每周可练天数")).toHaveValue(3);
 });
 
@@ -409,15 +420,11 @@ test("学员保存本步并返回首页后可以继续填写，已保存字段�
     }),
   );
   const user = userEvent.setup();
-  render(<App initialEntries={["/student/profile"]} />);
-  expect(
-    await screen.findByRole("heading", { name: "学员档案" }),
-  ).toBeVisible();
+  render(<App initialEntries={["/student/profile?step=basic"]} />);
   await user.type(await screen.findByLabelText("昵称"), "小林");
-  await user.click(screen.getByRole("button", { name: "保存本步" }));
-  await screen.findByText("本步已保存。");
-  await user.click(screen.getByRole("link", { name: "返回首页" }));
-  await user.click(await screen.findByRole("link", { name: "继续填写档案" }));
+  await user.click(screen.getByRole("button", { name: "保存资料" }));
+  await screen.findByText("基础资料已保存");
+  await user.click(await screen.findByRole("button", { name: "编辑基础资料" }));
   await waitFor(() =>
     expect(screen.getByLabelText("昵称")).toHaveValue("小林"),
   );

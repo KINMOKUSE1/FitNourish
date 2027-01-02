@@ -1,3 +1,4 @@
+import { shellHandlers } from "./test-fixtures/shell";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
@@ -14,6 +15,7 @@ const server = setupServer(
     "*/api/v1/photos/:id/content",
     () => new HttpResponse(new Blob(["synthetic"], { type: "image/webp" })),
   ),
+  ...shellHandlers,
 );
 beforeAll(() => {
   server.listen({ onUnhandledRequest: "error" });
@@ -59,16 +61,25 @@ test("选择两日同角度比较，缺图有提示，单张授权不影响其�
   expect(
     await screen.findByRole("heading", { name: "进度照片" }),
   ).toBeVisible();
-  await user.selectOptions(screen.getByLabelText("比较角度"), "side");
-  expect(await screen.findAllByText("此日期暂无侧面照片")).toHaveLength(2);
-  await user.selectOptions(screen.getByLabelText("比较角度"), "front");
-  await waitFor(() => expect(screen.getAllByRole("img")).toHaveLength(2));
-  await user.click(screen.getByRole("button", { name: "授权给当前教练" }));
+  await user.click(screen.getByRole("button", { name: "侧面" }));
+  expect(await screen.findByText("留下这一阶段的样子")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "正面" }));
   await waitFor(() =>
-    expect(
-      screen.getAllByRole("button", { name: "撤回当前教练授权" }),
-    ).toHaveLength(2),
+    expect(screen.getAllByRole("img").length).toBeGreaterThanOrEqual(2),
   );
+  const privatePhoto = fixture.list.items.find(
+    (p) => !p.sharedWithCurrentCoach,
+  )!;
+  await user.click(
+    screen.getByRole("button", { name: `查看${privatePhoto.takenOn}正面原图` }),
+  );
+  await user.click(
+    await screen.findByRole("checkbox", { name: "允许当前教练查看这张照片" }),
+  );
+  await waitFor(() => expect(changed).toBe(true));
+  expect(
+    screen.getByRole("checkbox", { name: "允许当前教练查看这张照片" }),
+  ).toBeChecked();
 });
 
 test("教练撤权复查失败后隐藏已加载照片与比较结果", async () => {

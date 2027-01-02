@@ -1,3 +1,5 @@
+import { shellHandlers } from "./test-fixtures/shell";
+import { selectValue } from "./test-select";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, test, expect } from "vitest";
@@ -19,6 +21,7 @@ const server = setupServer(
       { status: 401 },
     ),
   ),
+  ...shellHandlers,
 );
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
@@ -33,9 +36,7 @@ test("登录后进入服务端身份对应的教练首页", async () => {
   await user.type(await screen.findByLabelText("邮箱"), "coach@example.com");
   await user.type(screen.getByLabelText("密码"), "Password123!");
   await user.click(screen.getByRole("button", { name: "登录" }));
-  expect(
-    await screen.findByRole("heading", { name: "教练首页" }),
-  ).toBeVisible();
+  expect(await screen.findByRole("heading", { name: "工作台" })).toBeVisible();
 });
 test("修改密码后要求使用新密码重新登录", async () => {
   server.use(
@@ -75,11 +76,13 @@ test.each(["student", "coach"])(
     await u.type(screen.getByLabelText("邮箱"), "exists@example.com");
     await u.type(screen.getByLabelText("密码"), "Password123!");
     await u.type(screen.getByLabelText("确认密码"), "Password123!");
-    await u.selectOptions(screen.getByLabelText("注册身份"), role);
-    await u.click(screen.getByRole("button", { name: "注册账号" }));
+    await selectValue(screen.getByLabelText("使用身份"), role);
+    await u.click(screen.getByRole("button", { name: "创建账号" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("该邮箱已注册");
     expect(screen.getByLabelText("邮箱")).toHaveValue("exists@example.com");
-    expect(screen.getByLabelText("注册身份")).toHaveValue(role);
+    expect(screen.getByLabelText("使用身份")).toHaveTextContent(
+      role === "coach" ? "教练" : "学员",
+    );
   },
 );
 test("错误凭据按错误码提示且不清空邮箱", async () => {
@@ -108,10 +111,10 @@ test("学员直接访问教练地址只能进入学员首页", async () => {
   );
   render(<App initialEntries={["/coach"]} />);
   expect(
-    await screen.findByRole("heading", { name: "学员首页" }),
+    await screen.findByRole("heading", { name: /今天的安排|你好，/ }),
   ).toBeVisible();
   expect(
-    screen.queryByRole("heading", { name: "教练首页" }),
+    screen.queryByRole("heading", { name: "工作台" }),
   ).not.toBeInTheDocument();
 });
 test("过期身份无法进入私有页面", async () => {
@@ -159,7 +162,7 @@ test("注册成功后明确提示登录且清空注册密码", async () => {
   await u.type(screen.getByLabelText("邮箱"), "new@example.com");
   await u.type(screen.getByLabelText("密码"), "Password123!");
   await u.type(screen.getByLabelText("确认密码"), "Password123!");
-  await u.click(screen.getByRole("button", { name: "注册账号" }));
+  await u.click(screen.getByRole("button", { name: "创建账号" }));
   expect(await screen.findByRole("status")).toHaveTextContent(
     "注册成功，请登录",
   );
@@ -262,7 +265,7 @@ test("页面重新可见时身份切换更新首页", async () => {
   );
   document.dispatchEvent(new Event("visibilitychange"));
   expect(
-    await screen.findByRole("heading", { name: "学员首页" }),
+    await screen.findByRole("heading", { name: /今天的安排|你好，/ }),
   ).toBeVisible();
   expect(screen.queryByText(identity.email)).not.toBeInTheDocument();
 });
@@ -283,7 +286,7 @@ test.each(["https://evil.example/", "//evil.example/", "/admin"])(
     await u.type(screen.getByLabelText("密码"), "Password123!");
     await u.click(screen.getByRole("button", { name: "登录" }));
     expect(
-      await screen.findByRole("heading", { name: "教练首页" }),
+      await screen.findByRole("heading", { name: "工作台" }),
     ).toBeVisible();
   },
 );

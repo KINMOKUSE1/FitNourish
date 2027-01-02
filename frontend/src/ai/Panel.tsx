@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Tabs } from "radix-ui";
 import {
   useInfiniteQuery,
@@ -116,9 +116,9 @@ function AIContent({
   const [selected, setSelected] = useState<Record<string, Resource>>(() =>
     Object.fromEntries(references.map((item) => [item.versionId, item])),
   );
-  const initialized = useRef(references.length > 0);
-  const hydrated = useRef(false);
-  const edited = useRef(false);
+  const [initialized, setInitialized] = useState(references.length > 0);
+  const [hydrated, setHydrated] = useState(false);
+  const [edited, setEdited] = useState(false);
   const [error, setError] = useState<unknown>();
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -178,9 +178,8 @@ function AIContent({
   });
   const resourceList =
     catalogue.data?.pages.flatMap((page) => page.items) ?? [];
-  useEffect(() => {
-    if (initialized.current || reviewId || !catalogue.data) return;
-    initialized.current = true;
+  if (!initialized && !reviewId && catalogue.data) {
+    setInitialized(true);
     setSelected(
       Object.fromEntries(
         catalogue.data.pages[0].items
@@ -188,14 +187,13 @@ function AIContent({
           .map((item) => [item.versionId, item]),
       ),
     );
-  }, [catalogue.data, reviewId]);
+  }
   const denied = isAccessFailure(error) || isAccessFailure(query.error);
   const wrongDraft = Boolean(query.data && query.data.draftId !== draft.id);
   const result = !denied && !wrongDraft ? query.data : undefined;
-  useEffect(() => {
-    if (!result || hydrated.current || edited.current) return;
-    hydrated.current = true;
-    initialized.current = true;
+  if (result && !hydrated && !edited) {
+    setHydrated(true);
+    setInitialized(true);
     setSelected(
       Object.fromEntries(
         approvedResources(result.payload).map((item) => [item.versionId, item]),
@@ -207,13 +205,16 @@ function AIContent({
       setRiskReview(result.payload.riskReview);
     if (result.mode) setMode(result.mode);
     if (result.dataConsent) setConsent(result.dataConsent);
-  }, [result]);
+  }
   const resultId = result?.id;
   const resultState = result?.state;
-  useEffect(() => {
+  const resultKey = resultId + ":" + resultState;
+  const [previousResult, setPreviousResult] = useState<string>();
+  if (previousResult !== resultKey) {
+    setPreviousResult(resultKey);
     if (resultId && resultState !== "preview") setView("result");
     if (resultState === "ready") setError(undefined);
-  }, [resultId, resultState]);
+  }
   const names = Object.fromEntries(
     [
       ...references,
@@ -264,7 +265,7 @@ function AIContent({
       const id = prepared.previewId;
       const next = new URLSearchParams(params);
       next.set("aiReviewId", id);
-      hydrated.current = true;
+      setHydrated(true);
       setParams(next, { replace: true });
       setView("result");
       requestKey.resetKey();
@@ -327,8 +328,8 @@ function AIContent({
   const selectedList = Object.values(selected);
   const kindLabel = draft.kind === "training" ? "动作" : "食物";
   const toggle = (resource: Resource, include: boolean) => {
-    edited.current = true;
-    initialized.current = true;
+    setEdited(true);
+    setInitialized(true);
     setSelected((current) => {
       const next = { ...current };
       if (include && Object.keys(next).length < 100)
@@ -380,7 +381,7 @@ function AIContent({
               value={instruction}
               disabled={controlsDisabled}
               onChange={(e) => {
-                edited.current = true;
+                setEdited(true);
                 setInstruction(e.target.value);
               }}
               placeholder="例如：每周练三次，每次45分钟，沿用现有动作，适当增加背部训练。"
@@ -428,7 +429,7 @@ function AIContent({
                 maxLength={2000}
                 disabled={controlsDisabled}
                 onChange={(e) => {
-                  edited.current = true;
+                  setEdited(true);
                   setRiskReview(e.target.value);
                 }}
                 placeholder="有需要特别考虑的情况，可以写在这里。"

@@ -33,14 +33,15 @@ async function create(page: Page, role: "coach" | "student") {
   return (await result.json()) as { id: string };
 }
 async function measure(page: Page, value: string, time: string) {
-  await page.getByLabel("测量数值").fill(value);
+  await page.getByRole("button", { name: "记录", exact: true }).click();
+  await page.getByLabel("体重数值", { exact: true }).fill(value);
   await page.getByLabel("测量时间").fill(time);
   const done = page.waitForResponse(
     (r) => r.url().includes("/measurements") && r.request().method() === "POST",
   );
   await page.getByRole("button", { name: "保存测量", exact: true }).click();
   expect((await done).status()).toBe(201);
-  await expect(page.getByText("测量已保存。", { exact: true })).toBeVisible();
+  await expect(page.getByText("测量已保存", { exact: true })).toBeVisible();
 }
 test("手机测量补录保持76kg，阶段进度40%，教练只读且解绑后不可访问", async ({
   page,
@@ -51,13 +52,16 @@ test("手机测量补录保持76kg，阶段进度40%，教练只读且解绑后�
   const student = await create(page, "student");
   await page.goto("/student/body");
   await measure(page, "80", "2026-01-01T10:00");
-  await page.getByLabel("主要目标", { exact: true }).fill("减脂阶段");
-  await page.getByLabel("目标体重（kg，可选）").fill("70");
-  await page.getByLabel("阶段开始日期").fill("2026-01-01");
-  await page.getByRole("button", { name: "开始目标阶段" }).click();
-  await expect(
-    page.getByText("目标阶段已保存，历史阶段已保留。", { exact: true }),
-  ).toBeVisible();
+  await page.getByRole("tab", { name: "阶段目标", exact: true }).click();
+  await page
+    .getByRole("button", { name: /开始.*阶段|设定.*目标|新建.*目标/ })
+    .click();
+  await page.getByLabel("这一阶段想做到什么").fill("减脂阶段");
+  await page.getByLabel(/目标体重/).fill("70");
+  await page.getByLabel("开始日期", { exact: true }).fill("2026-01-01");
+  await page.getByRole("button", { name: "开始这一阶段", exact: true }).click();
+  await expect(page.getByText("目标阶段已保存", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "体测记录", exact: true }).click();
   await measure(page, "76", "2026-01-03T10:00");
   await measure(page, "78", "2026-01-02T10:00");
   await expect(page.getByText("40%", { exact: true })).toBeVisible();

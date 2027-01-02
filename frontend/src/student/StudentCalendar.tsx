@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, useLoaderData, useSearchParams } from "react-router";
 import { Tabs } from "radix-ui";
@@ -54,10 +54,12 @@ export function StudentCalendar() {
   const tab = params.get("view") === "plans" ? "plans" : "schedule";
   const [month, setMonth] = useState(() => localDate(day));
   const [preview, setPreview] = useState<Workout>();
-  useEffect(() => {
+  const [previousDay, setPreviousDay] = useState(day);
+  if (previousDay !== day) {
+    setPreviousDay(day);
     setMonth(localDate(day));
     setPreview(undefined);
-  }, [day]);
+  }
   const from = weekStart(
     dateKey(new Date(month.getFullYear(), month.getMonth(), 1)),
   );

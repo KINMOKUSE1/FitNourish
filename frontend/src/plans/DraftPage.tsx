@@ -758,7 +758,7 @@ function DraftEditor({
                       copySource === copyTarget ||
                       (baseline.kind === "nutrition" &&
                         Boolean(
-                          baseline.content.days?.some(
+                          baseline.content?.days?.some(
                             (day) => day.day === copyTarget,
                           ),
                         ))
@@ -802,7 +802,7 @@ function DraftEditor({
                     复制到此日期
                   </Button>
                   {baseline.kind === "nutrition" &&
-                    baseline.content.days?.some(
+                    baseline.content?.days?.some(
                       (day) => day.day === copyTarget,
                     ) && (
                       <p className="text-sm text-muted-foreground">

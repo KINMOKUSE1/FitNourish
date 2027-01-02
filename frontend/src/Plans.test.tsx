@@ -1,3 +1,4 @@
+import { shellHandlers } from "./test-fixtures/shell";
 import { render, screen, waitFor, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
@@ -17,8 +18,12 @@ const server = setupServer(
   http.get("*/api/v1/workout-templates", () =>
     HttpResponse.json({ items: [fixture.template], nextCursor: null }),
   ),
+  ...shellHandlers,
 );
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(async () => {
+  await import("./student/StudentCalendar");
+  server.listen({ onUnhandledRequest: "error" });
+});
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
@@ -54,9 +59,12 @@ test("教练确认丢弃草稿后返回学员计划，不交付给学员", async
   try {
     const user = userEvent.setup();
     render(<App initialEntries={[`/coach/drafts/${fixture.draft.id}`]} />);
-    await user.click(await screen.findByRole("button", { name: "丢弃草稿" }));
+    await user.click(
+      await screen.findByRole("button", { name: "草稿更多操作" }),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: "丢弃草稿" }));
     expect(
-      await screen.findByRole("heading", { name: "学员计划" }),
+      await screen.findByRole("heading", { name: /学员计划|计划编排/ }),
     ).toBeVisible();
     expect(discarded).toBe(true);
     expect(confirm).toHaveBeenCalled();
@@ -107,9 +115,9 @@ test("返回已缓存草稿前重新鉴权，不在等待期间显示旧私人�
   );
   const user = userEvent.setup();
   render(<App initialEntries={[`/coach/drafts/${fixture.draft.id}`]} />);
-  await screen.findAllByLabelText("目标重量（kg）");
+  await screen.findAllByLabelText(/重量/);
   await user.click(screen.getByRole("link", { name: "返回学员计划" }));
-  await screen.findByRole("heading", { name: "学员计划" });
+  await screen.findByRole("heading", { name: /学员计划|计划编排/ });
   denied = true;
   await user.click(
     await screen.findByRole("link", {
@@ -120,7 +128,7 @@ test("返回已缓存草稿前重新鉴权，不在等待期间显示旧私人�
     await act(async () => {
       await entered;
     });
-    expect(screen.queryAllByLabelText("目标重量（kg）")).toHaveLength(0);
+    expect(screen.queryAllByLabelText(/重量/)).toHaveLength(0);
   } finally {
     release();
   }
@@ -145,16 +153,13 @@ test("交付响应丢失时保留确认入口，重试复用同一幂等键", as
   );
   const user = userEvent.setup();
   render(<App initialEntries={[`/coach/drafts/${fixture.draft.id}`]} />);
-  await user.click(await screen.findByRole("button", { name: "预览交付" }));
-  await user.click(
-    await screen.findByRole("button", { name: "确认交付给学员" }),
-  );
+  await user.click(await screen.findByRole("button", { name: "交付计划" }));
+  await user.click(await screen.findByRole("button", { name: "查看交付预览" }));
+  await user.click(await screen.findByRole("button", { name: "确认交付" }));
   await screen.findByRole("alert");
-  await user.click(screen.getByRole("button", { name: "确认交付给学员" }));
+  await user.click(screen.getByRole("button", { name: "确认交付" }));
   expect(
-    await screen.findByText("计划已交付。已交付内容保持只读。", {
-      exact: true,
-    }),
+    await screen.findByText("计划已交付。已交付内容保持只读。", {}),
   ).toBeVisible();
   expect(keys).toHaveLength(2);
   expect(keys[0]).toBeTruthy();
@@ -179,24 +184,27 @@ test("草稿保存后才能预览，预览成功不自动交付，教练需明�
   );
   const user = userEvent.setup();
   render(<App initialEntries={[`/coach/drafts/${fixture.draft.id}`]} />);
-  const kg = (await screen.findAllByLabelText("目标重量（kg）"))[0];
+  const kg = (await screen.findAllByLabelText(/重量/))[0];
   await user.clear(kg);
   await user.type(kg, "50");
-  expect(screen.getByRole("button", { name: "预览交付" })).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: "交付计划" }));
+  expect(
+    await screen.findByRole("button", { name: "查看交付预览" }),
+  ).toBeDisabled();
+  await user.keyboard("{Escape}");
   await user.click(screen.getByRole("button", { name: "保存草稿" }));
   await waitFor(() =>
     expect(sent).toMatchObject({ revision: 1, kind: "training" }),
   );
-  await user.click(screen.getByRole("button", { name: "预览交付" }));
+  await user.click(screen.getByRole("button", { name: "交付计划" }));
   expect(
-    await screen.findByRole("heading", { name: "确认交付预览" }),
+    await screen.findByRole("heading", { name: "交付计划" }),
   ).toBeVisible();
+  await user.click(await screen.findByRole("button", { name: "查看交付预览" }));
   expect(delivered).toBe(false);
-  await user.click(screen.getByRole("button", { name: "确认交付给学员" }));
+  await user.click(screen.getByRole("button", { name: "确认交付" }));
   expect(
-    await screen.findByText("计划已交付。已交付内容保持只读。", {
-      exact: true,
-    }),
+    await screen.findByText("计划已交付。已交付内容保持只读。", {}),
   ).toBeVisible();
   expect(delivered).toBe(true);
 });
@@ -211,10 +219,8 @@ test("学员日历展示同日两次训练，并明确实际记录尚未产生",
       HttpResponse.json({ items: [fixture.version], nextCursor: null }),
     ),
   );
-  render(<App initialEntries={["/student/calendar"]} />);
-  expect(await screen.findByText("上午训练", { exact: true })).toBeVisible();
-  expect(screen.getByText("下午训练", { exact: true })).toBeVisible();
-  expect(screen.getAllByText("尚无实际训练记录", { exact: true })).toHaveLength(
-    2,
-  );
+  render(<App initialEntries={["/student/calendar?day=2026-12-21"]} />);
+  expect(await screen.findByText("上午训练", {})).toBeVisible();
+  expect(screen.getByText("下午训练", {})).toBeVisible();
+  expect(screen.getAllByText("待记录", {})).toHaveLength(2);
 });

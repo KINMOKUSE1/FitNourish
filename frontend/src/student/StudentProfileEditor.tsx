@@ -57,19 +57,15 @@ export function StudentProfileEditor({
     [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>(),
     [validation, setValidation] = useState("");
-  const lock = useRef(false),
-    initial = useRef(JSON.stringify(values));
+  const lock = useRef(false);
+  const [initial, setInitial] = useState(() => JSON.stringify(values));
   const list = fields[step].filter(
     (f) =>
       step !== "basic" ||
       ["displayName", "birthDate", "sex", "heightCm"].includes(f.name) ||
       (f.name === "weightKg" && profile.basic.weightKg == null),
   );
-  const exit = useEditorExit(
-    JSON.stringify(values) !== initial.current,
-    busy,
-    close,
-  );
+  const exit = useEditorExit(JSON.stringify(values) !== initial, busy, close);
   const change = (name: string, value: string | string[]) => {
     setValidation("");
     setValues((v) => ({ ...v, [name]: value }));
@@ -137,7 +133,7 @@ export function StudentProfileEditor({
                   baseline.revision,
                   list.map((f) => f.name),
                 );
-                initial.current = JSON.stringify(valuesFor(updated, step));
+                setInitial(JSON.stringify(valuesFor(updated, step)));
                 saved(updated);
               } catch (reason) {
                 setError(reason);
@@ -287,7 +283,7 @@ export function StudentProfileEditor({
                         setBaseline(latest);
                         const next = valuesFor(latest, step);
                         setValues(next);
-                        initial.current = JSON.stringify(next);
+                        setInitial(JSON.stringify(next));
                         setError(undefined);
                         setValidation("");
                       }

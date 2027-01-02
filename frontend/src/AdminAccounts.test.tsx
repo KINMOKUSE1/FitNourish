@@ -1,3 +1,4 @@
+import { shellHandlers } from "./test-fixtures/shell";
 import { render, screen, within } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, expect, test, vi } from "vitest";
 import userEvent from "@testing-library/user-event";
@@ -26,6 +27,7 @@ const server = setupServer(
   http.get("*/api/v1/admin/accounts", () =>
     HttpResponse.json({ items: [account], nextCursor: null }),
   ),
+  ...shellHandlers,
 );
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => {
@@ -180,7 +182,7 @@ test("学员直接访问管理员列表被带回自己的入口", async () => {
   );
   render(<App initialEntries={["/admin/accounts"]} />);
   expect(
-    await screen.findByRole("heading", { name: "学员首页" }),
+    await screen.findByRole("heading", { name: /今天的安排|你好，/ }),
   ).toBeVisible();
   expect(
     screen.queryByRole("heading", { name: "账号管理" }),

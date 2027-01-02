@@ -34,15 +34,12 @@ export function StudentPhotoUpload({
     [validation, setValidation] = useState("");
   const lock = useRef(false),
     key = useRequestKey();
-  useEffect(() => {
-    if (!file) {
-      setPreview(undefined);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
   const exit = useEditorExit(!!file, busy, close);
   return (
     <Sheet open onOpenChange={exit.onOpenChange}>
@@ -106,7 +103,11 @@ export function StudentPhotoUpload({
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={(event) => {
-                    setFile(event.target.files?.[0]);
+                    const selected = event.target.files?.[0];
+                    setFile(selected);
+                    setPreview(
+                      selected ? URL.createObjectURL(selected) : undefined,
+                    );
                     setValidation("");
                     setError(undefined);
                     key.resetKey();

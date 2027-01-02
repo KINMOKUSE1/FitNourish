@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Link,
@@ -63,29 +63,26 @@ export function StudentProfile() {
     [advice, setAdvice] = useState(false),
     [readiness, setReadiness] = useState<"training" | "nutrition">(),
     [notice, setNotice] = useState("");
+  const requested = params.get("step");
+  const [handled, setHandled] = useState<string | null>(null);
+  const adviceRequested = params.get("advice") === "1";
+  const [previousAdvice, setPreviousAdvice] = useState(false);
+  if (previousAdvice !== adviceRequested) {
+    setPreviousAdvice(adviceRequested);
+    if (adviceRequested) setAdvice(true);
+  }
+  if (!requested && handled !== null) setHandled(null);
+  if (profile && requested && handled !== requested) {
+    setHandled(requested);
+    // Invalid links open the first editable section instead of a dead end.
+    const step = Object.hasOwn(titles, requested) ? requested : "basic";
+    if (step !== "goal")
+      setEditor({ profile, step: step as EditableProfileStep });
+  }
   useEffect(() => {
-    if (params.get("advice") === "1") setAdvice(true);
-  }, [params]);
-  const handled = useRef<string | undefined>(undefined),
-    requested = params.get("step");
-  useEffect(() => {
-    if (!requested) {
-      handled.current = undefined;
-      return;
-    }
-    if (
-      !profile ||
-      handled.current === requested ||
-      !Object.hasOwn(titles, requested)
-    )
-      return;
-    handled.current = requested;
-    if (requested === "goal") {
+    if (requested === "goal")
       navigate("/student/body?tab=goals", { replace: true });
-      return;
-    }
-    setEditor({ profile, step: requested as EditableProfileStep });
-  }, [requested, profile, navigate]);
+  }, [requested, navigate]);
   const close = () => {
     setEditor(undefined);
     const next = new URLSearchParams(params);

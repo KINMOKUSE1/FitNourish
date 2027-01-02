@@ -83,12 +83,12 @@ export function DeliveryPanel({
 }: Props) {
   const items =
     draft.kind === "training"
-      ? (draft.content.sessions ?? []).map((session) => ({
+      ? (draft.content?.sessions ?? []).map((session) => ({
           day: session.day,
           title: session.title || "未命名训练",
           detail: `${session.exercises?.length ?? 0} 个动作`,
         }))
-      : (draft.content.days ?? []).map((day) => ({
+      : (draft.content?.days ?? []).map((day) => ({
           day: day.day,
           title: "营养安排",
           detail: `${day.meals?.length ?? 0} 餐`,

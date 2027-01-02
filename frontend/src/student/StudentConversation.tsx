@@ -1,5 +1,6 @@
 import {
   Fragment,
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -75,30 +76,33 @@ function MobileConversation({ conversationId }: { conversationId: string }) {
     timeline = useRef<HTMLDivElement>(null);
   const following = useRef(true),
     previousLast = useRef(0);
-  const viewport = () =>
-    scroll.current?.querySelector<HTMLElement>(
-      '[data-slot="scroll-area-viewport"]',
-    );
-  const jump = () => {
+  const viewport = useCallback(
+    () =>
+      scroll.current?.querySelector<HTMLElement>(
+        '[data-slot="scroll-area-viewport"]',
+      ),
+    [],
+  );
+  const jump = useCallback(() => {
     const view = viewport();
     if (view) {
       view.scrollTop = view.scrollHeight;
       following.current = true;
       setAtEnd(true);
     }
-  };
+  }, [viewport]);
   useLayoutEffect(() => {
     if (!thread.lastSeen || previousLast.current === thread.lastSeen) return;
     if (!previousLast.current || following.current) jump();
     previousLast.current = thread.lastSeen;
-  }, [thread.lastSeen, thread.messages, me.id]);
+  }, [thread.lastSeen, thread.messages, me.id, jump]);
   useLayoutEffect(() => {
     if (!input.current) return;
     input.current.style.height = "auto";
     input.current.style.height =
       Math.min(120, Math.max(44, input.current.scrollHeight)) + "px";
     if (following.current) jump();
-  }, [thread.text]);
+  }, [thread.text, jump]);
   useEffect(() => {
     const visual = window.visualViewport;
     let frame = 0;
@@ -126,7 +130,7 @@ function MobileConversation({ conversationId }: { conversationId: string }) {
       visual?.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [jump]);
   const conversation = thread.hidden ? undefined : thread.conversation;
   useEffect(() => {
     if (
@@ -140,23 +144,25 @@ function MobileConversation({ conversationId }: { conversationId: string }) {
     });
     observer.observe(timeline.current);
     return () => observer.disconnect();
-  }, [conversation?.id]);
+  }, [conversation, jump]);
+  const { hasNextPage, isFetching, dataUpdatedAt, fetchNextPage } =
+    thread.query;
   useEffect(() => {
     if (
       following.current &&
-      thread.query.hasNextPage &&
-      !thread.query.isFetching &&
+      hasNextPage &&
+      !isFetching &&
       !thread.error &&
       document.visibilityState !== "hidden"
     )
-      void thread.query.fetchNextPage();
+      void fetchNextPage();
   }, [
     atEnd,
-    thread.query.hasNextPage,
-    thread.query.isFetching,
-    thread.query.dataUpdatedAt,
+    hasNextPage,
+    isFetching,
+    dataUpdatedAt,
     thread.error,
-    thread.query.fetchNextPage,
+    fetchNextPage,
   ]);
   const groups: { day: string; mine: boolean; items: ChatMessage[] }[] = [];
   for (const message of thread.messages) {
@@ -415,7 +421,7 @@ function MobileConversation({ conversationId }: { conversationId: string }) {
           </div>
           <footer className="student-chat-composer">
             <ErrorNotice error={thread.error ?? thread.readError} />
-            {thread.error && (
+            {!!thread.error && (
               <Button
                 size="sm"
                 variant="ghost"
@@ -424,7 +430,7 @@ function MobileConversation({ conversationId }: { conversationId: string }) {
                 重新加载消息
               </Button>
             )}
-            {thread.readError && (
+            {!!thread.readError && (
               <Button size="sm" variant="ghost" onClick={thread.retryRead}>
                 重试标记已读
               </Button>

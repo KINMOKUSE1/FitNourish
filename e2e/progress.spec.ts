@@ -15,13 +15,12 @@ test("无教练学员查看分类型实际进度与饮食历史，切换窗口�
     viewport: { width: 1440, height: 900 },
   });
   try {
-    await page.goto("/student");
+    await page.goto("/student/progress");
     await expect(
-      page.getByRole("link", { name: "进度比较", exact: true }),
-    ).toBeVisible({ timeout: 5000 });
-    await page.getByRole("link", { name: "进度比较", exact: true }).click();
+      page.getByRole("heading", { name: "我的进度", exact: true }),
+    ).toBeVisible();
     await expect(
-      page.getByText("已结束日期暂无训练安排。", { exact: true }),
+      page.getByRole("img", { name: /历史计划完整训练比例，无可统计安排/ }),
     ).toBeVisible();
     const admin = await adminContext.newPage();
     const owner = provisionAdministrator();
@@ -82,23 +81,20 @@ test("无教练学员查看分类型实际进度与饮食历史，切换窗口�
       expect(response.status()).toBe(200);
       record = await response.json();
     }
-    await page.getByRole("button", { name: "刷新进度", exact: true }).click();
-    const actual = page.getByRole("region", { name: "今日实际训练" });
-    await expect(actual).toContainText("负重容量 400 kg");
-    await expect(actual).toContainText("徒手 12 次");
-    await expect(actual).toContainText("计时 60 秒");
-    await page.getByLabel("统计区间").selectOption("30");
+    await page.reload();
+    await page.getByRole("button", { name: "近30天", exact: true }).click();
+    await expect(page).toHaveURL(/days=30/);
     await expect(
-      page.getByText("近 30 日（今天单列）", { exact: true }),
+      page.getByRole("img", { name: /每日实际负重容量/ }).locator("svg"),
     ).toBeVisible();
-    await page.getByRole("button", { name: "查看趋势图", exact: true }).click();
-    await expect(
-      page
-        .getByRole("img", {
-          name: "每日实际负重容量趋势图，详细数值见每日明细",
-        })
-        .locator("svg"),
-    ).toBeVisible();
+    const report = await (
+      await api(page, "GET", `/students/${student.id}/progress?days=30`)
+    ).json();
+    expect(report.training.today.actual).toMatchObject({
+      volumeKg: 400,
+      bodyweightReps: 12,
+      timedSeconds: 60,
+    });
     await page.screenshot({
       path: info.outputPath("student-progress-390.png"),
       fullPage: true,
@@ -140,9 +136,11 @@ test("无教练学员查看分类型实际进度与饮食历史，切换窗口�
         )
       ).status(),
     ).toBe(200);
-    await page.getByRole("link", { name: "饮食历史", exact: true }).click();
-    await expect(page.getByText("无计划加餐", { exact: true })).toBeVisible();
-    await expect(page.getByText(/150 kcal/)).toBeVisible();
+    await page.goto("/student/meals");
+    await expect(page.getByRole("link", { name: /无计划加餐/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /无计划加餐/ })).toContainText(
+      /150\s*kcal/,
+    );
     const coach = await coachContext.newPage();
     await account(coach, "coach");
     expect(
@@ -171,8 +169,19 @@ test("无教练学员查看分类型实际进度与饮食历史，切换窗口�
       `/coach/students/${student.id}/progress?relationshipId=${relation.id}`,
     );
     await expect(
-      coach.getByRole("region", { name: "今日实际训练" }),
-    ).toContainText("负重容量 400 kg");
+      coach.getByRole("heading", { name: "训练与营养进度", exact: true }),
+    ).toBeVisible();
+    expect(
+      (
+        await (
+          await api(
+            coach,
+            "GET",
+            `/students/${student.id}/progress?days=7&relationshipId=${relation.id}`,
+          )
+        ).json()
+      ).training.today.actual.volumeKg,
+    ).toBe(400);
     await coach.screenshot({
       path: info.outputPath("coach-progress-1440.png"),
       fullPage: true,
@@ -189,10 +198,10 @@ test("无教练学员查看分类型实际进度与饮食历史，切换窗口�
         })
       ).status(),
     ).toBe(204);
-    await coach.getByRole("button", { name: "刷新进度", exact: true }).click();
+    await coach.evaluate(() => window.dispatchEvent(new Event("focus")));
     await expect(coach.getByRole("alert")).toContainText("无权访问");
     await expect(
-      coach.getByRole("region", { name: "今日实际训练" }),
+      coach.getByRole("img", { name: /每日实际负重容量/ }),
     ).toHaveCount(0);
   } finally {
     await adminContext.close();

@@ -49,13 +49,13 @@ test("教练从名单按需查看双项执行，切换学员后私聊只使用�
     }
   }
   await page.goto("/coach/students");
-  await page.getByRole("button", { name: "林晓的执行摘要" }).click();
+  await page.getByRole("button", { name: "查看林晓的执行明细" }).click();
   await expect(page.getByText("无计划训练", { exact: true })).toBeVisible();
   await expect(page.getByText("无计划餐日", { exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "林晓", exact: true }).click();
   await expect(page.getByRole("heading", { name: "学员概览" })).toBeVisible();
-  await page.getByRole("button", { name: "切换学员" }).click();
+  await page.getByRole("button", { name: /切换学员/ }).click();
   await page.getByRole("option", { name: /陈安/ }).click();
   const target = students[1];
   await expect(page).toHaveURL(
@@ -68,13 +68,15 @@ test("教练从名单按需查看双项执行，切换学员后私聊只使用�
     ),
   );
   await expect(page.getByText("林晓", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("陈安", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "切换学员，当前：陈安", exact: true }),
+  ).toBeVisible();
   const request = page.waitForRequest(
     (r) => r.method() === "POST" && r.url().endsWith("/api/v1/conversations"),
   );
   await page.getByRole("button", { name: "打开私聊" }).click();
   expect((await request).postDataJSON().relationshipId).toBe(target.relation);
-  await page.getByLabel("消息内容").fill("这周训练和饮食记录都方便填写吗？");
+  await page.locator("textarea").fill("这周训练和饮食记录都方便填写吗？");
   await page.getByRole("button", { name: "发送消息", exact: true }).click();
   await expect(
     page.getByText("这周训练和饮食记录都方便填写吗？", { exact: true }),

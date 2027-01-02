@@ -74,11 +74,11 @@ export function StudentMeasurementSheet({
   const lock = useRef(false),
     key = useRequestKey(),
     field = mobileMetrics[metric];
-  const initialFields = useRef({ value, time, metric });
+  const [initialFields] = useState({ value, time, metric });
   const exit = useEditorExit(
-    value !== initialFields.current.value ||
-      time !== initialFields.current.time ||
-      metric !== initialFields.current.metric,
+    value !== initialFields.value ||
+      time !== initialFields.time ||
+      metric !== initialFields.metric,
     busy,
     close,
   );
@@ -254,12 +254,11 @@ export function StudentGoalSheet({
     [validation, setValidation] = useState("");
   const lock = useRef(false),
     key = useRequestKey();
-  const initialFields = useRef(
+  const [initialFields] = useState(
     JSON.stringify({ title, target, start, deadline, other }),
   );
   const exit = useEditorExit(
-    initialFields.current !==
-      JSON.stringify({ title, target, start, deadline, other }),
+    initialFields !== JSON.stringify({ title, target, start, deadline, other }),
     busy,
     close,
   );

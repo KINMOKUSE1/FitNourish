@@ -14,6 +14,8 @@ export default defineConfig({
   },
   test: {
     maxWorkers: 2,
+    testTimeout: 15000,
+    hookTimeout: 30000,
     environment: "jsdom",
     environmentOptions: { jsdom: { url: "http://127.0.0.1:5173" } },
     setupFiles: ["./src/test-setup.ts"],

@@ -1,3 +1,4 @@
+import { shellHandlers } from "../test-fixtures/shell";
 import { render, screen } from "@testing-library/react";
 import { test, expect, afterEach, beforeAll, afterAll } from "vitest";
 import { http, HttpResponse } from "msw";
@@ -16,7 +17,7 @@ const server = setupServer(
   http.get("*/api/v1/relationships", () =>
     HttpResponse.json({
       items: [
-        { id: "a", coachId: "c", studentId: "s" },
+        { id: "a", coachId: "c", studentId: "s", endedAt: null },
         { id: "b", coachId: "c", studentId: "old", endedAt: "2025-01-02" },
       ],
     }),
@@ -24,10 +25,11 @@ const server = setupServer(
   http.get("*/api/v1/students/s/profile", () =>
     HttpResponse.json({
       ...emptyProfile,
-      basic: { displayName: "李明" },
+      basic: { ...emptyProfile.basic, displayName: "李明" },
       relationshipId: "a",
     }),
   ),
+  ...shellHandlers,
 );
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterAll(() => server.close());

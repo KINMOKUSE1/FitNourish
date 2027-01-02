@@ -1,3 +1,4 @@
+import { shellHandlers } from "./test-fixtures/shell";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, afterEach, beforeAll, expect, test } from "vitest";
@@ -8,6 +9,7 @@ import fixture from "./test-fixtures/meals.json";
 const server = setupServer(
   http.get("*/api/v1/me", () => HttpResponse.json(fixture.student)),
   http.get("*/api/v1/library/foods", () => HttpResponse.json(fixture.foods)),
+  ...shellHandlers,
 );
 beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
 afterEach(() => server.resetHandlers());
@@ -35,25 +37,20 @@ test("无计划仍可记加餐，但不虚构目标或记录完整率", async ()
   render(
     <App initialEntries={[`/student/nutrition?day=${fixture.noPlan.day}`]} />,
   );
-  await user.click(await screen.findByRole("button", { name: "记录加餐" }));
-  await screen.findByRole("option", {
-    name: new RegExp(fixture.foods.items[0].name),
-  });
-  await user.selectOptions(
-    screen.getByLabelText("选择实际食物"),
-    fixture.foods.items[0].versionId,
-  );
-  await user.click(screen.getByRole("button", { name: "添加这种食物" }));
-  await user.type(screen.getByLabelText("实际克数（g）"), "100");
-  await user.click(screen.getByRole("button", { name: "保存实际饮食" }));
-  expect(
-    await screen.findByText("已记录摄入：120 kcal", { exact: true }),
-  ).toBeVisible();
-  expect(
-    screen.getByText("此日期没有可见的营养目标，仍可记录个人饮食。", {
-      exact: true,
+  await user.click(await screen.findByRole("button", { name: "记录一餐" }));
+  await user.click(await screen.findByRole("button", { name: "选择食物" }));
+  await user.click(
+    await screen.findByRole("button", {
+      name: new RegExp(fixture.foods.items[0].name),
     }),
-  ).toBeVisible();
+  );
+  await user.clear(screen.getByLabelText(/实际克数/));
+  await user.type(screen.getByLabelText(/实际克数/), "100");
+  await user.click(screen.getByRole("button", { name: "保存这餐" }));
+  expect((await screen.findAllByText("120", {}))[0]).toBeVisible();
+  expect(
+    document.querySelector(".student-diary-summary"),
+  ).not.toHaveTextContent("0%");
   expect(
     screen.queryByRole("button", { name: "确认当日记录齐全" }),
   ).not.toBeInTheDocument();
@@ -76,9 +73,19 @@ test("首次标记未进食遇到断网时重试保留同一餐次标识与幂�
   render(
     <App initialEntries={[`/student/nutrition?day=${fixture.initial.day}`]} />,
   );
-  await user.click(await screen.findByRole("button", { name: "标记未进食" }));
+  await user.click(
+    await screen.findByRole("button", {
+      name: fixture.initial.plannedMeals[0].slot.name + "更多操作",
+    }),
+  );
+  await user.click(await screen.findByRole("menuitem", { name: "这餐没吃" }));
   await screen.findByRole("alert");
-  await user.click(screen.getByRole("button", { name: "标记未进食" }));
+  await user.click(
+    screen.getByRole("button", {
+      name: fixture.initial.plannedMeals[0].slot.name + "更多操作",
+    }),
+  );
+  await user.click(await screen.findByRole("menuitem", { name: "这餐没吃" }));
   await waitFor(() => expect(ids).toHaveLength(2));
   expect(ids[1]).toBe(ids[0]);
   expect(keys[1]).toBe(keys[0]);
@@ -114,28 +121,34 @@ test("计划不会算实绩，明确登记150g为180kcal，再改100g仅计120kc
     <App initialEntries={[`/student/nutrition?day=${fixture.initial.day}`]} />,
   );
   expect(
-    await screen.findByText("尚无实际摄入记录，不能按零计算。", {
-      exact: true,
-    }),
+    (
+      await screen.findAllByRole("button", {
+        name: "记录" + fixture.initial.plannedMeals[0].slot.name,
+      })
+    )[0],
   ).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "记录本餐" }));
-  await user.click(screen.getByRole("button", { name: "按计划填写" }));
-  const grams = screen.getByLabelText("实际克数（g）");
+  await user.click(
+    screen.getAllByRole("button", {
+      name: "记录" + fixture.initial.plannedMeals[0].slot.name,
+    })[0],
+  );
+  await user.click(screen.getByRole("button", { name: "带入推荐食物" }));
+  const grams = screen.getByLabelText(/实际克数/);
   expect(grams).toHaveValue(200);
   await user.clear(grams);
   await user.type(grams, "150");
-  await user.click(screen.getByRole("button", { name: "保存实际饮食" }));
-  expect(
-    await screen.findByText("已记录摄入：180 kcal", { exact: true }),
-  ).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "修改这餐记录" }));
-  const corrected = screen.getByLabelText("实际克数（g）");
+  await user.click(screen.getByRole("button", { name: "保存这餐" }));
+  expect((await screen.findAllByText("180", {}))[0]).toBeVisible();
+  await user.click(
+    screen.getByRole("button", {
+      name: "修改" + fixture.initial.plannedMeals[0].slot.name,
+    }),
+  );
+  const corrected = screen.getByLabelText(/实际克数/);
   await user.clear(corrected);
   await user.type(corrected, "100");
-  await user.click(screen.getByRole("button", { name: "保存实际饮食" }));
-  expect(
-    await screen.findByText("已记录摄入：120 kcal", { exact: true }),
-  ).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "保存这餐" }));
+  expect((await screen.findAllByText("120", {}))[0]).toBeVisible();
   await waitFor(() => expect(identifiers).toHaveLength(2));
   expect(identifiers[1]).toBe(identifiers[0]);
 });

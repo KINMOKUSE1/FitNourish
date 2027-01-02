@@ -45,11 +45,13 @@ function Invitation({ me }: { me: Identity | null }) {
     [success, setSuccess] = useState<{ name: string }>();
   const lock = useRef(false),
     key = useRequestKey();
-  useEffect(() => {
+  const [previousCode, setPreviousCode] = useState(hashCode);
+  if (previousCode !== hashCode) {
+    setPreviousCode(hashCode);
     setInput(hashCode);
     setRequested(hashCode || undefined);
     if (hashCode) setSuccess(undefined);
-  }, [hashCode]);
+  }
   const eligible = me?.role === "student" && !me.mustChangePassword;
   const query = useQuery({
     queryKey: ["invite-preview", me?.id, requested],
