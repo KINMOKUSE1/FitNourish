@@ -1,3 +1,4 @@
+import { currentCoachQuery } from "./coach-queries";
 import { useRef, useState } from "react";
 import {
   useInfiniteQuery,
@@ -38,13 +39,8 @@ import {
   SheetDescription,
 } from "../../preview/ui/sheet";
 import { Skeleton } from "../../preview/ui/skeleton";
-import { api, type Identity } from "../api";
-import {
-  checked,
-  ErrorNotice,
-  isAccessFailure,
-  useRefreshOnFocus,
-} from "../requests";
+import { type Identity } from "../api";
+import { ErrorNotice, isAccessFailure, useRefreshOnFocus } from "../requests";
 import { inboxQuery, pollWhenVisible } from "../messages/queries";
 import { openConversation } from "../messages/actions";
 import {
@@ -269,26 +265,7 @@ function CoachContact({ open, close }: { open: boolean; close: () => void }) {
   const me = useLoaderData<Identity>(),
     navigate = useNavigate(),
     cache = useQueryClient();
-  const query = useQuery({
-    queryKey: ["student-current-coach", me.id],
-    enabled: open,
-    staleTime: 30000,
-    queryFn: async ({ signal }) => {
-      let cursor: string | undefined;
-      do {
-        const page = checked(
-          await api.GET("/api/v1/relationships", {
-            signal,
-            params: { query: { cursor } },
-          }),
-        );
-        const current = page.items.find((r) => !r.endedAt);
-        if (current) return current;
-        cursor = page.nextCursor ?? undefined;
-      } while (cursor);
-      return null;
-    },
-  });
+  const query = useQuery({ ...currentCoachQuery(me.id), enabled: open });
   useRefreshOnFocus(query.refetch, open);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState<unknown>();

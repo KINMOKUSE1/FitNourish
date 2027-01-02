@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAccountIdentity } from "../coach/AccountIdentity";
 import { api, type ApiError } from "../api";
@@ -237,12 +237,18 @@ export function InviteAvatar({ code }: { code: string }) {
   return <AvatarPicture key={`${code}:${attempt}`} inviteCode={code} />;
 }
 
-function AvatarPicture({
+export function AvatarPicture({
   id,
   inviteCode,
+  size = 96,
+  fallback,
+  onError,
 }: {
   id?: string;
   inviteCode?: string;
+  size?: number;
+  fallback?: ReactNode;
+  onError?: (error: unknown) => void;
 }) {
   const [result, setResult] = useState<
     { url: string } | { error: unknown } | { empty: true }
@@ -284,24 +290,39 @@ function AvatarPicture({
       if (url) URL.revokeObjectURL(url);
     };
   }, [id, inviteCode, attempt]);
+  useEffect(() => {
+    if (result && "error" in result) onError?.(result.error);
+  }, [result, onError]);
   return result && "url" in result ? (
     <img
       src={result.url}
       alt={inviteCode ? "邀请教练头像" : "头像"}
-      width={96}
-      height={96}
-      style={{ width: 96, height: 96, objectFit: "cover", borderRadius: "50%" }}
+      width={size}
+      height={size}
+      style={{
+        width: size,
+        height: size,
+        objectFit: "cover",
+        borderRadius: "50%",
+      }}
     />
   ) : result && "empty" in result ? (
-    <p>暂无头像</p>
+    <>{fallback ?? <p>暂无头像</p>}</>
+  ) : result && "error" in result && fallback ? (
+    <>
+      <span className="sr-only">
+        {!onError && <ErrorNotice error={result.error} />}
+      </span>
+      {fallback}
+    </>
   ) : result && "error" in result ? (
     <>
-      <ErrorNotice error={result.error} />
+      {!onError && <ErrorNotice error={result.error} />}
       <Button onClick={() => setAttempt((value) => value + 1)}>
         重试读取头像
       </Button>
     </>
   ) : (
-    <p role="status">正在读取头像…</p>
+    <>{fallback ?? <p role="status">正在读取头像…</p>}</>
   );
 }

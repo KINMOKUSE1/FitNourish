@@ -185,6 +185,13 @@ export function Workspace({
   }, [pathname, hash]);
   const coach = pathname === "/coach" || pathname.startsWith("/coach/");
   if (me?.role === "student" && pathname.startsWith("/student")) return <StudentWorkspace me={me} logout={logout} />;
+  if (pathname === "/invite") return (
+    <Modern.Provider value>
+      <div className="student-app student-invite-app">
+        <main className="student-invite-main"><Outlet /></main>
+      </div>
+    </Modern.Provider>
+  );
   if (!coach) {
     if (["/login", "/register", "/password"].includes(pathname))
       return (

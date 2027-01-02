@@ -44,10 +44,8 @@ import {
   CoachStudentProfilePage,
   PrivateNotePage,
   ProfileSummary,
-  StudentProfilePage,
 } from "./Profiles";
 import {
-  InvitePage,
   RelationsPage,
   CoachProfile,
   InvitationsPage,
@@ -481,7 +479,9 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
       {
         path: "/student/profile",
         loader: () => protect("student"),
-        element: <StudentProfilePage />,
+        lazy: async () => ({
+          Component: (await import("./student/StudentProfile")).StudentProfile,
+        }),
         errorElement: <Failure />,
       },
       {
@@ -494,17 +494,25 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
         path: "/invite",
         loader: async () => {
           const r = await api.GET("/api/v1/me");
-          if (rememberIdentity(r.data ?? null)) throw redirect("/invite");
+          rememberIdentity(r.data ?? null);
           return r.data ?? null;
         },
-        element: <InvitePage cache={cache} />,
+        lazy: async () => ({
+          Component: (await import("./student/StudentInvite")).StudentInvite,
+        }),
         errorElement: <Failure />,
       },
       ...(["coach", "student", "admin"] as const).flatMap((role) => [
         {
           path: `${homes[role]}/relationships`,
           loader: () => protect(role),
-          element: <RelationsPage key={role} cache={cache} />,
+          ...(role === "student"
+            ? {
+                lazy: async () => ({
+                  Component: (await import("./student/StudentCoach")).StudentCoach,
+                }),
+              }
+            : { element: <RelationsPage key={role} cache={cache} /> }),
           errorElement: <Failure />,
         },
         ...(role !== "admin"
@@ -637,8 +645,9 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const location = useLocation();
-  const inviteHash = params.get("returnTo") === "/invite" ? location.hash : "";
-  const inviteReturn = inviteHash ? "?returnTo=%2Finvite" + inviteHash : "";
+  const isInvitation = params.get("returnTo") === "/invite";
+  const inviteHash = isInvitation ? location.hash : "";
+  const inviteReturn = isInvitation ? "?returnTo=%2Finvite" + inviteHash : "";
   const [message, setMessage] = useState("");
   const {
     register: field,
@@ -677,7 +686,7 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
         }
         navigate(
           "/login?registered=1" +
-            (inviteHash ? "&returnTo=%2Finvite" + inviteHash : ""),
+            (isInvitation ? "&returnTo=%2Finvite" + inviteHash : ""),
           { replace: true },
         );
       } else {
@@ -696,8 +705,8 @@ function Auth({ register, cache }: { register: boolean; cache: QueryClient }) {
         cache.clear();
         navigate(
           r.data.mustChangePassword || params.get("returnTo") === "/password"
-            ? "/password"
-            : inviteHash && r.data.role === "student"
+            ? "/password" + inviteReturn
+            : isInvitation && r.data.role === "student"
               ? "/invite" + inviteHash
               : homes[r.data.role],
           {
@@ -845,6 +854,11 @@ function Password({
 }) {
   const me = useAccountIdentity();
   const navigate = useNavigate();
+  const location = useLocation();
+  const inviteReturn =
+    new URLSearchParams(location.search).get("returnTo") === "/invite"
+      ? "&returnTo=%2Finvite" + location.hash
+      : "";
   const [message, setMessage] = useState("");
   const {
     register,
@@ -874,14 +888,18 @@ function Password({
             if (r.error) {
               if (r.error.code === "SESSION_EXPIRED") {
                 cache.clear();
-                navigate("/login", { replace: true });
+                navigate(
+                  "/login" +
+                    (inviteReturn ? "?returnTo=%2Finvite" + location.hash : ""),
+                  { replace: true },
+                );
                 return;
               }
               setMessage(errorText(r.error));
               return;
             }
             cache.clear();
-            navigate("/login?passwordChanged=1", { replace: true });
+            navigate("/login?passwordChanged=1" + inviteReturn, { replace: true });
           } catch {
             setMessage("无法连接服务，请重试。");
           }

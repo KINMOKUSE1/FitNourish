@@ -1,3 +1,5 @@
+import { valuesFor } from "./form-values";
+import { saveProfile } from "./mutations";
 import { useMyProfile } from "./useMyProfile";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -5,10 +7,10 @@ import { Link, useLoaderData, useSearchParams } from "react-router";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { api, type Identity } from "../api";
+import { type Identity } from "../api";
 import { Button } from "../ui";
 import { fields, titles, type Profile, type Step } from "./fields";
-import { checked, ErrorNotice, ApiFailure } from "../requests";
+import { ErrorNotice, ApiFailure } from "../requests";
 import { PreparationStatus } from "./Readiness";
 import { ProfileAdvice } from "./Advice";
 import { Avatar } from "../avatars/Avatar";
@@ -92,22 +94,6 @@ const formSchema = z.record(
   z.string(),
   z.union([z.string(), z.array(z.string())]),
 );
-function valuesFor(
-  profile: Profile,
-  step: Step,
-): Record<string, string | string[]> {
-  const group = profile[step] as Record<string, unknown>;
-  return Object.fromEntries(
-    fields[step].map((field) => [
-      field.name,
-      field.multi
-        ? ((group[field.name] as string[] | null) ?? [])
-        : group[field.name] == null
-          ? ""
-          : String(group[field.name]),
-    ]),
-  );
-}
 function ProfileForm({
   profile,
   step,
@@ -179,32 +165,8 @@ function ProfileForm({
         onSubmit={handleSubmit(async (values) => {
           setSaved(false);
           setError(undefined);
-          const group = Object.fromEntries(
-            fields[step].map((field) => {
-              const value = values[field.name];
-              return [
-                field.name,
-                Array.isArray(value)
-                  ? value
-                  : value.trim() === ""
-                    ? null
-                    : field.numeric
-                      ? Number(value)
-                      : value.trim(),
-              ];
-            }),
-          );
           try {
-            const updated = checked(
-              await api.PATCH("/api/v1/me/profile", {
-                params: { header: { "X-FitNourish-Request": "web" } },
-                body: {
-                  revision: baseline.revision,
-                  resumeStep: step,
-                  [step]: group,
-                },
-              }),
-            );
+            const updated = await saveProfile(step, values, baseline.revision);
             cache.setQueryData(["student-profile", me.id], updated);
             setBaseline(updated);
             reset(valuesFor(updated, step));
