@@ -53,7 +53,7 @@ try {
   assert.equal(registration.register, 201);
   assert.equal(registration.login, 200);
   await appPage.goto(base + "/student");
-  await appPage.getByRole("button", { name: "退出登录" }).waitFor();
+  await appPage.getByRole("button", { name: "打开个人菜单", exact: true }).waitFor();
   const privateRead = await appPage.evaluate(async () => {
     const response = await fetch("/api/v1/me/profile");
     return { status: response.status, cache: response.headers.get("cache-control") };
@@ -61,7 +61,8 @@ try {
   assert.equal(privateRead.status, 200);
   assert(privateRead.cache.includes("no-store"));
   await appPage.screenshot({ path: `${evidence}/pwa-installed-1440.png`, fullPage: true });
-  await appPage.getByRole("button", { name: "退出登录" }).click();
+  await appPage.getByRole("button", { name: "打开个人菜单", exact: true }).click();
+  await appPage.getByRole("button", { name: "退出登录", exact: true }).click();
   await appPage.waitForURL(base + "/login");
   report.afterLogout = await appPage.evaluate(async () => ({
     status: (await fetch("/api/v1/me/profile")).status,
