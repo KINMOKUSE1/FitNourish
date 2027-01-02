@@ -103,6 +103,20 @@ function WorkoutSession({
     navigate = useNavigate();
   const [search] = useSearchParams();
   const fromCalendar = search.get("from") === "calendar";
+  const fromHistory = search.get("from") === "history";
+  const historyReturn =
+    "/student/workouts" +
+    (search.get("exerciseId")
+      ? "?exerciseId=" + encodeURIComponent(search.get("exerciseId")!)
+      : "");
+  const discussionContext = fromCalendar
+    ? "&context=calendar"
+    : fromHistory
+      ? "&context=history" +
+        (search.get("exerciseId")
+          ? "&exerciseId=" + encodeURIComponent(search.get("exerciseId")!)
+          : "")
+      : "";
   const options = workoutQuery(me.id, workoutId);
   const query = useQuery({ ...options, refetchOnMount: false });
   const [drafts, setDrafts] = useState<Record<string, Pending>>({});
@@ -152,10 +166,10 @@ function WorkoutSession({
   useEffect(() => {
     if (requestedComment && discussion.data)
       navigate(
-        `/student/conversations/${discussion.data.id}?kind=feedback&source=workout${fromCalendar ? "&context=calendar" : ""}`,
+        `/student/conversations/${discussion.data.id}?kind=feedback&source=workout${discussionContext}`,
         { replace: true },
       );
-  }, [requestedComment, discussion.data, navigate, fromCalendar]);
+  }, [requestedComment, discussion.data, navigate, discussionContext]);
   const refreshRelated = () => {
     void cache.invalidateQueries({ queryKey: ["calendar", me.id] });
     void cache.invalidateQueries({ queryKey: ["workouts", me.id] });
@@ -408,7 +422,9 @@ function WorkoutSession({
   const leave = () =>
     navigate(
       conversationReturn(search) ??
-        `/${fromCalendar ? "student/calendar" : "student"}?day=${record?.performedOn ?? requestedDay(search.get("day"))}`,
+        (fromHistory
+          ? historyReturn
+          : `/${fromCalendar ? "student/calendar" : "student"}?day=${record?.performedOn ?? requestedDay(search.get("day"))}`),
     );
   if (!record)
     return (
@@ -419,7 +435,9 @@ function WorkoutSession({
             ? "返回评论"
             : fromCalendar
               ? "返回日历"
-              : "返回今日"}
+              : fromHistory
+                ? "返回训练记录"
+                : "返回今日"}
         </Button>
         <ErrorNotice error={query.error} />
         {query.error ? (
@@ -449,7 +467,9 @@ function WorkoutSession({
               ? "返回评论"
               : fromCalendar
                 ? "返回日历"
-                : "返回今日"
+                : fromHistory
+                  ? "返回训练记录"
+                  : "返回今日"
           }
           disabled={busy}
           onClick={leave}
@@ -742,7 +762,7 @@ function WorkoutSession({
               try {
                 const row = await openConversation({ workoutLogId: record.id });
                 navigate(
-                  `/student/conversations/${row.id}?kind=feedback&source=workout${fromCalendar ? "&context=calendar" : ""}`,
+                  `/student/conversations/${row.id}?kind=feedback&source=workout${discussionContext}`,
                 );
               } catch (reason) {
                 await report(reason);

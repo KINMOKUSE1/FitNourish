@@ -204,7 +204,8 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
         path: "/student/workouts/new",
         loader: () => protect("student"),
         lazy: async () => ({
-          Component: (await import("./workouts/NewWorkout")).NewWorkout,
+          Component: (await import("./student/StudentNewWorkout"))
+            .StudentNewWorkout,
         }),
         errorElement: <Failure />,
       },
@@ -230,7 +231,10 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
           return me;
         },
         lazy: async () => ({
-          Component: (await import("./workouts/HistoryPage")).WorkoutHistory,
+          Component:
+            role === "student"
+              ? (await import("./student/StudentWorkoutHistory")).StudentWorkoutHistory
+              : (await import("./workouts/HistoryPage")).WorkoutHistory,
         }),
         errorElement: <Failure />,
       })),
@@ -409,7 +413,15 @@ export function App({ initialEntries }: { initialEntries?: string[] }) {
         (["exercises", "foods"] as const).map((kind) => ({
           path: `/${role}/library/${kind}`,
           loader: () => protect(role),
-          element: <LibraryPage kind={kind} />,
+          ...(role === "student"
+            ? {
+                lazy: async () => ({
+                  Component: kind === "exercises"
+                    ? (await import("./student/StudentLibrary")).StudentExerciseLibrary
+                    : (await import("./student/StudentLibrary")).StudentFoodLibrary,
+                }),
+              }
+            : { element: <LibraryPage kind={kind} /> }),
           errorElement: <Failure />,
         })),
       ),

@@ -50,8 +50,19 @@ export function conversationBack(
     !row.recordRemoved &&
     params.get("source") === "workout" &&
     row.workoutLogId
-  )
-    return `/student/workouts/${row.workoutLogId}${params.get("context") === "calendar" ? `?from=calendar&day=${row.recordDay ?? ""}` : ""}`;
+  ) {
+    const origin = params.get("context");
+    const query = new URLSearchParams();
+    if (origin === "calendar") {
+      query.set("from", "calendar");
+      if (row.recordDay) query.set("day", row.recordDay);
+    } else if (origin === "history") {
+      query.set("from", "history");
+      const exercise = params.get("exerciseId");
+      if (exercise) query.set("exerciseId", exercise);
+    }
+    return `/student/workouts/${row.workoutLogId}${query.size ? "?" + query : ""}`;
+  }
   if (
     row &&
     !row.recordRemoved &&

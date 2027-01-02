@@ -1,3 +1,4 @@
+import { createAutonomousWorkout } from "./mutations";
 import { useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useLoaderData, useNavigate } from "react-router";
@@ -64,16 +65,9 @@ export function NewWorkout() {
                 setCount: entry.setCount,
               })),
             };
-            const record = checked(
-              await api.POST("/api/v1/workouts", {
-                params: {
-                  header: {
-                    "X-FitNourish-Request": "web",
-                    "Idempotency-Key": requestKey.keyFor(body),
-                  },
-                },
-                body,
-              }),
+            const record = await createAutonomousWorkout(
+              body,
+              requestKey.keyFor(body),
             );
             await navigate(`/student/workouts/${record.id}`);
           } catch (reason) {

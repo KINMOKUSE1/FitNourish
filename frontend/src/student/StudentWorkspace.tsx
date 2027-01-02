@@ -57,12 +57,17 @@ export function StudentWorkspace({
   const progressSubpage = ["/student/body", "/student/photos"].includes(
     pathname,
   );
-  const personalPage = ["/student/profile", "/student/relationships"].includes(
-    pathname,
-  );
+  const personalPage = [
+    "/student/profile",
+    "/student/relationships",
+    "/student/workouts",
+    "/student/library/exercises",
+    "/student/library/foods",
+  ].includes(pathname);
   const subpage = progressSubpage || personalPage;
   const chatting = pathname.startsWith("/student/conversations/");
   const focused =
+    pathname === "/student/workouts/new" ||
     chatting ||
     (/^\/student\/workouts\/[^/]+$/.test(pathname) &&
       !pathname.endsWith("/new"));
