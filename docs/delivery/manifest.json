@@ -89,8 +89,8 @@
     },
     {
       "path": "checklist.md",
-      "bytes": 2847,
-      "sha256": "75bd4af5fdeb911e7c2be90f5d03a244ad125d7cd68f897a91409e23b5abcb10"
+      "bytes": 2898,
+      "sha256": "fda41855baee8c96a526ae35c91ed3886e64d5dc5c6726d30e015e4e7ed73c84"
     },
     {
       "path": "demo-runbook.md",
@@ -109,8 +109,8 @@
     },
     {
       "path": "operations.md",
-      "bytes": 5027,
-      "sha256": "2243760e1e4dec4ad65f069629291f22cd4c5f032fa6fe67cf482a19ba858f9e"
+      "bytes": 5015,
+      "sha256": "6c20133361d4a6b5853faebbc0daf2a066d5d2fba6b6dcc49b98304522971dd0"
     },
     {
       "path": "process-evidence.md",
@@ -124,8 +124,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 2699,
-      "sha256": "63b1ae16a2e6fc39b84ab15cf24ed0932a0b5b9148afd59561297d0d6de82656"
+      "bytes": 2630,
+      "sha256": "939c3d5c95d364781af02aa8fd5c89662a34722cd8202da83dc15935c5cdda35"
     },
     {
       "path": "spec-and-plan.md",
@@ -139,8 +139,8 @@
     },
     {
       "path": "validation.md",
-      "bytes": 2608,
-      "sha256": "8abcb73028114e7a8f17b1889787d0af98692d03a1e472a4ca767b4c4777ea7b"
+      "bytes": 2652,
+      "sha256": "e184e73c9fe8bcdc7e42bff11b3da34359054671d586ff501dbc55440c08c50e"
     },
     {
       "path": "verification.json",
@@ -149,13 +149,13 @@
     },
     {
       "path": "第八组-FitNourish-项目考核存档资料.docx",
-      "bytes": 912762,
-      "sha256": "c76327845ed60c26ac032dde989dd44b3aa8cd057ab8eec940f6dec295634422"
+      "bytes": 406646,
+      "sha256": "b2c9c114aeab5ba2662c1d2e9b72048bfea787972ff773cd42c059d46769f888"
     },
     {
       "path": "第八组-FitNourish-项目考核存档资料.pdf",
-      "bytes": 1004673,
-      "sha256": "bfb0860aa79600006143bddb2bc4f0515d4fe9a6b551760eb4c7cfa004dd7f28"
+      "bytes": 861561,
+      "sha256": "bea3ac26a9aec6003fa75091c949c333b3eade729171273f8722436b7df39b71"
     }
   ]
 }

@@ -4,9 +4,9 @@
 
 ## 标准存档文档
 
-- [项目考核存档资料 · DOCX](第八组-FitNourish-项目考核存档资料.docx)：沿用学校原模板，项目基本情况从新页开始，包含12张关键界面图和AI技术说明。
+- [项目考核存档资料 · DOCX](第八组-FitNourish-项目考核存档资料.docx)：正式报告共 23 页，含学校评分页、九章正文及两份附录。后续编辑以此文件为准。
 - [项目考核存档资料 · PDF](第八组-FitNourish-项目考核存档资料.pdf)：固定版式，便于预览与打印。
-- [报告可编辑正文](project-report.md)：需求、十项任务、系统设计、成果、AI协作、验证与交付。
+- [封版时的旧版报告正文](project-report.md)：需求、十项任务、系统设计、成果、AI协作、验证与交付。
 
 已填写第八组、卢宇轩、240141840、50%。其余成员信息、签名与教师评分保留空白。
 
@@ -31,6 +31,6 @@
 
 - `scripts/collect-ci-evidence.py`：从整轮成功的GitHub Actions收集API、组件、浏览器和PWA结果。
 - `scripts/capture-delivery.mjs`：通过当前演示账号采集双端截图，检查主色、载入状态与横向溢出。
-- `scripts/build-delivery-report.py`：使用学校 DOCX 模板和本目录正文重建存档资料；模板副本随材料保留，可用 `python -m pip install -r scripts/requirements-delivery.txt` 安装生成依赖。PDF由Word排版导出。
+- `scripts/build-delivery-report.py`：用于重建旧版报告，直接运行会覆盖同名正式报告。新版维护方式见 [运行与交接](operations.md)。
 
 PPT与录屏按本次约定单独制作，相关操作稿已准备。正式分支、封版标签和旧历史恢复见[封版说明](../release/README.md)。

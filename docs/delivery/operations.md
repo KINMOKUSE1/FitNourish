@@ -73,14 +73,11 @@ node scripts/capture-delivery.mjs --base-url http://127.0.0.78:5178 --credential
 
 本机交接快照单独留在 `.local/delivery-private`。恢复成当前丰富模拟环境时，需一起携带数据库、私有文件、模拟日期和账号元数据；不将口令、数据库转储或私有图片上传到公开仓库或 PBL。
 
-## 重建标准存档文档
+## 维护标准存档文档
 
-```powershell
-python -m pip install -r scripts/requirements-delivery.txt
-python scripts/build-delivery-report.py
-```
+直接编辑本目录下的《第八组-FitNourish-项目考核存档资料.docx》。在 Word 中检查分页、表格和签名栏，导出同名 PDF，再更新 manifest.json 中对应文件的字节数及 SHA-256。
 
-工具默认使用 `docs/delivery/template/考核存档模板.docx`，也可通过 `--template` 指定教师提供的新模板。正文在 `project-report.md`；当前最终DOCX和PDF已一起提供。重新生成后用Word核对分页并导出PDF，再刷新交付校验清单。
+project-report.md 和 scripts/build-delivery-report.py 对应封版时的旧稿。需要复现旧稿时，在独立副本中运行脚本，避免覆盖正式报告。
 
 ## 收集统一CI证据
 
