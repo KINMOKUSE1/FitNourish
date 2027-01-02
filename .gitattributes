@@ -1,2 +1,7 @@
 # Shell entrypoints copied into Linux images must survive Windows checkouts.
 *.sh text eol=lf
+
+# Delivery text uses stable bytes for its SHA-256 manifest across checkouts.
+docs/delivery/*.md text eol=lf
+docs/delivery/*.json text eol=lf
+docs/delivery/assets/*.json text eol=lf

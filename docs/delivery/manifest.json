@@ -38,53 +38,63 @@
     },
     {
       "path": "checklist.md",
-      "bytes": 2457,
-      "sha256": "d8717a62cc1e6e90abdc84a643c167e2b52635b065cdb1a139ce7281aadd42af"
+      "bytes": 2485,
+      "sha256": "22b252aa8430ac80239ce62aed5e089b20eaa78bd13f89298f99abec51bdb3e4"
     },
     {
       "path": "demo-runbook.md",
-      "bytes": 4422,
-      "sha256": "cedb3c4be5cb143558478740424f6306532d0a10f38052af8d80218dca69150a"
+      "bytes": 4369,
+      "sha256": "b2ad6aa0ec97fa292d7dea3edd79cc42ba4f4ae0e689700e628658746929be54"
     },
     {
       "path": "issue-audit.md",
-      "bytes": 4433,
-      "sha256": "2b8ccf83ab02a643ece2ed5eb7b0ee0f4dc0763f5195ccbdace7a098d0d19e8a"
+      "bytes": 4604,
+      "sha256": "beae79b9a43be367f965cb5c605bb0e9391c8542d24471473661db8e5e440f4a"
+    },
+    {
+      "path": "issue-status.json",
+      "bytes": 2577,
+      "sha256": "526d1d88449a400fb399a276ac4b08efece49723b63b47363e4d31305c3330b3"
     },
     {
       "path": "operations.md",
-      "bytes": 4233,
-      "sha256": "97d058db77f367b1ef0dc995b3f206fd79a1a668e1332a9d35b045456c7658c4"
+      "bytes": 4588,
+      "sha256": "cc934b6cdd37010c40484b30077977deac9534318f6b62003aae18661f2cf448"
     },
     {
       "path": "process-evidence.md",
-      "bytes": 5832,
-      "sha256": "f041724c9abf6170db867fe47a9c3ef51d9808b18d3cc90665cf42f0de4485b8"
+      "bytes": 5778,
+      "sha256": "269bafe20f6e08b5b274613657ce58c08de776f7e37bb787911d3a2b4c0732c7"
     },
     {
       "path": "project-report.md",
-      "bytes": 13162,
-      "sha256": "8b374dc7049b81ea637c0e9e47a753c402f8559fccd31535e9259857e423390c"
+      "bytes": 12975,
+      "sha256": "b1f76f4390deca41c49d6e9ed8be8b7dbac00b844e87d861fffc765277ac5082"
     },
     {
       "path": "README.md",
-      "bytes": 2455,
-      "sha256": "ea53f32cf698272d00cb1136cdcd8ded1940ced193a1bc82d978bbed658d7be6"
+      "bytes": 2516,
+      "sha256": "1dc324e30ffa31e0b7eb9c508eeba7adc14ba3f3d6ea2174258a6c14dbf247cc"
     },
     {
       "path": "spec-and-plan.md",
-      "bytes": 10388,
-      "sha256": "e850e7d82839af598e36e2eb79cfcb8836015f509c34cfec92643182bc01f222"
+      "bytes": 10305,
+      "sha256": "fa82845d9b8b68307d87c0de7b9f4eafb81a4b4a2314b19ecc4ef5e16319dcfb"
+    },
+    {
+      "path": "template/考核存档模板.docx",
+      "bytes": 20316,
+      "sha256": "01e13c23790cd069fdf351b8b84069b74b0d793caa7f0bfdd437a56b5e09b0c0"
     },
     {
       "path": "validation.md",
-      "bytes": 3678,
-      "sha256": "58c15ffc63aee52ce2abccc12206b168449b4d4c412ca1ce64b0a2a3c22feb5f"
+      "bytes": 3622,
+      "sha256": "adb3f14cdb26d928ec8129fa62744f35562be7df349a322210b4eb9a74ae40d7"
     },
     {
       "path": "verification.json",
-      "bytes": 10228,
-      "sha256": "9e3f46bb079fb88e41188a24d53c0274680f0dd946654526e89e619861ab7e34"
+      "bytes": 9894,
+      "sha256": "c13712c0c9e26f4573e77ea7a7294deb3e04e27e869be22e55269829cb3f0466"
     },
     {
       "path": "第八组-FitNourish-项目考核存档资料.docx",

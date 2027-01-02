@@ -1,0 +1,82 @@
+{
+  "verifiedAt": "2027-01-02T15:26:30.168798+08:00",
+  "spec": {
+    "number": 47,
+    "state": "CLOSED",
+    "title": "FitNourish｜产品规格、23条AC与交付基线",
+    "acceptanceCriteria": 23,
+    "url": "https://github.com/KINMOKUSE1/FitNourish/issues/47"
+  },
+  "closedTasks": [
+    {
+      "number": 80,
+      "state": "CLOSED",
+      "url": "https://github.com/KINMOKUSE1/FitNourish/issues/80",
+      "reason": "completed",
+      "basis": "current product goals and linked implementation evidence"
+    },
+    {
+      "number": 81,
+      "state": "CLOSED",
+      "url": "https://github.com/KINMOKUSE1/FitNourish/issues/81",
+      "reason": "completed",
+      "basis": "current product goals and linked implementation evidence"
+    },
+    {
+      "number": 82,
+      "state": "CLOSED",
+      "url": "https://github.com/KINMOKUSE1/FitNourish/issues/82",
+      "reason": "completed",
+      "basis": "current product goals and linked implementation evidence"
+    },
+    {
+      "number": 83,
+      "state": "CLOSED",
+      "url": "https://github.com/KINMOKUSE1/FitNourish/issues/83",
+      "reason": "completed",
+      "basis": "current product goals and linked implementation evidence"
+    },
+    {
+      "number": 84,
+      "state": "CLOSED",
+      "url": "https://github.com/KINMOKUSE1/FitNourish/issues/84",
+      "reason": "completed",
+      "basis": "current product goals and linked implementation evidence"
+    },
+    {
+      "number": 85,
+      "state": "CLOSED",
+      "url": "https://github.com/KINMOKUSE1/FitNourish/issues/85",
+      "reason": "completed",
+      "basis": "current product goals and linked implementation evidence"
+    },
+    {
+      "number": 86,
+      "state": "CLOSED",
+      "url": "https://github.com/KINMOKUSE1/FitNourish/issues/86",
+      "reason": "completed",
+      "basis": "current product goals and linked implementation evidence"
+    },
+    {
+      "number": 87,
+      "state": "CLOSED",
+      "url": "https://github.com/KINMOKUSE1/FitNourish/issues/87",
+      "reason": "completed",
+      "basis": "current product goals and linked implementation evidence"
+    },
+    {
+      "number": 88,
+      "state": "CLOSED",
+      "url": "https://github.com/KINMOKUSE1/FitNourish/issues/88",
+      "reason": "completed",
+      "basis": "current product goals and linked implementation evidence"
+    },
+    {
+      "number": 89,
+      "state": "CLOSED",
+      "url": "https://github.com/KINMOKUSE1/FitNourish/issues/89",
+      "reason": "completed",
+      "basis": "current product goals and linked implementation evidence"
+    }
+  ]
+}

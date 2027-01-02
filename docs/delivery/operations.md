@@ -72,3 +72,12 @@ node scripts/capture-delivery.mjs --base-url http://127.0.0.78:5178 --credential
 容器演示使用 `scripts/backup-demo.ps1` 与 `scripts/restore-demo.ps1`，同时包含数据库与私有图片，并通过摘要核对。恢复选择全新项目名与独立端口，保留已有实例。
 
 本机交接快照单独留在 `.local/delivery-private`。恢复成当前丰富模拟环境时，需一起携带数据库、私有文件、模拟日期和账号元数据；不将口令、数据库转储或私有图片上传到公开仓库或 PBL。
+
+## 重建标准存档文档
+
+```powershell
+python -m pip install -r scripts/requirements-delivery.txt
+python scripts/build-delivery-report.py
+```
+
+工具默认使用 `docs/delivery/template/考核存档模板.docx`，也可通过 `--template` 指定教师提供的新模板。正文在 `project-report.md`；当前最终DOCX和PDF已一起提供。重新生成后用Word核对分页并导出PDF，再刷新交付校验清单。

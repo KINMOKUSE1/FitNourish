@@ -10,7 +10,7 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_TEMPLATE = Path("C:/Users/dwit1/xwechat_files/wxid_dg187e64ko3u22_288f/msg/file/2027-01/26项目文档模板.docx")
+DEFAULT_TEMPLATE = ROOT / "docs/delivery/template/考核存档模板.docx"
 DEST = ROOT / "docs/delivery"
 NAME = "第八组-FitNourish-项目考核存档资料"
 
