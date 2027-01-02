@@ -1,10 +1,31 @@
 {
-  "productCommit": "329c8d8",
+  "productCommit": "9ab7bd130b1d0d9aaf73daf219b6b5b11ea4cba0",
+  "verifiedCi": "https://github.com/KINMOKUSE1/FitNourish/actions/runs/53270063046",
   "files": [
+    {
+      "path": "assets/coach-ai-result.png",
+      "bytes": 85333,
+      "sha256": "1ea01a4fad3ad7af8e8612c2cbf5763e2dbd520b8a43d5a4305968a81251def0"
+    },
+    {
+      "path": "assets/coach-ai-setup.png",
+      "bytes": 40030,
+      "sha256": "bcdd255b414037a1c1d18036fb641a2fea1e20201dc12df6ed3bb09c265049c2"
+    },
+    {
+      "path": "assets/coach-ai-stage.png",
+      "bytes": 74760,
+      "sha256": "dcc578ac723d29b87d7b4524df8bc3f67a70c81fb85442ab3a23e55a87244e53"
+    },
     {
       "path": "assets/coach-dashboard.png",
       "bytes": 119486,
       "sha256": "7ef549616e5774c2a37d77cf0c0d8e4940938c6659091918575b2a88dbff81dd"
+    },
+    {
+      "path": "assets/coach-exercise-library.png",
+      "bytes": 283057,
+      "sha256": "ef7942de40cc260439c9508369bad5bfb440e9492673cb0aa4e0b128e32218c4"
     },
     {
       "path": "assets/coach-messages.png",
@@ -12,19 +33,44 @@
       "sha256": "ed88106c3b0988e2c7def23f0d77fafceb384d47abbc142c6caf50405741d73e"
     },
     {
+      "path": "assets/coach-plan-calendar.png",
+      "bytes": 101178,
+      "sha256": "c667c22eeafaee70930a30d7392e55f672c5f246530485ec99fb81198f6bc6db"
+    },
+    {
+      "path": "assets/coach-plan-editor.png",
+      "bytes": 119771,
+      "sha256": "0b50ba9569d5583b1a4ebe1a2d702ab60fad6f2059c09ed7a90faababd496cc9"
+    },
+    {
       "path": "assets/coach-students.png",
-      "bytes": 134806,
-      "sha256": "36d488e1f0f5cb7944f9e34b644761eb32f426bcfc2ac46764ef26cf6c4a1b30"
+      "bytes": 137969,
+      "sha256": "48c96f64754371022ea1c96269e338181a10d6840b540a09f04d90df9abba3c6"
     },
     {
       "path": "assets/screenshots.json",
-      "bytes": 1422,
-      "sha256": "dc9c052a4cece1118ddda1f350469b307f789c94f24b1c6b6abab37e954e5e4b"
+      "bytes": 4039,
+      "sha256": "72321da926874634cf4ec9858bc2a8fa935624b39a7a924a1b2ae6d07615bd09"
+    },
+    {
+      "path": "assets/student-body.png",
+      "bytes": 41278,
+      "sha256": "be34f8efbb1faef571bdd6898e41059bc1c6894cb290dc5f95562e9f99c5fe4b"
     },
     {
       "path": "assets/student-messages.png",
-      "bytes": 26878,
-      "sha256": "7afe079e210172d3a2abb1c7f87ef92f8c98c8f4649c47c0b618b91288ac02a4"
+      "bytes": 26869,
+      "sha256": "40a986abdf80b2f772d3a07784b9ac41b0faa44906f3a1576c9cbd10385b43a0"
+    },
+    {
+      "path": "assets/student-nutrition.png",
+      "bytes": 43520,
+      "sha256": "93f8d16cd213883e7ab26bbd6cf090d77150adbb295b3bedc9a572ed35ef53a9"
+    },
+    {
+      "path": "assets/student-photos.png",
+      "bytes": 59792,
+      "sha256": "042a731764680664b2b93c952217226a9e094dcdb5ae70fab11a66d78449836d"
     },
     {
       "path": "assets/student-progress.png",
@@ -37,9 +83,14 @@
       "sha256": "b16108fc2d62b9e715c72c95589e84c6d634a4669bacc6aaa0f55b147ceae54b"
     },
     {
+      "path": "assets/student-workout.png",
+      "bytes": 42723,
+      "sha256": "b83b34c77bfe1167213e702a6549c08ef4ad0cf700e0c3e1be75b293058ca0c7"
+    },
+    {
       "path": "checklist.md",
-      "bytes": 2485,
-      "sha256": "22b252aa8430ac80239ce62aed5e089b20eaa78bd13f89298f99abec51bdb3e4"
+      "bytes": 2488,
+      "sha256": "bc1b4d0e490fba8bd16675a79f7e7b0acd1bd1f711273cc312c158f4417a82b6"
     },
     {
       "path": "demo-runbook.md",
@@ -49,7 +100,7 @@
     {
       "path": "issue-audit.md",
       "bytes": 4604,
-      "sha256": "beae79b9a43be367f965cb5c605bb0e9391c8542d24471473661db8e5e440f4a"
+      "sha256": "14d97334f58a15d731296f3c9fd8450a99b4fffad37a0f6c073829016187d6f7"
     },
     {
       "path": "issue-status.json",
@@ -58,28 +109,28 @@
     },
     {
       "path": "operations.md",
-      "bytes": 4588,
-      "sha256": "cc934b6cdd37010c40484b30077977deac9534318f6b62003aae18661f2cf448"
+      "bytes": 5010,
+      "sha256": "601a7c3a1d4e488a3b91c1927041824d2c44cc5aefedc759e61eb19a088b21ad"
     },
     {
       "path": "process-evidence.md",
-      "bytes": 5778,
-      "sha256": "269bafe20f6e08b5b274613657ce58c08de776f7e37bb787911d3a2b4c0732c7"
+      "bytes": 6200,
+      "sha256": "447ff3b53ae842223a37e7b7c55bcf776bae953db17994e130e8b4c088cb56d3"
     },
     {
       "path": "project-report.md",
-      "bytes": 12975,
-      "sha256": "b1f76f4390deca41c49d6e9ed8be8b7dbac00b844e87d861fffc765277ac5082"
+      "bytes": 22226,
+      "sha256": "a608d918c0bede1c27a05f4559acb032046b520ba94f6953d442e56d049c5787"
     },
     {
       "path": "README.md",
-      "bytes": 2516,
-      "sha256": "1dc324e30ffa31e0b7eb9c508eeba7adc14ba3f3d6ea2174258a6c14dbf247cc"
+      "bytes": 2687,
+      "sha256": "6296efa1cf9b994d113849780cb5c187986020d0d5447e440f79eeb237fdd7cc"
     },
     {
       "path": "spec-and-plan.md",
       "bytes": 10305,
-      "sha256": "fa82845d9b8b68307d87c0de7b9f4eafb81a4b4a2314b19ecc4ef5e16319dcfb"
+      "sha256": "d086c4892a43247e8f365db648ec3801829bb1210d3223864ec8181a700432ce"
     },
     {
       "path": "template/考核存档模板.docx",
@@ -88,23 +139,23 @@
     },
     {
       "path": "validation.md",
-      "bytes": 3622,
-      "sha256": "adb3f14cdb26d928ec8129fa62744f35562be7df349a322210b4eb9a74ae40d7"
+      "bytes": 2608,
+      "sha256": "8abcb73028114e7a8f17b1889787d0af98692d03a1e472a4ca767b4c4777ea7b"
     },
     {
       "path": "verification.json",
-      "bytes": 9894,
-      "sha256": "c13712c0c9e26f4573e77ea7a7294deb3e04e27e869be22e55269829cb3f0466"
+      "bytes": 12196,
+      "sha256": "87f4f3c778331e9f4510c232e86b22ed6d8b0e6ade3fa153cd398cb85eccf298"
     },
     {
       "path": "第八组-FitNourish-项目考核存档资料.docx",
-      "bytes": 389008,
-      "sha256": "329cb69c5c4ec163b2b328d43a70e2470c5584a3ee473a219306168da83f368e"
+      "bytes": 912762,
+      "sha256": "c76327845ed60c26ac032dde989dd44b3aa8cd057ab8eec940f6dec295634422"
     },
     {
       "path": "第八组-FitNourish-项目考核存档资料.pdf",
-      "bytes": 554686,
-      "sha256": "144df519e9e4491c2f0a367976de52cf1a8a384c8d80ebbe4c5e9e0edd74d18e"
+      "bytes": 1004673,
+      "sha256": "bfb0860aa79600006143bddb2bc4f0515d4fe9a6b551760eb4c7cfa004dd7f28"
     }
   ]
 }

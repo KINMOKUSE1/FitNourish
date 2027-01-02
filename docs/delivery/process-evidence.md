@@ -28,11 +28,15 @@
 | [#95](https://github.com/KINMOKUSE1/FitNourish/pull/95)、[#96](https://github.com/KINMOKUSE1/FitNourish/pull/96)、[#98](https://github.com/KINMOKUSE1/FitNourish/pull/98) | 记录、沟通与照片 | T06–T09 |
 | [#99](https://github.com/KINMOKUSE1/FitNourish/pull/99)、[#102](https://github.com/KINMOKUSE1/FitNourish/pull/102) | AI 回归与人工确认 | T10 与过程记录 |
 
-上表 PR 状态已经通过 GitHub CLI 读取核对，均为 MERGED。本轮源码的前端修复与材料通过本地提交追溯，不另造 PR 或补造评审历史。
+上表 PR 状态已经通过 GitHub CLI 读取核对，均为 MERGED。当前实现、自动化检查和材料均通过对应Git提交与CI运行记录追溯。
 
 ## AI 协作方式
 
-开发者负责需求取舍、审阅结果和验证；AI 辅助研究归纳、组件复用、实现、测试和文档整理。产品内的 AI 使用服务端适配器，接收必要的档案与资源，输出结构化计划或阶段结论。教练采纳到私人草稿后，仍可以编辑再交付。
+6.3 Astra负责前置工作：需求访谈与用户故事、训练和营养领域建模、竞品手机／桌面场景研究、信息架构和操作流程、技术选型与架构决策、数据库与接口设计、Spec／AC、任务依赖及测试方案。
+
+6.1 Sol负责全部代码实现：FastAPI模块与数据库迁移、React三角色页面、共享组件与图表、模型适配器、演示数据、运行脚本和各层自动化测试，并完成联调、错误修复和统一CI接入。开发者负责需求决策、界面审阅、业务取舍和验收。
+
+产品内AI使用DeepSeek，按输入快照、结构化生成、草稿采纳和阶段复盘组织。技术细节及界面见[存档报告](project-report.md)第五章。
 
 ## Spec 坏点与 AI 偏差回写
 

@@ -65,7 +65,7 @@ node scripts/capture-delivery.mjs
 node scripts/capture-delivery.mjs --base-url http://127.0.0.78:5178 --credentials .local/demo.json --output docs/delivery/assets
 ```
 
-工具通过登录读取当前模拟场景，保存三张教练和三张学员视口截图；逐页检查主色、页面错误和横向溢出，清单记在 `assets/screenshots.json`。截图不带密码与模型配置。
+工具通过登录读取当前模拟场景，保存教练和学员关键界面截图，并在本机提供已有AI结果上下文时加入起草与复盘画面；逐页检查主色、页面错误和横向溢出，清单记在 `assets/screenshots.json`。截图不带密码与模型配置。
 
 ## 备份与恢复
 
@@ -81,3 +81,11 @@ python scripts/build-delivery-report.py
 ```
 
 工具默认使用 `docs/delivery/template/考核存档模板.docx`，也可通过 `--template` 指定教师提供的新模板。正文在 `project-report.md`；当前最终DOCX和PDF已一起提供。重新生成后用Word核对分页并导出PDF，再刷新交付校验清单。
+
+## 收集统一CI证据
+
+```powershell
+python scripts/collect-ci-evidence.py <成功的运行编号>
+```
+
+工具核对整轮任务全部成功，再读取API与组件JUnit、生产浏览器JSON和PWA结果，更新本目录的verification.json。测试状态、用例名称、源码提交和CI链接集中保存，原始报告由GitHub Actions提供。

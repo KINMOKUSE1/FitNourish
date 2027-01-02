@@ -175,10 +175,13 @@ def build(template):
             h.paragraph_format.keep_with_next = True
         else:
             para = doc.add_paragraph(clean(line))
-            following = next(
-                (item.strip() for item in lines[i + 1 :] if item.strip()), ""
-            )
-            if following.startswith("!["):
+            following = []
+            for item in lines[i + 1 :]:
+                if item.startswith("#"):
+                    break
+                if item.strip():
+                    following.append(item.strip())
+            if any(item.startswith("![") for item in following):
                 para.paragraph_format.keep_with_next = True
         i += 1
     footer = doc.sections[0].footer.paragraphs[0]

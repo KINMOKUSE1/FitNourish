@@ -1,56 +1,38 @@
-# 交付验证记录
+# 统一CI验证记录
 
-产品源码基线：`329c8d8e948e275c42e71da4a194d90f2d7aa47a`。本次交付保留各批次的执行方法和对应范围。[机器可读汇总](verification.json)。
+[完整运行 53270063046](https://github.com/KINMOKUSE1/FitNourish/actions/runs/53270063046)全部成功，对应源码`9ab7bd130b1d0d9aaf73daf219b6b5b11ea4cba0`。[结构化结果](verification.json)从同一轮运行的附件收集。
 
-## 结果
+## 检查结果
 
-| 检查 | 结果 | 批次与证据 |
-| --- | --- | --- |
-| 组件测试 | 18 个文件、93 项通过 | 最新整套复验，Vitest JSON；原[前端收尾记录](../implementation/frontend-regression-2027-01-02.md) |
-| 浏览器业务回归 | 34 个唯一用例最终通过 | 完整执行后定向复验，逐例保留最新结果；[逐项 JSON](../implementation/frontend-regression-2027-01-02.json) |
-| 导航与配色 | 2 项通过，双端主要入口、横向溢出和运行错误检查 | 新增 `/student/` 末尾斜杠入口、主色及旧样式隔离断言后复验 |
-| 前端 TypeScript | 通过 | 最新生产构建包含 tsc --noEmit |
-| E2E TypeScript | 通过 | 最新独立 typecheck |
-| ESLint | 通过 | 最新检查无错误或警告 |
-| 生产构建 | 通过 | Vite 生产构建成功，保留大包体积优化提示 |
-| 当前交付截图 | 6 张通过 | 真实模拟账号、主色、溢出检查；[截图清单](assets/screenshots.json) |
-| Git 补丁格式 | 通过 | 提交前 git diff --check |
+| 任务 | 实际结果 |
+| --- | --- |
+| CI helper tests | 报告摘要检查通过 |
+| Backend | 181项API测试通过；Ruff、格式、Pyright、空库迁移、模型漂移和OpenAPI同步通过 |
+| Frontend and client contract | 18个文件、93项组件测试通过；ESLint、TypeScript、生成类型同步和生产构建通过 |
+| Browser integration | 34项生产构建浏览器用例全部通过，零跳过、零重试 |
+| Container and trusted HTTPS | Compose、可信HTTPS、PWA安装与独立窗口、退出清理、数据库与私有图片备份恢复通过 |
+| CI result | 所有任务成功 |
 
-34 个业务用例由前次完整执行与修复后的定向复验汇总，零跳过、零自动重试。新增 2 项导航复验是其中导航场景的进一步加强，不叠加成 36 个不同业务用例。
+## 覆盖的实际操作
 
-## 主题异常的发现与修复
+账号与改密、管理员凭据维护；邀请与更换教练；分步档案、私人备注与建议；资源版本和私人模板；训练／营养计划编排、复制、交付与未来变更；逐组保存和刷新续练；按餐份量、加餐与纠错；私聊、记录评论与未读；体测目标、照片比较与逐张分享；AI起草采纳、阶段复盘和结果恢复。
 
-回归截图复核发现手机页绿色。比较开发环境与生产构建后，定位到 `/student` 和 `/student/` 的路径判断不同：后者进入旧样式分支。先加入主色和内部旧样式数量断言，观察到失败，再统一路径判断并重新构建，双端导航 2/2 通过。
+浏览器通过生产构建与真实API运行，使用独立PostgreSQL和跨角色会话，覆盖1440×900、390×844及375×667。导航检查包括带末尾斜杠入口、横向溢出、页面运行错误和学员主题。
 
-修复提交：`329c8d8`。交付图由 `scripts/capture-delivery.mjs` 重新采集，工作台等待整组统计载入后保存。
+## 本轮发现与修复
 
-## 核心业务集成证据
+- 学员末尾斜杠入口统一到当前工作区，避免旧样式进入页面。
+- 阶段草稿用确定的开始日期计算结束日期，类型检查通过。
+- pending任务到期后，迟到响应沿用任务失败状态，幂等重试继续返回原任务。
+- AI流程断言采用当前的可编辑草稿规则，同时核对资源版本、权限、修订号与生成快照。
+- PWA验证按照当前个人菜单进入退出操作，继续检查退出后的401与私人缓存。
 
-[CI 51114847634](https://github.com/KINMOKUSE1/FitNourish/actions/runs/51114847634) 对应提交 `acf44dd`，六个检查任务成功，含后端 181 项、当时前端 81 项、浏览器 30 项，以及容器、可信 HTTPS/PWA 和备份恢复。它证明该批核心业务集成，不替代当前前端结果。详细数据与权限范围见[集成记录](../implementation/65-acceptance.md)。
+## 报告与复用
 
-真实 AI 六次请求与可重复样例验证分别保留在 [AI 草稿](../implementation/63-ai-drafts.md) 和 [阶段复盘](../implementation/64-stage-reviews.md)。本轮前端回归使用明确标识的样例，不产生付费模型请求。
-
-## 本地复现命令
+云端保存backend-reports、frontend-reports、browser-reports、runtime-evidence和runtime-reports。API与组件提供JUnit，浏览器提供HTML、JSON、截图与失败trace，PWA提供安装与TLS信息。
 
 ```powershell
-pnpm --dir frontend test
-pnpm --dir frontend typecheck
-pnpm --dir frontend lint
-pnpm --dir frontend build
-pnpm --dir e2e typecheck
-# 独立 API 与数据库准备好后：
-$env:E2E_BASE_URL = 'http://127.0.0.1:5180'
-pnpm --dir e2e test
+python scripts/collect-ci-evidence.py 53270063046
 ```
 
-当前本机日志位于忽略目录 `.local/frontend-validation/`：`unit-delivery.json`、`browser-theme-fixed.json`、`build-theme-fix.log`、`lint-delivery.log` 和 `e2e-types-delivery.log`。机器可读汇总只收录脱敏数字、用例状态及截图尺寸。
-
-## 改进方向登记
-
-| 优先级 | 改进 | 依据 |
-| --- | --- | --- |
-| 后续体验 | 按角色／页面拆分前端包 | 生产构建的大包体积提示 |
-| 后续性能 | 优化大名单档案与执行数据的批量读取 | 现有名单按范围和受控并发读取 |
-| 后续适配 | 扩展真实设备与更长周期使用观察 | 当前手机验证采用 Chrome 响应式视口 |
-
-本次回归发现的问题已经修复并复验，改进方向按产品演进登记。
+工具先核对整轮任务全部成功，再提取各层报告。标准执行命令和任务依赖见[持续集成](../ci.md)。当前16张界面截图及采集尺寸见[截图清单](assets/screenshots.json)，存档文档嵌入其中12张关键界面。

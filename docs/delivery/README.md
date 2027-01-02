@@ -1,10 +1,10 @@
 # 第八组 · FitNourish 交付材料
 
-当前产品已完成三角色业务和双端界面，交付源码基线为 `329c8d8`。本目录按课程考核整理需求、计划、过程、验证与运行材料。
+当前产品已完成三角色业务和双端界面，统一CI源码基线为 `9ab7bd1`。本目录按课程考核整理需求、计划、过程、验证与运行材料。
 
 ## 标准存档文档
 
-- [项目考核存档资料 · DOCX](第八组-FitNourish-项目考核存档资料.docx)：沿用学校原模板，供提交与补充手签。
+- [项目考核存档资料 · DOCX](第八组-FitNourish-项目考核存档资料.docx)：沿用学校原模板，项目基本情况从新页开始，包含12张关键界面图和AI技术说明。
 - [项目考核存档资料 · PDF](第八组-FitNourish-项目考核存档资料.pdf)：固定版式，便于预览与打印。
 - [报告可编辑正文](project-report.md)：需求、十项任务、系统设计、成果、AI协作、验证与交付。
 
@@ -21,7 +21,7 @@
 | [演示操作稿](demo-runbook.md) | 三分钟链路、失败分支、现场演示和问答索引 |
 | [运行与数据交接](operations.md) | 已有环境恢复、新库初始化、固定日期、模型配置和备份 |
 | [交付检查表](checklist.md) | 考核要求、材料与最终登记顺序 |
-| [当前界面截图](assets/screenshots.json) | 六张双端截图与采集尺寸、颜色检查 |
+| [当前界面截图](assets/screenshots.json) | 16张双端截图与采集尺寸、颜色检查 |
 
 ## 本机私有交接
 
@@ -29,6 +29,7 @@
 
 ## 复用工具
 
+- `scripts/collect-ci-evidence.py`：从整轮成功的GitHub Actions收集API、组件、浏览器和PWA结果。
 - `scripts/capture-delivery.mjs`：通过当前演示账号采集双端截图，检查主色、载入状态与横向溢出。
 - `scripts/build-delivery-report.py`：使用学校 DOCX 模板和本目录正文重建存档资料；模板副本随材料保留，可用 `python -m pip install -r scripts/requirements-delivery.txt` 安装生成依赖。PDF由Word排版导出。
 

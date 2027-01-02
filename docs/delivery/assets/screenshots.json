@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2027-01-02T05:47:08.626Z",
+  "capturedAt": "2027-01-02T08:01:04.618Z",
   "source": "Current running application; fictional demonstration data",
   "captures": [
     {
@@ -33,6 +33,66 @@
       "primary": "#bb3d21"
     },
     {
+      "image": "coach-plan-calendar.png",
+      "route": "/coach/students/0502ddf3-d8e2-4e55-bfee-c085258d84d6/plans?relationshipId=d490d8bb-6633-45ff-8ccc-d6dec96fa16a",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "documentWidth": 1440
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "coach-exercise-library.png",
+      "route": "/coach/library/exercises",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "documentWidth": 1440
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "coach-plan-editor.png",
+      "route": "/coach/drafts/747a509d-f8c8-4f0b-a48b-d48b81291ad5",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "documentWidth": 1440
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "coach-ai-setup.png",
+      "route": "/coach/drafts/747a509d-f8c8-4f0b-a48b-d48b81291ad5",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "documentWidth": 1440
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "coach-ai-result.png",
+      "route": "/coach/drafts/747a509d-f8c8-4f0b-a48b-d48b81291ad5?aiReviewId=ac276529-229e-4da6-b75c-0859dd6d136e",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "documentWidth": 1440
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "coach-ai-stage.png",
+      "route": "/coach/students/0502ddf3-d8e2-4e55-bfee-c085258d84d6/progress?relationshipId=d490d8bb-6633-45ff-8ccc-d6dec96fa16a&stageReviewId=841a92ff-6b76-435b-90e0-8c796d12c9ea",
+      "viewport": {
+        "width": 1440,
+        "height": 900,
+        "documentWidth": 1440
+      },
+      "primary": "#bb3d21"
+    },
+    {
       "image": "student-today.png",
       "route": "/student",
       "viewport": {
@@ -55,6 +115,46 @@
     {
       "image": "student-messages.png",
       "route": "/student/messages",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "documentWidth": 390
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "student-nutrition.png",
+      "route": "/student/nutrition",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "documentWidth": 390
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "student-body.png",
+      "route": "/student/body",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "documentWidth": 390
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "student-photos.png",
+      "route": "/student/photos",
+      "viewport": {
+        "width": 390,
+        "height": 844,
+        "documentWidth": 390
+      },
+      "primary": "#bb3d21"
+    },
+    {
+      "image": "student-workout.png",
+      "route": "/student/workouts/b0c2a5fc-33c9-40a1-bc6f-f1a8bf319ff0",
       "viewport": {
         "width": 390,
         "height": 844,

@@ -90,7 +90,7 @@ pnpm --dir e2e typecheck
 pnpm --dir e2e test
 ```
 
-当前前端完成 18 个组件测试文件、93 项用例；34 个浏览器业务用例的最终结果全部通过。浏览器结果由完整执行和修复后的定向复验汇总，零重试、零跳过。TypeScript、ESLint 和生产构建通过。详细方法、批次和范围见[验证记录](docs/delivery/validation.md)，逐项结果见[机器可读报告](docs/implementation/frontend-regression-2027-01-02.json)。
+当前测试统一接入[GitHub Actions](https://github.com/KINMOKUSE1/FitNourish/actions)：完整API、组件、生产构建浏览器链路、类型／静态检查、契约同步，以及容器、HTTPS/PWA与备份恢复使用同一套工作流。覆盖181项后端测试、93项组件测试和34项浏览器用例，详细运行与报告见[交付验证](docs/delivery/validation.md)。
 
 后端测试使用名称以 `_test` 结尾的独立 PostgreSQL 数据库：
 
