@@ -1,6 +1,6 @@
 # 持续集成与统一测试入口
 
-[GitHub Actions工作流](../.github/workflows/ci.yml)统一运行当前源码的全部测试。`main`、`design/shadcn`、`Reconstruct`与`codex/**`推送，以及目标为前三者的PR触发检查；也支持手动运行。
+[GitHub Actions工作流](../.github/workflows/ci.yml)统一运行当前源码的全部测试。`main`与`codex/**`推送，以及目标为`main`的PR触发检查；也支持手动运行。
 
 ## 完整门禁
 

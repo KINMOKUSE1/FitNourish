@@ -89,8 +89,8 @@
     },
     {
       "path": "checklist.md",
-      "bytes": 2488,
-      "sha256": "bc1b4d0e490fba8bd16675a79f7e7b0acd1bd1f711273cc312c158f4417a82b6"
+      "bytes": 2847,
+      "sha256": "75bd4af5fdeb911e7c2be90f5d03a244ad125d7cd68f897a91409e23b5abcb10"
     },
     {
       "path": "demo-runbook.md",
@@ -109,8 +109,8 @@
     },
     {
       "path": "operations.md",
-      "bytes": 5010,
-      "sha256": "601a7c3a1d4e488a3b91c1927041824d2c44cc5aefedc759e61eb19a088b21ad"
+      "bytes": 5027,
+      "sha256": "2243760e1e4dec4ad65f069629291f22cd4c5f032fa6fe67cf482a19ba858f9e"
     },
     {
       "path": "process-evidence.md",
@@ -124,8 +124,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 2687,
-      "sha256": "6296efa1cf9b994d113849780cb5c187986020d0d5447e440f79eeb237fdd7cc"
+      "bytes": 2699,
+      "sha256": "63b1ae16a2e6fc39b84ab15cf24ed0932a0b5b9148afd59561297d0d6de82656"
     },
     {
       "path": "spec-and-plan.md",

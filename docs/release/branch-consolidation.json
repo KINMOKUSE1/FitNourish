@@ -1,0 +1,514 @@
+{
+  "productBaseline": "dffd53ff1ead9c99a0617fe1bdee62b2475fc8d5",
+  "previousMain": "d0b3f4393d2d90049a1b2b4917e064c905aa4e6e",
+  "integrationCommit": "1592ac21c49cf629bf8a3c791743f57480136fba",
+  "productTreePreserved": true,
+  "finalBranch": "main",
+  "releaseTag": "v1.0.0",
+  "archiveTags": [
+    {
+      "tag": "archive/20270102/feature/issue-10-admin-accounts-catalog",
+      "sha": "11490f9594358c1af86380c1aef626ca672f7a82",
+      "refs": [
+        "refs/remotes/origin/feature/issue-10-admin-accounts-catalog"
+      ]
+    },
+    {
+      "tag": "archive/20270102/docs/week9-task-plan",
+      "sha": "142aa5163b87114f3949a961d153820d85780af2",
+      "refs": [
+        "refs/remotes/origin/docs/week9-task-plan"
+      ]
+    },
+    {
+      "tag": "archive/20270102/chore/project-bootstrap",
+      "sha": "1c24dd9061ba4be6f8957d74335d5b2c9c2e140c",
+      "refs": [
+        "refs/heads/chore/project-bootstrap",
+        "refs/remotes/origin/chore/project-bootstrap"
+      ]
+    },
+    {
+      "tag": "archive/20270102/feature/issue-17-ai-nutrition-draft",
+      "sha": "2a1e8967c1f2095dfeea169e0fac2fe4b5fb2da4",
+      "refs": [
+        "refs/remotes/origin/feature/issue-17-ai-nutrition-draft"
+      ]
+    },
+    {
+      "tag": "archive/20270102/codex/prototype/fitnourish",
+      "sha": "2dedc8f5eecfc81c8ab4b52bdc14cf1328968c01",
+      "refs": [
+        "refs/heads/codex/prototype/fitnourish"
+      ]
+    },
+    {
+      "tag": "archive/20270102/feature/issue-18-execution-records",
+      "sha": "47b0393ce4eeade7a795e0ac6acd7348c40c127b",
+      "refs": [
+        "refs/remotes/origin/feature/issue-18-execution-records"
+      ]
+    },
+    {
+      "tag": "archive/20270102/feature/issue-19-record-feedback",
+      "sha": "51048284cd5f29956b8211ec997d820a6d4cde4f",
+      "refs": [
+        "refs/remotes/origin/feature/issue-19-record-feedback"
+      ]
+    },
+    {
+      "tag": "archive/20270102/archive/ui-redesign-v1",
+      "sha": "6947dbc6e94fb3a4be376393b176b7eddfae75c7",
+      "refs": [
+        "refs/heads/archive/ui-redesign-v1"
+      ]
+    },
+    {
+      "tag": "archive/20270102/codex/prototype/ux-round-1",
+      "sha": "768c251364c16133a8942e5ef614795ebe9cf3ec",
+      "refs": [
+        "refs/heads/codex/prototype/ux-round-1"
+      ]
+    },
+    {
+      "tag": "archive/20270102/feature/issue-16-manual-nutrition-publish",
+      "sha": "85a7b1b220fe5f4e2ee0ab4a21ab15fea2f3b028",
+      "refs": [
+        "refs/remotes/origin/feature/issue-16-manual-nutrition-publish"
+      ]
+    },
+    {
+      "tag": "archive/20270102/feature/issue-12-coaching-relationship",
+      "sha": "89546e408c7515122b5a016b209244b62f39661e",
+      "refs": [
+        "refs/remotes/origin/feature/issue-12-coaching-relationship"
+      ]
+    },
+    {
+      "tag": "archive/20270102/feature/issue-13-ai-training-draft",
+      "sha": "9003c33b90bc2d4af548ca10a655d264c536ec41",
+      "refs": [
+        "refs/remotes/origin/feature/issue-13-ai-training-draft"
+      ]
+    },
+    {
+      "tag": "archive/20270102/feature/issue-20-progress-view",
+      "sha": "9d8709fb7f5ae45e397bdee23bdbfd8b6bccf7a5",
+      "refs": [
+        "refs/remotes/origin/feature/issue-20-progress-view"
+      ]
+    },
+    {
+      "tag": "archive/20270102/feature/issue-9-login-session",
+      "sha": "a87a35f37c0e471b29b6ca1f837f1b76186ef172",
+      "refs": [
+        "refs/remotes/origin/feature/issue-9-login-session"
+      ]
+    },
+    {
+      "tag": "archive/20270102/codex/fitnourish-50",
+      "sha": "b3bfc127124b969f531e9b639c4b1aa4b4fdac85",
+      "refs": [
+        "refs/heads/codex/fitnourish-50"
+      ]
+    },
+    {
+      "tag": "archive/20270102/feature/issue-14-training-draft-publish",
+      "sha": "b5e0056d8c3762c67c3e943cc07f2cbae244e509",
+      "refs": [
+        "refs/remotes/origin/feature/issue-14-training-draft-publish"
+      ]
+    },
+    {
+      "tag": "archive/20270102/Reconstruct",
+      "sha": "bd98c93d4dbab6bf039eaf53cff46efb8d32771c",
+      "refs": [
+        "refs/heads/Reconstruct",
+        "refs/remotes/origin/Reconstruct"
+      ]
+    },
+    {
+      "tag": "archive/20270102/feature/issue-15-published-training-query",
+      "sha": "c6254e6e883e011629315f4786e0487b1dad0082",
+      "refs": [
+        "refs/remotes/origin/feature/issue-15-published-training-query"
+      ]
+    },
+    {
+      "tag": "archive/20270102/docs/week10-review-summary",
+      "sha": "dad788e368d001c73e665d5d86096da4784d964f",
+      "refs": [
+        "refs/remotes/origin/docs/week10-review-summary"
+      ]
+    },
+    {
+      "tag": "archive/20270102/feature/issue-11-profiles",
+      "sha": "e79baca85bf3feb19724cd88a777f715731a84ab",
+      "refs": [
+        "refs/remotes/origin/feature/issue-11-profiles"
+      ]
+    },
+    {
+      "tag": "archive/20270102/legacy-main",
+      "sha": "d0b3f4393d2d90049a1b2b4917e064c905aa4e6e",
+      "refs": [
+        "refs/remotes/origin/main"
+      ]
+    }
+  ],
+  "previousBranches": [
+    {
+      "ref": "refs/heads/Reconstruct",
+      "sha": "bd98c93d4dbab6bf039eaf53cff46efb8d32771c",
+      "preservedBy": "archive/20270102/Reconstruct"
+    },
+    {
+      "ref": "refs/heads/archive/ui-redesign-v1",
+      "sha": "6947dbc6e94fb3a4be376393b176b7eddfae75c7",
+      "preservedBy": "archive/20270102/archive/ui-redesign-v1"
+    },
+    {
+      "ref": "refs/heads/chore/project-bootstrap",
+      "sha": "1c24dd9061ba4be6f8957d74335d5b2c9c2e140c",
+      "preservedBy": "archive/20270102/chore/project-bootstrap"
+    },
+    {
+      "ref": "refs/heads/codex/ci-66-cloud",
+      "sha": "b84a53d940fef2d32fd597d2f301be9b3a91d391",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/ci-foundation",
+      "sha": "d786bb876063de5e3333913274bba83d386720ba",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-48",
+      "sha": "5eac00264920cfef9ba417eb440e3f2728d5c077",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-49",
+      "sha": "5eac00264920cfef9ba417eb440e3f2728d5c077",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-50",
+      "sha": "b3bfc127124b969f531e9b639c4b1aa4b4fdac85",
+      "preservedBy": "archive/20270102/codex/fitnourish-50"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-51",
+      "sha": "79afeb141ac9143fc98b2cf041b358b8831a6584",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-acceptance-65",
+      "sha": "acf44dd80039fa860d25d3a33d9ecf0eb9aef067",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-ai-63",
+      "sha": "56e68a60ddfc1b877bd370ce1ed6c5702a021ea2",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-avatars-67",
+      "sha": "fae957b6b538f1114916d4e3630ae6f1e5db47ed",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-foundations-52-54",
+      "sha": "1bb69cb38e174dd3abe26f02a51cce0d454c3057",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-lifecycle-59",
+      "sha": "f60732f8b992bc7adf7e34614044ebbaf14a7969",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-messages-60",
+      "sha": "d2693f3f81c88e5e15d8f71d4f8ec8ed7697f4d8",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-photos-62",
+      "sha": "6d928b7edad15e0f80d2ec819f6fcc7e55eea5b9",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-plans-55-56",
+      "sha": "eb6c22dc7dce5a55f31eea2c96aa8768a744b722",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-progress-61",
+      "sha": "ebef14acf5c98935a4c4d4a608d1b862a0d4bc2a",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-records-57-58",
+      "sha": "a57e2d2ababf8c92d3d00ed6b998fb95d7393c94",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-review-64",
+      "sha": "2b9a98f07eb488f9e1ac351e3dbd5292cb544cf5",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/fitnourish-spec-47",
+      "sha": "acf44dd80039fa860d25d3a33d9ecf0eb9aef067",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/prototype/fitnourish",
+      "sha": "2dedc8f5eecfc81c8ab4b52bdc14cf1328968c01",
+      "preservedBy": "archive/20270102/codex/prototype/fitnourish"
+    },
+    {
+      "ref": "refs/heads/codex/prototype/ux-round-1",
+      "sha": "768c251364c16133a8942e5ef614795ebe9cf3ec",
+      "preservedBy": "archive/20270102/codex/prototype/ux-round-1"
+    },
+    {
+      "ref": "refs/heads/codex/restart-spec-47",
+      "sha": "3957d7825d63964cd646904a5a20f202f818692f",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/codex/ui-redesign",
+      "sha": "b60cd41b07a033a421c6709839f2cc9e59e9a2d3",
+      "preservedBy": "archive/20270102/Reconstruct"
+    },
+    {
+      "ref": "refs/heads/design/shadcn",
+      "sha": "dffd53ff1ead9c99a0617fe1bdee62b2475fc8d5",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/heads/main",
+      "sha": "254413ae61d87b45df026744a61aada5f1241f1e",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/Reconstruct",
+      "sha": "bd98c93d4dbab6bf039eaf53cff46efb8d32771c",
+      "preservedBy": "archive/20270102/Reconstruct"
+    },
+    {
+      "ref": "refs/remotes/origin/chore/project-bootstrap",
+      "sha": "1c24dd9061ba4be6f8957d74335d5b2c9c2e140c",
+      "preservedBy": "archive/20270102/chore/project-bootstrap"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/ci-66-cloud",
+      "sha": "9741f286a9ed70a7544895971af05330777a4c08",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/fitnourish-51",
+      "sha": "87c63d504e9e00adf043addad50df42abcd9167d",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/fitnourish-foundations-52-54",
+      "sha": "1bb69cb38e174dd3abe26f02a51cce0d454c3057",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/fitnourish-lifecycle-59",
+      "sha": "f60732f8b992bc7adf7e34614044ebbaf14a7969",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/fitnourish-photos-62",
+      "sha": "6d928b7edad15e0f80d2ec819f6fcc7e55eea5b9",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/fitnourish-plans-55-56",
+      "sha": "eb6c22dc7dce5a55f31eea2c96aa8768a744b722",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/fitnourish-records-57-58",
+      "sha": "a57e2d2ababf8c92d3d00ed6b998fb95d7393c94",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/codex/ui-redesign",
+      "sha": "b60cd41b07a033a421c6709839f2cc9e59e9a2d3",
+      "preservedBy": "archive/20270102/Reconstruct"
+    },
+    {
+      "ref": "refs/remotes/origin/design/shadcn",
+      "sha": "dffd53ff1ead9c99a0617fe1bdee62b2475fc8d5",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/docs/baseline-wording-sync",
+      "sha": "7b360434f60637836b41e28331e14808f0471926",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/docs/live-migration-evidence",
+      "sha": "b2f30815fa6e49a5a033a323723eb6c02344761b",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/docs/manual-approval-and-adr-003",
+      "sha": "b2872b5ec3851254fefdf1d22b7f0b13b8895aa0",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/docs/mvp2-completion-evidence",
+      "sha": "3e461ff5e8bcf35f08bd0ca4b92f05834944e596",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/docs/week10-review-summary",
+      "sha": "dad788e368d001c73e665d5d86096da4784d964f",
+      "preservedBy": "archive/20270102/docs/week10-review-summary"
+    },
+    {
+      "ref": "refs/remotes/origin/docs/week13-14-mvp2-deliverables",
+      "sha": "a83a01c5229596c5bedb7c2a5682a8c47b8b05c0",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/docs/week8-architecture",
+      "sha": "37bc5bc11ca5d9ada5ff75db7185d0f479ae5f09",
+      "preservedBy": "archive/20270102/docs/week9-task-plan"
+    },
+    {
+      "ref": "refs/remotes/origin/docs/week9-task-plan",
+      "sha": "142aa5163b87114f3949a961d153820d85780af2",
+      "preservedBy": "archive/20270102/docs/week9-task-plan"
+    },
+    {
+      "ref": "refs/remotes/origin/feat/mvp1-demo-integration",
+      "sha": "b7b65e23321fe85a0ca0e9afc211702e948df691",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-10-admin-accounts-catalog",
+      "sha": "11490f9594358c1af86380c1aef626ca672f7a82",
+      "preservedBy": "archive/20270102/feature/issue-10-admin-accounts-catalog"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-11-profiles",
+      "sha": "e79baca85bf3feb19724cd88a777f715731a84ab",
+      "preservedBy": "archive/20270102/feature/issue-11-profiles"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-12-coaching-relationship",
+      "sha": "89546e408c7515122b5a016b209244b62f39661e",
+      "preservedBy": "archive/20270102/feature/issue-12-coaching-relationship"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-13-ai-training-draft",
+      "sha": "9003c33b90bc2d4af548ca10a655d264c536ec41",
+      "preservedBy": "archive/20270102/feature/issue-13-ai-training-draft"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-14-training-draft-publish",
+      "sha": "b5e0056d8c3762c67c3e943cc07f2cbae244e509",
+      "preservedBy": "archive/20270102/feature/issue-14-training-draft-publish"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-15-published-training-query",
+      "sha": "c6254e6e883e011629315f4786e0487b1dad0082",
+      "preservedBy": "archive/20270102/feature/issue-15-published-training-query"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-16-manual-nutrition-publish",
+      "sha": "85a7b1b220fe5f4e2ee0ab4a21ab15fea2f3b028",
+      "preservedBy": "archive/20270102/feature/issue-16-manual-nutrition-publish"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-17-ai-nutrition-draft",
+      "sha": "2a1e8967c1f2095dfeea169e0fac2fe4b5fb2da4",
+      "preservedBy": "archive/20270102/feature/issue-17-ai-nutrition-draft"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-18-execution-records",
+      "sha": "47b0393ce4eeade7a795e0ac6acd7348c40c127b",
+      "preservedBy": "archive/20270102/feature/issue-18-execution-records"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-19-record-feedback",
+      "sha": "51048284cd5f29956b8211ec997d820a6d4cde4f",
+      "preservedBy": "archive/20270102/feature/issue-19-record-feedback"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-20-progress-view",
+      "sha": "9d8709fb7f5ae45e397bdee23bdbfd8b6bccf7a5",
+      "preservedBy": "archive/20270102/feature/issue-20-progress-view"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-81-invitation",
+      "sha": "f66fe9aaf09fe597721c35175246f728f971f6c8",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-82-profile-goals",
+      "sha": "63789680a1edab8f1d033e3edd065344c720d2d7",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-83-plan-versioning",
+      "sha": "e3666669851ec8434637046177a60d67ec69d4b8",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-84-libraries-templates",
+      "sha": "8340a5febe62127b32002e2591fa651eff1a9749",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-85-plan-delivery",
+      "sha": "3d56e37fa598dba2f82b8207f723d095533e303e",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-86-records-idempotency",
+      "sha": "c862c126ea4241e69144dce0001de43821967d82",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-87-feedback-chat",
+      "sha": "f1a459e1f0e03bd35ba2c92851d20d2e4ac32d24",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-88-photos",
+      "sha": "ec6514fd937fffb18fba20758499aaa2d075d519",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/feature/issue-9-login-session",
+      "sha": "a87a35f37c0e471b29b6ca1f837f1b76186ef172",
+      "preservedBy": "archive/20270102/feature/issue-9-login-session"
+    },
+    {
+      "ref": "refs/remotes/origin/main",
+      "sha": "d0b3f4393d2d90049a1b2b4917e064c905aa4e6e",
+      "preservedBy": "main"
+    },
+    {
+      "ref": "refs/remotes/origin/test/issue-89-regression",
+      "sha": "b21be4088f1ffd699ef9810c385b30bd67f3b450",
+      "preservedBy": "main"
+    }
+  ],
+  "privateBackup": {
+    "allHistoryBundleVerified": true,
+    "worktreeSnapshots": 8,
+    "dirtyWorktreesRestoredAndCompared": 3,
+    "databaseRestoredTables": 42,
+    "databaseRestoredRows": 25081,
+    "dependencyAndBuildCachesOmitted": true
+  }
+}

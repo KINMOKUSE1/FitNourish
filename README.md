@@ -108,4 +108,4 @@ uv run --directory backend pytest
 - [系统架构](docs/architecture.md)、[数据模型](docs/database.md)、[接口说明](docs/api.md)。
 - [图片来源](docs/library-media.md)、[shadcn 组件来源](docs/shadcn-preview.md)与 [shadcn 许可](frontend/preview/LICENSE-shadcn.md)。
 
-当前开发成果位于 `design/shadcn`；交付源码基线、测试证据和材料对应关系见[交付检查表](docs/delivery/checklist.md)。
+正式交付分支为 `main`，封版标签为 `v1.0.0`。旧版本通过 `archive/20270102/*` 标签保留；分支整合、恢复入口与封版核验见[封版说明](docs/release/README.md)。交付源码基线、测试证据和材料对应关系见[交付检查表](docs/delivery/checklist.md)。

@@ -33,4 +33,4 @@
 - `scripts/capture-delivery.mjs`：通过当前演示账号采集双端截图，检查主色、载入状态与横向溢出。
 - `scripts/build-delivery-report.py`：使用学校 DOCX 模板和本目录正文重建存档资料；模板副本随材料保留，可用 `python -m pip install -r scripts/requirements-delivery.txt` 安装生成依赖。PDF由Word排版导出。
 
-PPT与录屏按本次约定单独制作，相关操作稿已准备。其他分支的整合与最终封版登记留在后续分支讨论处理。
+PPT与录屏按本次约定单独制作，相关操作稿已准备。正式分支、封版标签和旧历史恢复见[封版说明](../release/README.md)。
